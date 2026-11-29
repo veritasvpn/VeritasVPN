@@ -4759,7 +4759,7 @@ dependencies = [
 
 [[package]]
 name = "veritas-core"
-version = "0.2.99"
+version = "0.2.101"
 dependencies = [
  "base64 0.22.1",
  "hex",
@@ -4770,7 +4770,7 @@ dependencies = [
 
 [[package]]
 name = "veritas-ipc"
-version = "0.2.99"
+version = "0.2.101"
 dependencies = [
  "serde",
  "serde_json",
@@ -4779,7 +4779,7 @@ dependencies = [
 
 [[package]]
 name = "veritas-service"
-version = "0.2.99"
+version = "0.2.101"
 dependencies = [
  "base64 0.22.1",
  "serde",
@@ -4792,7 +4792,7 @@ dependencies = [
 
 [[package]]
 name = "veritasvpn-desktop"
-version = "0.2.99"
+version = "0.2.101"
 dependencies = [
  "base64 0.22.1",
  "dirs-next",
