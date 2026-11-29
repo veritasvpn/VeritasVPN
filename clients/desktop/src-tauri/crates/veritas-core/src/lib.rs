@@ -7,7 +7,7 @@ mod keys;
 mod reconnect;
 
 pub use config::{ensure_host_cidr, normalize_path_prefix, WgTunnelConfig};
-pub use keys::{b64_key_to_hex, generate_keypair, KeyPair};
+pub use keys::{b64_key_to_hex, generate_keypair, public_from_private_b64, KeyPair};
 pub use reconnect::{
     classify_peer_check, connect_control_disconnects, connect_watchdog_action, display_status,
     keeps_reconnecting_view, peer_gone_action, peer_gone_latch_held, recovery_retry_action,
