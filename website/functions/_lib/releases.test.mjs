@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
-import { pinnedChecksumDocument, sha256Hex, verifiedReleaseBody, DOWNLOADS, WINDOWS_INSTALLER, windowsPinReady, serveWindowsInstaller } from "./releases.js";
+import { pinnedChecksumDocument, sha256Hex, verifiedReleaseBody, DOWNLOADS, WINDOWS_INSTALLER, windowsPinReady } from "./releases.js";
 
 test("published Android pin includes the lockdown security baseline", async () => {
   const version = DOWNLOADS['veritasvpn-android.apk'].tag.match(/^(?:android-)?v(\d+)\.(\d+)\.(\d+)$/);
@@ -30,26 +30,24 @@ test("verifiedReleaseBody accepts only the pinned digest", async () => {
   assert.equal(rejected, null);
 });
 
-test("the live Windows pin is off and is not in the public checksum file", async () => {
-  assert.equal(windowsPinReady(), false);
-  assert.equal(WINDOWS_INSTALLER.published, false);
-  assert.equal(WINDOWS_INSTALLER.tag, "");
-  assert.equal(WINDOWS_INSTALLER.sha256, "");
+test("the live Windows pin is windows-v0.2.101 and is in the public checksum file", () => {
+  assert.equal(windowsPinReady(), true);
+  assert.equal(WINDOWS_INSTALLER.published, true);
+  assert.equal(WINDOWS_INSTALLER.tag, "windows-v0.2.101");
+  assert.equal(WINDOWS_INSTALLER.sha256, "8608f1f73431d6c7eaa9ec758977051a4eec60933331aa2c1576c3b0efaedcaf");
   assert.equal(Object.hasOwn(DOWNLOADS, WINDOWS_INSTALLER.filename), false);
   const doc = pinnedChecksumDocument();
-  assert.equal(doc.includes("windows"), false);
-  assert.equal(doc.includes(WINDOWS_INSTALLER.filename), false);
-  const response = await serveWindowsInstaller(new Request("https://veritasvpn.cloud/downloads/veritasvpn-windows-setup.exe"));
-  assert.equal(response.status, 404);
-  assert.match(await response.text(), /not published yet/);
+  assert.match(doc, new RegExp(`${WINDOWS_INSTALLER.sha256}  ${WINDOWS_INSTALLER.filename.replace(".", "\\.")}`));
 });
 
 test("pinned checksums list every download and no other digest", () => {
   const doc = pinnedChecksumDocument();
-  for (const [name, entry] of Object.entries(DOWNLOADS)) {
+  const pins = { ...DOWNLOADS };
+  if (windowsPinReady()) pins[WINDOWS_INSTALLER.filename] = WINDOWS_INSTALLER;
+  for (const [name, entry] of Object.entries(pins)) {
     assert.match(doc, new RegExp(`${entry.sha256}  ${name.replace(".", "\\.")}`));
   }
-  assert.equal(doc.trim().split("\n").filter((line) => line && !line.startsWith("#")).length, Object.keys(DOWNLOADS).length);
+  assert.equal(doc.trim().split("\n").filter((line) => line && !line.startsWith("#")).length, Object.keys(pins).length);
 });
 
 function responseFrom(bytes) {
