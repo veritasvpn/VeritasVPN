@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Get VeritasVPN for Android on Google Play, and download the Linux app. Windows, macOS, and the Chrome extension are not yet available.">
+    <meta name="description" content="Get VeritasVPN for Android, Linux, and Windows. macOS and the Chrome extension are not yet available.">
     <title>Download VeritasVPN</title>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="css/style-typography1.css">
@@ -54,7 +54,7 @@
             <div class="container">
                 <span class="downloads-hero-emblem" aria-hidden="true"><img src="assets/logo-mark.png" alt=""></span>
                 <h1>Choose your VeritasVPN app</h1>
-                <p>One private account across Android and Linux today, with Windows and macOS in active development. The Chrome extension is not yet available.</p>
+                <p>One private account across Android, Linux, and Windows today. macOS remains in active development. The Chrome extension is not yet available.</p>
             </div>
         </section>
 
@@ -75,15 +75,21 @@
                         <span class="platform-action">Download for Linux <b>→</b></span>
                     </a>
 
-                    <a class="platform-card is-coming" href="/install/windows"><span class="platform-badge">Not published</span><span class="platform-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12V6.5l8-1.1V12H3Zm9 0h9V4.2L12 2.9V12ZM3 13h8v6.6l-8-1.1V13Zm9 0h9v6.8l-9 1.3V13Z"/></svg></span><div><h2>Windows</h2><p>Per-machine setup with one administrator prompt. The download pin is off, so this page does not serve an installer.</p></div><span class="platform-action">Read the install notes <b>→</b></span></a>
+                    <a class="platform-card is-available" href="/install/windows">
+                        <span class="platform-badge">Available now</span>
+                        <span class="platform-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12V6.5l8-1.1V12H3Zm9 0h9V4.2L12 2.9V12ZM3 13h8v6.6l-8-1.1V13Zm9 0h9v6.8l-9 1.3V13Z"/></svg></span>
+                        <div><h2>Windows</h2><p>Per-machine setup with one administrator prompt. Windows 11 is the target; Windows 10 version 22H2 is best effort.</p></div>
+                        <span class="platform-action">Download for Windows <b>→</b></span>
+                    </a>
                     <article class="platform-card is-coming" aria-disabled="true"><span class="platform-badge">Coming soon…</span><span class="platform-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 15 2.94 8.53 4.7 5.41c.87-1.56 2.43-2.55 4.12-2.58 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.88M13 3.5c.73-.83 1.22-1.98 1.08-3.13-1.05.04-2.31.7-3.06 1.58-.67.78-1.26 2.03-1.1 3.22 1.16.09 2.35-.59 3.08-1.67Z"/></svg></span><div><h2>macOS</h2><p>A signed and notarized Apple Silicon release is on the roadmap.</p></div><span class="platform-action">Coming soon…</span></article>
                     <article class="platform-card is-coming" aria-disabled="true"><span class="platform-badge">Coming soon…</span><span class="platform-icon"><strong>iOS</strong></span><div><h2>iPhone &amp; iPad</h2><p>Private mobile protection designed for Apple devices.</p></div><span class="platform-action">Coming soon…</span></article>
                     <article class="platform-card is-coming" aria-disabled="true"><span class="platform-badge">Coming soon…</span><span class="platform-icon" aria-hidden="true"><img src="assets/icon-chrome-veritas.svg" alt=""></span><div><h2>Chrome</h2><p>The Chrome extension is not yet available. It is not on the Chrome Web Store.</p></div><span class="platform-action">Coming soon…</span></article>
 
                 </div>
                 <p class="platform-note"><span></span> Available apps are maintained for the current 64-bit platform versions.</p>
-                <p class="platform-note"><span></span> Android and Linux can use Stealth when a network blocks plain WireGuard UDP. <a href="/support#stealth">Connection modes</a>.</p>
+                <p class="platform-note"><span></span> Android, Linux, and Windows can use Stealth when a network blocks plain WireGuard UDP. <a href="/support#stealth">Connection modes</a>.</p>
                 <p class="platform-note"><span></span> Verify what you downloaded against <a href="/downloads/SHA256SUMS">SHA256SUMS</a> with <code>sha256sum --check --ignore-missing SHA256SUMS</code>. The same checksums are published on the <a href="https://github.com/veritasvpn/VeritasVPN/releases" rel="noopener">GitHub release</a> alongside build provenance attestation, so you can cross-check both sources.</p>
+                <p class="installer-unsigned-note">Windows may show “Windows protected your PC” because the app is new and not yet signed. Click <strong>More info</strong>, then <strong>Run anyway</strong>. <span lang="es">Windows puede mostrar “Windows protegió tu PC” porque la app es nueva y todavía no está firmada. Haz clic en <strong>Más información</strong> y luego en <strong>Ejecutar de todos modos</strong>.</span></p>
             </div>
         </section>
     </main>
