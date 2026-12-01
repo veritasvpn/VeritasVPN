@@ -1,6 +1,6 @@
 import { useState, useEffect, FormEvent, useCallback, useRef } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { fetch as nativeFetch } from "@tauri-apps/plugin-http";
+import { fetch as nativeFetch } from "./apiFetch";
 import {
   getStoredToken,
   getStoredUser,
@@ -21,7 +21,7 @@ import {
   User,
   validateSessionOnResume,
 } from "./auth";
-import { fetchWithAuth, SessionExpiredError, SESSION_EXPIRED_EVENT } from "./session";
+import { fetchWithAuth, SessionExpiredError, SESSION_EXPIRED_EVENT, type AuthFetchOptions } from "./session";
 import {
   readCachedBillingStatus,
   writeCachedBillingStatus,
@@ -57,7 +57,19 @@ import {
   WORLD_MAP_WIDTH,
 } from "./connectionMap";
 import { statusAfterDisconnectFailure } from "./disconnectStatus";
-import { toUserMessage } from "./errorMapper";
+import { readApiJson, safeErrorText, toUserMessage } from "./errorMapper";
+import { formatConnectError } from "./connectError";
+import {
+  ADOPT_POLL_MS,
+  adoptedTransport,
+  canAskService,
+  reconcileServiceSession,
+  releaseBeforeConnect,
+  sessionEndedMessage,
+  shouldAdoptSession,
+  statusAfterRestore,
+  type AttachedSession,
+} from "./serviceSession";
 import veritasMark from "./assets/veritas-mark.png";
 import veritasLogo from "./assets/veritas-logo.png";
 import "./App.css";
@@ -184,6 +196,8 @@ interface WgTransferStats {
   underlay_reconnecting?: boolean;
   underlay_gave_up?: boolean;
   underlay_path_ok?: boolean;
+  service_session_gone?: boolean;
+  kill_switch_armed?: boolean;
   stalled?: boolean;
 }
 
@@ -216,11 +230,16 @@ function writeLocalFlag(key: string, enabled: boolean) {
 }
 
 /** Billing, peer create, and peer delete during a kill-switch recovery. */
-async function fetchRecovery(url: string, init: RequestInit = {}, budgetMs = RECOVERY_REQUEST_MS): Promise<Response> {
+async function fetchRecovery(
+  url: string,
+  init: RequestInit = {},
+  budgetMs = RECOVERY_REQUEST_MS,
+  authOptions: AuthFetchOptions = {},
+): Promise<Response> {
   const limit = Math.max(1, Math.min(RECOVERY_REQUEST_MS, budgetMs));
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), limit);
-  const pending = fetchWithAuth(url, { ...init, signal: controller.signal });
+  const pending = fetchWithAuth(url, { ...init, signal: controller.signal }, authOptions);
   try {
     return await Promise.race([
       pending,
@@ -295,46 +314,6 @@ function writeStealthChoice(choice: StealthChoice) {
   } catch {
     // ignore quota / private mode
   }
-}
-
-function formatConnectError(err: unknown, wantedStealth: boolean): string {
-  let raw = "Connection failed";
-  if (err instanceof Error) raw = err.message;
-  else if (typeof err === "string") raw = err;
-  else if (err && typeof err === "object" && "message" in err && typeof (err as { message: unknown }).message === "string") {
-    raw = (err as { message: string }).message;
-  }
-  const lower = raw.toLowerCase();
-  if (
-    wantedStealth ||
-    /stealth|wstunnel/.test(lower)
-  ) {
-    if (/wstunnel|stealth engine/.test(lower) && /missing|not found|not bundled/.test(lower)) {
-      return "Stealth failed: wstunnel is not bundled in this build. Rebuild with the Linux stealth binary, or choose UDP only.";
-    }
-    if (/stealth engine missing/.test(lower)) {
-      return "Stealth failed: wstunnel binary missing. Bundle it for Linux or choose UDP only.";
-    }
-    if (/linux desktop|linux only|available on linux/.test(lower)) {
-      return "Stealth mode is Linux-only in this build. Choose UDP only to connect with Direct UDP.";
-    }
-    if (/failed to start stealth|stealth transport/.test(lower)) {
-      return "Stealth transport failed to start. Check TLS endpoint reachability, or choose UDP only.";
-    }
-    if (/path prefix/.test(lower)) {
-      return "Stealth failed: server path prefix missing. Try again later or choose UDP only.";
-    }
-    if (/not available on the (server|vpn node)/.test(lower)) {
-      return "Stealth is not available on the VPN node yet. Choose UDP only or try again later.";
-    }
-  }
-  if (/firewall kill switch|kill switch/.test(lower)) {
-    if (/nftables|iptables/.test(lower)) {
-      return "Kill switch required: install nftables or iptables, then connect again. There is no off option.";
-    }
-    return "Kill switch could not be enabled. Connect was cancelled so traffic stays unprotected only while you fix it.";
-  }
-  return displayStatus(raw) || "Connection failed";
 }
 
 function isStickyStatusMessage(msg: string): boolean {
@@ -1073,8 +1052,10 @@ function App() {
   useEffect(() => { stealthModeRef.current = stealthMode; }, [stealthMode]);
   useEffect(() => { shieldFlagsRef.current = shieldFlags; }, [shieldFlags]);
 
+  const restoringRef = useRef(false);
   const restoreLeftoverKillSwitch = useCallback(async () => {
     if (!capabilities.killSwitch || connectedRef.current || connectingRef.current) return;
+    restoringRef.current = true;
     setKillSwitchBusy(true);
     try {
       // Windows keeps the lock across a crash. Opening the app must not drop it.
@@ -1082,11 +1063,21 @@ function App() {
       const command = capabilities.os === "windows" ? "repair_kill_switch" : "clear_stale_kill_switch";
       const status = await invoke<StaleKillSwitchStatus>(command);
       if (connectedRef.current || connectingRef.current) return;
+      const cleared = status.cleared || !status.blocked;
       setKillSwitchLeftover(status.blocked && !status.cleared);
+      // The leftover banner is gone; do not keep "stays blocked until you
+      // tap Restore internet" on the status card.
+      setStatusMsg((current) => {
+        if (cleared && /stays blocked until you tap Restore internet/i.test(current)) {
+          return statusAfterRestore(true);
+        }
+        return current;
+      });
     } catch {
       // A failed command is not proof of a leftover firewall, and its text
       // must never reach the screen.
     } finally {
+      restoringRef.current = false;
       setKillSwitchBusy(false);
     }
   }, [capabilities.killSwitch, capabilities.os]);
@@ -1159,7 +1150,7 @@ function App() {
     setBillingLoading(true);
     try {
       const response = await fetchWithAuth(`${AUTH_API}/api/v1/billing/status`);
-      const status = (await response.json()) as BillingStatus;
+      const status = await readApiJson<BillingStatus>(response);
       if (!response.ok) throw new Error(status.error || "Could not load your subscription.");
       setBillingStatus(status);
       setSubscriptionActive(status.is_premium === true);
@@ -1273,7 +1264,7 @@ function App() {
       if (timedOutPeer) {
         await fetchWithAuth(`${AUTH_API}/api/v1/wg/peers/${timedOutPeer}`, {
           method: "DELETE",
-        }).catch(() => undefined);
+        }, { background: true }).catch(() => undefined);
       }
       setConnecting(false);
       setConnected(false);
@@ -1288,8 +1279,13 @@ function App() {
 
   useEffect(() => {
     if ((!checkoutUrl && !checkoutSettlementPending) || !user) return;
+    let billingInFlight = false;
     const timer = window.setInterval(() => {
-      refreshBillingStatus().then((status) => {
+      if (billingInFlight) return;
+      billingInFlight = true;
+      refreshBillingStatus().finally(() => {
+        billingInFlight = false;
+      }).then((status) => {
         if (status?.is_premium) {
           setCheckoutUrl(null);
           setCheckoutSettlementPending(false);
@@ -1480,7 +1476,7 @@ function App() {
           return_target: "desktop",
         }),
       });
-      const data = await response.json() as { checkout_url?: string; error?: string };
+      const data = await readApiJson<{ checkout_url?: string; error?: string }>(response);
       if (!response.ok || !isAllowedBtcpayCheckoutUrl(data.checkout_url)) {
         throw new Error(data.error || "The billing server returned an invalid checkout.");
       }
@@ -1507,7 +1503,7 @@ function App() {
         headers: { "Content-Type": "application/json" },
         body: "{}",
       });
-      const data = await response.json() as { error?: string };
+      const data = await readApiJson<{ error?: string }>(response);
       if (!response.ok) throw new Error(data.error || "Could not cancel your subscription.");
       await refreshBillingStatus();
       setShowCancelConfirmation(false);
@@ -1534,7 +1530,8 @@ function App() {
     if (!id) return;
     if (recovery) {
       try {
-        await fetchRecovery(`${AUTH_API}/api/v1/wg/peers/${id}`, { method: "DELETE" }, budgetMs);
+        // Cleanup never signs the user out.
+        await fetchRecovery(`${AUTH_API}/api/v1/wg/peers/${id}`, { method: "DELETE" }, budgetMs, { background: true });
       } catch {
         // best effort cleanup
       }
@@ -1543,10 +1540,11 @@ function App() {
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 5000);
     try {
+      // Disconnect cleanup is best effort and must never sign the user out.
       await fetchWithAuth(`${AUTH_API}/api/v1/wg/peers/${id}`, {
         method: "DELETE",
         signal: controller.signal,
-      });
+      }, { background: true });
     } catch {
       // best effort cleanup
     } finally {
@@ -1608,7 +1606,7 @@ function App() {
 
       if (recover && (!recoveryOwned() || budgetLeft() < 1000)) return false;
       const billingResponse = await (recover ? fetchRecovery(`${AUTH_API}/api/v1/billing/status`, {}, budgetLeft()) : fetchWithAuth(`${AUTH_API}/api/v1/billing/status`));
-      const billing = (await billingResponse.json()) as BillingStatus;
+      const billing = await readApiJson<BillingStatus>(billingResponse);
       if (!billingResponse.ok || !billing.is_premium) {
         setSubscriptionActive(false);
         setSubscriptionChecked(true);
@@ -1641,12 +1639,12 @@ function App() {
       const res = recover
         ? await fetchRecovery(`${AUTH_API}/api/v1/wg/peers`, peerInit, budgetLeft())
         : await fetchWithAuth(`${AUTH_API}/api/v1/wg/peers`, peerInit);
-      const peer = (await res.json()) as PeerResponse & { code?: string };
+      const peer = await readApiJson<PeerResponse & { code?: string }>(res);
       if (!res.ok) {
         if (peer.code?.startsWith("plan_device_limit")) {
-          throw new Error(peer.error || "Device limit reached. Disconnect another device or upgrade your plan.");
+          throw new Error(safeErrorText(peer.error, "Device limit reached. Disconnect another device or upgrade your plan."));
         }
-        throw new Error(peer.error || "Failed to create WireGuard peer");
+        throw new Error(safeErrorText(peer.error, "Couldn't set up a VPN connection on the server. Please try again."));
       }
       createdPeerId = peer.peer_id;
       connectPeerRef.current = peer.peer_id;
@@ -1766,11 +1764,16 @@ function App() {
       await invoke<ConnectResult>("recovery_close", { releaseLock: false }).catch(() => undefined);
     }
     try {
+      if (releaseBeforeConnect(capabilities.os, connectedRef.current)) {
+        // A tunnel this window does not own (left by a reinstall) would take
+        // the new handshake and every route once the server revokes its key.
+        await invoke<boolean>("release_stale_session").catch(() => false);
+      }
       await connectVpn();
     } finally {
       connectInFlightRef.current = false;
     }
-  }, [clearReconnectTimer, connectVpn, capabilities.killSwitch]);
+  }, [clearReconnectTimer, connectVpn, capabilities.killSwitch, capabilities.os]);
   handleConnectRef.current = handleConnect;
 
   const disconnectInFlightRef = useRef(false);
@@ -1830,6 +1833,54 @@ function App() {
     }
   }, [tunnelMode, peerId, clearReconnectTimer, deletePeer, capabilities.killSwitch]);
   handleDisconnectRef.current = handleDisconnect;
+
+  // The Windows service can already hold a tunnel when this window opens:
+  // after a reinstall, a crash of the window, or its boot resume. Show it as
+  // Connected instead of Not connected with a leftover banner.
+  const adoptInFlightRef = useRef(false);
+  const adoptServiceSession = useCallback(async () => {
+    const gate = () => ({
+      os: capabilities.os,
+      signedIn: !!user,
+      connected: connectedRef.current,
+      connecting: connectingRef.current || connectInFlightRef.current,
+      disconnecting: disconnectInFlightRef.current,
+      restoring: restoringRef.current,
+    });
+    if (adoptInFlightRef.current || !canAskService(gate())) return;
+    adoptInFlightRef.current = true;
+    try {
+      const session = await invoke<AttachedSession>("service_session").catch(() => null);
+      if (!session || !shouldAdoptSession(session, gate())) return;
+      connectedRef.current = true;
+      userDisconnectedRef.current = false;
+      hadGoodHandshakeRef.current = false;
+      hadInterfaceUpRef.current = false;
+      reconnectAttemptRef.current = 0;
+      peerGoneLatchedRef.current = false;
+      setKillSwitchLeftover(false);
+      setConnected(true);
+      setTunnelMode("wireguard");
+      setTransport(adoptedTransport(session));
+      setPeerId(session.peer_id);
+      setReconnectToApply(false);
+      setStatusSticky(false);
+      setStatusMsg("");
+      setWgStats(null);
+      setDnsBlockedCount(null);
+      setDnsBlockedBaseline(null);
+      setDnsGateway(session.dns);
+    } finally {
+      adoptInFlightRef.current = false;
+    }
+  }, [capabilities.os, user]);
+
+  useEffect(() => {
+    if (capabilities.os !== "windows" || !user || connected) return;
+    void adoptServiceSession();
+    const timer = window.setInterval(() => { void adoptServiceSession(); }, ADOPT_POLL_MS);
+    return () => window.clearInterval(timer);
+  }, [capabilities.os, user, connected, adoptServiceSession]);
 
   useEffect(() => {
     if (capabilities.os !== "windows") return;
@@ -1977,6 +2028,7 @@ function App() {
         networkValidated: online,
         alreadyStealth: stealthMode === "stealth" || transport === "stealth",
         dismissed: blockedDismissedRef.current,
+        serviceSessionGone: wgStats?.service_session_gone === true,
         clock: blockedClockRef.current,
       };
       const step = advanceBlocked(reading);
@@ -2006,11 +2058,48 @@ function App() {
     }
 
     let cancelled = false;
+    // One poll at a time: a slow service answer must not stack calls.
+    let statsInFlight = false;
+    let sessionGoneStreak = 0;
     const pollStats = async () => {
+      if (statsInFlight) return;
+      statsInFlight = true;
       try {
         const stats = await invoke<WgTransferStats>("wireguard_stats");
         if (cancelled) return;
         if (userDisconnectedRef.current || disconnectInFlightRef.current) return;
+        // The service can lose the session under a Protected window (it was
+        // restarted without its saved session). Then there is no tunnel:
+        // stop showing Protected, and show Restore internet if the kill
+        // switch still blocks. Never reconnect or change mode here.
+        const reconcile = reconcileServiceSession({
+          os: capabilities.os,
+          sessionGone: stats.service_session_gone === true,
+          killSwitchArmed: stats.kill_switch_armed === true,
+          goneStreak: sessionGoneStreak,
+        });
+        sessionGoneStreak = reconcile.streak;
+        if (reconcile.action !== "keep") {
+          if (connectingRef.current || connectInFlightRef.current) return;
+          const oldPeer = peerIdRef.current;
+          userDisconnectedRef.current = false;
+          reconnectingRef.current = false;
+          connectedRef.current = false;
+          setReconnecting(false);
+          setConnected(false);
+          setTunnelMode("");
+          setTransport("");
+          setPeerId("");
+          setWgStats(null);
+          hadGoodHandshakeRef.current = false;
+          hadInterfaceUpRef.current = false;
+          peerGoneLatchedRef.current = false;
+          setKillSwitchLeftover(reconcile.action === "leftover");
+          setStatusSticky(true);
+          setStatusMsg(sessionEndedMessage(reconcile.action));
+          if (oldPeer) void deletePeer(oldPeer);
+          return;
+        }
         const notice = (stats.underlay_notice || "").trim();
         const gaveUp = stats.underlay_gave_up === true;
         const nowSec = Math.floor(Date.now() / 1000);
@@ -2061,7 +2150,9 @@ function App() {
           reconnectingRef.current = true;
           setReconnecting(true);
           setStatusSticky(false);
-          setStatusMsg("Reconnecting…");
+          // The service may explain a long reconnect in plain words; it
+          // always starts with "Reconnecting".
+          setStatusMsg(reconnectNotice ? displayStatus(notice) : "Reconnecting…");
           setWgStats(stats);
           return;
         }
@@ -2093,6 +2184,8 @@ function App() {
         // interactive pkexec for teardown.sh and spammed auth dialogs.
       } catch {
         // ignore transient stats errors
+      } finally {
+        statsInFlight = false;
       }
     };
 
@@ -2102,7 +2195,7 @@ function App() {
       cancelled = true;
       window.clearInterval(timer);
     };
-  }, [connected, reconnecting, deletePeer]);
+  }, [connected, reconnecting, deletePeer, capabilities.os]);
 
   // Poll peers for DNS blocked count of current peer
   useEffect(() => {
@@ -2116,11 +2209,24 @@ function App() {
     }
     let cancelled = false;
     let peerCheckInFlight = false;
+    let peersInFlight = false;
     const pollPeers = async () => {
+      // One poll at a time. While the tunnel reconnects requests can hang
+      // until their timeout; the interval must not pile more on top.
+      if (peersInFlight) return;
+      peersInFlight = true;
       try {
-        const response = await fetchWithAuth(`${AUTH_API}/api/v1/wg/peers`);
+        await pollPeersOnce();
+      } finally {
+        peersInFlight = false;
+      }
+    };
+    const pollPeersOnce = async () => {
+      try {
+        // Background poll: an auth hiccup here never signs the user out.
+        const response = await fetchWithAuth(`${AUTH_API}/api/v1/wg/peers`, { timeoutMs: 8000 }, { background: true });
         if (response.ok && !cancelled) {
-          const data = (await response.json()) as { peers?: PeerInfo[] };
+          const data = await readApiJson<{ peers?: PeerInfo[] }>(response).catch(() => ({} as { peers?: PeerInfo[] }));
           if (!cancelled && Array.isArray(data.peers)) {
             const match = data.peers.find((p) => p.id === peerIdRef.current);
             if (match && typeof match.dns_blocked_count === "number") {
@@ -2165,7 +2271,7 @@ function App() {
         const timer = window.setTimeout(() => controller.abort(), 4000);
         const pending = fetchWithAuth(`${AUTH_API}/api/v1/wg/peers/${peerIdRef.current}`, {
           signal: controller.signal,
-        });
+        }, { background: true });
         try {
           const res = await Promise.race([
             pending,
@@ -2285,7 +2391,7 @@ function App() {
         body: JSON.stringify(shieldRequest(next)),
       });
       if (!res.ok) {
-        const body = (await res.json().catch(() => ({}))) as { error?: string };
+        const body = await readApiJson<{ error?: string }>(res);
         throw new Error(body.error || "Could not update Veritas Shield. Try again.");
       }
     } catch (err) {
