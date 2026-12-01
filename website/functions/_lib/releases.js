@@ -40,17 +40,16 @@ export const DOWNLOADS = {
 };
 
 /**
- * Windows download slot. published stays false until a windows-v* release is
- * approved and tag plus sha256 are filled in together. An empty pin is not a
- * file the site will fetch or list in SHA256SUMS.
+ * Windows download slot. published, tag, and sha256 are set together.
+ * An empty pin is not a file the site will fetch or list in SHA256SUMS.
  */
 export const WINDOWS_INSTALLER = {
   filename: "veritasvpn-windows-setup.exe",
-  published: false,
-  tag: "",
-  sha256: "",
+  published: true,
+  tag: "windows-v0.2.101",
+  sha256: "8608f1f73431d6c7eaa9ec758977051a4eec60933331aa2c1576c3b0efaedcaf",
   contentType: "application/vnd.microsoft.portable-executable",
-  unavailable: "The Windows installer is not published yet.",
+  unavailable: "Windows installer is temporarily unavailable.",
 };
 
 export function windowsPinReady() {
