@@ -19,3 +19,6 @@
 
 /* Success, cancellation, and app-return states use the same calm panel system. */
 .page-centered{position:relative;overflow:hidden;padding-top:var(--nav-h);background:radial-gradient(ellipse 50% 25% at 70% 0%,rgba(0,71,255,.14),transparent 72%)}.centered-copy{padding:clamp(30px,6vw,60px);border:1px solid rgba(0,210,255,.18);border-radius:24px;background:linear-gradient(125deg,rgba(0,210,255,.08),transparent 44%),rgba(11,18,29,.8);box-shadow:0 26px 76px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.05)}.centered-copy .display-title{font-size:clamp(2.4rem,5vw,4.6rem);line-height:1;letter-spacing:-.065em}.download-card-wide{padding:clamp(26px,5vw,48px);border:1px solid rgba(255,255,255,.1);border-radius:22px;background:linear-gradient(145deg,rgba(15,24,38,.82),rgba(7,12,20,.88));box-shadow:0 22px 64px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.04)}
+
+.installer-unsigned-note{max-width:42rem;margin:16px auto 0;color:var(--paper-dim,#8291a7);font-size:var(--text-meta,.82rem);line-height:1.55}
+.installer-unsigned-note [lang="es"]{display:block;margin-top:.7em}

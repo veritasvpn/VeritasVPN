@@ -1,8 +1,8 @@
 VeritasVPN Warrant Canary
 =========================
 
-Published: 2026-11-02
-Next expected update: on or before 2026-12-07
+Published: 2026-11-30
+Next expected update: on or before 2027-01-04
 Operator: VERITAS ARK, Asunción, Paraguay
 Service: VeritasVPN (veritasvpn.cloud)
 Servers: Paraguay
@@ -66,9 +66,9 @@ store zero operational data. Read https://veritasvpn.cloud/privacy.html.
 
 Proof of freshness
 ------------------
-Bitcoin block 974294 at publication
-Hash: 00000000000000000001d07837476b17894cb75da489aacb8189e2f7de26c5ce
-Checked on 2026-11-02 at 20:33 UTC against blockstream.info and mempool.space.
+Bitcoin block 978192 at publication
+Hash: 00000000000000000001d23b46a0590832669be9c4225180d29fe49b1dde04d7
+Checked on 2026-11-30 at 12:26 UTC against blockstream.info and mempool.space.
 This does not prove the statements above are true. It proves this file was
 written on or after that block was mined.
 
