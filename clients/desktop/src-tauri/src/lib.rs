@@ -13,9 +13,25 @@ use std::thread;
 use std::time::{Duration, Instant};
 use tauri::{AppHandle, Manager};
 
-pub use veritas_core::{b64_key_to_hex, ensure_host_cidr, WgTunnelConfig};
+pub use veritas_core::{b64_key_to_hex, ensure_host_cidr, normalize_path_prefix, WgTunnelConfig};
 
 const KEYRING_SERVICE: &str = "cloud.veritasvpn.desktop";
+
+/// Fixed connect failure codes. The UI maps them to friendly text, so raw
+/// validation strings never reach the screen.
+pub(crate) const CONNECT_STEALTH_UNAVAILABLE: &str = "connect.stealth_unavailable";
+pub(crate) const CONNECT_INVALID_CONFIG: &str = "connect.invalid_config";
+
+/// Turn a rejected tunnel config into a fixed code without exposing why.
+fn connect_config_error_code(config: &WgTunnelConfig) -> &'static str {
+    if !config.stealth_endpoint.trim().is_empty()
+        && normalize_path_prefix(&config.stealth_path_prefix).is_none()
+    {
+        CONNECT_STEALTH_UNAVAILABLE
+    } else {
+        CONNECT_INVALID_CONFIG
+    }
+}
 
 #[cfg(target_os = "linux")]
 #[path = "network_switch.rs"]
@@ -24,6 +40,9 @@ mod network_switch;
 #[path = "network_switch_stub.rs"]
 mod network_switch;
 
+mod api_http;
+#[cfg_attr(not(target_os = "windows"), allow(dead_code))]
+mod service_session;
 mod tunnel;
 #[cfg(target_os = "windows")]
 mod win_pipe;
@@ -342,10 +361,10 @@ async fn connect_wireguard(app: AppHandle, mut config: WgTunnelConfig) -> Connec
     let _flight = ConnectFlight;
     let _ = tauri::async_runtime::spawn_blocking(close_recovery_exception_quiet).await;
     config.normalize_addresses();
-    if let Err(message) = config.validate() {
+    if config.validate().is_err() {
         return ConnectResult {
             success: false,
-            message,
+            message: connect_config_error_code(&config).into(),
             mode: "wireguard".into(),
             peer_id: config.peer_id,
         };
@@ -461,6 +480,15 @@ pub struct WgTransferStats {
     /// stale. The UI shows Reconnecting. No error text is attached.
     #[serde(default)]
     pub stalled: bool,
+    /// Windows: the service answered but runs no session and is not about to
+    /// resume one (it was restarted, or its saved session is gone). The window
+    /// must stop showing Protected.
+    #[serde(default)]
+    pub service_session_gone: bool,
+    /// Windows, only read when `service_session_gone`: the kill switch is
+    /// still armed, so the internet is blocked until Restore internet.
+    #[serde(default)]
+    pub kill_switch_armed: bool,
 }
 
 #[tauri::command]
@@ -592,6 +620,8 @@ fn wireguard_stats_linux() -> WgTransferStats {
             underlay_gave_up: network_switch::underlay_gave_up(),
             underlay_path_ok: false,
             stalled: false,
+            service_session_gone: false,
+            kill_switch_armed: false,
         };
     }
 
@@ -613,6 +643,8 @@ fn wireguard_stats_linux() -> WgTransferStats {
         underlay_gave_up: network_switch::underlay_gave_up(),
         underlay_path_ok: path_ok,
         stalled: network_switch::tunnel_stalled_now(),
+        service_session_gone: false,
+        kill_switch_armed: false,
     }
 }
 
@@ -1226,6 +1258,12 @@ fn write_recover_request(config: &WgTunnelConfig) -> Result<(), String> {
     } else {
         config.dns.trim()
     };
+    // wstunnel wants the bare server segment; see `normalize_path_prefix`.
+    let stealth_prefix = if config.stealth_endpoint.trim().is_empty() {
+        String::new()
+    } else {
+        normalize_path_prefix(&config.stealth_path_prefix).unwrap_or_default()
+    };
     let request = format!(
         "address={}\nendpoint={}\nendpoint_wan={}\nendpoint_lan={}\nstealth_remote={}\nstealth_prefix={}\ndns={}\nfresh_ep={}\nfresh_stealth={}\nallowed={allowed_field}\n",
         config.address.trim(),
@@ -1233,7 +1271,7 @@ fn write_recover_request(config: &WgTunnelConfig) -> Result<(), String> {
         config.endpoint_wan.trim(),
         config.endpoint_lan.trim(),
         config.stealth_endpoint.trim(),
-        config.stealth_path_prefix.trim(),
+        stealth_prefix,
         dns,
         config.endpoint.trim(),
         config.stealth_endpoint.trim(),
@@ -1487,6 +1525,48 @@ fn clear_stale_kill_switch_blocking() -> StaleKillSwitchStatus {
         blocked: still,
         cleared: !still,
     }
+}
+
+/// On window start: the session the service already runs, so the window can
+/// show Connected for it. A reinstall, a crash of the window, or the boot
+/// resume all leave the service connected while a new window opens.
+#[tauri::command]
+async fn service_session(app: AppHandle) -> service_session::AttachedSession {
+    #[cfg(target_os = "windows")]
+    {
+        let found = tauri::async_runtime::spawn_blocking(crate::win_pipe::running_session)
+            .await
+            .unwrap_or(None);
+        let attached = service_session::attached(found);
+        if attached.active {
+            // Same bookkeeping as a Connect that succeeded here.
+            let _ = APP_HANDLE_FOR_RECOVER.set(app.clone());
+            network_switch::mark_reconnect_wanted();
+            network_switch::clear_underlay_notice();
+            start_network_switch_watcher_if_needed();
+        }
+        return attached;
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        let _ = app;
+        service_session::AttachedSession::default()
+    }
+}
+
+/// Before a Connect from Not connected: end any session the service still
+/// runs, so its adapter cannot capture the new handshake. True when one was
+/// ended.
+#[tauri::command]
+async fn release_stale_session() -> bool {
+    #[cfg(target_os = "windows")]
+    {
+        return tauri::async_runtime::spawn_blocking(crate::win_pipe::release_stale_session)
+            .await
+            .unwrap_or(false);
+    }
+    #[cfg(not(target_os = "windows"))]
+    false
 }
 
 /// User-facing Repair. Startup only looks; this is the button that releases the lock.
@@ -2145,12 +2225,16 @@ fn bring_up_wireguard_linux_full(
 ) -> Result<String, String> {
     let wg_go = resolve_wireguard_go(app)?;
     let stealth_remote = config.stealth_endpoint.trim().to_string();
-    let stealth_prefix = config.stealth_path_prefix.trim().to_string();
+    let stealth_prefix = if stealth_remote.is_empty() {
+        String::new()
+    } else {
+        normalize_path_prefix(&config.stealth_path_prefix).unwrap_or_default()
+    };
     let wstunnel = if stealth_remote.is_empty() {
         PathBuf::new()
     } else {
         if stealth_prefix.is_empty() {
-            return Err("Stealth mode enabled but server did not provide a path prefix".into());
+            return Err(CONNECT_STEALTH_UNAVAILABLE.into());
         }
         resolve_wstunnel(app)?
     };
@@ -2616,13 +2700,13 @@ if [[ -n "$STEALTH_REMOTE" ]]; then
       --http-upgrade-path-prefix "$STEALTH_PREFIX" \
       -L "udp://127.0.0.1:41820:127.0.0.1:51820?timeout_sec=0" \
       "$WST_URL" \
-      >"$RUNTIME_DIR/wstunnel.log" 2>&1 &
+      > >(capped_log_sink "$RUNTIME_DIR/wstunnel.log") 2>&1 &
   else
     "$WSTUNNEL" client \
       --http-upgrade-path-prefix "$STEALTH_PREFIX" \
       -L "udp://127.0.0.1:41820:127.0.0.1:51820?timeout_sec=0" \
       "$WST_URL" \
-      >"$RUNTIME_DIR/wstunnel.log" 2>&1 &
+      > >(capped_log_sink "$RUNTIME_DIR/wstunnel.log") 2>&1 &
   fi
   echo $! > "$STEALTH_PID_FILE"
   sleep 0.4
@@ -3071,15 +3155,12 @@ case "$STEALTH_REMOTE" in
   "") ;;
   *[!A-Za-z0-9.:-]*) exit 0 ;;
 esac
-case "$STEALTH_PREFIX" in
-  "") ;;
-  /*) ;;
-  *) STEALTH_PREFIX="" ;;
-esac
+# wstunnel builds /<prefix>/events itself: keep one bare segment.
+STEALTH_PREFIX="${{STEALTH_PREFIX#/}}"
 case "$STEALTH_PREFIX" in
   *..*) STEALTH_PREFIX="" ;;
 esac
-if [[ -n "$STEALTH_PREFIX" && ! "$STEALTH_PREFIX" =~ ^[A-Za-z0-9/._~-]+$ ]]; then
+if [[ -n "$STEALTH_PREFIX" && ! "$STEALTH_PREFIX" =~ ^[A-Za-z0-9._~-]{{1,128}}$ ]]; then
   STEALTH_PREFIX=""
 fi
 case "$WSTUNNEL_BIN" in
@@ -4388,6 +4469,26 @@ mod security_tests {
             "reconnect payload must not send device_name, got {encoded}"
         );
     }
+    #[test]
+    fn connect_config_errors_are_fixed_codes() {
+        let hex = "0123456789abcdef0123456789abcdef";
+        let mut config = valid_config();
+        config.stealth_endpoint = "vpn.example.com:443".into();
+        config.stealth_path_prefix = hex.into();
+        assert!(config.validate().is_ok(), "server hex prefix must validate");
+        config.stealth_path_prefix = String::new();
+        assert_eq!(connect_config_error_code(&config), CONNECT_STEALTH_UNAVAILABLE);
+        config.stealth_path_prefix = "/a/../b".into();
+        assert_eq!(connect_config_error_code(&config), CONNECT_STEALTH_UNAVAILABLE);
+        let mut config = valid_config();
+        config.dns = "not-an-ip".into();
+        assert!(config.validate().is_err());
+        assert_eq!(connect_config_error_code(&config), CONNECT_INVALID_CONFIG);
+        for code in [CONNECT_STEALTH_UNAVAILABLE, CONNECT_INVALID_CONFIG] {
+            assert!(code.starts_with("connect.") && !code.contains(' '));
+        }
+    }
+
 }
 
 #[cfg(target_os = "windows")]
@@ -4481,6 +4582,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            api_http::api_fetch,
             secure_credential_set,
             secure_credential_get,
             secure_credential_delete,
@@ -4497,6 +4599,8 @@ pub fn run() {
             recover_wireguard,
             clear_stale_kill_switch,
             repair_kill_switch,
+            service_session,
+            release_stale_session,
             autostart_enabled,
             set_autostart,
             set_session_resident

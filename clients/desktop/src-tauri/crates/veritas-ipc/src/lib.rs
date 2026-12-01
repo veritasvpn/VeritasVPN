@@ -28,6 +28,13 @@ pub const CODE_DENIED: &str = "denied";
 pub const CODE_NOT_IN_THIS_BUILD: &str = "not_in_this_build";
 pub const CODE_LOCK_FAILED: &str = "lock_failed";
 pub const CODE_BUSY: &str = "busy";
+/// Stealth started but no WireGuard handshake came back through it.
+pub const CODE_STEALTH_UNREACHABLE: &str = "stealth_unreachable";
+
+/// Shown when Stealth could not complete its handshake. It suggests UDP only
+/// as the user's choice; the app never switches modes by itself.
+pub const STEALTH_UNREACHABLE_MESSAGE: &str =
+    "Stealth couldn't reach the VeritasVPN server. Check your internet connection and try again, or choose UDP only.";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Request {
@@ -88,6 +95,23 @@ pub struct TunnelStatus {
     /// Fixed sentence. Empty when there is nothing to say.
     #[serde(default)]
     pub notice: String,
+    /// The session the service is running, if any. A window that opens while
+    /// the service already holds a tunnel (after a reinstall, a crash, or the
+    /// boot resume) uses this to show Connected instead of Not connected.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub session: Option<SessionInfo>,
+    /// No tunnel yet, but a saved session is on disk and the monitor is about
+    /// to resume it (service restart or boot). Not a lost session.
+    #[serde(default)]
+    pub resuming: bool,
+}
+
+/// What a newly opened window needs to adopt a running session. No keys.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SessionInfo {
+    pub peer_id: String,
+    pub stealth: bool,
+    pub dns: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -139,6 +163,7 @@ pub fn user_message(code: &str) -> &'static str {
     match code {
         CODE_UNAVAILABLE => "The VeritasVPN background service is not running.",
         CODE_BUSY => "A connection is already in progress.",
+        CODE_STEALTH_UNREACHABLE => STEALTH_UNREACHABLE_MESSAGE,
         CODE_LOCK_FAILED => "Kill switch could not be enabled. Connect was cancelled so traffic stays unprotected only while you fix it.",
         _ => "Couldn't start the tunnel. Try connecting again.",
     }
@@ -195,6 +220,7 @@ mod tests {
             CODE_NOT_IN_THIS_BUILD,
             CODE_LOCK_FAILED,
             CODE_BUSY,
+            CODE_STEALTH_UNREACHABLE,
             "timeout",
             "os error 5",
         ] {
@@ -205,5 +231,27 @@ mod tests {
             assert!(!lower.contains("timed out"), "{text}");
             assert_ne!(lower, "timeout");
         }
+        assert_eq!(user_message(CODE_STEALTH_UNREACHABLE), STEALTH_UNREACHABLE_MESSAGE);
+        assert!(!STEALTH_UNREACHABLE_MESSAGE.chars().any(|c| c.is_ascii_digit()));
+    }
+
+    #[test]
+    fn status_session_round_trips_and_stays_optional() {
+        let old = br#"{"up":true,"rx":1,"tx":2,"handshake":3}"#;
+        let status: TunnelStatus = serde_json::from_slice(old).unwrap();
+        assert!(status.session.is_none(), "an older service sends no session");
+        assert!(!status.resuming);
+        let mut status = status;
+        status.session = Some(SessionInfo {
+            peer_id: "peer-1".into(),
+            stealth: true,
+            dns: "10.8.0.1".into(),
+        });
+        let text = serde_json::to_string(&status).unwrap();
+        assert!(!text.contains("private_key"));
+        let back: TunnelStatus = serde_json::from_str(&text).unwrap();
+        assert_eq!(back.session, status.session);
+        status.session = None;
+        assert!(!serde_json::to_string(&status).unwrap().contains("session"));
     }
 }
