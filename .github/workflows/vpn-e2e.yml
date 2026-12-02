@@ -2,14 +2,6 @@ name: External VPN end-to-end
 
 on:
   workflow_dispatch:
-  # Same-repo pull requests run the script on this branch. Forks do not
-  # receive the synthetic-account secrets. Remove this trigger if the test
-  # should stay limited to the schedule and manual dispatch.
-  pull_request:
-    paths:
-      - .github/workflows/vpn-e2e.yml
-      - deploy/verify/external-wireguard-e2e.sh
-      - deploy/verify/tunnel-hold-e2e.sh
   schedule:
     # Minute 17 avoids the top of the hour, when GitHub's schedule queue is
     # busiest. Under load GitHub delays schedule ticks, drops some, and leaves
