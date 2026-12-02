@@ -12,10 +12,14 @@ MAX_HANDSHAKE_AGE="${MAX_HANDSHAKE_AGE:-150}"
 STALE_FAIL_STREAK="${STALE_FAIL_STREAK:-2}"
 INTERFACE="veritas-hold"
 WORKDIR="$(mktemp -d)"
+# Ubuntu 26.04 confines wg-quick and wg with AppArmor. Those profiles allow
+# WireGuard config files only under /etc/wireguard. A file in $WORKDIR is
+# mode 600 and owned by root, and wg-quick still dies with "Permission denied".
+WG_DIR="/etc/wireguard"
 VERIFY_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 # shellcheck source=deploy/verify/e2e-auth.sh
 source "$VERIFY_DIR/e2e-auth.sh"
-CONFIG="$WORKDIR/$INTERFACE.conf"
+CONFIG="$WG_DIR/$INTERFACE.conf"
 ACCESS_TOKEN=""
 PEER_ID=""
 TUNNEL_UP=0
@@ -25,7 +29,7 @@ cleanup() {
   trap - EXIT INT TERM
   set +e
   if (( TUNNEL_UP == 1 )); then
-    wg-quick down "$CONFIG" >/dev/null 2>&1
+    wg-quick down "$INTERFACE" >/dev/null 2>&1
   fi
   if [[ -n "$ACCESS_TOKEN" && -n "$PEER_ID" ]]; then
     curl --silent --show-error --max-time 15 -X DELETE \
@@ -39,6 +43,11 @@ cleanup() {
       -H "X-Veritas-E2E-Timestamp: $E2E_AUTH_TIMESTAMP" \
       -H "X-Veritas-E2E-Signature: $E2E_AUTH_SIGNATURE" \
       "$API_BASE/api/v1/auth/logout-all" >/dev/null
+  fi
+  if [[ -f "$CONFIG" && ! -L "$CONFIG" ]]; then
+    shred -u "$CONFIG" 2>/dev/null || rm -f "$CONFIG"
+  elif [[ -e "$CONFIG" || -L "$CONFIG" ]]; then
+    rm -f "$CONFIG"
   fi
   find "$WORKDIR" -type f -exec shred -u '{}' + 2>/dev/null || true
   rmdir "$WORKDIR" 2>/dev/null || true
@@ -93,6 +102,8 @@ for value in PEER_ID SERVER_KEY PRESHARED_KEY ENDPOINT ADDRESS DNS_SERVER; do
   [[ -n "${!value}" ]] || { printf 'peer response missing %s\n' "$value" >&2; exit 1; }
 done
 
+install -d -m 700 "$WG_DIR"
+rm -f "$CONFIG"
 cat >"$CONFIG" <<EOF
 [Interface]
 PrivateKey = $(<"$WORKDIR/client.key")
@@ -105,9 +116,10 @@ Endpoint = $ENDPOINT
 AllowedIPs = 0.0.0.0/0
 PersistentKeepalive = 25
 EOF
+chmod 600 "$CONFIG"
 
 printf '[3/5] bringing up tunnel\n'
-wg-quick up "$CONFIG" >/dev/null
+wg-quick up "$INTERFACE" >/dev/null
 TUNNEL_UP=1
 
 dig +time=3 +tries=1 @"$DNS_SERVER" api.veritasvpn.cloud A >/dev/null 2>&1 || true
@@ -171,7 +183,7 @@ while (( elapsed < HOLD_SECONDS )); do
 done
 
 printf '[5/5] teardown\n'
-wg-quick down "$CONFIG" >/dev/null
+wg-quick down "$INTERFACE" >/dev/null
 TUNNEL_UP=0
 curl --silent --show-error --max-time 20 -X DELETE \
   -H "Authorization: Bearer $ACCESS_TOKEN" \

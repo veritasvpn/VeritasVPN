@@ -135,12 +135,18 @@ groups:
         labels: { severity: critical }
         annotations:
           summary: "The latest external VPN end-to-end test failed or could not be read"
+      # GitHub Actions schedule is best-effort. Across 704 completed vpn-e2e runs
+      # (28 Aug 2026 through 2 Dec 2026) the longest gap was 23 hours, and
+      # since November most gaps have been longer than six hours. 30 hours
+      # is above every observed gap, so a late schedule does not page.
+      # A completed failure still pages via ExternalVPNSyntheticFailed.
+      # Age is measured from the latest completed run, passed or failed.
       - alert: ExternalVPNSyntheticStale
-        expr: veritas_external_vpn_synthetic_age_seconds < 0 or veritas_external_vpn_synthetic_age_seconds > 21600
+        expr: veritas_external_vpn_synthetic_age_seconds < 0 or veritas_external_vpn_synthetic_age_seconds > 108000
         for: 15m
         labels: { severity: critical }
         annotations:
-          summary: "The external VPN end-to-end result is older than six hours"
+          summary: "The external VPN end-to-end result is older than 30 hours"
       - alert: KubernetesContainerRestarting
         # Only alert while the pod still exists (avoids sticky alerts after a CrashLoop pod is deleted).
         expr: |

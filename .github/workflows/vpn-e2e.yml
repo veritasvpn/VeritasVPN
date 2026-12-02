@@ -3,6 +3,12 @@ name: External VPN end-to-end
 on:
   workflow_dispatch:
   schedule:
+    # Minute 17 avoids the top of the hour, when GitHub's schedule queue is
+    # busiest. Under load GitHub delays schedule ticks, drops some, and leaves
+    # a dropped tick unreplayed, so completed runs are often many hours apart.
+    # The hourly cron stays so a quiet period can still produce an hourly
+    # sample. The stale alert window covers that delivery gap. A completed
+    # failure still reports success 0.
     - cron: "17 * * * *"
 
 permissions:
