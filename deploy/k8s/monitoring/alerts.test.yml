@@ -49,3 +49,74 @@ tests:
       - eval_time: 7h
         alertname: DellBiosBelowMinimum
         exp_alerts: []
+  - interval: 1m
+    input_series:
+      - series: 'veritas_external_vpn_synthetic_age_seconds'
+        values: '108000x40'
+      - series: 'veritas_external_vpn_synthetic_success'
+        values: '1x40'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: ExternalVPNSyntheticStale
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: ExternalVPNSyntheticFailed
+        exp_alerts: []
+  - interval: 1m
+    input_series:
+      - series: 'veritas_external_vpn_synthetic_age_seconds'
+        values: '108001x40'
+      - series: 'veritas_external_vpn_synthetic_success'
+        values: '1x40'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: ExternalVPNSyntheticStale
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: ExternalVPNSyntheticStale
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+            exp_annotations:
+              summary: "The external VPN end-to-end result is older than 30 hours"
+      - eval_time: 20m
+        alertname: ExternalVPNSyntheticFailed
+        exp_alerts: []
+  - interval: 1m
+    input_series:
+      - series: 'veritas_external_vpn_synthetic_age_seconds'
+        values: '60x40'
+      - series: 'veritas_external_vpn_synthetic_success'
+        values: '0x40'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: ExternalVPNSyntheticFailed
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+            exp_annotations:
+              summary: "The latest external VPN end-to-end test failed or could not be read"
+      - eval_time: 20m
+        alertname: ExternalVPNSyntheticStale
+        exp_alerts: []
+  - interval: 1m
+    input_series:
+      - series: 'veritas_external_vpn_synthetic_age_seconds'
+        values: '-1x40'
+      - series: 'veritas_external_vpn_synthetic_success'
+        values: '0x40'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: ExternalVPNSyntheticStale
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+            exp_annotations:
+              summary: "The external VPN end-to-end result is older than 30 hours"
+      - eval_time: 20m
+        alertname: ExternalVPNSyntheticFailed
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+            exp_annotations:
+              summary: "The latest external VPN end-to-end test failed or could not be read"
