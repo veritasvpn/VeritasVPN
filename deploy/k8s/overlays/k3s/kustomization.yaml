@@ -9,16 +9,16 @@ resources:
 images:
   - name: localhost:31500/auth-svc
     newName: localhost:31500/auth-svc
-    # Auth image currently running on the Dell (98bb35b).
-    digest: sha256:d72c2a713b66d2b071d13dbb786605761195b9e4072bfae3ee19a4ac0945afd1
+    # pgx 5.13.0 and lib/crypto x/crypto 0.59.0 from e169ab48.
+    digest: sha256:a3197393bdccf13054330a5ac47c3ec26cc55665942891967de1129094a955b5
   - name: localhost:31500/wg-manager
     newName: localhost:31500/wg-manager
-    # Hashed device ID, address and endpoint in peer-created logs (a1acc1c, 0.2.99).
-    digest: sha256:ffe74af6db018c37eb3038859b5a3763acd441ba876788064733a5e221e373bf
+    # pgx 5.13.0 from e169ab48.
+    digest: sha256:ea3a8a77343627f67905891ebaa4f25ad3c0e89c72580c6f2d713f220b019495
   - name: localhost:31500/billing-svc
     newName: localhost:31500/billing-svc
-    # Play voided-purchase refund recording (0dee2fb, PR #273).
-    digest: sha256:486dadf2c08cde704e4d836e76256c3378723697b535805aa97986eb0747f0df
+    # pgx 5.13.0 from e169ab48.
+    digest: sha256:939a9d6173a0acca527610011eac0c3e24c489ab829c0e61c6296c44c38cfdd5
   - name: localhost:31500/veritas-agent
     newName: localhost:31500/veritas-agent
     # Shield malware feed with disk-backed per-feed cache under 512Mi (5486bb8).
