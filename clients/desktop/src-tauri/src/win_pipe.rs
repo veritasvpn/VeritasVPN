@@ -32,6 +32,17 @@ pub fn available() -> bool {
     }
 }
 
+/// One hello for the service-health card. Busy means the service is up.
+/// Denied means this Windows account is not the one the pipe allows.
+pub fn health_probe() -> &'static str {
+    match call(&Request::new(1, OP_HELLO), 800) {
+        Ok(response) if response.ok => "ok",
+        Err(code) if code == veritas_ipc::CODE_DENIED => "denied",
+        Err(code) if code == veritas_ipc::CODE_BUSY => "ok",
+        _ => "unavailable",
+    }
+}
+
 pub fn connect(config: &WgTunnelConfig) -> Result<String, String> {
     let mut request = Request::new(2, OP_CONNECT);
     request.config = Some(config.clone());

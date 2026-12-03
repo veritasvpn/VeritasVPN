@@ -70,6 +70,18 @@ import {
   statusAfterRestore,
   type AttachedSession,
 } from "./serviceSession";
+import {
+  RESTART_BUSY,
+  RESTORE_BUSY,
+  SERVICE_POLL_MS,
+  advanceServiceHealth,
+  followupFor,
+  initialHealthTrack,
+  parseServiceReading,
+  pinServiceHealth,
+  unavailableTunnelMessage,
+  type ServiceCard,
+} from "./serviceHealth";
 import veritasMark from "./assets/veritas-mark.png";
 import veritasLogo from "./assets/veritas-logo.png";
 import "./App.css";
@@ -791,6 +803,7 @@ function HomeStage({
   onGetPremium,
   onDismissStatus,
   restorePending,
+  serviceHold,
 }: {
   connected: boolean;
   connecting: boolean;
@@ -813,9 +826,11 @@ function HomeStage({
   onGetPremium: () => void;
   onDismissStatus: () => void;
   restorePending: boolean;
+  /** Service is down after Protected. Reconnecting look, but the circle does not disconnect. */
+  serviceHold: boolean;
 }) {
-  const reconnectHold = /^reconnecting/i.test(statusMsg);
-  const phase: HeroPhase = reconnectHold
+  const reconnectHold = !serviceHold && /^reconnecting/i.test(statusMsg);
+  const phase: HeroPhase = serviceHold || reconnectHold
     ? "reconnecting"
     : connected
       ? "protected"
@@ -826,7 +841,7 @@ function HomeStage({
           : subscriptionActive
             ? "ready"
             : "upsell";
-  const onClick = (connecting && !reconnectHold) || !subscriptionChecked || (restorePending && !connected)
+  const onClick = serviceHold || (connecting && !reconnectHold) || !subscriptionChecked || (restorePending && !connected)
     ? null
     : connected || reconnectHold
       ? onDisconnect
@@ -838,9 +853,11 @@ function HomeStage({
   const hideStatus = reconnectHold || (connecting && /^(connecting|creating secure)/i.test(statusMsg));
   return (
     <section className="home-stage">
-      {(connected || connecting) && (
+      {(connected || connecting || serviceHold) && (
         <div className="home-status">
-          {connected && !reconnectHold ? (
+          {serviceHold ? (
+            <p className="home-kicker is-connecting">Reconnecting…</p>
+          ) : connected && !reconnectHold ? (
             <>
               <p className="home-kicker">CONNECTION SECURED</p>
               {label && (
@@ -856,7 +873,7 @@ function HomeStage({
         </div>
       )}
       <HeroConnectControl phase={phase} onClick={onClick} />
-      {blocked.visible && (
+      {blocked.visible && !serviceHold && (
         <div className="blocked-network-card" role="status">
           <p>{BLOCKED_MESSAGE}</p>
           <p className="blocked-network-hint">{OTHER_NETWORK}</p>
@@ -870,7 +887,7 @@ function HomeStage({
           </button>
         </div>
       )}
-      {connected && wgStats && !reconnectHold && (
+      {connected && wgStats && !reconnectHold && !serviceHold && (
         <div className="live-stats" aria-label="Live tunnel statistics">
           <span className="live-stats-label">LIVE STATS</span>
           <div className="live-stats-row">
@@ -992,6 +1009,11 @@ function App() {
   const [transport, setTransport] = useState<"" | "udp" | "stealth" | "switching">("");
   const [killSwitchLeftover, setKillSwitchLeftover] = useState(false);
   const [killSwitchBusy, setKillSwitchBusy] = useState(false);
+  const [serviceCard, setServiceCard] = useState<ServiceCard | null>(null);
+  const [serviceDegraded, setServiceDegraded] = useState(false);
+  const [serviceFollowup, setServiceFollowup] = useState<string | null>(null);
+  const [serviceBusy, setServiceBusy] = useState<null | "restart" | "restore">(null);
+  const [serviceInternetCleared, setServiceInternetCleared] = useState(false);
   const [reconnectToApply, setReconnectToApply] = useState(false);
   const [statusSticky, setStatusSticky] = useState(false);
   const [wgStats, setWgStats] = useState<WgTransferStats | null>(null);
@@ -1053,6 +1075,8 @@ function App() {
   useEffect(() => { shieldFlagsRef.current = shieldFlags; }, [shieldFlags]);
 
   const restoringRef = useRef(false);
+  const serviceTrackRef = useRef(initialHealthTrack(Date.now()));
+  const serviceDegradedRef = useRef(false);
   const restoreLeftoverKillSwitch = useCallback(async () => {
     if (!capabilities.killSwitch || connectedRef.current || connectingRef.current) return;
     restoringRef.current = true;
@@ -1552,9 +1576,34 @@ function App() {
     }
   }, []);
 
+  const blockIfServiceDown = useCallback(async (): Promise<boolean> => {
+    if (capabilities.os !== "windows") return false;
+    let raw = "ok";
+    try {
+      raw = await invoke<string>("service_health");
+    } catch {
+      raw = "ok";
+    }
+    const reading = parseServiceReading(raw);
+    if (reading === "ok") return false;
+    const view = pinServiceHealth(
+      serviceTrackRef.current,
+      reading,
+      Date.now(),
+      connectedRef.current || serviceTrackRef.current.heldFromProtected,
+    );
+    serviceTrackRef.current = view.track;
+    serviceDegradedRef.current = true;
+    setServiceDegraded(true);
+    setServiceCard(view.card);
+    return true;
+  }, [capabilities.os]);
+
   const connectVpn = useCallback(async (opts?: { isReconnect?: boolean; recover?: boolean }): Promise<boolean> => {
     if (connectingRef.current) return false;
     if (connectedRef.current && !opts?.isReconnect) return false;
+    // No billing call until the background service is actually answering.
+    if (await blockIfServiceDown()) return false;
 
     const recover = opts?.recover === true;
     const choice: StealthChoice = capabilities.stealth ? stealthModeRef.current : "udp";
@@ -1617,7 +1666,25 @@ function App() {
       if (user) writeCachedBillingStatus(user.account_id, billing);
 
       const available = await invoke<boolean>("wireguard_available");
-      if (!available) throw new Error("WireGuard is unavailable in this build.");
+      if (!available) {
+        if (capabilities.os === "windows") {
+          const blocked = await blockIfServiceDown();
+          if (!blocked) {
+            const view = pinServiceHealth(
+              serviceTrackRef.current,
+              "unresponsive",
+              Date.now(),
+              connectedRef.current || serviceTrackRef.current.heldFromProtected,
+            );
+            serviceTrackRef.current = view.track;
+            serviceDegradedRef.current = true;
+            setServiceDegraded(true);
+            setServiceCard(view.card);
+          }
+          return false;
+        }
+        throw new Error(unavailableTunnelMessage(capabilities.os));
+      }
 
       const keys = await invoke<KeyPair>("generate_wg_keys");
       const deviceId = getOrCreateDeviceId();
@@ -1746,24 +1813,30 @@ function App() {
         }, 0);
       }
     }
-  }, [user, deletePeer, capabilities.stealth, capabilities.killSwitch, showStatus, expireAndReturnToSignIn]);
+  }, [user, deletePeer, capabilities.stealth, capabilities.killSwitch, capabilities.os, showStatus, expireAndReturnToSignIn, blockIfServiceDown]);
 
   const connectInFlightRef = useRef(false);
   const connectEpochRef = useRef(0);
   const handleConnect = useCallback(async () => {
     if (connectInFlightRef.current || connectingRef.current) return;
     connectInFlightRef.current = true;
-    userDisconnectedRef.current = false;
-    clearReconnectTimer();
-    reconnectingRef.current = false;
-    setReconnecting(false);
-    setStatusSticky(false);
-    recoveryGaveUpRef.current = false;
-    peerGoneLatchedRef.current = peerGoneLatchHeld(peerGoneLatchedRef.current, false, true);
-    if (capabilities.killSwitch) {
-      await invoke<ConnectResult>("recovery_close", { releaseLock: false }).catch(() => undefined);
-    }
     try {
+      if (await blockIfServiceDown()) {
+        clearReconnectTimer();
+        reconnectingRef.current = false;
+        setReconnecting(false);
+        return;
+      }
+      userDisconnectedRef.current = false;
+      clearReconnectTimer();
+      reconnectingRef.current = false;
+      setReconnecting(false);
+      setStatusSticky(false);
+      recoveryGaveUpRef.current = false;
+      peerGoneLatchedRef.current = peerGoneLatchHeld(peerGoneLatchedRef.current, false, true);
+      if (capabilities.killSwitch) {
+        await invoke<ConnectResult>("recovery_close", { releaseLock: false }).catch(() => undefined);
+      }
       if (releaseBeforeConnect(capabilities.os, connectedRef.current)) {
         // A tunnel this window does not own (left by a reinstall) would take
         // the new handshake and every route once the server revokes its key.
@@ -1773,7 +1846,7 @@ function App() {
     } finally {
       connectInFlightRef.current = false;
     }
-  }, [clearReconnectTimer, connectVpn, capabilities.killSwitch, capabilities.os]);
+  }, [clearReconnectTimer, connectVpn, capabilities.killSwitch, capabilities.os, blockIfServiceDown]);
   handleConnectRef.current = handleConnect;
 
   const disconnectInFlightRef = useRef(false);
@@ -1882,6 +1955,44 @@ function App() {
     return () => window.clearInterval(timer);
   }, [capabilities.os, user, connected, adoptServiceSession]);
 
+  // The window reads the service even on the sign-in screen. A kill switch
+  // left up while the service is down blocks the network before anyone can
+  // sign in, and Restore internet has to be on that screen too.
+  useEffect(() => {
+    if (capabilities.os !== "windows") return;
+    let cancel = false;
+    const tick = async () => {
+      let raw = "ok";
+      try {
+        raw = await invoke<string>("service_health");
+      } catch {
+        raw = "ok";
+      }
+      if (cancel) return;
+      const reading = parseServiceReading(raw);
+      const view = advanceServiceHealth(
+        serviceTrackRef.current,
+        reading,
+        Date.now(),
+        connectedRef.current || serviceTrackRef.current.heldFromProtected,
+      );
+      serviceTrackRef.current = view.track;
+      serviceDegradedRef.current = view.degraded;
+      setServiceDegraded(view.degraded);
+      setServiceCard(view.card);
+      if (!view.degraded) {
+        setServiceFollowup(null);
+        setServiceInternetCleared(false);
+      }
+    };
+    void tick();
+    const timer = window.setInterval(() => { void tick(); }, SERVICE_POLL_MS);
+    return () => {
+      cancel = true;
+      window.clearInterval(timer);
+    };
+  }, [capabilities.os]);
+
   useEffect(() => {
     if (capabilities.os !== "windows") return;
     void invoke<boolean>("autostart_enabled").then(setStartWithWindows).catch(() => setStartWithWindows(false));
@@ -1921,6 +2032,7 @@ function App() {
     if (reconnectingRef.current) return;
     if (userDisconnectedRef.current || !subscriptionActiveRef.current) return;
     if (connectingRef.current) return;
+    if (await blockIfServiceDown()) return;
 
     const once = opts?.once === true;
     reconnectingRef.current = true;
@@ -1939,6 +2051,12 @@ function App() {
         return;
       }
 
+      if (await blockIfServiceDown()) {
+        reconnectingRef.current = false;
+        setReconnecting(false);
+        setStatusMsg((current) => (/^reconnecting/i.test(current) ? "" : current));
+        return;
+      }
       let ok = false;
       if (capabilities.killSwitch) {
         ok = await connectVpn({ isReconnect: true, recover: true });
@@ -1977,7 +2095,7 @@ function App() {
         }
       }
     }, delay);
-  }, [clearReconnectTimer, connectVpn, deletePeer, capabilities.killSwitch]);
+  }, [clearReconnectTimer, connectVpn, deletePeer, capabilities.killSwitch, blockIfServiceDown]);
   attemptReconnectRef.current = attemptReconnect;
 
   useEffect(() => {
@@ -2065,6 +2183,9 @@ function App() {
       if (statsInFlight) return;
       statsInFlight = true;
       try {
+        // The service card owns this moment. Keep the peer and the saved
+        // session, and do not explain a dead pipe as a blocked network.
+        if (serviceDegradedRef.current) return;
         const stats = await invoke<WgTransferStats>("wireguard_stats");
         if (cancelled) return;
         if (userDisconnectedRef.current || disconnectInFlightRef.current) return;
@@ -2417,6 +2538,9 @@ function App() {
   }, [capabilities.stealth, stealthMode]);
 
   const applyStealthNow = useCallback(() => {
+    // The blocked-network card is hidden while the service is down. If it is
+    // still tapped, do not switch Direct or Stealth and do not connect.
+    if (capabilities.os === "windows" && serviceDegradedRef.current) return;
     const next = modeAfterStealthTap(stealthModeRef.current, true);
     writeStealthChoice(next);
     stealthModeRef.current = next;
@@ -2447,7 +2571,7 @@ function App() {
         setReconnecting(false);
       }
     });
-  }, [clearReconnectTimer, connectVpn, attemptReconnect, capabilities.killSwitch]);
+  }, [clearReconnectTimer, connectVpn, attemptReconnect, capabilities.killSwitch, capabilities.os]);
 
   const handleSignOut = useCallback(() => {
     // Make the app unauthenticated first. Disconnecting the tunnel and deleting
@@ -2523,7 +2647,64 @@ function App() {
     }
   }, [newAccountId]);
 
-  const killSwitchBanner = killSwitchLeftover && !connected && !connecting ? (
+  const runServiceAction = useCallback(async (kind: "restart" | "restore") => {
+    if (serviceBusy) return;
+    setServiceBusy(kind);
+    setServiceFollowup(null);
+    const which = kind === "restore" ? "restore" : serviceCard?.action === "enable" ? "enable" : "restart";
+    try {
+      const command = kind === "restore" ? "service_repair_elevated" : "service_ensure_running";
+      const result = await invoke<string>(command);
+      if (result === "declined") setServiceFollowup(followupFor(which, "declined"));
+      else if (result !== "ok") setServiceFollowup(followupFor(which, "failed"));
+      else if (kind === "restore") setServiceInternetCleared(true);
+    } catch {
+      setServiceFollowup(followupFor(which, "failed"));
+    } finally {
+      setServiceBusy(null);
+    }
+  }, [serviceBusy, serviceCard]);
+
+  const shownServiceCard = serviceCard && serviceInternetCleared
+    ? {
+        ...serviceCard,
+        internet: null,
+        restore: false,
+        restoreLabel: null,
+        permissionHint: serviceCard.actionLabel ? serviceCard.permissionHint : null,
+      }
+    : serviceCard;
+
+  const serviceHealthBanner = shownServiceCard ? (
+    <div className="service-health-banner" role="status">
+      <p>{shownServiceCard.body}</p>
+      {shownServiceCard.permissionHint ? <p className="service-health-hint">{shownServiceCard.permissionHint}</p> : null}
+      {shownServiceCard.actionLabel ? (
+        <button
+          type="button"
+          className="btn-outline"
+          disabled={serviceBusy !== null}
+          onClick={() => { void runServiceAction("restart"); }}
+        >
+          {serviceBusy === "restart" ? RESTART_BUSY : shownServiceCard.actionLabel}
+        </button>
+      ) : null}
+      {shownServiceCard.internet ? <p>{shownServiceCard.internet}</p> : null}
+      {shownServiceCard.restore && shownServiceCard.restoreLabel ? (
+        <button
+          type="button"
+          className="btn-outline"
+          disabled={serviceBusy !== null}
+          onClick={() => { void runServiceAction("restore"); }}
+        >
+          {serviceBusy === "restore" ? RESTORE_BUSY : shownServiceCard.restoreLabel}
+        </button>
+      ) : null}
+      {serviceFollowup ? <p>{serviceFollowup}</p> : null}
+    </div>
+  ) : null;
+
+  const killSwitchBanner = killSwitchLeftover && !connected && !connecting && !serviceCard ? (
     <div className="killswitch-banner" role="status">
       <p>Your internet is blocked by leftover VeritasVPN network settings.</p>
       <button
@@ -2537,12 +2718,19 @@ function App() {
     </div>
   ) : null;
 
+  const banners = (
+    <>
+      {serviceHealthBanner}
+      {killSwitchBanner}
+    </>
+  );
+
   if (!user || (newAccountId && method === "accountId" && mode === "signup")) {
     const showingNewId = Boolean(newAccountId);
     if (pendingVerificationEmail) {
       return (
         <div className="app auth-screen">
-          {killSwitchBanner}
+          {banners}
           <div className="brand">
             <div className="auth-mark"><img className="brand-logo auth-logo" src={veritasMark} alt="VeritasVPN" /></div>
             <h1>VeritasVPN</h1>
@@ -2565,7 +2753,7 @@ function App() {
     if (forgotPassword) {
       return (
         <div className="app auth-screen">
-          {killSwitchBanner}
+          {banners}
           <div className="brand">
             <div className="auth-mark"><img className="brand-logo auth-logo" src={veritasMark} alt="VeritasVPN" /></div>
             <h1>VeritasVPN</h1>
@@ -2592,7 +2780,7 @@ function App() {
 
     return (
       <div className="app auth-screen">
-        {killSwitchBanner}
+        {banners}
         <div className="brand">
           <div className="auth-mark"><img className="brand-logo auth-logo" src={veritasMark} alt="VeritasVPN" /></div>
           <h1>VeritasVPN</h1>
@@ -2676,7 +2864,7 @@ function App() {
   if (checkoutUrl) {
     return (
       <div className="app app-dashboard">
-        {killSwitchBanner}
+        {banners}
         <PaymentCheckoutScreen
           checkoutUrl={checkoutUrl}
           onClose={() => setCheckoutUrl(null)}
@@ -2695,7 +2883,7 @@ function App() {
   const onHome = !showPlans && !showTunnelSettings && !showStealthSettings && !showShieldSettings && !showNetworkMap && !showHelp;
   return (
     <div className="app app-dashboard">
-      {killSwitchBanner}
+      {banners}
       {onHome && <header className="app-header blueprint-header">
         <img className="brand-logo" src={veritasLogo} alt="VeritasVPN" />
         <div className="header-actions">
@@ -2810,7 +2998,7 @@ function App() {
             subscriptionChecked={subscriptionChecked}
             subscriptionActive={subscriptionActive}
             transport={transport}
-            blocked={blockedStep}
+            blocked={serviceDegraded ? { visible: false, offerStealth: false, suggestOtherNetwork: false } : blockedStep}
             onSwitchToStealth={applyStealthNow}
             onDismissBlocked={() => setBlockedDismissed(true)}
             wgStats={wgStats}
@@ -2826,6 +3014,7 @@ function App() {
             onGetPremium={openAccount}
             onDismissStatus={dismissStatus}
             restorePending={killSwitchBusy}
+            serviceHold={serviceCard?.holdProtected === true}
           />
         )}
       </main>

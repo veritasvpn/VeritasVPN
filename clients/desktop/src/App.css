@@ -877,7 +877,8 @@ input::placeholder { color: var(--paper-dim); }
   flex: 0 0 auto;
 }
 
-.killswitch-banner {
+.killswitch-banner,
+.service-health-banner {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -892,8 +893,19 @@ input::placeholder { color: var(--paper-dim); }
   line-height: 1.35;
 }
 
-.killswitch-banner p {
+.killswitch-banner p,
+.service-health-banner p {
   margin: 0;
+}
+
+.service-health-banner .service-health-hint {
+  color: var(--paper-muted);
+  font-weight: 500;
+}
+
+.service-health-banner button:disabled {
+  opacity: 0.55;
+  cursor: wait;
 }
 
 .tunnel-section-label {

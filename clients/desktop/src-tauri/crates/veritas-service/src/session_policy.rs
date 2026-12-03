@@ -192,4 +192,18 @@ mod tests {
         let uninstall = macro_body(INSTALLER_HOOKS, "NSIS_HOOK_PREUNINSTALL");
         assert!(uninstall.contains("StopDesktopAndHelper"), "uninstall has the same race");
     }
+
+    #[test]
+    fn ensure_running_does_not_touch_the_session_or_the_lock() {
+        let src = include_str!("svc.rs");
+        let start = src.find("pub fn ensure_running").expect("ensure_running");
+        let rest = &src[start..];
+        let end = rest.find("\nfn query_start_type").expect("helper follows ensure_running");
+        let body = &rest[..end];
+        assert!(body.contains("set_recovery"), "recovery actions are re-applied");
+        assert!(body.contains("SERVICE_AUTO_START"), "a disabled service is set back to automatic");
+        for word in ["release_lock", "forget_saved", "session.bin", "reset_offline"] {
+            assert!(!body.contains(word), "{word} must stay out of ensure_running");
+        }
+    }
 }
