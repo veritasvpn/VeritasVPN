@@ -1,4 +1,4 @@
-# Silent per-machine install, a live service pipe, then a clean uninstall.
+# Silent per-machine install, a live service pipe, an in-place reinstall, then a clean uninstall.
 $ErrorActionPreference = "Stop"
 
 $Desktop = Split-Path -Parent $PSScriptRoot
@@ -35,6 +35,64 @@ function Invoke-Uninstall([int]$Seconds) {
         throw "uninstall left the app behind"
     }
     return 0
+}
+
+function Read-NsisLog([string]$Path) {
+    $bytes = [System.IO.File]::ReadAllBytes($Path)
+    $text = ""
+    if ($bytes.Length -ge 2 -and $bytes[0] -eq 255 -and $bytes[1] -eq 254) {
+        $text = [System.Text.Encoding]::Unicode.GetString($bytes, 2, $bytes.Length - 2)
+    } else {
+        $utf8 = New-Object System.Text.UTF8Encoding $false
+        $asUtf8 = $utf8.GetString($bytes)
+        if ($asUtf8.Contains([char]0)) {
+            $text = [System.Text.Encoding]::Unicode.GetString($bytes)
+        } else {
+            $text = $asUtf8
+        }
+    }
+    return @($text -split "\r?\n" | ForEach-Object { $_.Trim([char]0).Trim() } | Where-Object { $_ -ne "" })
+}
+
+function Assert-ServiceRunning([int]$Seconds) {
+    $deadline = (Get-Date).AddSeconds($Seconds)
+    while ((Get-Date) -lt $deadline) {
+        $svc = Get-Service -Name VeritasVPN -ErrorAction SilentlyContinue
+        if ($svc -and $svc.Status -eq "Running") { return }
+        Start-Sleep -Milliseconds 500
+    }
+    throw "service did not reach Running"
+}
+
+function Assert-PipeOk([string]$InstallDir) {
+    $ui = Join-Path $InstallDir "veritasvpn-desktop.exe"
+    if (-not (Test-Path $ui)) { throw "installed app is missing" }
+    $marker = Join-Path $env:TEMP "veritasvpn-pipe-check.txt"
+    if (Test-Path $marker) { Remove-Item $marker -Force }
+    $code = Invoke-Bounded $ui @("--veritas-pipe-check") 20
+    $body = ""
+    if (Test-Path $marker) { $body = (Get-Content -Raw $marker).Trim() }
+    if ($code -ne 0 -or $body -ne "PIPE_OK") { throw "pipe check failed" }
+}
+
+function Assert-UpgradeKept([string]$Why, [string]$RunKey, [string]$Planted, [string]$PlantFile, [string]$InstallDir) {
+    $kept = (Get-ItemProperty -Path $RunKey -Name "VeritasVPN" -ErrorAction SilentlyContinue).VeritasVPN
+    if ($kept -ne $Planted) { throw "$Why removed the autostart value" }
+    if (-not (Test-Path $PlantFile)) { throw "$Why removed the program data file" }
+    $body = (Get-Content -Raw $PlantFile).Trim()
+    if ($body -ne "keep") { throw "$Why changed the program data file" }
+    if (-not (Test-Path (Join-Path $InstallDir "uninstall.exe"))) { throw "$Why removed the uninstaller" }
+}
+
+function Invoke-PassiveInPlace([string]$Installer, [string]$PageLog, [string]$ExpectCompare, [string]$Label) {
+    if (Test-Path $PageLog) { Remove-Item $PageLog -Force }
+    $code = Invoke-Bounded $Installer @("/P") 180
+    if ($code -ne 0) { throw "$Label exit $code" }
+    if (-not (Test-Path $PageLog)) { throw "$Label did not record the reinstall page" }
+    $pageLines = @(Read-NsisLog $PageLog)
+    $pageLines | ForEach-Object { Write-Host "$Label $_" }
+    if ($pageLines -notcontains "skipped") { throw "$Label did not skip the reinstall page" }
+    if ($pageLines -notcontains "compare=$ExpectCompare") { throw "$Label did not take the in-place branch compare=$ExpectCompare" }
 }
 
 function Remove-Installed {
@@ -122,6 +180,42 @@ try {
     if (Test-Path $marker) { $text = (Get-Content -Raw $marker).Trim() }
     if ($code -ne 0 -or $text -ne "PIPE_OK") { throw "pipe check failed after the reinstall" }
     Write-Host "REINSTALL_SILENT"
+
+    # /S never opens the Already Installed page. /P does. Plant autostart and
+    # program data, then install again. Skipping the page must leave both in
+    # place. A lower DisplayVersion exercises the upgrade branch of that skip.
+    $runKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run"
+    if (-not (Test-Path $runKey)) { New-Item -Path $runKey -Force | Out-Null }
+    $planted = "VERITAS_AUTOSTART_PLANT"
+    New-ItemProperty -Path $runKey -Name "VeritasVPN" -Value $planted -PropertyType String -Force | Out-Null
+    $dataDir = Join-Path $env:ProgramData "VeritasVPN"
+    New-Item -ItemType Directory -Force -Path $dataDir | Out-Null
+    $plantFile = Join-Path $dataDir "veritas-upgrade-plant.txt"
+    Set-Content -Path $plantFile -Value "keep" -Encoding ascii -NoNewline
+    $pageLog = Join-Path $env:TEMP "veritas-reinstall-page.txt"
+
+    Invoke-PassiveInPlace $installer.FullName $pageLog "0" "REINSTALL_PAGE"
+    Assert-UpgradeKept "same-version reinstall" $runKey $planted $plantFile $installDir
+    Assert-ServiceRunning 45
+    Assert-PipeOk $installDir
+    Write-Host "REINSTALL_IN_PLACE"
+
+    $uninstKey = "HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\VeritasVPN"
+    if (-not (Test-Path $uninstKey)) {
+        $uninstKey = "HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\VeritasVPN"
+    }
+    if (-not (Test-Path $uninstKey)) { throw "uninstall registry key is missing" }
+    $currentVersion = (Get-ItemProperty -Path $uninstKey -Name "DisplayVersion").DisplayVersion
+    if (-not $currentVersion) { throw "installed DisplayVersion is empty" }
+    Set-ItemProperty -Path $uninstKey -Name "DisplayVersion" -Value "0.0.1"
+    Write-Host "UPGRADE_FROM 0.0.1 toward $currentVersion"
+    Invoke-PassiveInPlace $installer.FullName $pageLog "1" "UPGRADE_PAGE"
+    Assert-UpgradeKept "upgrade" $runKey $planted $plantFile $installDir
+    $after = (Get-ItemProperty -Path $uninstKey -Name "DisplayVersion").DisplayVersion
+    if ($after -ne $currentVersion) { throw "upgrade did not restore DisplayVersion" }
+    Assert-ServiceRunning 45
+    Assert-PipeOk $installDir
+    Write-Host "UPGRADE_IN_PLACE"
 
     if (-not (Test-Path (Join-Path $installDir "uninstall.exe"))) { throw "uninstaller is missing" }
     $code = Invoke-Uninstall 120

@@ -235,6 +235,8 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: clients/desktop/package-lock.json
+      - name: NSIS template matches the Tauri CLI
+        run: node ../../scripts/check-nsis-template.mjs
       - run: npm ci
       - run: npm test
       - name: Design tokens match Android Color.kt
@@ -290,6 +292,8 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: clients/desktop/package-lock.json
+      - name: NSIS template matches the Tauri CLI
+        run: node ../../scripts/check-nsis-template.mjs
       - run: npm ci
       - run: npm test
       - name: Design tokens match Android Color.kt
@@ -382,6 +386,12 @@ jobs:
             if ($try -lt 3) { Start-Sleep -Seconds 20 }
           }
           if (-not $ok) { exit 1 }
+      - name: Rendered NSIS script keeps the in-place page
+        shell: pwsh
+        run: |
+          $rendered = Get-ChildItem -Path "src-tauri\target\release\nsis" -Recurse -Filter "installer.nsi" | Select-Object -First 1
+          if (-not $rendered) { throw "rendered installer.nsi was not produced" }
+          node ..\..\scripts\check-nsis-template.mjs --rendered $rendered.FullName
       - name: Signing hook
         timeout-minutes: 2
         shell: pwsh
@@ -390,8 +400,8 @@ jobs:
         timeout-minutes: 5
         shell: pwsh
         run: ./scripts/windows-ui-smoke.ps1
-      - name: Prove silent install and uninstall
-        timeout-minutes: 15
+      - name: Prove silent install, in-place reinstall, and uninstall
+        timeout-minutes: 25
         shell: pwsh
         run: ./scripts/prove-windows-installer.ps1
       - name: Remove a leftover install
@@ -501,7 +511,7 @@ jobs:
           ! grep -RInP '<script(?![^>]*\bsrc=)' website --include='*.html'
           ! grep -RIn 'minlength="[0-9]"' website clients/browser-extension
       - name: Security regression tests
-        run: node --test website/functions/_lib/*.test.mjs scripts/verify-release-source.test.mjs scripts/privacy-disclosure.test.mjs scripts/verify-android-play-cta.test.mjs scripts/site-audit.test.mjs monitoring/uptime-worker/src/state.test.mjs
+        run: node --test website/functions/_lib/*.test.mjs scripts/verify-release-source.test.mjs scripts/privacy-disclosure.test.mjs scripts/verify-android-play-cta.test.mjs scripts/site-audit.test.mjs scripts/check-nsis-template.test.mjs monitoring/uptime-worker/src/state.test.mjs
 
       - name: Check Cloudflare zone hardening logic
         run: python3 scripts/cloudflare-zone-hardening.py --self-test
