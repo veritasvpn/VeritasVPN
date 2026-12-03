@@ -1,0 +1,163 @@
+import { describe, expect, it } from "vitest";
+import appSource from "./App.tsx?raw";
+import {
+  GRACE_MS,
+  HARD_POLLS,
+  advanceServiceHealth,
+  followupFor,
+  initialHealthTrack,
+  parseServiceReading,
+  pinServiceHealth,
+  unavailableTunnelMessage,
+  userFacingServiceLines,
+  type HealthTrack,
+  type ServiceReading,
+} from "./serviceHealth";
+
+const READINGS: ServiceReading[] = [
+  "ok",
+  "starting",
+  "stopped",
+  "disabled",
+  "missing",
+  "denied",
+  "unresponsive",
+];
+
+function step(track: HealthTrack, reading: ServiceReading, nowMs: number, protectedNow = false) {
+  return advanceServiceHealth(track, reading, nowMs, protectedNow);
+}
+
+describe("service health gate", () => {
+  it("shows a clean stop only on the second poll", () => {
+    let view = step(initialHealthTrack(0), "ok", 0);
+    view = step(view.track, "stopped", 5_000, true);
+    expect(view.card).toBeNull();
+    expect(view.degraded).toBe(true);
+    view = step(view.track, "stopped", 10_000, true);
+    expect(view.card?.reading).toBe("stopped");
+    expect(view.card?.holdProtected).toBe(true);
+    expect(view.card?.actionLabel).toBe("Restart VPN service");
+  });
+
+  it("keeps the peer and never connects or switches mode", () => {
+    let track = initialHealthTrack(0);
+    for (const reading of READINGS) {
+      const view = step(track, reading, GRACE_MS + HARD_POLLS * 5_000, true);
+      expect(view.autoConnect).toBe(false);
+      expect(view.switchMode).toBe(false);
+      expect(view.revokePeer).toBe(false);
+      track = view.track;
+    }
+  });
+
+  it("hides starting and unresponsive through the recovery grace", () => {
+    for (const reading of ["starting", "unresponsive"] as const) {
+      let view = step(initialHealthTrack(0), "ok", 0);
+      view = step(view.track, reading, 5_000, true);
+      expect(view.card).toBeNull();
+      view = step(view.track, reading, 5_000 + GRACE_MS - 1, true);
+      expect(view.card).toBeNull();
+      view = step(view.track, reading, 5_000 + GRACE_MS, true);
+      expect(view.card?.reading).toBe(reading);
+    }
+  });
+
+  it("does not flash stopped while the app is still opening at login", () => {
+    let view = step(initialHealthTrack(0), "stopped", 1_000);
+    expect(view.card).toBeNull();
+    view = step(view.track, "stopped", 6_000);
+    expect(view.card).toBeNull();
+    view = step(view.track, "stopped", GRACE_MS);
+    expect(view.card?.reading).toBe("stopped");
+    expect(view.card?.holdProtected).toBe(false);
+  });
+
+  it("shows disabled, missing, and denied after two polls, including at login", () => {
+    for (const reading of ["disabled", "missing", "denied"] as const) {
+      let view = step(initialHealthTrack(0), reading, 1_000);
+      expect(view.card).toBeNull();
+      view = step(view.track, reading, 6_000);
+      expect(view.card?.reading).toBe(reading);
+    }
+  });
+
+  it("clears the card as soon as the service answers", () => {
+    let view = step(initialHealthTrack(0), "ok", 0);
+    view = step(view.track, "stopped", 5_000, true);
+    view = step(view.track, "stopped", 10_000, true);
+    expect(view.card).not.toBeNull();
+    view = step(view.track, "ok", 15_000, true);
+    expect(view.card).toBeNull();
+    expect(view.degraded).toBe(false);
+    expect(view.track.heldFromProtected).toBe(false);
+    expect(view.track.seenOk).toBe(true);
+  });
+
+  it("resets the stop count when the reading changes", () => {
+    let view = step(initialHealthTrack(0), "ok", 0);
+    view = step(view.track, "stopped", 5_000);
+    view = step(view.track, "disabled", 10_000);
+    expect(view.card).toBeNull();
+    view = step(view.track, "disabled", 15_000);
+    expect(view.card?.reading).toBe("disabled");
+  });
+
+  it("shows the card immediately when Connect is tapped", () => {
+    const view = pinServiceHealth(initialHealthTrack(0), "stopped", 1_000, false);
+    expect(view.card?.reading).toBe("stopped");
+    expect(view.autoConnect).toBe(false);
+    const next = step(view.track, "starting", 2_000, false);
+    expect(next.card?.reading).toBe("starting");
+    expect(next.card?.actionLabel).toBeNull();
+  });
+
+  it("remembers that the window was Protected until the service is back", () => {
+    let view = step(initialHealthTrack(0), "ok", 0, true);
+    view = step(view.track, "unresponsive", 5_000, true);
+    view = step(view.track, "unresponsive", 5_000 + GRACE_MS, false);
+    expect(view.card?.holdProtected).toBe(true);
+    expect(view.card?.internet).toMatch(/leftover VeritasVPN network settings/);
+    expect(view.revokePeer).toBe(false);
+  });
+
+  it("uses the softer internet line when the window was not Protected", () => {
+    let view = step(initialHealthTrack(0), "ok", 0, false);
+    view = step(view.track, "stopped", 5_000, false);
+    view = step(view.track, "stopped", 10_000, false);
+    expect(view.card?.internet).toBe("If your internet isn't working, tap Restore internet.");
+    expect(view.card?.holdProtected).toBe(false);
+    expect(view.card?.restoreLabel).toBe("Restore internet");
+  });
+
+  it("ignores an answer it does not understand", () => {
+    expect(parseServiceReading("error 5")).toBe("ok");
+    expect(parseServiceReading("")).toBe("ok");
+    expect(parseServiceReading("STOPPED")).toBe("stopped");
+  });
+});
+
+describe("service health copy", () => {
+  it("stays in plain words", () => {
+    for (const line of userFacingServiceLines()) {
+      expect(line, line).not.toMatch(/\d/);
+      expect(line.toLowerCase(), line).not.toContain("error");
+      expect(line.toLowerCase(), line).not.toContain("os error");
+    }
+    expect(followupFor("restart", "declined")).toBe(
+      "Windows didn't give permission. Tap Restart VPN service to try again.",
+    );
+    expect(followupFor("restart", "failed")).toBe(
+      "Couldn't restart the service. Run the VeritasVPN installer again to repair it.",
+    );
+  });
+
+  it("does not tell a Windows user that WireGuard is unavailable", () => {
+    for (const reading of READINGS) {
+      expect(reading).toBeTruthy();
+      expect(unavailableTunnelMessage("windows")).not.toContain("WireGuard is unavailable");
+    }
+    expect(unavailableTunnelMessage("linux")).toBe("WireGuard is unavailable in this build.");
+    expect(appSource).not.toContain("WireGuard is unavailable");
+  });
+});

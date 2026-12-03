@@ -44,6 +44,7 @@ mod api_http;
 #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
 mod service_session;
 mod tunnel;
+mod service_health;
 #[cfg(target_os = "windows")]
 mod win_pipe;
 #[cfg(target_os = "windows")]
@@ -4516,6 +4517,53 @@ pub fn pipe_check() -> i32 {
     win_pipe::write_hello_marker()
 }
 
+#[cfg(target_os = "windows")]
+pub fn service_health_marker() -> i32 {
+    service_health::write_marker()
+}
+
+/// Service manager plus one pipe hello. Other systems stay "ok" so a stray
+/// call cannot raise a false warning.
+#[tauri::command]
+async fn service_health() -> String {
+    #[cfg(target_os = "windows")]
+    {
+        return tauri::async_runtime::spawn_blocking(service_health::probe_label)
+            .await
+            .unwrap_or_else(|_| "ok".to_string());
+    }
+    #[cfg(not(target_os = "windows"))]
+    "ok".to_string()
+}
+
+/// UAC prompt, then `veritas-service.exe ensure-running`. Does not clear the
+/// kill switch or the saved session.
+#[tauri::command]
+async fn service_ensure_running() -> String {
+    #[cfg(target_os = "windows")]
+    {
+        return tauri::async_runtime::spawn_blocking(|| service_health::elevate("ensure-running"))
+            .await
+            .unwrap_or_else(|_| "failed".to_string());
+    }
+    #[cfg(not(target_os = "windows"))]
+    "failed".to_string()
+}
+
+/// UAC prompt, then the existing `repair` command, used when the pipe is down
+/// and Restore internet cannot reach the service.
+#[tauri::command]
+async fn service_repair_elevated() -> String {
+    #[cfg(target_os = "windows")]
+    {
+        return tauri::async_runtime::spawn_blocking(|| service_health::elevate("repair"))
+            .await
+            .unwrap_or_else(|_| "failed".to_string());
+    }
+    #[cfg(not(target_os = "windows"))]
+    "failed".to_string()
+}
+
 #[tauri::command]
 fn autostart_enabled() -> bool {
     #[cfg(target_os = "windows")]
@@ -4601,6 +4649,9 @@ pub fn run() {
             repair_kill_switch,
             service_session,
             release_stale_session,
+            service_health,
+            service_ensure_running,
+            service_repair_elevated,
             autostart_enabled,
             set_autostart,
             set_session_resident

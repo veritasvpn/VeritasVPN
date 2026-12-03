@@ -64,6 +64,32 @@ function Assert-ServiceRunning([int]$Seconds) {
     throw "service did not reach Running"
 }
 
+function Wait-ServiceStopped([int]$Seconds) {
+    # A clean stop. Recovery restarts a crash, not this.
+    $proc = Start-Process -FilePath "sc.exe" -ArgumentList @("stop", "VeritasVPN") -WindowStyle Hidden -PassThru
+    if (-not $proc.WaitForExit(15000)) {
+        taskkill /F /PID $proc.Id | Out-Null
+        throw "deadline waiting for sc stop"
+    }
+    $deadline = (Get-Date).AddSeconds($Seconds)
+    while ((Get-Date) -lt $deadline) {
+        $svc = Get-Service -Name VeritasVPN -ErrorAction SilentlyContinue
+        if ($svc -and $svc.Status -eq "Stopped") { return }
+        Start-Sleep -Milliseconds 400
+    }
+    throw "service did not stay stopped"
+}
+
+function Read-ServiceHealth([string]$Ui) {
+    $marker = Join-Path $env:TEMP "veritasvpn-service-health.txt"
+    if (Test-Path $marker) { Remove-Item $marker -Force }
+    $code = Invoke-Bounded $Ui @("--veritas-service-health") 25
+    $body = ""
+    if (Test-Path $marker) { $body = (Get-Content -Raw $marker).Trim() }
+    if ($code -ne 0 -or -not $body) { throw "service health probe failed" }
+    return $body
+}
+
 function Assert-PipeOk([string]$InstallDir) {
     $ui = Join-Path $InstallDir "veritasvpn-desktop.exe"
     if (-not (Test-Path $ui)) { throw "installed app is missing" }
@@ -217,10 +243,42 @@ try {
     Assert-PipeOk $installDir
     Write-Host "UPGRADE_IN_PLACE"
 
+    # Service health, still on the installed app, before uninstall removes it.
+    Wait-ServiceStopped 20
+    $stopped = Read-ServiceHealth $ui
+    if ($stopped -ne "SERVICE_STOPPED") { throw "expected stopped, got $stopped" }
+    Write-Host "SERVICE_HEALTH_STOPPED"
+
+    $cfg = Start-Process -FilePath "sc.exe" -ArgumentList @("config", "VeritasVPN", "start=", "disabled") -WindowStyle Hidden -PassThru
+    if (-not $cfg.WaitForExit(15000)) {
+        taskkill /F /PID $cfg.Id | Out-Null
+        throw "deadline waiting for sc config"
+    }
+    if ($cfg.ExitCode -ne 0) { throw "could not disable the service" }
+    $disabled = Read-ServiceHealth $ui
+    if ($disabled -ne "SERVICE_DISABLED") { throw "expected disabled, got $disabled" }
+    Write-Host "SERVICE_HEALTH_DISABLED"
+
+    $svcExe = Join-Path $installDir "service\veritas-service.exe"
+    if (-not (Test-Path $svcExe)) { throw "installed service binary is missing" }
+    $code = Invoke-Bounded $svcExe @("ensure-running") 40
+    if ($code -ne 0) { throw "ensure-running exit $code" }
+    Assert-ServiceRunning 20
+    $wmi = Get-CimInstance -ClassName Win32_Service -Filter "Name='VeritasVPN'"
+    if ($wmi.StartMode -ne "Auto") { throw "ensure-running left start type $($wmi.StartMode)" }
+    Assert-PipeOk $installDir
+    Write-Host "SERVICE_HEALTH_RESTORED"
+
     if (-not (Test-Path (Join-Path $installDir "uninstall.exe"))) { throw "uninstaller is missing" }
     $code = Invoke-Uninstall 120
     if ($code -ne 0) { throw "uninstaller exit $code" }
     Write-Host "UNINSTALL_SILENT"
+
+    $built = Join-Path $Desktop "src-tauri\target\release\veritasvpn-desktop.exe"
+    if (-not (Test-Path $built)) { throw "built app is missing for the missing-service check" }
+    $missing = Read-ServiceHealth $built
+    if ($missing -ne "SERVICE_MISSING") { throw "after uninstall expected missing, got $missing" }
+    Write-Host "SERVICE_HEALTH_MISSING"
 
     $dllPath = Join-Path $Desktop "src-tauri\target\wireguard-nt\dll.path"
     $env:VERITAS_WIREGUARD_DLL = (Get-Content -Raw $dllPath).Trim()

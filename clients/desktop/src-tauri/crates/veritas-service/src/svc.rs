@@ -8,17 +8,18 @@ use std::ptr;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
-use windows_sys::Win32::Foundation::GetLastError;
+use windows_sys::Win32::Foundation::{GetLastError, ERROR_SERVICE_ALREADY_RUNNING};
 use windows_sys::Win32::System::Services::{
-    ChangeServiceConfig2W, CloseServiceHandle, ControlService, CreateServiceW, DeleteService,
-    OpenSCManagerW, OpenServiceW, QueryServiceStatus, RegisterServiceCtrlHandlerExW,
-    SetServiceStatus, StartServiceW, StartServiceCtrlDispatcherW, SC_ACTION, SC_ACTION_RESTART,
-    SC_HANDLE, SC_MANAGER_CONNECT, SC_MANAGER_CREATE_SERVICE, SERVICE_ACCEPT_POWEREVENT,
-    SERVICE_ACCEPT_SHUTDOWN, SERVICE_ACCEPT_STOP, SERVICE_AUTO_START, SERVICE_CONFIG_DESCRIPTION,
-    SERVICE_CONFIG_FAILURE_ACTIONS, SERVICE_CONTROL_POWEREVENT, SERVICE_CONTROL_SHUTDOWN,
-    SERVICE_CONTROL_STOP, SERVICE_DESCRIPTIONW, SERVICE_ERROR_NORMAL, SERVICE_FAILURE_ACTIONSW,
-    SERVICE_QUERY_STATUS, SERVICE_RUNNING, SERVICE_START_PENDING, SERVICE_STATUS, SERVICE_STOPPED,
-    SERVICE_STOP_PENDING, SERVICE_TABLE_ENTRYW, SERVICE_WIN32_OWN_PROCESS,
+    ChangeServiceConfig2W, ChangeServiceConfigW, CloseServiceHandle, ControlService, CreateServiceW,
+    DeleteService, OpenSCManagerW, OpenServiceW, QueryServiceConfigW, QueryServiceStatus,
+    RegisterServiceCtrlHandlerExW, SetServiceStatus, StartServiceW, StartServiceCtrlDispatcherW,
+    QUERY_SERVICE_CONFIGW, SC_ACTION, SC_ACTION_RESTART, SC_HANDLE, SC_MANAGER_CONNECT,
+    SC_MANAGER_CREATE_SERVICE, SERVICE_ACCEPT_POWEREVENT, SERVICE_ACCEPT_SHUTDOWN, SERVICE_ACCEPT_STOP,
+    SERVICE_AUTO_START, SERVICE_CHANGE_CONFIG, SERVICE_CONFIG_DESCRIPTION, SERVICE_CONFIG_FAILURE_ACTIONS,
+    SERVICE_CONTROL_POWEREVENT, SERVICE_CONTROL_SHUTDOWN, SERVICE_CONTROL_STOP, SERVICE_DESCRIPTIONW,
+    SERVICE_DISABLED, SERVICE_ERROR_NORMAL, SERVICE_FAILURE_ACTIONSW, SERVICE_NO_CHANGE, SERVICE_QUERY_CONFIG,
+    SERVICE_QUERY_STATUS, SERVICE_RUNNING, SERVICE_START, SERVICE_START_PENDING, SERVICE_STATUS,
+    SERVICE_STOPPED, SERVICE_STOP_PENDING, SERVICE_TABLE_ENTRYW, SERVICE_WIN32_OWN_PROCESS,
 };
 
 use crate::engine;
@@ -420,6 +421,90 @@ fn remove_autostart() -> bool {
         RegCloseKey(key);
     }
     true
+}
+
+/// Put a stopped or disabled service back into service for the signed-in user.
+///
+/// If Windows has the start type set to disabled, this sets it back to
+/// automatic, writes the same recovery actions install uses, starts the
+/// service, and waits until it is running. It does not clear the kill switch
+/// or the saved session. A saved session comes back only through the
+/// monitor's existing boot resume.
+pub fn ensure_running() -> Result<(), i32> {
+    unsafe {
+        let scm = OpenSCManagerW(ptr::null(), ptr::null(), SC_MANAGER_CONNECT);
+        if scm.is_null() {
+            return Err(3);
+        }
+        let name = wide(NAME);
+        let access = SERVICE_QUERY_CONFIG | SERVICE_CHANGE_CONFIG | SERVICE_QUERY_STATUS | SERVICE_START;
+        let service = OpenServiceW(scm, name.as_ptr(), access);
+        if service.is_null() {
+            CloseServiceHandle(scm);
+            return Err(3);
+        }
+        if query_start_type(service) == Some(SERVICE_DISABLED) {
+            let ok = ChangeServiceConfigW(
+                service,
+                SERVICE_NO_CHANGE,
+                SERVICE_AUTO_START,
+                SERVICE_NO_CHANGE,
+                ptr::null(),
+                ptr::null(),
+                ptr::null_mut(),
+                ptr::null(),
+                ptr::null(),
+                ptr::null(),
+                ptr::null(),
+            );
+            if ok == 0 {
+                CloseServiceHandle(service);
+                CloseServiceHandle(scm);
+                return Err(3);
+            }
+        }
+        set_recovery(service);
+        let started = StartServiceW(service, 0, ptr::null());
+        if started == 0 && GetLastError() != ERROR_SERVICE_ALREADY_RUNNING {
+            CloseServiceHandle(service);
+            CloseServiceHandle(scm);
+            return Err(3);
+        }
+        let began = Instant::now();
+        let mut running = false;
+        while began.elapsed() < Duration::from_secs(20) {
+            let mut status = std::mem::zeroed::<SERVICE_STATUS>();
+            if QueryServiceStatus(service, &mut status) != 0 && status.dwCurrentState == SERVICE_RUNNING {
+                running = true;
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(200));
+        }
+        CloseServiceHandle(service);
+        CloseServiceHandle(scm);
+        if running {
+            Ok(())
+        } else {
+            Err(3)
+        }
+    }
+}
+
+fn query_start_type(service: SC_HANDLE) -> Option<u32> {
+    unsafe {
+        let mut needed = 0u32;
+        QueryServiceConfigW(service, ptr::null_mut(), 0, &mut needed);
+        if needed < std::mem::size_of::<QUERY_SERVICE_CONFIGW>() as u32 {
+            return None;
+        }
+        let mut buf = vec![0u64; (needed as usize / 8) + 2];
+        let bytes = (buf.len() * std::mem::size_of::<u64>()) as u32;
+        if QueryServiceConfigW(service, buf.as_mut_ptr().cast(), bytes, &mut needed) == 0 {
+            return None;
+        }
+        let config = &*buf.as_ptr().cast::<QUERY_SERVICE_CONFIGW>();
+        Some(config.dwStartType)
+    }
 }
 
 fn wide(value: impl AsRef<OsStr>) -> Vec<u16> {

@@ -50,12 +50,13 @@ pub fn console_main() -> i32 {
         "start" => start(),
         "stop" => stop_service(),
         "repair" => repair(),
+        "ensure-running" => svc::ensure_running(),
         "reset" => reset(),
         "run" => svc::run_service(),
         "call" => call_from_args(args.collect()),
         "leftover" => leftover(),
         _ => {
-            eprintln!("usage: veritas-service install|uninstall|start|stop|repair|reset|run|call");
+            eprintln!("usage: veritas-service install|uninstall|start|stop|repair|ensure-running|reset|run|call");
             Err(2)
         }
     };
