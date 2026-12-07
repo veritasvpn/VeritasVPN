@@ -78,7 +78,9 @@ import {
   followupFor,
   initialHealthTrack,
   parseServiceReading,
+  connectTapLineFor,
   pinServiceHealth,
+  serviceAttentionClass,
   unavailableTunnelMessage,
   type ServiceCard,
 } from "./serviceHealth";
@@ -804,6 +806,7 @@ function HomeStage({
   onDismissStatus,
   restorePending,
   serviceHold,
+  onServiceBlockedTap,
 }: {
   connected: boolean;
   connecting: boolean;
@@ -828,6 +831,8 @@ function HomeStage({
   restorePending: boolean;
   /** Service is down after Protected. Reconnecting look, but the circle does not disconnect. */
   serviceHold: boolean;
+  /** Feedback only: points at the service card. It never connects or disconnects. */
+  onServiceBlockedTap: () => void;
 }) {
   const reconnectHold = !serviceHold && /^reconnecting/i.test(statusMsg);
   const phase: HeroPhase = serviceHold || reconnectHold
@@ -841,7 +846,9 @@ function HomeStage({
           : subscriptionActive
             ? "ready"
             : "upsell";
-  const onClick = serviceHold || (connecting && !reconnectHold) || !subscriptionChecked || (restorePending && !connected)
+  const onClick = serviceHold
+    ? onServiceBlockedTap
+    : (connecting && !reconnectHold) || !subscriptionChecked || (restorePending && !connected)
     ? null
     : connected || reconnectHold
       ? onDisconnect
@@ -872,7 +879,7 @@ function HomeStage({
           )}
         </div>
       )}
-      <HeroConnectControl phase={phase} onClick={onClick} />
+      <HeroConnectControl phase={phase} onClick={onClick} feedbackOnly={serviceHold} />
       {blocked.visible && !serviceHold && (
         <div className="blocked-network-card" role="status">
           <p>{BLOCKED_MESSAGE}</p>
@@ -1014,6 +1021,11 @@ function App() {
   const [serviceFollowup, setServiceFollowup] = useState<string | null>(null);
   const [serviceBusy, setServiceBusy] = useState<null | "restart" | "restore">(null);
   const [serviceInternetCleared, setServiceInternetCleared] = useState(false);
+  // Counts Connect taps made while the service is down. The card pulses on each one.
+  const [serviceAttention, setServiceAttention] = useState(0);
+  // The short "You tapped Connect" line stays in the card until the service answers.
+  const [serviceTapNoted, setServiceTapNoted] = useState(false);
+  const serviceCardRef = useRef<HTMLDivElement | null>(null);
   const [reconnectToApply, setReconnectToApply] = useState(false);
   const [statusSticky, setStatusSticky] = useState(false);
   const [wgStats, setWgStats] = useState<WgTransferStats | null>(null);
@@ -1576,8 +1588,21 @@ function App() {
     }
   }, []);
 
-  const blockIfServiceDown = useCallback(async (): Promise<boolean> => {
+  const noteConnectTap = useCallback(() => {
+    setServiceAttention((count) => count + 1);
+    setServiceTapNoted(true);
+  }, []);
+
+  /**
+   * `userTap` is true only for a Connect the person asked for (the circle, the
+   * keyboard, the tray). Background reconnects never say "You tapped Connect".
+   */
+  const blockIfServiceDown = useCallback(async (userTap = false): Promise<boolean> => {
     if (capabilities.os !== "windows") return false;
+    // The last poll already saw the service down: answer the tap now instead of
+    // after the check, which can take most of a second when the pipe is dead.
+    const earlyNote = userTap && serviceDegradedRef.current;
+    if (earlyNote) noteConnectTap();
     let raw = "ok";
     try {
       raw = await invoke<string>("service_health");
@@ -1585,7 +1610,11 @@ function App() {
       raw = "ok";
     }
     const reading = parseServiceReading(raw);
-    if (reading === "ok") return false;
+    if (reading === "ok") {
+      if (earlyNote) setServiceTapNoted(false);
+      return false;
+    }
+    if (userTap && !earlyNote) noteConnectTap();
     const view = pinServiceHealth(
       serviceTrackRef.current,
       reading,
@@ -1597,13 +1626,13 @@ function App() {
     setServiceDegraded(true);
     setServiceCard(view.card);
     return true;
-  }, [capabilities.os]);
+  }, [capabilities.os, noteConnectTap]);
 
   const connectVpn = useCallback(async (opts?: { isReconnect?: boolean; recover?: boolean }): Promise<boolean> => {
     if (connectingRef.current) return false;
     if (connectedRef.current && !opts?.isReconnect) return false;
     // No billing call until the background service is actually answering.
-    if (await blockIfServiceDown()) return false;
+    if (await blockIfServiceDown(!opts?.isReconnect)) return false;
 
     const recover = opts?.recover === true;
     const choice: StealthChoice = capabilities.stealth ? stealthModeRef.current : "udp";
@@ -1668,8 +1697,9 @@ function App() {
       const available = await invoke<boolean>("wireguard_available");
       if (!available) {
         if (capabilities.os === "windows") {
-          const blocked = await blockIfServiceDown();
+          const blocked = await blockIfServiceDown(!opts?.isReconnect);
           if (!blocked) {
+            if (!opts?.isReconnect) noteConnectTap();
             const view = pinServiceHealth(
               serviceTrackRef.current,
               "unresponsive",
@@ -1813,15 +1843,19 @@ function App() {
         }, 0);
       }
     }
-  }, [user, deletePeer, capabilities.stealth, capabilities.killSwitch, capabilities.os, showStatus, expireAndReturnToSignIn, blockIfServiceDown]);
+  }, [user, deletePeer, capabilities.stealth, capabilities.killSwitch, capabilities.os, showStatus, expireAndReturnToSignIn, blockIfServiceDown, noteConnectTap]);
 
   const connectInFlightRef = useRef(false);
   const connectEpochRef = useRef(0);
   const handleConnect = useCallback(async () => {
-    if (connectInFlightRef.current || connectingRef.current) return;
+    if (connectInFlightRef.current || connectingRef.current) {
+      // A second tap while the first check runs still gets an answer.
+      if (capabilities.os === "windows" && serviceDegradedRef.current) noteConnectTap();
+      return;
+    }
     connectInFlightRef.current = true;
     try {
-      if (await blockIfServiceDown()) {
+      if (await blockIfServiceDown(true)) {
         clearReconnectTimer();
         reconnectingRef.current = false;
         setReconnecting(false);
@@ -1846,7 +1880,7 @@ function App() {
     } finally {
       connectInFlightRef.current = false;
     }
-  }, [clearReconnectTimer, connectVpn, capabilities.killSwitch, capabilities.os, blockIfServiceDown]);
+  }, [clearReconnectTimer, connectVpn, capabilities.killSwitch, capabilities.os, blockIfServiceDown, noteConnectTap]);
   handleConnectRef.current = handleConnect;
 
   const disconnectInFlightRef = useRef(false);
@@ -1983,6 +2017,8 @@ function App() {
       if (!view.degraded) {
         setServiceFollowup(null);
         setServiceInternetCleared(false);
+        setServiceAttention(0);
+        setServiceTapNoted(false);
       }
     };
     void tick();
@@ -2647,6 +2683,16 @@ function App() {
     }
   }, [newAccountId]);
 
+  // The card sits above the scrolling area, so this only moves anything when
+  // the window is so short that the card is cut off.
+  useEffect(() => {
+    if (serviceAttention === 0) return;
+    const card = serviceCardRef.current;
+    if (!card || typeof card.scrollIntoView !== "function") return;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    card.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
+  }, [serviceAttention]);
+
   const runServiceAction = useCallback(async (kind: "restart" | "restore") => {
     if (serviceBusy) return;
     setServiceBusy(kind);
@@ -2676,8 +2722,15 @@ function App() {
     : serviceCard;
 
   const serviceHealthBanner = shownServiceCard ? (
-    <div className="service-health-banner" role="status">
+    <div
+      ref={serviceCardRef}
+      className={`service-health-banner${serviceAttentionClass(serviceAttention) ? ` ${serviceAttentionClass(serviceAttention)}` : ""}`}
+      role="status"
+    >
       <p>{shownServiceCard.body}</p>
+      {serviceTapNoted && connectTapLineFor(shownServiceCard.reading) ? (
+        <p className="service-health-tap">{connectTapLineFor(shownServiceCard.reading)}</p>
+      ) : null}
       {shownServiceCard.permissionHint ? <p className="service-health-hint">{shownServiceCard.permissionHint}</p> : null}
       {shownServiceCard.actionLabel ? (
         <button
@@ -3015,6 +3068,7 @@ function App() {
             onDismissStatus={dismissStatus}
             restorePending={killSwitchBusy}
             serviceHold={serviceCard?.holdProtected === true}
+            onServiceBlockedTap={() => { void blockIfServiceDown(true); }}
           />
         )}
       </main>
