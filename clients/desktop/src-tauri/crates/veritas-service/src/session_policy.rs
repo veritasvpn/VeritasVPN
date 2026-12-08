@@ -85,6 +85,8 @@ pub fn session_info(peer_id: &str, stealth_endpoint: &str, dns: &str) -> Session
 /// clears the old session before the new service starts.
 #[cfg(test)]
 const INSTALLER_HOOKS: &str = include_str!("../../../windows/hooks.nsh");
+#[cfg(test)]
+const INSTALLER_TEMPLATE: &str = include_str!("../../../windows/installer.nsi");
 
 #[cfg(test)]
 mod tests {
@@ -160,10 +162,16 @@ mod tests {
 
         // The old service is stopped first, then asked to clear its session.
         // An older service that has no reset command just prints its usage.
-        let pre = macro_body(INSTALLER_HOOKS, "NSIS_HOOK_PREINSTALL");
-        let stop = position(pre, "veritas-service.exe\" stop");
-        let pre_reset = position(pre, "veritas-service.exe\" reset");
+        // Both happen after the app file check, never in PREINSTALL.
+        let upgrade = macro_body(INSTALLER_HOOKS, "VeritasStopServiceForUpgrade");
+        let stop = position(upgrade, "veritas-service.exe\" stop");
+        let pre_reset = position(upgrade, "veritas-service.exe\" reset");
         assert!(stop < pre_reset);
+        let pre = macro_body(INSTALLER_HOOKS, "NSIS_HOOK_PREINSTALL");
+        for cmd in ["stop", "reset", "uninstall"] {
+            let needle = format!("veritas-service.exe\" {cmd}");
+            assert!(!pre.contains(&needle), "PREINSTALL must not run {cmd}");
+        }
     }
 
     #[test]
@@ -184,13 +192,70 @@ mod tests {
         assert!(wait_macro.contains("attempts"), "the loop is bounded");
 
         let pre = macro_body(INSTALLER_HOOKS, "NSIS_HOOK_PREINSTALL");
-        let first = position(pre, "StopDesktopAndHelper");
-        let after = position(pre, "WaitUntilImageGone \"veritasvpn-desktop.exe\" desktop2");
-        let reset = position(pre, "veritas-service.exe\" reset");
-        assert!(first < reset && reset < after, "wait again after reset, in case of a brief restart");
+        assert!(pre.contains("StopDesktopAndHelper"), "PREINSTALL closes the window");
+        let upgrade = macro_body(INSTALLER_HOOKS, "VeritasStopServiceForUpgrade");
+        let reset = position(upgrade, "veritas-service.exe\" reset");
+        let after = position(upgrade, "WaitUntilImageGone \"veritasvpn-desktop.exe\" desktop2");
+        assert!(reset < after, "wait again after reset, in case of a brief restart");
 
         let uninstall = macro_body(INSTALLER_HOOKS, "NSIS_HOOK_PREUNINSTALL");
         assert!(uninstall.contains("StopDesktopAndHelper"), "uninstall has the same race");
+    }
+
+    #[test]
+    fn service_stops_only_after_the_app_file_is_free_and_comes_back_on_failure() {
+        // 0.2.104 stopped the service in PREINSTALL, then Tauri's Restart
+        // Manager check aborted on a Windows service reading the app file,
+        // and the VPN service stayed stopped.
+        let template = INSTALLER_TEMPLATE;
+        assert!(!template.contains("!insertmacro CheckIfAppIsRunning"));
+        let section = &template[position(template, "Section Install")..];
+        let check = position(section, "!insertmacro VeritasCheckAppFree");
+        let stop = position(section, "!insertmacro VeritasStopServiceForUpgrade");
+        let copy = position(section, "File \"${MAINBINARYSRCPATH}\"");
+        assert!(check < stop && stop < copy, "check, then stop, then copy");
+        let failed = &template[position(template, "Function .onInstFailed")..];
+        let failed = &failed[..position(failed, "FunctionEnd")];
+        assert!(failed.contains("VeritasRestoreService"), "a failed install starts the service again");
+
+        let upgrade = macro_body(INSTALLER_HOOKS, "VeritasStopServiceForUpgrade");
+        let stop = position(upgrade, "veritas-service.exe\" stop");
+        let probe = position(upgrade, "VeritasWaitFileFree \"$INSTDIR\\service\\veritas-service.exe\"");
+        let restore = position(upgrade, "VeritasRestoreService");
+        let reset = position(upgrade, "veritas-service.exe\" reset");
+        let touched = position(upgrade, "StrCpy $VeritasFilesTouched 1");
+        assert!(stop < probe && probe < restore && restore < reset && reset < touched);
+
+        // Restore only a service that was running, and only before any file
+        // was copied; after that the app's stopped-service card takes over.
+        let restore = macro_body(INSTALLER_HOOKS, "VeritasRestoreService");
+        assert!(restore.contains("${If} $VeritasFilesTouched != 1"));
+        assert!(restore.contains("${AndIf} $VeritasSvcWasRunning == 1"));
+
+        // Uninstall removes the service only after its own app file check.
+        let unpre = macro_body(INSTALLER_HOOKS, "NSIS_HOOK_PREUNINSTALL");
+        assert!(!unpre.contains("veritas-service.exe\" uninstall"));
+        let unsection = &template[position(template, "Section Uninstall")..];
+        let uncheck = position(unsection, "!insertmacro VeritasCheckUninstallFree");
+        let unremove = position(unsection, "!insertmacro VeritasRemoveService");
+        assert!(uncheck < unremove);
+        let remove = macro_body(INSTALLER_HOOKS, "VeritasRemoveService");
+        assert!(remove.contains("veritas-service.exe\" uninstall"));
+    }
+
+    #[test]
+    fn the_close_prompt_is_for_the_normal_window_only() {
+        let pre = macro_body(INSTALLER_HOOKS, "NSIS_HOOK_PREINSTALL");
+        let prompt = position(pre, "MessageBox MB_OKCANCEL");
+        let close = position(pre, "!insertmacro StopDesktopAndHelper");
+        assert!(prompt < close, "ask before closing anything");
+        let guard = &pre[..prompt];
+        for needle in ["${IfNot} ${Silent}", "${AndIf} $PassiveMode != 1", "${AndIf} $UpdateMode != 1"] {
+            assert!(guard.contains(needle), "{needle}");
+        }
+        let line = &pre[prompt..];
+        let line = &line[..line.find('\n').unwrap_or(line.len())];
+        assert!(!line.replace("$\\n", "").chars().any(|c| c.is_ascii_digit()), "no codes in {line}");
     }
 
     #[test]

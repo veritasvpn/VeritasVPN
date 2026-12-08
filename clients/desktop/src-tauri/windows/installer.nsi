@@ -713,7 +713,12 @@ Section Install
     !insertmacro NSIS_HOOK_PREINSTALL
   !endif
 
-  !insertmacro CheckIfAppIsRunning "$INSTDIR\${MAINBINARYNAME}.exe" "${PRODUCTNAME}"
+  ; VERITAS_APP_FREE_CHECK: Tauri's CheckIfAppIsRunning is replaced. It
+  ; aborted when Restart Manager listed a Windows service that only reads the
+  ; app file. The app file must be writable before the service is stopped,
+  ; and the service is stopped before any file is copied. See hooks.nsh.
+  !insertmacro VeritasCheckAppFree
+  !insertmacro VeritasStopServiceForUpgrade
 
   ; Copy main executable
   File "${MAINBINARYSRCPATH}"
@@ -811,6 +816,13 @@ Section Install
   ${EndIf}
 SectionEnd
 
+; VERITAS_RESTORE_ON_FAILURE: if setup stops before any file was copied, start
+; the service again when it was running before. NSIS calls this when the
+; failed page closes, so the hooks also restore it before their own aborts.
+Function .onInstFailed
+  !insertmacro VeritasRestoreService oninstfailed
+FunctionEnd
+
 Function .onInstSuccess
   ; Check for `/R` flag only in silent and passive installers because
   ; GUI installer has a toggle for the user to (re)start the app
@@ -850,7 +862,10 @@ Section Uninstall
     !insertmacro NSIS_HOOK_PREUNINSTALL
   !endif
 
-  !insertmacro CheckIfAppIsRunning "$INSTDIR\${MAINBINARYNAME}.exe" "${PRODUCTNAME}"
+  ; VERITAS_UNINSTALL_FREE_CHECK: same replacement as in Section Install.
+  ; The service is removed only after the app file is known to be free.
+  !insertmacro VeritasCheckUninstallFree
+  !insertmacro VeritasRemoveService
 
   ; Delete the app directory and its content from disk
   ; Copy main executable
