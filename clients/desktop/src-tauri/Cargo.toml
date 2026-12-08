@@ -4,7 +4,7 @@ resolver = "2"
 
 [package]
 name = "veritasvpn-desktop"
-version = "0.2.104"
+version = "0.2.105"
 description = "VeritasVPN Desktop App"
 authors = ["VeritasVPN"]
 edition = "2021"
