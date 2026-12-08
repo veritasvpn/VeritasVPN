@@ -1,6 +1,6 @@
 [package]
 name = "veritas-core"
-version = "0.2.102"
+version = "0.2.103"
 edition = "2021"
 publish = false
 description = "Shared tunnel config checks, reconnect policy, and WireGuard key helpers"
