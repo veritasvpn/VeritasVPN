@@ -60,6 +60,17 @@ export function pulseEnvelope(from: number, to: number, elapsedMs: number, durat
   return from + (to - from) * t;
 }
 
+/** Id of the orange service card in App.tsx. */
+export const SERVICE_CARD_ID = "service-health-card";
+
+/** Feedback-only: read "Not connected", then the card that explains why. */
+export function describedBy(phase: HeroPhase, feedbackOnly: boolean): string | undefined {
+  if (feedbackOnly) return `hero-idle-state ${SERVICE_CARD_ID}`;
+  if (phase === "protected") return "hero-protected-state";
+  if (phase === "ready") return "hero-idle-state";
+  return undefined;
+}
+
 export function heroActionName(phase: HeroPhase, feedbackOnly = false): string | null {
   if (feedbackOnly) return "Connect";
   if (phase === "ready") return "Connect";
@@ -217,7 +228,7 @@ export function HeroConnectControl({ phase, onClick, feedbackOnly = false }: Her
         className={`hero-circle${clickable ? "" : " is-static"}`}
         aria-label={name ?? idleLabel}
         aria-disabled={clickable ? undefined : true}
-        aria-describedby={phase === "protected" ? "hero-protected-state" : phase === "ready" ? "hero-idle-state" : undefined}
+        aria-describedby={describedBy(phase, feedbackOnly)}
         tabIndex={clickable ? 0 : -1}
         onClick={() => {
           const click = onClickRef.current;

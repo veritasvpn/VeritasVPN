@@ -190,6 +190,31 @@ export function serviceAttentionClass(taps: number): "" | "is-attention-a" | "is
   return taps % 2 === 1 ? "is-attention-a" : "is-attention-b";
 }
 
+/**
+ * The window was Protected when the service went down and the orange card is
+ * showing. The hero says Not connected and the tray must not disconnect.
+ */
+export function serviceHeldFromProtected(card: ServiceCard | null): boolean {
+  return card?.holdProtected === true;
+}
+
+export type TrayAction = "connect" | "disconnect" | "service-feedback";
+
+/**
+ * What the tray's middle item does. While the service is down after
+ * Protected it only points at the card, exactly like the circle. It never
+ * connects, disconnects, or changes Direct or Stealth.
+ */
+export function trayToggleAction(connected: boolean, heldFromProtected: boolean): TrayAction {
+  if (heldFromProtected) return "service-feedback";
+  return connected ? "disconnect" : "connect";
+}
+
+/** The tray's middle item. Mirrors `tray_toggle_label` in the Rust shell. */
+export function trayToggleLabel(connected: boolean, heldFromProtected: boolean): "Connect" | "Disconnect" {
+  return connected && !heldFromProtected ? "Disconnect" : "Connect";
+}
+
 export function followupFor(which: "restart" | "enable" | "restore", outcome: "declined" | "failed"): string {
   if (outcome === "failed") {
     if (which === "restore") return "Couldn't restore internet. Run the VeritasVPN installer again to repair it.";
