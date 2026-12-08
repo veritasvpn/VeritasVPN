@@ -30,11 +30,11 @@ test("verifiedReleaseBody accepts only the pinned digest", async () => {
   assert.equal(rejected, null);
 });
 
-test("the live Windows pin is windows-v0.2.104 and is in the public checksum file", () => {
+test("the live Windows pin is windows-v0.2.105 and is in the public checksum file", () => {
   assert.equal(windowsPinReady(), true);
   assert.equal(WINDOWS_INSTALLER.published, true);
-  assert.equal(WINDOWS_INSTALLER.tag, "windows-v0.2.104");
-  assert.equal(WINDOWS_INSTALLER.sha256, "29965a0c0a62705feb32aa3ee95c7c584c56239046ba2a1d385f077ce0bdd3ef");
+  assert.equal(WINDOWS_INSTALLER.tag, "windows-v0.2.105");
+  assert.equal(WINDOWS_INSTALLER.sha256, "33c24293d2d854cd6dae09482bb7ca6fc5f4a8888e7bbf8cb0a6b3ea01056485");
   assert.equal(Object.hasOwn(DOWNLOADS, WINDOWS_INSTALLER.filename), false);
   const doc = pinnedChecksumDocument();
   assert.match(doc, new RegExp(`${WINDOWS_INSTALLER.sha256}  ${WINDOWS_INSTALLER.filename.replace(".", "\\.")}`));
