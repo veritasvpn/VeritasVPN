@@ -7,6 +7,12 @@ export type HeroPhase = "ready" | "upsell" | "checking" | "connecting" | "reconn
 type HeroConnectControlProps = {
   phase: HeroPhase;
   onClick: (() => void) | null;
+  /**
+   * The service is down while the window was Protected. The circle still looks
+   * like Reconnecting, but a tap only points at the service card. It is named
+   * Connect, never Disconnect, because it cannot do either.
+   */
+  feedbackOnly?: boolean;
 };
 
 /** Compose FastOutSlowInEasing: cubic-bezier(0.4, 0, 0.2, 1). */
@@ -54,7 +60,8 @@ export function pulseEnvelope(from: number, to: number, elapsedMs: number, durat
   return from + (to - from) * t;
 }
 
-function actionName(phase: HeroPhase): string | null {
+export function heroActionName(phase: HeroPhase, feedbackOnly = false): string | null {
+  if (feedbackOnly) return "Connect";
   if (phase === "ready") return "Connect";
   if (phase === "upsell") return "Get Premium";
   if (connectControlDisconnects(phase)) return "Disconnect";
@@ -83,15 +90,17 @@ function applyMark(mark: HTMLImageElement, brightness: number, saturate: number,
  * backend cannot freeze them. The same frame loop keeps running from
  * connecting into protected; the circle node is not remounted on that handoff.
  */
-export function HeroConnectControl({ phase, onClick }: HeroConnectControlProps) {
+export function HeroConnectControl({ phase, onClick, feedbackOnly = false }: HeroConnectControlProps) {
   const circleRef = useRef<HTMLButtonElement | null>(null);
   const markRef = useRef<HTMLImageElement | null>(null);
   const phaseRef = useRef(phase);
   const onClickRef = useRef(onClick);
+  const feedbackOnlyRef = useRef(feedbackOnly);
   const pressRef = useRef(1);
-  const clickable = onClick != null && actionName(phase) != null;
+  const clickable = onClick != null && heroActionName(phase, feedbackOnly) != null;
   phaseRef.current = phase;
   onClickRef.current = onClick;
+  feedbackOnlyRef.current = feedbackOnly;
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -170,7 +179,7 @@ export function HeroConnectControl({ phase, onClick }: HeroConnectControlProps) 
           : phase === "protected"
             ? "Protected"
             : null;
-  const name = actionName(phase);
+  const name = heroActionName(phase, feedbackOnly);
   const edgeClass =
     phase === "protected"
       ? "is-protected"
@@ -181,7 +190,7 @@ export function HeroConnectControl({ phase, onClick }: HeroConnectControlProps) 
           : "is-idle";
 
   const setPressed = (pressed: boolean) => {
-    const canPress = onClickRef.current != null && actionName(phaseRef.current) != null;
+    const canPress = onClickRef.current != null && heroActionName(phaseRef.current, feedbackOnlyRef.current) != null;
     pressRef.current = pressed && canPress ? 0.94 : 1;
   };
 
@@ -212,7 +221,7 @@ export function HeroConnectControl({ phase, onClick }: HeroConnectControlProps) 
         tabIndex={clickable ? 0 : -1}
         onClick={() => {
           const click = onClickRef.current;
-          if (click && actionName(phaseRef.current)) click();
+          if (click && heroActionName(phaseRef.current, feedbackOnlyRef.current)) click();
         }}
         onPointerDown={() => setPressed(true)}
         onPointerUp={() => setPressed(false)}

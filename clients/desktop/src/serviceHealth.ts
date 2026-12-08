@@ -102,6 +102,13 @@ const PERMISSION_HINT = "Windows will ask for permission.";
 const INTERNET_BLOCKED = "Your internet is blocked by leftover VeritasVPN network settings.";
 const INTERNET_MAYBE = "If your internet isn't working, tap Restore internet.";
 
+const TAP_STOPPED = "You tapped Connect. VeritasVPN can't connect until the VPN service is running again.";
+const TAP_DISABLED = "You tapped Connect. VeritasVPN can't connect until the VPN service is turned on again.";
+const TAP_MISSING = "You tapped Connect. VeritasVPN can't connect until it is repaired with the installer.";
+const TAP_DENIED = "You tapped Connect. VeritasVPN can't connect from this Windows account.";
+const TAP_STARTING = "You tapped Connect. The VPN service is still starting. Try again in a moment.";
+const TAP_UNRESPONSIVE = "You tapped Connect. The VeritasVPN service isn't responding yet. Try again in a moment.";
+
 export const RESTART_BUSY = "Restarting…";
 export const RESTORE_BUSY = "Restoring…";
 
@@ -149,6 +156,38 @@ export function buildCard(reading: Exclude<ServiceReading, "ok">, wasProtected: 
     restoreLabel: restore ? RESTORE_LABEL : null,
     holdProtected: wasProtected,
   };
+}
+
+/**
+ * The short line a Connect tap adds to the card while the service is down.
+ * It stays until the service answers. Nothing here connects or changes mode.
+ */
+export function connectTapLineFor(reading: ServiceReading): string | null {
+  switch (reading) {
+    case "stopped":
+      return TAP_STOPPED;
+    case "disabled":
+      return TAP_DISABLED;
+    case "missing":
+      return TAP_MISSING;
+    case "denied":
+      return TAP_DENIED;
+    case "starting":
+      return TAP_STARTING;
+    case "unresponsive":
+      return TAP_UNRESPONSIVE;
+    case "ok":
+      return null;
+  }
+}
+
+/**
+ * Two classes with the same pulse under different names, so the next tap
+ * restarts the animation without remounting the card (and its focus).
+ */
+export function serviceAttentionClass(taps: number): "" | "is-attention-a" | "is-attention-b" {
+  if (taps <= 0) return "";
+  return taps % 2 === 1 ? "is-attention-a" : "is-attention-b";
 }
 
 export function followupFor(which: "restart" | "enable" | "restore", outcome: "declined" | "failed"): string {
@@ -275,6 +314,8 @@ export function userFacingServiceLines(): string[] {
       if (card.internet) lines.add(card.internet);
       if (card.restoreLabel) lines.add(card.restoreLabel);
     }
+    const tap = connectTapLineFor(reading);
+    if (tap) lines.add(tap);
   }
   for (const which of ["restart", "enable", "restore"] as const) {
     for (const outcome of ["declined", "failed"] as const) {

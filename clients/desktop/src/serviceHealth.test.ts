@@ -4,10 +4,12 @@ import {
   GRACE_MS,
   HARD_POLLS,
   advanceServiceHealth,
+  connectTapLineFor,
   followupFor,
   initialHealthTrack,
   parseServiceReading,
   pinServiceHealth,
+  serviceAttentionClass,
   unavailableTunnelMessage,
   userFacingServiceLines,
   type HealthTrack,
@@ -159,5 +161,108 @@ describe("service health copy", () => {
     }
     expect(unavailableTunnelMessage("linux")).toBe("WireGuard is unavailable in this build.");
     expect(appSource).not.toContain("WireGuard is unavailable");
+  });
+});
+
+describe("Connect tap feedback", () => {
+  it("has one plain line for every reading except ok", () => {
+    expect(connectTapLineFor("stopped")).toBe(
+      "You tapped Connect. VeritasVPN can't connect until the VPN service is running again.",
+    );
+    expect(connectTapLineFor("disabled")).toBe(
+      "You tapped Connect. VeritasVPN can't connect until the VPN service is turned on again.",
+    );
+    expect(connectTapLineFor("missing")).toBe(
+      "You tapped Connect. VeritasVPN can't connect until it is repaired with the installer.",
+    );
+    expect(connectTapLineFor("denied")).toBe(
+      "You tapped Connect. VeritasVPN can't connect from this Windows account.",
+    );
+    expect(connectTapLineFor("starting")).toBe(
+      "You tapped Connect. The VPN service is still starting. Try again in a moment.",
+    );
+    expect(connectTapLineFor("unresponsive")).toBe(
+      "You tapped Connect. The VeritasVPN service isn't responding yet. Try again in a moment.",
+    );
+    expect(connectTapLineFor("ok")).toBeNull();
+    const lines = READINGS.map((reading) => connectTapLineFor(reading)).filter((line) => line !== null);
+    expect(new Set(lines).size).toBe(6);
+  });
+
+  it("lists every tap line in the plain-words check", () => {
+    const shown = userFacingServiceLines();
+    for (const reading of READINGS) {
+      const line = connectTapLineFor(reading);
+      if (line) expect(shown).toContain(line);
+    }
+    for (const line of shown) {
+      expect(line, line).not.toMatch(/\d/);
+      expect(line.toLowerCase(), line).not.toContain("error");
+    }
+  });
+
+  it("shows the card on the first bad reading and clears it when the service answers", () => {
+    let view = pinServiceHealth(initialHealthTrack(0), "stopped", 1_000, false);
+    expect(view.card?.reading).toBe("stopped");
+    expect(view.track.pinned).toBe(true);
+    expect(view.autoConnect).toBe(false);
+    expect(view.switchMode).toBe(false);
+    view = step(view.track, "ok", 6_000, false);
+    expect(view.card).toBeNull();
+    expect(view.degraded).toBe(false);
+    expect(view.track.pinned).toBe(false);
+  });
+
+  it("alternates two pulse classes so each tap restarts the animation", () => {
+    expect(serviceAttentionClass(0)).toBe("");
+    expect(serviceAttentionClass(1)).toBe("is-attention-a");
+    expect(serviceAttentionClass(2)).toBe("is-attention-b");
+    expect(serviceAttentionClass(3)).toBe("is-attention-a");
+  });
+});
+
+describe("Connect tap feedback wiring", () => {
+  const between = (from: string, to: string) => {
+    const start = appSource.indexOf(from);
+    expect(start, from).toBeGreaterThanOrEqual(0);
+    const end = appSource.indexOf(to, start + from.length);
+    expect(end, to).toBeGreaterThan(start);
+    return appSource.slice(start, end);
+  };
+
+  it("lets the Reconnecting circle give feedback instead of going inert", () => {
+    expect(appSource).toMatch(/const onClick = serviceHold\s*\?\s*onServiceBlockedTap/);
+    expect(appSource).not.toMatch(/const onClick = serviceHold \|\|/);
+    expect(appSource).toContain("feedbackOnly={serviceHold}");
+  });
+
+  it("never connects or disconnects from the feedback-only tap", () => {
+    expect(appSource).toContain("onServiceBlockedTap={() => { void blockIfServiceDown(true); }}");
+    const tap = appSource.match(/onServiceBlockedTap=\{[^\n]*\}/)?.[0] ?? "";
+    expect(tap).not.toMatch(/handleConnect|handleDisconnect|connectVpn/);
+  });
+
+  it("counts a Connect tap in handleConnect, and never a background reconnect", () => {
+    const handle = between("const handleConnect = useCallback(", "handleConnectRef.current = handleConnect;");
+    expect(handle).toContain("blockIfServiceDown(true)");
+    expect(handle).toContain("noteConnectTap()");
+    const reconnect = between("const attemptReconnect = useCallback(", "attemptReconnectRef.current = attemptReconnect;");
+    expect(reconnect).not.toContain("blockIfServiceDown(true)");
+    expect(reconnect).not.toContain("noteConnectTap");
+    expect(appSource).toContain("blockIfServiceDown(!opts?.isReconnect)");
+  });
+
+  it("shows the line in the card and clears it with the card", () => {
+    expect(appSource).toContain("serviceAttentionClass(serviceAttention)");
+    expect(appSource).toContain("connectTapLineFor(shownServiceCard.reading)");
+    expect(appSource).toContain('className="service-health-tap"');
+    const tick = between("if (!view.degraded) {", "void tick();");
+    expect(tick).toContain("setServiceAttention(0)");
+    expect(tick).toContain("setServiceTapNoted(false)");
+  });
+
+  it("does not switch Direct or Stealth or pick a network from a tap", () => {
+    const tapState = between("const noteConnectTap = useCallback(", "const connectVpn = useCallback(");
+    expect(tapState).not.toMatch(/stealthModeRef|writeStealthChoice|applyStealthNow|setTransport|handleConnect/);
   });
 });

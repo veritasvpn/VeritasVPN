@@ -908,6 +908,45 @@ input::placeholder { color: var(--paper-dim); }
   cursor: wait;
 }
 
+/* A Connect tap while the service is down: two soft pulses of the card ring. */
+.service-health-banner .service-health-tap {
+  color: var(--paper);
+  font-weight: 600;
+}
+
+.service-health-banner.is-attention-a {
+  animation: service-attention-a 600ms ease-in-out 2;
+}
+
+.service-health-banner.is-attention-b {
+  animation: service-attention-b 600ms ease-in-out 2;
+}
+
+@keyframes service-attention-a {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 183, 77, 0); }
+  50% { box-shadow: 0 0 0 4px rgba(255, 183, 77, 0.55); }
+}
+
+@keyframes service-attention-b {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 183, 77, 0); }
+  50% { box-shadow: 0 0 0 4px rgba(255, 183, 77, 0.55); }
+}
+
+/* No motion: a steady brighter ring while the tap line is showing. */
+@media (prefers-reduced-motion: reduce) {
+  .service-health-banner.is-attention-a,
+  .service-health-banner.is-attention-b {
+    animation: none;
+    box-shadow: 0 0 0 2px rgba(255, 183, 77, 0.7);
+  }
+}
+
+html[data-parity="frozen"] .service-health-banner.is-attention-a,
+html[data-parity="frozen"] .service-health-banner.is-attention-b {
+  animation: none;
+  box-shadow: 0 0 0 2px rgba(255, 183, 77, 0.7);
+}
+
 .tunnel-section-label {
   margin: 6px 0 0;
   color: var(--paper-dim);
