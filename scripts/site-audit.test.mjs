@@ -31,7 +31,7 @@ const SKIP = new Set([
 const FOOTER_LINKS = ["/privacy", "/terms", "/transparency", "/cookies", "/contact"];
 const ANDROID_SHA = "fa35911058e4db426fb58d587a9d4fc7194d326b194c0d3a3f88e87e18880599";
 
-test("Android pin is 0.2.100, Linux pin is 0.2.99, and Windows pin is 0.2.103", () => {
+test("Android pin is 0.2.100, Linux pin is 0.2.99, and Windows pin is 0.2.104", () => {
   const android = DOWNLOADS["veritasvpn-android.apk"];
   assert.equal(android.tag, "android-v0.2.100");
   assert.equal(android.sha256, ANDROID_SHA);
@@ -41,8 +41,8 @@ test("Android pin is 0.2.100, Linux pin is 0.2.99, and Windows pin is 0.2.103", 
   assert.equal(DOWNLOADS["veritasvpn-linux.AppImage"].tag, "linux-v0.2.99");
   assert.equal(DOWNLOADS["veritasvpn-linux.deb"].sha256, "c253eb4fe8902c38b52f35c8e6bcea9b38d9599fb8fcec65a96633923169fe4e");
   assert.equal(windowsPinReady(), true);
-  assert.equal(WINDOWS_INSTALLER.tag, "windows-v0.2.103");
-  assert.equal(WINDOWS_INSTALLER.sha256, "09b07c8df46721dbe96bfac0184f6543fa4b9b93da81dc176e700ce87a779605");
+  assert.equal(WINDOWS_INSTALLER.tag, "windows-v0.2.104");
+  assert.equal(WINDOWS_INSTALLER.sha256, "29965a0c0a62705feb32aa3ee95c7c584c56239046ba2a1d385f077ce0bdd3ef");
 });
 
 test("canary names the business only and is not a signed blob", () => {
