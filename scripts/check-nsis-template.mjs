@@ -8,6 +8,7 @@ const PAGE_LINE = "Page custom PageReinstall PageLeaveReinstall";
 const DOWNGRADE =
   "A newer version of VeritasVPN is already installed. Install the older version anyway?";
 const TEMPLATE_REL = "./windows/installer.nsi";
+const STOCK_APP_CHECK = /^!insertmacro\s+CheckIfAppIsRunning\b/;
 
 export function repoRootFromHere(metaUrl) {
   return path.resolve(path.dirname(fileURLToPath(metaUrl)), "..");
@@ -30,6 +31,7 @@ export function checkNsisTemplate({
   packageJsonPath,
   windowsConfPath,
   renderedPath = null,
+  hooksPath = null,
 }) {
   const errors = [];
   const template = readFileSync(templatePath, "utf8");
@@ -78,7 +80,181 @@ export function checkNsisTemplate({
     }
   }
 
+  if (hooksPath) {
+    let hooks;
+    try {
+      hooks = readFileSync(hooksPath, "utf8");
+    } catch (error) {
+      errors.push(`installer hooks are missing (${hooksPath}): ${error.message}`);
+      hooks = null;
+    }
+    if (hooks !== null) errors.push(...hooksProblems(hooks));
+  }
+
   return { ok: errors.length === 0, errors };
+}
+
+function codeLines(text) {
+  return text
+    .replace(/^\uFEFF/, "")
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line !== "" && !line.startsWith(";") && !line.startsWith("#"));
+}
+
+function block(lines, startPattern, endPattern) {
+  const start = lines.findIndex((line) => startPattern.test(line));
+  if (start < 0) return null;
+  const end = lines.findIndex((line, i) => i > start && endPattern.test(line));
+  return end < 0 ? null : lines.slice(start + 1, end);
+}
+
+function indexOfLine(lines, pattern) {
+  return lines.findIndex((line) => pattern.test(line));
+}
+
+function inOrder(lines, patterns) {
+  let last = -1;
+  for (const pattern of patterns) {
+    const at = lines.findIndex((line, i) => i > last && pattern.test(line));
+    if (at < 0) return false;
+    last = at;
+  }
+  return true;
+}
+
+// The safe order of an install: the app file is free before the service is
+// stopped, and the service is stopped before any file is copied. Tauri's
+// stock CheckIfAppIsRunning must not come back; it aborted on a Windows
+// service that only reads the app file, after the service was stopped.
+function orderProblems(text, label) {
+  const errors = [];
+  const lines = codeLines(text);
+  if (lines.some((line) => STOCK_APP_CHECK.test(line))) {
+    errors.push(`${label} still calls Tauri's CheckIfAppIsRunning`);
+  }
+  const install = block(lines, /^Section Install$/, /^SectionEnd$/);
+  if (!install) {
+    errors.push(`${label} has no Section Install`);
+  } else if (
+    !inOrder(install, [
+      /^!insertmacro NSIS_HOOK_PREINSTALL$/,
+      /^!insertmacro VeritasCheckAppFree$/,
+      /^!insertmacro VeritasStopServiceForUpgrade$/,
+      /^File\s/,
+    ])
+  ) {
+    errors.push(`${label} must run PREINSTALL, the app file check and the service stop before copying files`);
+  }
+  const uninstall = block(lines, /^Section Uninstall$/, /^SectionEnd$/);
+  if (!uninstall) {
+    errors.push(`${label} has no Section Uninstall`);
+  } else if (
+    !inOrder(uninstall, [
+      /^!insertmacro NSIS_HOOK_PREUNINSTALL$/,
+      /^!insertmacro VeritasCheckUninstallFree$/,
+      /^!insertmacro VeritasRemoveService$/,
+      /^Delete\s/,
+    ])
+  ) {
+    errors.push(`${label} must check the app file before removing the service or any file`);
+  }
+  const failed = block(lines, /^Function \.onInstFailed$/, /^FunctionEnd$/);
+  if (!failed || indexOfLine(failed, /^!insertmacro VeritasRestoreService\b/) < 0) {
+    errors.push(`${label} .onInstFailed does not restore the service`);
+  }
+  for (const marker of [
+    "VERITAS_APP_FREE_CHECK",
+    "VERITAS_UNINSTALL_FREE_CHECK",
+    "VERITAS_RESTORE_ON_FAILURE",
+  ]) {
+    if (!text.includes(marker)) errors.push(`${label} lacks ${marker}`);
+  }
+  return errors;
+}
+
+function macroLines(lines, name) {
+  return block(lines, new RegExp(`^!macro ${name}(\\s|$)`), /^!macroend$/);
+}
+
+export function hooksProblems(text) {
+  const errors = [];
+  const lines = codeLines(text);
+  const need = (name) => {
+    const body = macroLines(lines, name);
+    if (!body) errors.push(`hooks.nsh lacks macro ${name}`);
+    return body ?? [];
+  };
+  const pre = need("NSIS_HOOK_PREINSTALL");
+  for (const cmd of ["stop", "reset", "uninstall"]) {
+    if (pre.some((line) => line.includes(`veritas-service.exe" ${cmd}`))) {
+      errors.push(`PREINSTALL must not run the service ${cmd}; it runs before the app file check`);
+    }
+  }
+  const prompt = indexOfLine(pre, /^MessageBox MB_OKCANCEL/);
+  const close = indexOfLine(pre, /^!insertmacro StopDesktopAndHelper$/);
+  if (prompt < 0) {
+    errors.push("PREINSTALL lacks the OK/Cancel prompt before closing VeritasVPN");
+  } else {
+    const guard = pre.slice(0, prompt);
+    if (
+      !guard.includes("${IfNot} ${Silent}") ||
+      !guard.includes("${AndIf} $PassiveMode != 1") ||
+      !guard.includes("${AndIf} $UpdateMode != 1")
+    ) {
+      errors.push("the prompt must be skipped for silent, passive and /UPDATE installs");
+    }
+    if (close < 0 || close < prompt) {
+      errors.push("the prompt must come before the app is closed");
+    }
+  }
+  const unpre = need("NSIS_HOOK_PREUNINSTALL");
+  if (unpre.some((line) => line.includes('veritas-service.exe" uninstall'))) {
+    errors.push("PREUNINSTALL must not remove the service before the app file check");
+  }
+  const stop = need("VeritasStopServiceForUpgrade");
+  if (
+    !inOrder(stop, [
+      /veritas-service\.exe" stop/,
+      /^!insertmacro VeritasWaitFileFree "\$INSTDIR\\service\\veritas-service\.exe"/,
+      /^!insertmacro VeritasRestoreService\b/,
+      /veritas-service\.exe" reset/,
+      /^StrCpy \$VeritasFilesTouched 1$/,
+    ])
+  ) {
+    errors.push("the service stop must check its files and restore on failure before reset and before files are copied");
+  } else {
+    const firstReset = indexOfLine(stop, /veritas-service\.exe" reset/);
+    const firstStop = indexOfLine(stop, /veritas-service\.exe" stop/);
+    const lastRestore = stop.findLastIndex((line) => /^!insertmacro VeritasRestoreService\b/.test(line));
+    if (firstReset < firstStop || firstReset < lastRestore) {
+      errors.push("the service stop must check its files and restore on failure before reset and before files are copied");
+    }
+  }
+  const restore = need("VeritasRestoreService");
+  if (
+    !restore.includes("${If} $VeritasFilesTouched != 1") ||
+    !restore.includes("${AndIf} $VeritasSvcWasRunning == 1")
+  ) {
+    errors.push("the restore must only start a service that was running, before any file was copied");
+  }
+  for (const name of ["VeritasCheckAppFree", "VeritasCheckUninstallFree"]) {
+    const body = need(name);
+    if (!body.some((line) => line.startsWith("!insertmacro VeritasWaitFileFree"))) {
+      errors.push(`${name} must check that the app file can be replaced`);
+    }
+  }
+  for (const line of lines) {
+    const fail = line.match(/^!insertmacro VeritasFail "(.*)"$/);
+    if (fail && /\d/.test(fail[1])) {
+      errors.push(`failure message shows a code or number: ${fail[1]}`);
+    }
+  }
+  const ask = lines.find((line) => line.startsWith("MessageBox MB_OKCANCEL"));
+  if (ask && /\d/.test(ask.replace(/\$\\n/g, ""))) {
+    errors.push("the prompt shows a code or number");
+  }
+  return errors;
 }
 
 function renderedProblems(text, label) {
@@ -102,6 +278,7 @@ function renderedProblems(text, label) {
   if (!text.includes(DOWNGRADE) || !text.includes("MB_DEFBUTTON2")) {
     errors.push(`${label} downgrade confirmation was altered`);
   }
+  errors.push(...orderProblems(text, label));
   return errors;
 }
 
@@ -260,6 +437,7 @@ function main() {
     packageJsonPath: path.join(root, "clients/desktop/package.json"),
     windowsConfPath: path.join(root, "clients/desktop/src-tauri/tauri.windows.conf.json"),
     renderedPath: renderedPath ? path.resolve(renderedPath) : null,
+    hooksPath: path.join(root, "clients/desktop/src-tauri/windows/hooks.nsh"),
   });
   if (!result.ok) {
     for (const error of result.errors) console.error(error);

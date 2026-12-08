@@ -1,4 +1,9 @@
 # Silent per-machine install, a live service pipe, an in-place reinstall, then a clean uninstall.
+# Also: a program that only reads the app file must not block or be closed by
+# setup, and a setup or uninstall that cannot replace a file must leave the
+# VPN service running. Windows Server runners do not show the Program
+# Compatibility Assistant holding the app file the way Windows 11 did, so a
+# PowerShell process that holds the file stands in for it.
 $ErrorActionPreference = "Stop"
 
 $Desktop = Split-Path -Parent $PSScriptRoot
@@ -121,6 +126,84 @@ function Invoke-PassiveInPlace([string]$Installer, [string]$PageLog, [string]$Ex
     if ($pageLines -notcontains "compare=$ExpectCompare") { throw "$Label did not take the in-place branch compare=$ExpectCompare" }
 }
 
+$script:holders = @()
+
+function Start-FileHolder([string]$Path, [string]$Share) {
+    if (-not (Test-Path $Path)) { throw "cannot hold a missing file: $Path" }
+    $ready = Join-Path $env:TEMP ("veritas-holder-" + [guid]::NewGuid().ToString("N") + ".txt")
+    $body = @"
+`$f = `$null
+for (`$i = 0; `$i -lt 40 -and -not `$f; `$i++) {
+    try { `$f = [System.IO.File]::Open('$Path', 'Open', 'Read', '$Share') } catch { Start-Sleep -Milliseconds 250 }
+}
+if (-not `$f) { exit 3 }
+Set-Content -Path '$ready' -Value 'held'
+Start-Sleep -Seconds 900
+`$f.Close()
+"@
+    $holderScript = Join-Path $env:TEMP ("veritas-holder-" + [guid]::NewGuid().ToString("N") + ".ps1")
+    Set-Content -Path $holderScript -Value $body -Encoding UTF8
+    $proc = Start-Process -FilePath "powershell.exe" -ArgumentList @("-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", $holderScript) -WindowStyle Hidden -PassThru
+    $script:holders += $proc
+    $deadline = (Get-Date).AddSeconds(30)
+    while ((Get-Date) -lt $deadline) {
+        if (Test-Path $ready) { return $proc }
+        if ($proc.HasExited) { break }
+        Start-Sleep -Milliseconds 250
+    }
+    Stop-FileHolder $proc
+    throw "could not hold $Path with share $Share"
+}
+
+function Stop-FileHolder($Proc) {
+    if ($Proc -and -not $Proc.HasExited) {
+        taskkill /F /PID $Proc.Id | Out-Null
+        [void]$Proc.WaitForExit(10000)
+    }
+}
+
+function Stop-App {
+    $kill = Start-Process -FilePath "taskkill" -ArgumentList @("/F", "/IM", "veritasvpn-desktop.exe") -WindowStyle Hidden -PassThru
+    if (-not $kill.WaitForExit(8000)) { taskkill /F /PID $kill.Id | Out-Null }
+    $deadline = (Get-Date).AddSeconds(15)
+    while ((Get-Date) -lt $deadline) {
+        if (-not (Get-Process -Name "veritasvpn-desktop" -ErrorAction SilentlyContinue)) { return }
+        Start-Sleep -Milliseconds 300
+    }
+    throw "the app did not exit"
+}
+
+function Start-App([string]$Ui) {
+    Start-Process -FilePath $Ui | Out-Null
+    $until = (Get-Date).AddSeconds(30)
+    while ((Get-Date) -lt $until) {
+        if (Get-Process -Name "veritasvpn-desktop" -ErrorAction SilentlyContinue) { Start-Sleep -Seconds 2; return }
+        Start-Sleep -Milliseconds 400
+    }
+    throw "could not start the app"
+}
+
+function Read-HookLines([string]$Path, [string]$Label) {
+    $lines = @()
+    if (Test-Path $Path) { $lines = @(Read-NsisLog $Path) }
+    $lines | ForEach-Object { Write-Host "$Label $_" }
+    return ,$lines
+}
+
+function Assert-Has([string[]]$Lines, [string]$Pattern, [string]$Why) {
+    if (-not ($Lines | Where-Object { $_ -like $Pattern })) { throw $Why }
+}
+
+function Assert-Lacks([string[]]$Lines, [string]$Pattern, [string]$Why) {
+    if ($Lines | Where-Object { $_ -like $Pattern }) { throw $Why }
+}
+
+function Assert-ServiceRunningNow([string]$Why) {
+    $svc = Get-Service -Name VeritasVPN -ErrorAction SilentlyContinue
+    if (-not $svc) { throw "$Why (service is missing)" }
+    if ($svc.Status -ne "Running") { throw "$Why (service is $($svc.Status))" }
+}
+
 function Remove-Installed {
     try { Invoke-Uninstall 90 | Out-Null } catch { }
     foreach ($image in @("veritasvpn-desktop.exe", "wstunnel.exe")) {
@@ -192,6 +275,10 @@ try {
     if ($code -ne 0) { throw "reinstall exit $code" }
     if (-not ($hookLines | Where-Object { $_.Trim() -eq "desktop_gone" })) { throw "reinstall did not wait for the window to exit" }
     if (-not ($hookLines | Where-Object { $_ -like "reset=*" })) { throw "reinstall did not run the reset hook" }
+    if (-not ($hookLines | Where-Object { $_.Trim() -eq "svc_before=running" })) { throw "reinstall did not see the running service" }
+    if (-not ($hookLines | Where-Object { $_.Trim() -eq "lock_probe=ok" })) { throw "reinstall did not check the app file" }
+    if (-not ($hookLines | Where-Object { $_.Trim() -eq "svc_stop=ok" })) { throw "reinstall did not stop the service after the check" }
+    if (-not ($hookLines | Where-Object { $_.Trim() -eq "postinstall=ok" })) { throw "reinstall did not finish the service install" }
     $running = $false
     $deadline = (Get-Date).AddSeconds(45)
     while ((Get-Date) -lt $deadline) {
@@ -242,6 +329,94 @@ try {
     Assert-ServiceRunning 45
     Assert-PipeOk $installDir
     Write-Host "UPGRADE_IN_PLACE"
+
+    # A program that only reads the app file, as the Windows Program
+    # Compatibility Assistant did, with the app open. Tauri's stock check
+    # listed such a holder and tried to shut it down; setup must neither
+    # abort nor close it.
+    $hook = Join-Path $env:TEMP "veritas-install-hook.txt"
+    Start-App $ui
+    $reader = Start-FileHolder $ui "ReadWrite, Delete"
+    if (Test-Path $hook) { Remove-Item $hook -Force }
+    $code = Invoke-Bounded $installer.FullName @("/S") 240
+    $lines = Read-HookLines $hook "READER_HOOK"
+    if ($code -ne 0) { throw "setup with a reading program exit $code" }
+    Assert-Has $lines "lock_probe=ok" "setup did not find the app file free with a reading program"
+    Assert-Has $lines "svc_stop=ok" "setup did not stop the service"
+    Assert-Has $lines "desktop_gone" "setup did not close the app"
+    Assert-Has $lines "postinstall=ok" "setup did not finish"
+    if ($reader.HasExited) { throw "setup closed a program that only read the app file" }
+    Assert-ServiceRunning 45
+    Assert-PipeOk $installDir
+    Stop-FileHolder $reader
+    Write-Host "FOREIGN_READER_KEPT"
+
+    # The app file cannot be replaced. Setup must stop before touching the
+    # service or the saved session, and say so in plain words.
+    Stop-App
+    Assert-ServiceRunning 20
+    $lock = Start-FileHolder $ui "None"
+    if (Test-Path $hook) { Remove-Item $hook -Force }
+    $code = Invoke-Bounded $installer.FullName @("/S") 240
+    $lines = Read-HookLines $hook "LOCKED_APP_HOOK"
+    if ($code -eq 0) { throw "setup reported success with the app file locked" }
+    Assert-Has $lines "lock_probe=locked" "setup did not report the locked app file"
+    Assert-Lacks $lines "svc_stop=*" "setup stopped the service before the app file was free"
+    Assert-Lacks $lines "reset=*" "setup cleared the session although it stopped early"
+    Assert-Has $lines "abort_restore=not_needed" "the failed-setup handler did not run"
+    Assert-ServiceRunningNow "setup left the service stopped after stopping early"
+    Stop-FileHolder $lock
+    if (-not (Test-Path (Join-Path $installDir "uninstall.exe"))) { throw "setup removed the uninstaller after stopping early" }
+    Assert-PipeOk $installDir
+    Write-Host "ABORT_BEFORE_STOP_KEEPS_SERVICE"
+
+    # A service file cannot be replaced after the service was stopped. Setup
+    # must start the service again before it stops, with no file copied.
+    $helperExe = Join-Path $installDir "service\wstunnel.exe"
+    $lock = Start-FileHolder $helperExe "None"
+    if (Test-Path $hook) { Remove-Item $hook -Force }
+    $code = Invoke-Bounded $installer.FullName @("/S") 240
+    $lines = Read-HookLines $hook "LOCKED_SERVICE_HOOK"
+    if ($code -eq 0) { throw "setup reported success with a service file locked" }
+    Assert-Has $lines "lock_probe=ok" "setup did not pass the app file check"
+    Assert-Has $lines "svc_stop=ok" "setup did not stop the service"
+    Assert-Has $lines "svc_files=locked" "setup did not report the locked service file"
+    Assert-Has $lines "abort_restore=ok" "setup did not start the service again"
+    Assert-Lacks $lines "reset=*" "setup cleared the session although it stopped early"
+    Assert-ServiceRunningNow "setup left the service stopped after a locked service file"
+    Stop-FileHolder $lock
+    Assert-PipeOk $installDir
+    Write-Host "ABORT_AFTER_STOP_RESTORES_SERVICE"
+
+    # Uninstall with the app file locked must not remove the service.
+    $unHook = Join-Path $env:TEMP "veritas-uninstall-hook.txt"
+    if (Test-Path $unHook) { Remove-Item $unHook -Force }
+    $lock = Start-FileHolder $ui "None"
+    $un = Join-Path $installDir "uninstall.exe"
+    $starter = Start-Process -FilePath $un -ArgumentList "/S" -WindowStyle Hidden -PassThru
+    if (-not $starter.WaitForExit(20000)) {
+        taskkill /F /T /PID $starter.Id | Out-Null
+        throw "deadline waiting for the uninstall starter"
+    }
+    $deadline = (Get-Date).AddSeconds(120)
+    $unLines = @()
+    while ((Get-Date) -lt $deadline) {
+        if (Test-Path $unHook) {
+            $unLines = @(Read-NsisLog $unHook)
+            if ($unLines | Where-Object { $_ -like "lock_probe=*" }) { break }
+        }
+        Start-Sleep -Milliseconds 500
+    }
+    Start-Sleep -Seconds 5
+    $unLines = Read-HookLines $unHook "LOCKED_UNINSTALL_HOOK"
+    Assert-Has $unLines "lock_probe=locked" "uninstall did not report the locked app file"
+    Assert-Lacks $unLines "svc_uninstall=*" "uninstall removed the service with the app file locked"
+    Assert-ServiceRunningNow "uninstall left the service stopped or removed"
+    if (-not (Test-Path $un)) { throw "uninstall removed files with the app file locked" }
+    Stop-FileHolder $lock
+    if (-not (Test-Path $ui)) { throw "uninstall removed the app with the app file locked" }
+    Assert-PipeOk $installDir
+    Write-Host "UNINSTALL_ABORT_KEEPS_SERVICE"
 
     # Service health, still on the installed app, before uninstall removes it.
     Wait-ServiceStopped 20
@@ -310,6 +485,7 @@ try {
     Write-Host $_.Exception.Message
     $failed = $true
 } finally {
+    foreach ($h in $script:holders) { Stop-FileHolder $h }
     Remove-Installed
 }
 
