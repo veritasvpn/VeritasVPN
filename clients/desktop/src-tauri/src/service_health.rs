@@ -107,6 +107,16 @@ pub fn classify(scm: ScmView, pipe: PipeView) -> ServiceHealth {
     }
 }
 
+/// The tray's middle item. After Protected, while the service is down, it is
+/// Connect (it only points at the card). Otherwise it follows the connection.
+pub fn tray_toggle_label(connected: bool, service_hold: bool) -> &'static str {
+    if connected && !service_hold {
+        "Disconnect"
+    } else {
+        "Connect"
+    }
+}
+
 /// The only arguments the app may pass to the installed service binary.
 pub fn allowed_elevation_arg(arg: &str) -> bool {
     arg == "ensure-running" || arg == "repair"
@@ -572,6 +582,14 @@ mod tests {
         );
         assert!(service_binary_from_image("").is_none());
         assert!(service_binary_from_image(r"C:veritas-service.exe").is_none());
+    }
+
+    #[test]
+    fn tray_item_is_connect_while_the_service_is_down_after_protected() {
+        assert_eq!(tray_toggle_label(false, false), "Connect");
+        assert_eq!(tray_toggle_label(true, false), "Disconnect");
+        assert_eq!(tray_toggle_label(true, true), "Connect");
+        assert_eq!(tray_toggle_label(false, true), "Connect");
     }
 
     #[test]

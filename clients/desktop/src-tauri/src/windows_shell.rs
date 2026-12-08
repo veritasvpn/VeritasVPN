@@ -28,6 +28,8 @@ const ID_QUIT: usize = 3;
 const ERROR_ALREADY_EXISTS: u32 = 183;
 
 static RESIDENT: AtomicBool = AtomicBool::new(false);
+/// The service is down after Protected. Only the tray label follows this.
+static SERVICE_HOLD: AtomicBool = AtomicBool::new(false);
 static QUIT: AtomicBool = AtomicBool::new(false);
 static MENU: AtomicPtr<std::ffi::c_void> = AtomicPtr::new(ptr::null_mut());
 static APP: OnceLock<AppHandle> = OnceLock::new();
@@ -116,12 +118,26 @@ pub fn install_tray(app: AppHandle) {
 }
 
 pub fn set_resident(connected: bool) {
+    // Close-to-tray follows the connection only.
     RESIDENT.store(connected, Ordering::SeqCst);
+    refresh_toggle_label();
+}
+
+pub fn set_service_hold(held: bool) {
+    SERVICE_HOLD.store(held, Ordering::SeqCst);
+    refresh_toggle_label();
+}
+
+fn refresh_toggle_label() {
     let menu = MENU.load(Ordering::SeqCst);
     if menu.is_null() {
         return;
     }
-    let text = wide(if connected { "Disconnect" } else { "Connect" });
+    let label = crate::service_health::tray_toggle_label(
+        RESIDENT.load(Ordering::SeqCst),
+        SERVICE_HOLD.load(Ordering::SeqCst),
+    );
+    let text = wide(label);
     unsafe {
         ModifyMenuW(menu as _, ID_TOGGLE as u32, MF_STRING, ID_TOGGLE, text.as_ptr());
     }

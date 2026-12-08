@@ -49,7 +49,7 @@ import { choosePublicEndpoint, isRecordableError, readStoredLastError, sanitizeE
 import { readShieldFlags, readShieldNoticePrefs, shieldRequest, writeShieldFlags, writeShieldNoticePrefs, type ShieldFlags } from "./shield";
 import { planShieldNotices, readBlocks, readNotices, shieldCategoryRows, type ShieldBlocks } from "./shieldNotices";
 import { listenForShieldNotification, sendShieldNotification } from "./shieldNotify";
-import { HeroConnectControl, type HeroPhase } from "./HeroConnect";
+import { HeroConnectControl, SERVICE_CARD_ID, type HeroPhase } from "./HeroConnect";
 import {
   projectLatLng,
   PARAGUAY_NODE,
@@ -81,6 +81,8 @@ import {
   connectTapLineFor,
   pinServiceHealth,
   serviceAttentionClass,
+  serviceHeldFromProtected,
+  trayToggleAction,
   unavailableTunnelMessage,
   type ServiceCard,
 } from "./serviceHealth";
@@ -829,13 +831,17 @@ function HomeStage({
   onGetPremium: () => void;
   onDismissStatus: () => void;
   restorePending: boolean;
-  /** Service is down after Protected. Reconnecting look, but the circle does not disconnect. */
+  /** Service is down after Protected. Shows Not connected; the circle only points at the service card. */
   serviceHold: boolean;
   /** Feedback only: points at the service card. It never connects or disconnects. */
   onServiceBlockedTap: () => void;
 }) {
   const reconnectHold = !serviceHold && /^reconnecting/i.test(statusMsg);
-  const phase: HeroPhase = serviceHold || reconnectHold
+  // Nothing is reconnecting while the service is down, so the hero says
+  // Not connected (the idle look) and the orange card explains why.
+  const phase: HeroPhase = serviceHold
+    ? "ready"
+    : reconnectHold
     ? "reconnecting"
     : connected
       ? "protected"
@@ -857,14 +863,14 @@ function HomeStage({
         : onGetPremium;
   const copy = connectingCopy(transport);
   const label = transportLabel(transport);
-  const hideStatus = reconnectHold || (connecting && /^(connecting|creating secure)/i.test(statusMsg));
+  const hideStatus = reconnectHold
+    || (serviceHold && /^reconnecting/i.test(statusMsg))
+    || (connecting && /^(connecting|creating secure)/i.test(statusMsg));
   return (
     <section className="home-stage">
-      {(connected || connecting || serviceHold) && (
+      {(connected || connecting) && !serviceHold && (
         <div className="home-status">
-          {serviceHold ? (
-            <p className="home-kicker is-connecting">Reconnecting…</p>
-          ) : connected && !reconnectHold ? (
+          {connected && !reconnectHold ? (
             <>
               <p className="home-kicker">CONNECTION SECURED</p>
               {label && (
@@ -1026,6 +1032,9 @@ function App() {
   // The short "You tapped Connect" line stays in the card until the service answers.
   const [serviceTapNoted, setServiceTapNoted] = useState(false);
   const serviceCardRef = useRef<HTMLDivElement | null>(null);
+  // The tray listener is registered once, so it reads the held state from here.
+  const serviceHeldRef = useRef(false);
+  serviceHeldRef.current = serviceHeldFromProtected(serviceCard);
   const [reconnectToApply, setReconnectToApply] = useState(false);
   const [statusSticky, setStatusSticky] = useState(false);
   const [wgStats, setWgStats] = useState<WgTransferStats | null>(null);
@@ -1628,6 +1637,9 @@ function App() {
     return true;
   }, [capabilities.os, noteConnectTap]);
 
+  const blockIfServiceDownRef = useRef(blockIfServiceDown);
+  blockIfServiceDownRef.current = blockIfServiceDown;
+
   const connectVpn = useCallback(async (opts?: { isReconnect?: boolean; recover?: boolean }): Promise<boolean> => {
     if (connectingRef.current) return false;
     if (connectedRef.current && !opts?.isReconnect) return false;
@@ -2039,13 +2051,30 @@ function App() {
     void invoke("set_session_resident", { connected }).catch(() => undefined);
   }, [capabilities.os, connected]);
 
+  // The tray item says Connect, not Disconnect, while the service is down
+  // after Protected. Closing to the tray still follows `connected` only.
+  const serviceHeld = serviceHeldFromProtected(serviceCard);
+  useEffect(() => {
+    if (capabilities.os !== "windows") return;
+    void invoke("set_tray_service_hold", { held: serviceHeld }).catch(() => undefined);
+  }, [capabilities.os, serviceHeld]);
+
   useEffect(() => {
     if (capabilities.os !== "windows") return;
     let unlisten: (() => void) | undefined;
     let cancel = false;
     void import("@tauri-apps/api/event").then(async ({ listen }) => {
       const stop = await listen("tray-toggle", () => {
-        if (connectedRef.current) void handleDisconnectRef.current();
+        // Decided here, at click time, never from the menu label: the service
+        // can come back while the menu is open.
+        const action = trayToggleAction(connectedRef.current, serviceHeldRef.current);
+        if (action === "service-feedback") {
+          // Same path as the circle. Whatever it answers, nothing else runs:
+          // no connect, no disconnect, no change of Direct or Stealth.
+          void blockIfServiceDownRef.current(true);
+          return;
+        }
+        if (action === "disconnect") void handleDisconnectRef.current();
         else void handleConnectRef.current();
       });
       if (cancel) stop();
@@ -2724,6 +2753,7 @@ function App() {
   const serviceHealthBanner = shownServiceCard ? (
     <div
       ref={serviceCardRef}
+      id={SERVICE_CARD_ID}
       className={`service-health-banner${serviceAttentionClass(serviceAttention) ? ` ${serviceAttentionClass(serviceAttention)}` : ""}`}
       role="status"
     >

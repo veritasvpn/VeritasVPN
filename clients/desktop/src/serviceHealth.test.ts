@@ -4,12 +4,16 @@ import {
   GRACE_MS,
   HARD_POLLS,
   advanceServiceHealth,
+  buildCard,
   connectTapLineFor,
   followupFor,
   initialHealthTrack,
   parseServiceReading,
   pinServiceHealth,
   serviceAttentionClass,
+  serviceHeldFromProtected,
+  trayToggleAction,
+  trayToggleLabel,
   unavailableTunnelMessage,
   userFacingServiceLines,
   type HealthTrack,
@@ -264,5 +268,73 @@ describe("Connect tap feedback wiring", () => {
   it("does not switch Direct or Stealth or pick a network from a tap", () => {
     const tapState = between("const noteConnectTap = useCallback(", "const connectVpn = useCallback(");
     expect(tapState).not.toMatch(/stealthModeRef|writeStealthChoice|applyStealthNow|setTransport|handleConnect/);
+  });
+});
+
+describe("tray toggle while the service is down", () => {
+  it("knows when the card holds a Protected window", () => {
+    expect(serviceHeldFromProtected(null)).toBe(false);
+    expect(serviceHeldFromProtected(buildCard("stopped", false))).toBe(false);
+    for (const reading of ["stopped", "disabled", "missing", "denied", "starting", "unresponsive"] as const) {
+      expect(serviceHeldFromProtected(buildCard(reading, true)), reading).toBe(true);
+    }
+  });
+
+  it("only points at the card in the held state, and never disconnects there", () => {
+    expect(trayToggleAction(false, false)).toBe("connect");
+    expect(trayToggleAction(true, false)).toBe("disconnect");
+    expect(trayToggleAction(true, true)).toBe("service-feedback");
+    expect(trayToggleAction(false, true)).toBe("service-feedback");
+  });
+
+  it("labels the item Connect unless it can really disconnect", () => {
+    expect(trayToggleLabel(false, false)).toBe("Connect");
+    expect(trayToggleLabel(true, false)).toBe("Disconnect");
+    expect(trayToggleLabel(true, true)).toBe("Connect");
+    expect(trayToggleLabel(false, true)).toBe("Connect");
+    for (const connected of [true, false]) {
+      for (const held of [true, false]) {
+        const label = trayToggleLabel(connected, held);
+        expect(label === "Disconnect", `${connected}/${held}`).toBe(trayToggleAction(connected, held) === "disconnect");
+      }
+    }
+  });
+});
+
+describe("hero and tray wiring while the service is down", () => {
+  const between = (from: string, to: string) => {
+    const start = appSource.indexOf(from);
+    expect(start, from).toBeGreaterThanOrEqual(0);
+    const end = appSource.indexOf(to, start + from.length);
+    expect(end, to).toBeGreaterThan(start);
+    return appSource.slice(start, end);
+  };
+
+  it("shows Not connected, not Reconnecting, when the service holds a Protected window", () => {
+    expect(appSource).toMatch(/const phase: HeroPhase = serviceHold\s*\?\s*"ready"/);
+    const stage = between("function HomeStage(", "function App()");
+    expect(stage).not.toMatch(/serviceHold\s*\?\s*\(\s*<p className="home-kicker is-connecting">Reconnecting/);
+    expect(stage).toMatch(/\(connected \|\| connecting\) && !serviceHold/);
+    // A real network-change reconnect keeps both of its texts.
+    expect(stage).toContain('reconnectHold ? "Reconnecting…" : copy.title');
+    expect(stage).toContain("The network changed. The VPN will reconnect on its own.");
+    expect(stage).toMatch(/serviceHold && \/\^reconnecting\/i\.test\(statusMsg\)/);
+  });
+
+  it("routes the tray through the click-time decision and never disconnects from feedback", () => {
+    const listener = between('listen("tray-toggle"', "if (cancel) stop();");
+    expect(listener).toContain("trayToggleAction(connectedRef.current, serviceHeldRef.current)");
+    const feedback = listener
+      .slice(listener.indexOf('action === "service-feedback"'), listener.indexOf("return;"))
+      .replace(/\/\/.*$/gm, "");
+    expect(feedback).toContain("blockIfServiceDownRef.current(true)");
+    expect(feedback).not.toMatch(/handleConnect|handleDisconnect|connectVpn|Stealth/);
+    expect(listener).toContain('if (action === "disconnect") void handleDisconnectRef.current();');
+  });
+
+  it("tells the shell about the held state, and closing to the tray still follows connected only", () => {
+    expect(appSource).toContain('invoke("set_tray_service_hold", { held: serviceHeld })');
+    expect(appSource).toContain('invoke("set_session_resident", { connected })');
+    expect(appSource).toContain("id={SERVICE_CARD_ID}");
   });
 });

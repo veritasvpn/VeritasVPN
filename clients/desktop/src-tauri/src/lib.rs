@@ -4603,6 +4603,22 @@ fn set_session_resident(connected: bool) -> bool {
     }
 }
 
+/// Tray label only: Connect instead of Disconnect while the service is down
+/// after Protected. It does not change close-to-tray.
+#[tauri::command]
+fn set_tray_service_hold(held: bool) -> bool {
+    #[cfg(target_os = "windows")]
+    {
+        windows_shell::set_service_hold(held);
+        true
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        let _ = held;
+        false
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     #[cfg(target_os = "windows")]
@@ -4654,7 +4670,8 @@ pub fn run() {
             service_repair_elevated,
             autostart_enabled,
             set_autostart,
-            set_session_resident
+            set_session_resident,
+            set_tray_service_hold
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

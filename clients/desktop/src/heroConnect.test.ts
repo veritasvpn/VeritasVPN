@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import heroSource from "./HeroConnect.tsx?raw";
-import { heroActionName, type HeroPhase } from "./HeroConnect";
+import { SERVICE_CARD_ID, describedBy, heroActionName, type HeroPhase } from "./HeroConnect";
 
 const PHASES: HeroPhase[] = ["ready", "upsell", "checking", "connecting", "reconnecting", "protected"];
 
@@ -26,5 +26,27 @@ describe("hero circle action name", () => {
     expect(heroSource).toContain("feedbackOnlyRef.current");
     expect(heroSource).toContain("tabIndex={clickable ? 0 : -1}");
     expect(heroSource).toContain("feedbackOnly = false");
+  });
+});
+
+describe("hero circle description", () => {
+  it("keeps today's descriptions when it is not feedback-only", () => {
+    expect(describedBy("protected", false)).toBe("hero-protected-state");
+    expect(describedBy("ready", false)).toBe("hero-idle-state");
+    expect(describedBy("connecting", false)).toBeUndefined();
+    expect(describedBy("reconnecting", false)).toBeUndefined();
+    expect(describedBy("upsell", false)).toBeUndefined();
+  });
+
+  it("reads Not connected and then the service card when it is feedback-only", () => {
+    expect(SERVICE_CARD_ID).toBe("service-health-card");
+    expect(describedBy("ready", true)).toBe("hero-idle-state service-health-card");
+  });
+
+  it("renders the idle Not connected text and no Reconnecting caption in the ready phase", () => {
+    expect(heroSource).toContain('const showNotConnected = phase === "ready"');
+    expect(heroSource).toContain("<p>Not connected</p>");
+    expect(heroSource).toContain("aria-describedby={describedBy(phase, feedbackOnly)}");
+    expect(heroSource).toContain('{phase === "ready" && <span id="hero-idle-state"');
   });
 });
