@@ -706,6 +706,74 @@ Section WebView2
   ${EndIf}
 SectionEnd
 
+; VERITAS_COPY_RETRY: SetOverwrite try skips a locked file and sets the error
+; flag, with no Abort/Retry/Ignore dialog. The loop retries. A bare File in
+; Section Install would show that dialog, and silent setup would Ignore it.
+!macro VeritasRetryFile tag source oname
+  !if "${oname}" == "-"
+    StrCpy $R9 "$INSTDIR\${MAINBINARYNAME}.exe"
+  !else
+    StrCpy $R9 "$INSTDIR\${oname}"
+  !endif
+  IfFileExists $R9 0 veritas_miss_${tag}
+    StrCpy $VeritasCopyWasAbsent 0
+    Goto veritas_marked_${tag}
+  veritas_miss_${tag}:
+    StrCpy $VeritasCopyWasAbsent 1
+  veritas_marked_${tag}:
+  StrCpy $VeritasCopyTries 0
+  SetOverwrite try
+  veritas_copy_${tag}:
+    ClearErrors
+    !if "${oname}" == "-"
+      File "${source}"
+    !else
+      File /a "/oname=${oname}" "${source}"
+    !endif
+    IfErrors 0 veritas_copy_ok_${tag}
+    IntOp $VeritasCopyTries $VeritasCopyTries + 1
+    !insertmacro VeritasLog "veritas-install-hook.txt" "copy_retry=$VeritasCopyTries"
+    ${If} $VeritasCopyTries >= 40
+      !insertmacro VeritasAbortCopyLocked
+    ${EndIf}
+    nsExec::Exec 'taskkill /F /IM veritasvpn-desktop.exe'
+    Pop $R6
+    nsExec::Exec 'taskkill /F /IM wstunnel.exe'
+    Pop $R6
+    Sleep 500
+    Goto veritas_copy_${tag}
+  veritas_copy_ok_${tag}:
+    ClearErrors
+    ${If} $VeritasFilesTouched != 1
+      StrCpy $VeritasFilesTouched 1
+      !insertmacro VeritasLog "veritas-install-hook.txt" "files_touched=1"
+    ${EndIf}
+  SetOverwrite on
+!macroend
+
+; Delete does not show a dialog. Retry, then stop with a plain sentence.
+; A missing file is already gone.
+!macro VeritasRetryDelete tag path
+  StrCpy $VeritasCopyTries 0
+  veritas_del_${tag}:
+    ClearErrors
+    Delete "${path}"
+    IfFileExists "${path}" 0 veritas_del_ok_${tag}
+    IntOp $VeritasCopyTries $VeritasCopyTries + 1
+    !insertmacro VeritasLogRuntime "delete_retry=$VeritasCopyTries"
+    ${If} $VeritasCopyTries >= 40
+      !insertmacro VeritasFail "VeritasVPN could not be fully removed. Close other programs and run the uninstaller again."
+    ${EndIf}
+    nsExec::Exec 'taskkill /F /IM veritasvpn-desktop.exe'
+    Pop $R6
+    nsExec::Exec 'taskkill /F /IM wstunnel.exe'
+    Pop $R6
+    Sleep 500
+    Goto veritas_del_${tag}
+  veritas_del_ok_${tag}:
+    ClearErrors
+!macroend
+
 Section Install
   SetOutPath $INSTDIR
 
@@ -720,21 +788,33 @@ Section Install
   !insertmacro VeritasCheckAppFree
   !insertmacro VeritasStopServiceForUpgrade
 
-  ; Copy main executable
-  File "${MAINBINARYSRCPATH}"
+  ; VERITAS_PRE_COPY_PROBE: after reset, immediately before any File.
+  !insertmacro VeritasPreCopyProbe
+  !insertmacro VeritasBackupCriticalFiles
 
-  ; Copy resources
+  ; Copy resources' parent directories before the files that go in them.
   {{#each resources_dirs}}
     CreateDirectory "$INSTDIR\\{{this}}"
   {{/each}}
+
+  ; Copy main executable
+  !insertmacro VeritasRetryFile main "${MAINBINARYSRCPATH}" "-"
+
+  ; Copy resources
+  !define VERITAS_COPY_I 0
   {{#each resources}}
-    File /a "/oname={{this.[1]}}" "{{no-escape @key}}"
+    !insertmacro VeritasRetryFile "res${VERITAS_COPY_I}" "{{no-escape @key}}" "{{this.[1]}}"
+    !define /math VERITAS_COPY_I ${VERITAS_COPY_I} + 1
   {{/each}}
 
   ; Copy external binaries
   {{#each binaries}}
-    File /a "/oname={{this}}" "{{no-escape @key}}"
+    !insertmacro VeritasRetryFile "bin${VERITAS_COPY_I}" "{{no-escape @key}}" "{{this}}"
+    !define /math VERITAS_COPY_I ${VERITAS_COPY_I} + 1
   {{/each}}
+
+  SetOverwrite on
+  !insertmacro VeritasDiscardBackup
 
   ; Create file associations
   {{#each file_associations as |association| ~}}
@@ -863,22 +943,27 @@ Section Uninstall
   !endif
 
   ; VERITAS_UNINSTALL_FREE_CHECK: same replacement as in Section Install.
-  ; The service is removed only after the app file is known to be free.
+  ; The service is removed only after a second app-file check, immediately
+  ; before removal. Deletes retry and run only after the service is gone.
   !insertmacro VeritasCheckUninstallFree
+  !insertmacro VeritasPreDeleteProbe
   !insertmacro VeritasRemoveService
 
   ; Delete the app directory and its content from disk
   ; Copy main executable
-  Delete "$INSTDIR\${MAINBINARYNAME}.exe"
+  !insertmacro VeritasRetryDelete main "$INSTDIR\${MAINBINARYNAME}.exe"
 
   ; Delete resources
+  !define VERITAS_DEL_I 0
   {{#each resources}}
-    Delete "$INSTDIR\\{{this.[1]}}"
+    !insertmacro VeritasRetryDelete "res${VERITAS_DEL_I}" "$INSTDIR\\{{this.[1]}}"
+    !define /math VERITAS_DEL_I ${VERITAS_DEL_I} + 1
   {{/each}}
 
   ; Delete external binaries
   {{#each binaries}}
-    Delete "$INSTDIR\\{{this}}"
+    !insertmacro VeritasRetryDelete "bin${VERITAS_DEL_I}" "$INSTDIR\\{{this}}"
+    !define /math VERITAS_DEL_I ${VERITAS_DEL_I} + 1
   {{/each}}
 
   ; Delete app associations

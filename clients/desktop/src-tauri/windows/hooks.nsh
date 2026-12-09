@@ -4,21 +4,33 @@
 
 ; Order of an install or reinstall (see the VERITAS edits in installer.nsi):
 ;   1. PREINSTALL: platform checks, note whether the service runs, ask once
-;      (GUI only) before closing the app, then close the app and helper.
+;      (GUI only) before closing the app, then close the app and helper and
+;      wait until that process handle is gone.
 ;   2. VeritasCheckAppFree: the app file must be writable. Nothing else is
 ;      touched yet, so a failure here leaves the service and session alone.
-;   3. VeritasStopServiceForUpgrade: stop the service, check its files, then
-;      clear the saved session. A failure here starts the service again.
-;   4. Files are copied. From here on a failure is left to the app's
-;      stopped-service card; the old service is not started over new files.
+;   3. VeritasStopServiceForUpgrade: stop the service, check its files, check
+;      the app and service files again, and only then clear the saved session.
+;      A failure here starts the service again. Files are not marked copied.
+;   4. VeritasPreCopyProbe: the same files must still be writable after reset.
+;      A failure here starts the service again. The session is already cleared.
+;   5. The template copies each file with SetOverwrite try and its own retry.
+;      VeritasFilesTouched becomes 1 only after a copy succeeds. A later
+;      failure puts the backed-up files back when it can, and does not start
+;      the old service over a mix of new files.
 ; Tauri's stock CheckIfAppIsRunning is not used. It asks Restart Manager who
 ; holds the app file and treats any holder as "VeritasVPN is running". On a
 ; Windows 11 PC that holder was the Program Compatibility Assistant service,
 ; which cannot be shut down, so the installer aborted with "Failed to kill
-; VeritasVPN" after this hook had already stopped the service.
+; VeritasVPN" after this hook had already stopped the service. The stock File
+; error dialog is not used either: its silent default skips the locked file
+; and continues, which mixes an old app with new service files.
 
 Var VeritasSvcWasRunning
 Var VeritasFilesTouched
+Var VeritasLogName
+Var VeritasBackupOk
+Var VeritasCopyWasAbsent
+Var VeritasCopyTries
 
 ; After taskkill, wait until the image is really gone. 30 tries of 500 ms
 ; is 15 seconds. A process that is already gone returns immediately so a
@@ -42,16 +54,69 @@ Var VeritasFilesTouched
   veritas_waited_${tag}:
 !macroend
 
+; $0 is taskkill's exit code. When a process was killed, wait on its handle.
+; $R4 starts as not_needed and keeps the worst result: timeout, then skipped
+; (PowerShell missing), then ok.
+!macro VeritasNoteProcessWait procname tag
+  ${If} $0 == 0
+    nsExec::ExecToStack 'powershell.exe -NoProfile -NonInteractive -Command "Wait-Process -Name ${procname} -Timeout 15 -ErrorAction SilentlyContinue"'
+    Pop $R7
+    Pop $R6
+    StrCmp $R7 "error" veritas_pw_skip_${tag}
+    StrCmp $R7 "0" veritas_pw_ok_${tag}
+    StrCpy $R4 "timeout"
+    Goto veritas_pw_done_${tag}
+    veritas_pw_skip_${tag}:
+      ${If} $R4 != "timeout"
+        StrCpy $R4 "skipped"
+      ${EndIf}
+      Goto veritas_pw_done_${tag}
+    veritas_pw_ok_${tag}:
+      ${If} $R4 != "timeout"
+      ${AndIf} $R4 != "skipped"
+        StrCpy $R4 "ok"
+      ${EndIf}
+    veritas_pw_done_${tag}:
+  ${EndIf}
+!macroend
+
 !macro StopDesktopAndHelper
+  StrCpy $R4 "not_needed"
   ExecWait 'taskkill /F /IM veritasvpn-desktop.exe' $0
+  !insertmacro VeritasNoteProcessWait "veritasvpn-desktop" desk
   ExecWait 'taskkill /F /IM wstunnel.exe' $0
+  !insertmacro VeritasNoteProcessWait "wstunnel" help
   !insertmacro WaitUntilImageGone "veritasvpn-desktop.exe" desktop 30
   !insertmacro WaitUntilImageGone "wstunnel.exe" helper 10
+  !insertmacro VeritasLogRuntime "proc_wait=$R4"
+!macroend
+
+; A second pass, after the service stop, in case the app came back.
+; Labels differ so this can follow StopDesktopAndHelper in the same section.
+!macro StopDesktopAndHelperAgain
+  StrCpy $R4 "not_needed"
+  ExecWait 'taskkill /F /IM veritasvpn-desktop.exe' $0
+  !insertmacro VeritasNoteProcessWait "veritasvpn-desktop" againdesk
+  ExecWait 'taskkill /F /IM wstunnel.exe' $0
+  !insertmacro VeritasNoteProcessWait "wstunnel" againhelp
+  !insertmacro WaitUntilImageGone "veritasvpn-desktop.exe" againdesktop 30
+  !insertmacro WaitUntilImageGone "wstunnel.exe" againhelper 10
+  ${If} $R4 != "not_needed"
+    !insertmacro VeritasLogRuntime "proc_wait=$R4"
+  ${EndIf}
 !macroend
 
 ; Appends one line to a hook log in $TEMP.
 !macro VeritasLog file line
   FileOpen $9 "$TEMP\${file}" a
+  FileSeek $9 0 END
+  FileWrite $9 "${line}$\n"
+  FileClose $9
+!macroend
+
+; Same, using $VeritasLogName so install and uninstall share one helper.
+!macro VeritasLogRuntime line
+  FileOpen $9 "$TEMP\$VeritasLogName" a
   FileSeek $9 0 END
   FileWrite $9 "${line}$\n"
   FileClose $9
@@ -87,6 +152,37 @@ Var VeritasFilesTouched
   veritas_free_done_${tag}:
 !macroend
 
+; The app and the three service files. Sets $R2 to 1 when every one is free
+; or absent. Logs ${kind}=ok or ${kind}=locked. A locked file stops the rest
+; of the wait; a free file is one open and no sleep.
+!macro VeritasProbeCriticalFiles kind
+  StrCpy $R2 1
+  !insertmacro VeritasWaitFileFree "$INSTDIR\${MAINBINARYNAME}.exe" ${kind}app 40
+  ${If} $R7 != 1
+    StrCpy $R2 0
+  ${Else}
+    !insertmacro VeritasWaitFileFree "$INSTDIR\service\veritas-service.exe" ${kind}svc 40
+    ${If} $R7 != 1
+      StrCpy $R2 0
+    ${Else}
+      !insertmacro VeritasWaitFileFree "$INSTDIR\service\wireguard.dll" ${kind}dll 40
+      ${If} $R7 != 1
+        StrCpy $R2 0
+      ${Else}
+        !insertmacro VeritasWaitFileFree "$INSTDIR\service\wstunnel.exe" ${kind}help 40
+        ${If} $R7 != 1
+          StrCpy $R2 0
+        ${EndIf}
+      ${EndIf}
+    ${EndIf}
+  ${EndIf}
+  ${If} $R2 == 1
+    !insertmacro VeritasLog "veritas-install-hook.txt" "${kind}=ok"
+  ${Else}
+    !insertmacro VeritasLog "veritas-install-hook.txt" "${kind}=locked"
+  ${EndIf}
+!macroend
+
 ; Sets $R5 to 1 when the VeritasVPN service is running, else 0.
 !macro VeritasQueryServiceRunning
   nsExec::ExecToStack 'cmd /c sc.exe query VeritasVPN | find "RUNNING"'
@@ -99,8 +195,11 @@ Var VeritasFilesTouched
   ${EndIf}
 !macroend
 
-; Shows a plain-language failure, prints it for silent installs, and stops.
+; Shows a plain-language failure, records it, and stops. Silent, passive, and
+; /UPDATE installs get no dialog: the sentence is in the hook log, and silent
+; installs also print it. $R3 is left alone so the caller can branch on restore.
 !macro VeritasFail message
+  !insertmacro VeritasLogRuntime "fail=${message}"
   ${If} ${Silent}
     System::Call 'kernel32::AttachConsole(i -1)i.r0'
     ${If} $0 != 0
@@ -108,9 +207,35 @@ Var VeritasFilesTouched
       FileWrite $0 "${message}$\n"
     ${EndIf}
   ${Else}
-    MessageBox MB_ICONSTOP "${message}"
+    ${If} $PassiveMode == 1
+    ${OrIf} $UpdateMode == 1
+    ${Else}
+      MessageBox MB_ICONSTOP "${message}"
+    ${EndIf}
   ${EndIf}
   Abort "${message}"
+!macroend
+
+; The session is still on disk. Say so, and say whether the service came back.
+!macro VeritasFailNothingChanged
+  ${If} $R3 == "failed"
+    !insertmacro VeritasFail "Setup could not replace VeritasVPN because another program is still using it. Nothing was changed. Open VeritasVPN and choose Restart VPN service, then close other programs and run setup again."
+  ${ElseIf} $VeritasSvcWasRunning == 1
+    !insertmacro VeritasFail "Setup could not replace VeritasVPN because another program is still using it. The VPN service was started again and nothing was changed. Close other programs and run setup again."
+  ${Else}
+    !insertmacro VeritasFail "Setup could not replace VeritasVPN because another program is still using it. Nothing was changed. Close other programs and run setup again."
+  ${EndIf}
+!macroend
+
+; reset has already cleared the saved session.
+!macro VeritasFailConnectionEnded
+  ${If} $R3 == "failed"
+    !insertmacro VeritasFail "Setup could not replace VeritasVPN because another program is still using it. The VPN connection was ended. Open VeritasVPN and choose Restart VPN service, then close other programs and run setup again."
+  ${ElseIf} $VeritasSvcWasRunning == 1
+    !insertmacro VeritasFail "Setup could not replace VeritasVPN because another program is still using it. The VPN connection was ended and the VPN service was started again. Close other programs and run setup again."
+  ${Else}
+    !insertmacro VeritasFail "Setup could not replace VeritasVPN because another program is still using it. The VPN connection was ended. Close other programs and run setup again."
+  ${EndIf}
 !macroend
 
 ; Starts the service again after a failed install, but only when it was
@@ -144,8 +269,79 @@ Var VeritasFilesTouched
   !insertmacro VeritasLog "veritas-install-hook.txt" "abort_restore=$R3"
 !macroend
 
+; Copies the four files setup is about to replace. A missing file is fine.
+; $VeritasBackupOk stays 1 only when every file that existed was copied.
+!macro VeritasBackupOne src name tag
+  IfFileExists "${src}" 0 veritas_bak_end_${tag}
+    System::Call 'kernel32::CopyFileW(w "${src}", w "$TEMP\veritas-install-backup\${name}", i 0) i.R7'
+    ${If} $R7 == 0
+      StrCpy $VeritasBackupOk 0
+    ${EndIf}
+  veritas_bak_end_${tag}:
+!macroend
+
+!macro VeritasBackupCriticalFiles
+  StrCpy $VeritasBackupOk 1
+  CreateDirectory "$TEMP\veritas-install-backup"
+  !insertmacro VeritasBackupOne "$INSTDIR\${MAINBINARYNAME}.exe" "veritasvpn-desktop.exe" bakapp
+  !insertmacro VeritasBackupOne "$INSTDIR\service\veritas-service.exe" "veritas-service.exe" baksvc
+  !insertmacro VeritasBackupOne "$INSTDIR\service\wireguard.dll" "wireguard.dll" bakdll
+  !insertmacro VeritasBackupOne "$INSTDIR\service\wstunnel.exe" "wstunnel.exe" bakhelp
+!macroend
+
+!macro VeritasRestoreOneBackup name dest tag
+  IfFileExists "$TEMP\veritas-install-backup\${name}" 0 veritas_rb_new_${tag}
+    System::Call 'kernel32::CopyFileW(w "$TEMP\veritas-install-backup\${name}", w "${dest}", i 0) i.R7'
+    ${If} $R7 == 0
+      StrCpy $VeritasBackupOk 0
+    ${EndIf}
+    Goto veritas_rb_end_${tag}
+  veritas_rb_new_${tag}:
+    Delete "${dest}"
+    IfFileExists "${dest}" 0 veritas_rb_end_${tag}
+      StrCpy $VeritasBackupOk 0
+  veritas_rb_end_${tag}:
+!macroend
+
+!macro VeritasRollbackCriticalFiles
+  !insertmacro VeritasRestoreOneBackup "veritasvpn-desktop.exe" "$INSTDIR\${MAINBINARYNAME}.exe" rbapp
+  !insertmacro VeritasRestoreOneBackup "veritas-service.exe" "$INSTDIR\service\veritas-service.exe" rbsvc
+  !insertmacro VeritasRestoreOneBackup "wireguard.dll" "$INSTDIR\service\wireguard.dll" rbdll
+  !insertmacro VeritasRestoreOneBackup "wstunnel.exe" "$INSTDIR\service\wstunnel.exe" rbhelp
+!macroend
+
+!macro VeritasDiscardBackup
+  RMDir /r "$TEMP\veritas-install-backup"
+  ClearErrors
+!macroend
+
+; Called when a copy retry gives up. Nothing already replaced: start the
+; service. Some files replaced and the backups restore: put them back and
+; start the service. Otherwise leave the service stopped.
+!macro VeritasAbortCopyLocked
+  ${If} $VeritasFilesTouched != 1
+    ${If} $VeritasCopyWasAbsent == 1
+      !insertmacro VeritasFail "VeritasVPN could not finish installing. Run setup again. If the VPN service stays stopped, open VeritasVPN and choose Restart VPN service."
+    ${EndIf}
+    !insertmacro VeritasRestoreService copyfail
+    !insertmacro VeritasFailConnectionEnded
+  ${EndIf}
+  ${If} $VeritasBackupOk == 1
+    !insertmacro VeritasRollbackCriticalFiles
+    ${If} $VeritasBackupOk == 1
+      StrCpy $VeritasFilesTouched 0
+      !insertmacro VeritasRestoreService copyrollback
+      !insertmacro VeritasFailConnectionEnded
+    ${EndIf}
+  ${EndIf}
+  !insertmacro VeritasFail "VeritasVPN could not finish installing. Run setup again. If the VPN service stays stopped, open VeritasVPN and choose Restart VPN service."
+!macroend
+
 !macro NSIS_HOOK_PREINSTALL
+  StrCpy $VeritasLogName "veritas-install-hook.txt"
   StrCpy $VeritasFilesTouched 0
+  StrCpy $VeritasBackupOk 0
+  StrCpy $VeritasCopyWasAbsent 0
   StrCpy $VeritasSvcWasRunning 0
   FileOpen $9 "$TEMP\veritas-install-hook.txt" w
   FileWrite $9 "preinstall$\n"
@@ -218,8 +414,10 @@ Var VeritasFilesTouched
 !macroend
 
 ; Stops the old service only after VeritasCheckAppFree passed, checks that
-; its files can be replaced, and only then clears the saved session. Any
-; failure here starts the service again before stopping.
+; its files can be replaced, checks again after the process handle is gone,
+; and only then clears the saved session. Any failure here starts the service
+; again. This macro does not mark files copied: the copy loop does that
+; after a File instruction succeeds.
 !macro VeritasStopServiceForUpgrade
   ${If} ${FileExists} "$INSTDIR\service\veritas-service.exe"
     ExecWait '"$INSTDIR\service\veritas-service.exe" stop' $0
@@ -251,6 +449,12 @@ Var VeritasFilesTouched
       !insertmacro VeritasFail "Setup could not replace the VeritasVPN service because another program is still using its files. The VPN service was started again and nothing was changed. Close other programs and run setup again."
     ${EndIf}
     !insertmacro VeritasLog "veritas-install-hook.txt" "svc_files=ok"
+    !insertmacro StopDesktopAndHelperAgain
+    !insertmacro VeritasProbeCriticalFiles pre_reset_probe
+    ${If} $R2 != 1
+      !insertmacro VeritasRestoreService prereset
+      !insertmacro VeritasFailNothingChanged
+    ${EndIf}
     ; Disconnect cleanly before the files are replaced. A service older than
     ; this hook has no reset command; it prints its usage and changes nothing,
     ; and the new service's reset in POSTINSTALL does the work.
@@ -264,9 +468,16 @@ Var VeritasFilesTouched
   ${Else}
     !insertmacro VeritasLog "veritas-install-hook.txt" "desktop_still_running"
   ${EndIf}
-  ; From here on files are replaced. A later failure does not start the
-  ; old service over new files; the app's stopped-service card covers it.
-  StrCpy $VeritasFilesTouched 1
+!macroend
+
+; Immediately before the File instructions. reset has already run, so a lock
+; here ended the connection even though no file was replaced.
+!macro VeritasPreCopyProbe
+  !insertmacro VeritasProbeCriticalFiles pre_copy_probe
+  ${If} $R2 != 1
+    !insertmacro VeritasRestoreService precopy
+    !insertmacro VeritasFailConnectionEnded
+  ${EndIf}
 !macroend
 
 !macro NSIS_HOOK_POSTINSTALL
@@ -291,8 +502,15 @@ Var VeritasFilesTouched
 !macroend
 
 ; The uninstaller closes the app and helper first. The service is removed
-; only after VeritasCheckUninstallFree, from Section Uninstall.
+; only after VeritasCheckUninstallFree and VeritasPreDeleteProbe, from Section Uninstall.
 !macro NSIS_HOOK_PREUNINSTALL
+  StrCpy $VeritasLogName "veritas-uninstall-hook.txt"
+  StrCpy $VeritasFilesTouched 0
+  StrCpy $VeritasSvcWasRunning 0
+  ${If} ${FileExists} "$INSTDIR\service\veritas-service.exe"
+    !insertmacro VeritasQueryServiceRunning
+    StrCpy $VeritasSvcWasRunning $R5
+  ${EndIf}
   FileOpen $9 "$TEMP\veritas-uninstall-hook.txt" w
   FileWrite $9 "preuninstall$\n"
   FileClose $9
@@ -307,6 +525,24 @@ Var VeritasFilesTouched
     !insertmacro VeritasLog "veritas-uninstall-hook.txt" "lock_probe=ok"
   ${Else}
     !insertmacro VeritasLog "veritas-uninstall-hook.txt" "lock_probe=locked"
+    !insertmacro VeritasFail "VeritasVPN could not be removed because another program is still using veritasvpn-desktop.exe. Close that program and try again. Nothing was removed."
+  ${EndIf}
+!macroend
+
+; After the early check and before the service is removed. A lock that
+; appeared in between leaves the service installed.
+!macro VeritasPreDeleteProbe
+  !insertmacro VeritasLogRuntime "pre_delete_probe=begin"
+  !insertmacro VeritasWaitFileFree "$INSTDIR\${MAINBINARYNAME}.exe" undel 40
+  ${If} $R7 == 1
+    !insertmacro VeritasLogRuntime "pre_delete_probe=ok"
+  ${Else}
+    !insertmacro VeritasLogRuntime "pre_delete_probe=locked"
+    ${If} $VeritasSvcWasRunning == 1
+    ${AndIf} ${FileExists} "$INSTDIR\service\veritas-service.exe"
+      nsExec::Exec '"$INSTDIR\service\veritas-service.exe" start'
+      Pop $R4
+    ${EndIf}
     !insertmacro VeritasFail "VeritasVPN could not be removed because another program is still using veritasvpn-desktop.exe. Close that program and try again. Nothing was removed."
   ${EndIf}
 !macroend
