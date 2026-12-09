@@ -518,7 +518,7 @@ try {
 
     # A lock that appears after the first uninstall check must still leave the service.
     if (Test-Path $unHook) { Remove-Item $unHook -Force }
-    $lateUn = Start-HookLock $ui $unHook "lock_probe=ok" 0
+    $lateUn = Start-HookLock $ui $unHook "pre_delete_probe=begin" 0
     $starter = Start-Process -FilePath $un -ArgumentList "/S" -WindowStyle Hidden -PassThru
     if (-not $starter.WaitForExit(20000)) {
         taskkill /F /T /PID $starter.Id | Out-Null

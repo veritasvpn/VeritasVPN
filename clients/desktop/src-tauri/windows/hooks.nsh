@@ -531,9 +531,12 @@ Var VeritasCopyTries
 !macroend
 
 ; After the early check and before the service is removed. A lock that
-; appeared in between leaves the service installed.
+; appeared in between leaves the service installed. The brief pause is so a
+; program that opens the file as soon as the first check passes is seen here,
+; instead of this check passing and the service being removed.
 !macro VeritasPreDeleteProbe
   !insertmacro VeritasLogRuntime "pre_delete_probe=begin"
+  Sleep 500
   !insertmacro VeritasWaitFileFree "$INSTDIR\${MAINBINARYNAME}.exe" undel 40
   ${If} $R7 == 1
     !insertmacro VeritasLogRuntime "pre_delete_probe=ok"
