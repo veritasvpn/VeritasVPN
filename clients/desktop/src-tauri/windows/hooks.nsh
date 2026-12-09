@@ -303,11 +303,11 @@ Var VeritasCopyTries
   veritas_rb_end_${tag}:
 !macroend
 
-!macro VeritasRollbackCriticalFiles
-  !insertmacro VeritasRestoreOneBackup "veritasvpn-desktop.exe" "$INSTDIR\${MAINBINARYNAME}.exe" rbapp
-  !insertmacro VeritasRestoreOneBackup "veritas-service.exe" "$INSTDIR\service\veritas-service.exe" rbsvc
-  !insertmacro VeritasRestoreOneBackup "wireguard.dll" "$INSTDIR\service\wireguard.dll" rbdll
-  !insertmacro VeritasRestoreOneBackup "wstunnel.exe" "$INSTDIR\service\wstunnel.exe" rbhelp
+!macro VeritasRollbackCriticalFiles prefix
+  !insertmacro VeritasRestoreOneBackup "veritasvpn-desktop.exe" "$INSTDIR\${MAINBINARYNAME}.exe" ${prefix}app
+  !insertmacro VeritasRestoreOneBackup "veritas-service.exe" "$INSTDIR\service\veritas-service.exe" ${prefix}svc
+  !insertmacro VeritasRestoreOneBackup "wireguard.dll" "$INSTDIR\service\wireguard.dll" ${prefix}dll
+  !insertmacro VeritasRestoreOneBackup "wstunnel.exe" "$INSTDIR\service\wstunnel.exe" ${prefix}help
 !macroend
 
 !macro VeritasDiscardBackup
@@ -317,20 +317,21 @@ Var VeritasCopyTries
 
 ; Called when a copy retry gives up. Nothing already replaced: start the
 ; service. Some files replaced and the backups restore: put them back and
-; start the service. Otherwise leave the service stopped.
-!macro VeritasAbortCopyLocked
+; start the service. Otherwise leave the service stopped. The tag keeps the
+; restore labels unique, because this macro is compiled once per file.
+!macro VeritasAbortCopyLocked tag
   ${If} $VeritasFilesTouched != 1
     ${If} $VeritasCopyWasAbsent == 1
       !insertmacro VeritasFail "VeritasVPN could not finish installing. Run setup again. If the VPN service stays stopped, open VeritasVPN and choose Restart VPN service."
     ${EndIf}
-    !insertmacro VeritasRestoreService copyfail
+    !insertmacro VeritasRestoreService "cf${tag}"
     !insertmacro VeritasFailConnectionEnded
   ${EndIf}
   ${If} $VeritasBackupOk == 1
-    !insertmacro VeritasRollbackCriticalFiles
+    !insertmacro VeritasRollbackCriticalFiles "rb${tag}"
     ${If} $VeritasBackupOk == 1
       StrCpy $VeritasFilesTouched 0
-      !insertmacro VeritasRestoreService copyrollback
+      !insertmacro VeritasRestoreService "cr${tag}"
       !insertmacro VeritasFailConnectionEnded
     ${EndIf}
   ${EndIf}

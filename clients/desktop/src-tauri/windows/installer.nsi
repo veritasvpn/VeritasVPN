@@ -734,7 +734,7 @@ SectionEnd
     IntOp $VeritasCopyTries $VeritasCopyTries + 1
     !insertmacro VeritasLog "veritas-install-hook.txt" "copy_retry=$VeritasCopyTries"
     ${If} $VeritasCopyTries >= 40
-      !insertmacro VeritasAbortCopyLocked
+      !insertmacro VeritasAbortCopyLocked "${tag}"
     ${EndIf}
     nsExec::Exec 'taskkill /F /IM veritasvpn-desktop.exe'
     Pop $R6
