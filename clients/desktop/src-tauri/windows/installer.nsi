@@ -800,17 +800,16 @@ Section Install
   ; Copy main executable
   !insertmacro VeritasRetryFile main "${MAINBINARYSRCPATH}" "-"
 
-  ; Copy resources
-  !define VERITAS_COPY_I 0
+  ; Copy resources. The index is filled in when the template is rendered.
+  ; An NSIS !define counter cannot be updated with !define /math here: makensis
+  ; reports the symbol as already defined and stops the build.
   {{#each resources}}
-    !insertmacro VeritasRetryFile "res${VERITAS_COPY_I}" "{{no-escape @key}}" "{{this.[1]}}"
-    !define /math VERITAS_COPY_I ${VERITAS_COPY_I} + 1
+    !insertmacro VeritasRetryFile "res{{@index}}" "{{no-escape @key}}" "{{this.[1]}}"
   {{/each}}
 
   ; Copy external binaries
   {{#each binaries}}
-    !insertmacro VeritasRetryFile "bin${VERITAS_COPY_I}" "{{no-escape @key}}" "{{this}}"
-    !define /math VERITAS_COPY_I ${VERITAS_COPY_I} + 1
+    !insertmacro VeritasRetryFile "bin{{@index}}" "{{no-escape @key}}" "{{this}}"
   {{/each}}
 
   SetOverwrite on
@@ -954,16 +953,13 @@ Section Uninstall
   !insertmacro VeritasRetryDelete main "$INSTDIR\${MAINBINARYNAME}.exe"
 
   ; Delete resources
-  !define VERITAS_DEL_I 0
   {{#each resources}}
-    !insertmacro VeritasRetryDelete "res${VERITAS_DEL_I}" "$INSTDIR\\{{this.[1]}}"
-    !define /math VERITAS_DEL_I ${VERITAS_DEL_I} + 1
+    !insertmacro VeritasRetryDelete "res{{@index}}" "$INSTDIR\\{{this.[1]}}"
   {{/each}}
 
   ; Delete external binaries
   {{#each binaries}}
-    !insertmacro VeritasRetryDelete "bin${VERITAS_DEL_I}" "$INSTDIR\\{{this}}"
-    !define /math VERITAS_DEL_I ${VERITAS_DEL_I} + 1
+    !insertmacro VeritasRetryDelete "bin{{@index}}" "$INSTDIR\\{{this}}"
   {{/each}}
 
   ; Delete app associations
