@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prueba de filtración VPN: IP, WebRTC e IPv6 | VeritasVPN</title>
+  <meta name="description" content="Prueba gratis de filtración VPN. Compara la dirección de este navegador con las salidas publicadas de VeritasVPN, y revisa WebRTC (mDNS y direcciones reflejas) e IPv6.">
+  <link rel="canonical" href="https://veritasvpn.cloud/es/check/vpn">
+  <link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/vpn">
+  <link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/vpn">
+  <link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/vpn">
+  <link rel="stylesheet" href="/css/style-typography1.css">
+  <link rel="stylesheet" href="/css/check.css">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Prueba de filtración VPN: IP, WebRTC e IPv6 | VeritasVPN",
+      "description": "Prueba gratis de filtración VPN. Compara la dirección de este navegador con las salidas publicadas de VeritasVPN, y revisa WebRTC (mDNS y direcciones reflejas) e IPv6.",
+      "url": "https://veritasvpn.cloud/es/check/vpn",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Web",
+      "browserRequirements": "Requires JavaScript",
+      "isAccessibleForFree": true,
+      "inLanguage": "es",
+      "provider": {
+        "@type": "Organization",
+        "name": "VeritasVPN",
+        "url": "https://veritasvpn.cloud/"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Inicio",
+          "item": "https://veritasvpn.cloud/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Comprobar",
+          "item": "https://veritasvpn.cloud/es/check/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Prueba de filtración VPN",
+          "item": "https://veritasvpn.cloud/es/check/vpn"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "¿Una dirección que coincide significa que estoy protegido del todo?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Una coincidencia significa que la dirección pública de este navegador es una salida publicada de VeritasVPN. Otras apps, IPv6 o WebRTC todavía pueden ir por otro camino. No es una garantía completa."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Qué significa no detectado?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "La dirección no es una de las salidas publicadas. Un túnel dividido, un ajuste solo del navegador u otra ruta de red pueden causar eso. La página solo dice que no detectó VeritasVPN."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Por qué a veces dice que ahora no se puede saber?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Falló la comprobación de la salida, o el resultado publicado tiene más de 15 minutos. Vuelve a intentar en un momento."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Qué es un candidato mDNS (.local)?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "El navegador cambió una dirección local por un nombre .local. Eso oculta la dirección local. No es una IP pública."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Qué es una dirección refleja del servidor?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Un servidor STUN vio una dirección pública de este navegador. Esa dirección puede identificar la ruta aunque la dirección HTTPS de la página parezca una salida de VPN."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+  <nav class="navbar" id="navbar">
+    <div class="container">
+      <a href="/" class="logo">
+        <img src="/assets/logo-mark.png" alt="" class="logo-mark" width="36" height="36">
+        <span class="logo-text">Veritas<span class="logo-highlight">VPN</span></span>
+      </a>
+      <ul class="nav-links">
+                <li><a href="/learn/">Aprender</a></li>
+                <li><a href="/es/check/" aria-current="page">Comprobar</a></li>
+                <li><a href="/#pricing">Precios</a></li>
+                <li><a href="/downloads">Descargar</a></li>
+                <li><a href="/#faq">Preguntas</a></li>
+      </ul>
+      <div class="nav-auth">
+        <a class="nav-lang" href="/check/vpn" hreflang="en" lang="en">English</a>
+        <div id="navAuthLoggedOut" class="nav-auth-logged-out">
+          <a href="/?signin=1" class="btn btn-primary nav-login">Entrar</a>
+        </div>
+        <div id="navAuthLoggedIn" class="nav-auth-logged-in is-hidden">
+          <span id="navPlanBadge" class="nav-plan-badge" hidden>Inactivo</span>
+          <button type="button" class="nav-user-btn" id="navUserMenuBtn" aria-haspopup="true" aria-expanded="false">
+            <span class="nav-user-avatar" aria-hidden="true"></span>
+            <span id="navUserEmail" class="nav-user-email"></span>
+          </button>
+          <div class="nav-user-menu" id="navUserMenu" role="menu">
+            <a href="/account/" class="nav-user-menu-item" role="menuitem">Abrir el panel</a>
+            <button type="button" class="nav-user-menu-item nav-user-menu-item--signout" id="authSignOutAll" role="menuitem">Cerrar sesión en todos los dispositivos</button>
+            <button type="button" class="nav-user-menu-item nav-user-menu-item--signout" id="authSignOut" role="menuitem">Cerrar sesión en este dispositivo</button>
+          </div>
+        </div>
+      </div>
+      <button class="mobile-toggle" id="mobileToggle" aria-label="Abrir menú">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+  <main id="main" class="check-page">
+    <div class="container">
+      <a class="check-back" href="https://veritasvpn.cloud/es/check/">← Todas las comprobaciones</a>
+      <header class="check-hero">
+        <span class="section-kicker">Prueba de filtración VPN</span>
+        <h1>¿Esta sesión sale por VeritasVPN?</h1>
+        <p>Una VPN solo ayuda si el tráfico de verdad se queda en el túnel. Esta comprobación compara tu dirección pública con las salidas publicadas y después busca rutas WebRTC e IPv6 que todavía puedan identificarte.</p>
+        <p class="check-lang"><a href="/check/vpn" hreflang="en" lang="en">Read in English</a></p>
+      </header>
+      <aside class="check-explain" aria-label="Sobre esta comprobación">
+        <div>
+          <h3>Qué comprueba</h3>
+          <p>Tu dirección HTTPS pública contra la lista de salidas que publica VeritasVPN, los candidatos WebRTC (nombres mDNS y direcciones reflejas del servidor) y si otra consulta muestra una ruta IPv6.</p>
+        </div>
+        <div>
+          <h3>Por qué importa</h3>
+          <p>Una coincidencia significa que este navegador usa una salida publicada. No es una garantía completa. Una dirección distinta se informa como no detectado. Si la comprobación de la salida está vieja o falló, la página dice que ahora no se puede saber.</p>
+        </div>
+      </aside>
+      <section class="check-panel">
+        <h2>Resultado</h2>
+        <p class="check-note">La comparación corre en este navegador. No lee el interruptor de conectado de la app. Un túnel dividido o un ajuste solo del navegador pueden verse distintos.</p>
+        <div class="check-actions">
+          <button type="button" class="btn btn-primary" id="runCheck">Ejecutar la prueba</button>
+        </div>
+        <div class="check-status" id="status" data-state="">Listo</div>
+        <ul class="check-result-list" id="results"></ul>
+        <div class="check-outcome" id="outcome" hidden></div>
+      </section>
+      <section class="check-faq" id="faq" aria-labelledby="check-faq-title">
+        <h2 id="check-faq-title">Preguntas</h2>
+        <div class="check-faq-item">
+          <h3>¿Una dirección que coincide significa que estoy protegido del todo?</h3>
+          <p>No. Una coincidencia significa que la dirección pública de este navegador es una salida publicada de VeritasVPN. Otras apps, IPv6 o WebRTC todavía pueden ir por otro camino. No es una garantía completa.</p>
+        </div>
+        <div class="check-faq-item">
+          <h3>¿Qué significa no detectado?</h3>
+          <p>La dirección no es una de las salidas publicadas. Un túnel dividido, un ajuste solo del navegador u otra ruta de red pueden causar eso. La página solo dice que no detectó VeritasVPN.</p>
+        </div>
+        <div class="check-faq-item">
+          <h3>¿Por qué a veces dice que ahora no se puede saber?</h3>
+          <p>Falló la comprobación de la salida, o el resultado publicado tiene más de 15 minutos. Vuelve a intentar en un momento.</p>
+        </div>
+        <div class="check-faq-item">
+          <h3>¿Qué es un candidato mDNS (.local)?</h3>
+          <p>El navegador cambió una dirección local por un nombre .local. Eso oculta la dirección local. No es una IP pública.</p>
+        </div>
+        <div class="check-faq-item">
+          <h3>¿Qué es una dirección refleja del servidor?</h3>
+          <p>Un servidor STUN vio una dirección pública de este navegador. Esa dirección puede identificar la ruta aunque la dirección HTTPS de la página parezca una salida de VPN.</p>
+        </div>
+      </section>
+      <section class="check-links" aria-labelledby="check-links-title">
+        <h2 id="check-links-title">Sigue leyendo</h2>
+        <ul>
+          <li><a href="/learn/what-is-webrtc-leak">¿Qué es una filtración de WebRTC? (en inglés)</a></li>
+          <li><a href="/learn/what-is-dns-leak">¿Qué es una filtración de DNS? (en inglés)</a></li>
+          <li><a href="/es/check/dns">Prueba de filtración DNS</a></li>
+          <li><a href="/es/check/wifi">¿Qué puede ver este Wi-Fi?</a></li>
+        </ul>
+      </section>
+      <aside class="check-cta">
+        <h2>¿Quieres el túnel en todo el dispositivo?</h2>
+        <p>VeritasVPN en Linux usa un kill switch de cortafuegos mientras está conectado. En Android, Conectar exige VPN siempre activa y Bloquear conexiones sin VPN. Conéctate y vuelve a ejecutar esto para comparar.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="/downloads">Descargar</a>
+          <a class="btn btn-outline" href="/es/check/dns">Prueba de filtración DNS</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a href="/" class="logo">
+                    <img src="/assets/logo-mark.png" alt="" class="logo-mark" width="40" height="40">
+                    <span class="logo-text">Veritas<span class="logo-highlight">VPN</span></span>
+                </a>
+                <p>La verdad sobre la privacidad en línea. WireGuard desde Paraguay, más Veritas Shield. Código disponible bajo BSL.</p>
+                <div class="footer-social">
+                    <a href="https://github.com/veritasvpn/VeritasVPN" target="_blank" rel="noopener" aria-label="GitHub">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+                    </a>
+                </div>
+            </div>
+            <div class="footer-links">
+                <h4>Producto</h4>
+                <ul>
+                    <li><a href="/learn/">Aprender</a></li>
+                    <li><a href="/es/check/">Comprobación de privacidad</a></li>
+                    <li><a href="/#network">Red</a></li>
+                    <li><a href="/#dns">Veritas Shield</a></li>
+                    <li><a href="/#pricing">Precios</a></li>
+                    <li><a href="/downloads">Descargar</a></li>
+                    <li><a href="/downloads">Guías de instalación</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Confianza</h4>
+                <ul>
+                    <li><a href="/transparency">Transparencia</a></li>
+                    <li><a href="/canary.txt">Canario de garantías</a></li>
+                    <li><a href="https://github.com/veritasvpn/VeritasVPN" target="_blank" rel="noopener">Código (BSL)</a></li>
+                    <li><a href="/contact">Contacto</a></li>
+                    <li><a href="/support">Soporte</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Legal</h4>
+                <ul>
+                    <li><a href="/privacy">Privacidad</a></li>
+                    <li><a href="/terms">Términos</a></li>
+                    <li><a href="/transparency">Transparencia</a></li>
+                    <li><a href="/cookies">Cookies</a></li>
+                    <li><a href="/contact">Contacto</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 VeritasVPN. Todos los derechos reservados.</p>
+            <p class="footer-tagline">Paraguay · WireGuard · BSL en GitHub</p>
+        </div>
+    </div>
+</footer>
+  <script type="module" src="/js/check-vpn.js"></script>
+  <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+</body>
+</html>

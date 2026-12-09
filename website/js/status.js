@@ -84,7 +84,9 @@ async function probeEgress() {
   }
 }
 
-if (typeof document !== 'undefined') {
+// Only the status page has these nodes. Other pages import egressState and must
+// not start these probes as a side effect of loading the module.
+if (typeof document !== 'undefined' && document.getElementById('egress') && document.getElementById('checkedAt')) {
   await Promise.all([
     ...checks.map(async check => {
       const element = document.getElementById(check.id);

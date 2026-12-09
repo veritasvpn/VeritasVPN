@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>¿Qué puede ver este Wi-Fi de ti? | VeritasVPN</title>
+  <meta name="description" content="Qué puede observar este Wi-Fi o el ISP de la conexión: dirección, nombre del sitio (SNI) y DNS. Una foto con las comprobaciones que el sitio ya hace. No es una garantía completa.">
+  <link rel="canonical" href="https://veritasvpn.cloud/es/check/wifi">
+  <link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/wifi">
+  <link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/wifi">
+  <link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/wifi">
+  <link rel="stylesheet" href="/css/style-typography1.css">
+  <link rel="stylesheet" href="/css/check.css">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "¿Qué puede ver este Wi-Fi de ti? | VeritasVPN",
+      "description": "Qué puede observar este Wi-Fi o el ISP de la conexión: dirección, nombre del sitio (SNI) y DNS. Una foto con las comprobaciones que el sitio ya hace. No es una garantía completa.",
+      "url": "https://veritasvpn.cloud/es/check/wifi",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Web",
+      "browserRequirements": "Requires JavaScript",
+      "isAccessibleForFree": true,
+      "inLanguage": "es",
+      "provider": {
+        "@type": "Organization",
+        "name": "VeritasVPN",
+        "url": "https://veritasvpn.cloud/"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Inicio",
+          "item": "https://veritasvpn.cloud/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Comprobar",
+          "item": "https://veritasvpn.cloud/es/check/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Comprobación de Wi-Fi",
+          "item": "https://veritasvpn.cloud/es/check/wifi"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "¿Esta página puede ver el nombre del Wi-Fi o los otros dispositivos?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Un sitio web no puede leer el nombre de la red, la lista de clientes del router ni lo que el router guarda en sus registros."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿El Wi-Fi puede leer los nombres de los sitios que abro?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A menudo el nombre del servidor TLS (SNI) sigue en texto plano, así que la red puede ver el nombre del sitio, no el contenido de la página. Esta página informa lo que Cloudflare registró para esta solicitud. Encrypted Client Hello puede cambiar eso, y depende del navegador."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿La red puede leer mis consultas DNS?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Si el resolutor parece del ISP, es probable que las consultas vayan en DNS simple y que la red pueda leerlas. Un resolutor público puede estar cifrado, según el dispositivo. La página dice probable, no seguro."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Qué cambia una VPN?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Una VPN mueve buena parte de lo que el Wi-Fi podía ver hacia quien opera la VPN. No te vuelve anónimo. Lee cómo funciona el registro y la política de privacidad."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Qué conviene comparar?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Conéctate a VeritasVPN y vuelve a ejecutar esto. Lo útil es ver si cambian la dirección, los resolutores y la línea del nombre del sitio. Una sola pasada es una foto."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+  <nav class="navbar" id="navbar">
+    <div class="container">
+      <a href="/" class="logo">
+        <img src="/assets/logo-mark.png" alt="" class="logo-mark" width="36" height="36">
+        <span class="logo-text">Veritas<span class="logo-highlight">VPN</span></span>
+      </a>
+      <ul class="nav-links">
+                <li><a href="/learn/">Aprender</a></li>
+                <li><a href="/es/check/" aria-current="page">Comprobar</a></li>
+                <li><a href="/#pricing">Precios</a></li>
+                <li><a href="/downloads">Descargar</a></li>
+                <li><a href="/#faq">Preguntas</a></li>
+      </ul>
+      <div class="nav-auth">
+        <a class="nav-lang" href="/check/wifi" hreflang="en" lang="en">English</a>
+        <div id="navAuthLoggedOut" class="nav-auth-logged-out">
+          <a href="/?signin=1" class="btn btn-primary nav-login">Entrar</a>
+        </div>
+        <div id="navAuthLoggedIn" class="nav-auth-logged-in is-hidden">
+          <span id="navPlanBadge" class="nav-plan-badge" hidden>Inactivo</span>
+          <button type="button" class="nav-user-btn" id="navUserMenuBtn" aria-haspopup="true" aria-expanded="false">
+            <span class="nav-user-avatar" aria-hidden="true"></span>
+            <span id="navUserEmail" class="nav-user-email"></span>
+          </button>
+          <div class="nav-user-menu" id="navUserMenu" role="menu">
+            <a href="/account/" class="nav-user-menu-item" role="menuitem">Abrir el panel</a>
+            <button type="button" class="nav-user-menu-item nav-user-menu-item--signout" id="authSignOutAll" role="menuitem">Cerrar sesión en todos los dispositivos</button>
+            <button type="button" class="nav-user-menu-item nav-user-menu-item--signout" id="authSignOut" role="menuitem">Cerrar sesión en este dispositivo</button>
+          </div>
+        </div>
+      </div>
+      <button class="mobile-toggle" id="mobileToggle" aria-label="Abrir menú">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+  <main id="main" class="check-page">
+    <div class="container">
+      <a class="check-back" href="https://veritasvpn.cloud/es/check/">← Todas las comprobaciones</a>
+      <header class="check-hero">
+        <span class="section-kicker">Comprobación de Wi-Fi</span>
+        <h1>¿Qué puede ver este Wi-Fi de ti?</h1>
+        <p>Quién puede ver qué, en esta conexión. La página junta comprobaciones que este sitio ya hace. No ve el nombre del Wi-Fi, los otros dispositivos ni el registro del router.</p>
+        <p class="check-lang"><a href="/check/wifi" hreflang="en" lang="en">Read in English</a></p>
+      </header>
+      <aside class="check-explain" aria-label="Sobre esta comprobación">
+        <div>
+          <h3>Qué comprueba</h3>
+          <p>La dirección pública, el ISP y el lugar aproximado; idioma, zona horaria, pantalla y plataforma (leídos solo en este navegador); direcciones WebRTC; qué resolutor DNS responde; y si esta solicitud envió el nombre del sitio en texto plano.</p>
+        </div>
+        <div>
+          <h3>Por qué importa</h3>
+          <p>Quien opera la red y el ISP están en el camino. HTTPS oculta el contenido de la página. No siempre oculta el nombre del sitio ni el DNS simple. Una VPN mueve buena parte de esa vista hacia quien opera la VPN. No la borra.</p>
+        </div>
+      </aside>
+      <section class="check-panel">
+        <h2>Esta conexión</h2>
+        <p class="check-note">El DNS sigue usando la prueba actual de edns.ip-api.com. La línea del nombre del sitio es lo que Cloudflare informa para esta solicitud a veritasvpn.cloud. Nada de esto se guarda como un perfil.</p>
+        <div class="check-actions">
+          <button type="button" class="btn btn-primary" id="runCheck">Ejecutar la comprobación</button>
+        </div>
+        <div class="check-status" id="status" data-state="">Listo</div>
+        <ul class="check-result-list" id="results"></ul>
+        <div class="check-outcome" id="outcome" hidden></div>
+      </section>
+      <section class="check-static" aria-labelledby="wifi-cannot">
+        <h2 id="wifi-cannot">Lo que esta página no puede saber</h2>
+        <ul>
+          <li>El nombre del Wi-Fi. Un sitio no lo recibe.</li>
+          <li>Los otros dispositivos de la red, ni lo que el router anotó.</li>
+          <li>La lista completa de cada app. Esto es un navegador, en una conexión.</li>
+        </ul>
+      </section>
+      <section class="check-static" aria-labelledby="wifi-measure">
+        <h2 id="wifi-measure">Lo que no hay nada que medir</h2>
+        <ul>
+          <li>Las direcciones IP de destino de tus otras conexiones. Esta página no las ve. En una red sin VPN, quien opera la red normalmente sí.</li>
+          <li>Los tiempos y el volumen de datos. La red puede observar ambos. Esta página no los estima.</li>
+        </ul>
+      </section>
+      <section class="check-faq" id="faq" aria-labelledby="check-faq-title">
+        <h2 id="check-faq-title">Preguntas</h2>
+        <div class="check-faq-item">
+          <h3>¿Esta página puede ver el nombre del Wi-Fi o los otros dispositivos?</h3>
+          <p>No. Un sitio web no puede leer el nombre de la red, la lista de clientes del router ni lo que el router guarda en sus registros.</p>
+        </div>
+        <div class="check-faq-item">
+          <h3>¿El Wi-Fi puede leer los nombres de los sitios que abro?</h3>
+          <p>A menudo el nombre del servidor TLS (SNI) sigue en texto plano, así que la red puede ver el nombre del sitio, no el contenido de la página. Esta página informa lo que Cloudflare registró para esta solicitud. Encrypted Client Hello puede cambiar eso, y depende del navegador.</p>
+        </div>
+        <div class="check-faq-item">
+          <h3>¿La red puede leer mis consultas DNS?</h3>
+          <p>Si el resolutor parece del ISP, es probable que las consultas vayan en DNS simple y que la red pueda leerlas. Un resolutor público puede estar cifrado, según el dispositivo. La página dice probable, no seguro.</p>
+        </div>
+        <div class="check-faq-item">
+          <h3>¿Qué cambia una VPN?</h3>
+          <p>Una VPN mueve buena parte de lo que el Wi-Fi podía ver hacia quien opera la VPN. No te vuelve anónimo. Lee cómo funciona el registro y la política de privacidad.</p>
+        </div>
+        <div class="check-faq-item">
+          <h3>¿Qué conviene comparar?</h3>
+          <p>Conéctate a VeritasVPN y vuelve a ejecutar esto. Lo útil es ver si cambian la dirección, los resolutores y la línea del nombre del sitio. Una sola pasada es una foto.</p>
+        </div>
+      </section>
+      <section class="check-links" aria-labelledby="check-links-title">
+        <h2 id="check-links-title">Sigue leyendo</h2>
+        <ul>
+          <li><a href="/es/learn/what-can-wifi-owner-see">Qué puede ver, y qué no, quien controla el Wi-Fi</a></li>
+          <li><a href="/learn/is-public-wifi-safe">¿Es seguro el Wi-Fi público? (en inglés)</a></li>
+          <li><a href="/learn/how-to-secure-your-wifi">Cómo asegurar tu Wi-Fi (en inglés)</a></li>
+          <li><a href="/learn/vpn-logging-explained">Cómo se explica el registro de una VPN (en inglés)</a></li>
+          <li><a href="/privacy">Política de privacidad</a></li>
+        </ul>
+      </section>
+      <aside class="check-cta">
+        <h2>Conéctate a VeritasVPN y vuelve a ejecutar esto para comparar</h2>
+        <p>Lo útil es la comparación: la dirección, los resolutores y si el nombre del sitio sigue en texto plano. VeritasVPN tiene una salida en vivo, en Paraguay. Esta página no promete que un sitio se comporte distinto. Lee la guía de registro y la política de privacidad para saber qué puede ver quien opera la VPN.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="/downloads">Descargar VeritasVPN</a>
+          <a class="btn btn-outline" href="/learn/vpn-logging-explained">Registro de la VPN</a>
+          <a class="btn btn-outline" href="/privacy">Política de privacidad</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a href="/" class="logo">
+                    <img src="/assets/logo-mark.png" alt="" class="logo-mark" width="40" height="40">
+                    <span class="logo-text">Veritas<span class="logo-highlight">VPN</span></span>
+                </a>
+                <p>La verdad sobre la privacidad en línea. WireGuard desde Paraguay, más Veritas Shield. Código disponible bajo BSL.</p>
+                <div class="footer-social">
+                    <a href="https://github.com/veritasvpn/VeritasVPN" target="_blank" rel="noopener" aria-label="GitHub">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+                    </a>
+                </div>
+            </div>
+            <div class="footer-links">
+                <h4>Producto</h4>
+                <ul>
+                    <li><a href="/learn/">Aprender</a></li>
+                    <li><a href="/es/check/">Comprobación de privacidad</a></li>
+                    <li><a href="/#network">Red</a></li>
+                    <li><a href="/#dns">Veritas Shield</a></li>
+                    <li><a href="/#pricing">Precios</a></li>
+                    <li><a href="/downloads">Descargar</a></li>
+                    <li><a href="/downloads">Guías de instalación</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Confianza</h4>
+                <ul>
+                    <li><a href="/transparency">Transparencia</a></li>
+                    <li><a href="/canary.txt">Canario de garantías</a></li>
+                    <li><a href="https://github.com/veritasvpn/VeritasVPN" target="_blank" rel="noopener">Código (BSL)</a></li>
+                    <li><a href="/contact">Contacto</a></li>
+                    <li><a href="/support">Soporte</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Legal</h4>
+                <ul>
+                    <li><a href="/privacy">Privacidad</a></li>
+                    <li><a href="/terms">Términos</a></li>
+                    <li><a href="/transparency">Transparencia</a></li>
+                    <li><a href="/cookies">Cookies</a></li>
+                    <li><a href="/contact">Contacto</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 VeritasVPN. Todos los derechos reservados.</p>
+            <p class="footer-tagline">Paraguay · WireGuard · BSL en GitHub</p>
+        </div>
+    </div>
+</footer>
+  <script type="module" src="/js/check-wifi.js"></script>
+  <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+</body>
+</html>

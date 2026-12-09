@@ -276,6 +276,14 @@ button { font-family: inherit; }
   margin-right: 4px;
   position: relative;
 }
+.nav-lang {
+  font-size: var(--text-ui);
+  font-weight: 600;
+  color: var(--paper-muted);
+  text-decoration: none;
+  letter-spacing: 0.01em;
+}
+.nav-lang:hover { color: var(--paper); }
 .nav-auth-logged-out { display: flex; align-items: center; gap: 10px; }
 .nav-login { display: inline-flex; padding: 8px 16px; }
 .nav-auth-logged-in {

@@ -160,6 +160,55 @@ function linksChromeWebStore(html) {
   return false;
 }
 
+test("check hub lists the Wi-Fi page, phishing is in the sitemap, and translations are paired", () => {
+  const hub = read("website/check/index.html");
+  const esHub = read("website/es/check/index.html");
+  const sitemap = read("website/sitemap.xml");
+  assert.match(hub, /href="\/check\/wifi"/);
+  assert.match(hub, /What does this Wi-Fi know/);
+  assert.match(esHub, /lang="es"/);
+  assert.match(esHub, /href="\/es\/check\/wifi"/);
+  assert.match(sitemap, /https:\/\/veritasvpn\.cloud\/check\/phishing</);
+  assert.match(sitemap, /https:\/\/veritasvpn\.cloud\/check\/wifi</);
+  assert.match(sitemap, /https:\/\/veritasvpn\.cloud\/es\/check\/wifi</);
+  assert.match(sitemap, /https:\/\/veritasvpn\.cloud\/es\/learn\/what-can-wifi-owner-see</);
+  const pairs = [
+    ["website/check/index.html", "website/es/check/index.html", "https://veritasvpn.cloud/check/", "https://veritasvpn.cloud/es/check/"],
+    ["website/check/vpn.html", "website/es/check/vpn.html", "https://veritasvpn.cloud/check/vpn", "https://veritasvpn.cloud/es/check/vpn"],
+    ["website/check/dns.html", "website/es/check/dns.html", "https://veritasvpn.cloud/check/dns", "https://veritasvpn.cloud/es/check/dns"],
+    ["website/check/report.html", "website/es/check/report.html", "https://veritasvpn.cloud/check/report", "https://veritasvpn.cloud/es/check/report"],
+    ["website/check/wifi.html", "website/es/check/wifi.html", "https://veritasvpn.cloud/check/wifi", "https://veritasvpn.cloud/es/check/wifi"],
+    ["website/learn/what-can-wifi-owner-see.html", "website/es/learn/what-can-wifi-owner-see.html", "https://veritasvpn.cloud/learn/what-can-wifi-owner-see", "https://veritasvpn.cloud/es/learn/what-can-wifi-owner-see"],
+  ];
+  for (const [enPath, esPath, enUrl, esUrl] of pairs) {
+    const en = read(enPath);
+    const es = read(esPath);
+    assert.match(en, /lang="en"/, enPath);
+    assert.match(es, /lang="es"/, esPath);
+    for (const html of [en, es]) {
+      assert.match(html, new RegExp(`rel="alternate" hreflang="en" href="${enUrl.replaceAll("/", "\\/")}"`));
+      assert.match(html, new RegExp(`rel="alternate" hreflang="es" href="${esUrl.replaceAll("/", "\\/")}"`));
+      assert.match(html, /type="application\/ld\+json"/);
+      assert.equal(html.toLowerCase().includes("unprotected"), false, enPath);
+      assert.equal(html.toLowerCase().includes("desproteg"), false, esPath);
+    }
+  }
+  const wifi = read("website/check/wifi.html");
+  assert.match(wifi, /likely/i);
+  assert.match(wifi, /SNI/);
+  assert.match(wifi, /Connect to VeritasVPN and run this again to compare/);
+  assert.match(wifi, /What this page cannot know/);
+  const vpn = read("website/check/vpn.html");
+  assert.match(vpn, /published exit/i);
+  assert.match(vpn, /mDNS/);
+  assert.match(vpn, /server-reflexive/i);
+  const headers = read("website/_headers");
+  assert.match(headers, /https:\/\/api\.veritasvpn\.cloud/);
+  assert.match(headers, /https:\/\/edns\.ip-api\.com/);
+  assert.equal(headers.includes("leak.veritasvpn"), false);
+  assert.equal(headers.includes("unsafe-inline"), false);
+});
+
 test("Chrome extension is labeled not yet available and is not given a store link", () => {
   for (const path of ["website/privacy.html", "website/terms.html", "website/support.html", "website/downloads.html"]) {
     const html = read(path);

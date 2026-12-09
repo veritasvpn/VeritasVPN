@@ -6,6 +6,7 @@ on:
     paths:
       - "website/**"
       - "scripts/build-learn.py"
+      - "scripts/build-check-pages.py"
       - "scripts/site_nav.py"
       - "scripts/inject-site-nav.py"
       - "scripts/cloudflare-zone-hardening.py"
@@ -25,6 +26,9 @@ jobs:
 
       - name: Generate Learn education pages
         run: python3 scripts/build-learn.py
+
+      - name: Generate check pages
+        run: python3 scripts/build-check-pages.py
 
       - name: Inject shared marketing site nav
         run: python3 scripts/inject-site-nav.py

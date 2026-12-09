@@ -6,13 +6,25 @@ import {
   clearResults,
   addResult,
   getPublicIp,
-  detectWebRtcIPs,
+  detectWebRtcCandidates,
   detectIPv6,
   collectBrowserFacts,
-  fetchJson,
-  isPrivateIP,
+  fetchEgressStatus,
+  checkStrings,
+  describeCheckError,
 } from "/js/check-common.js";
+import { probeDnsResolvers } from "/js/check-dns-probe.js";
 import { renderIpMap } from "/js/check-map.js";
+import {
+  connectionPresentation,
+  dnsBlurb,
+  formatCandidate,
+  isLeakCandidate,
+  sessionVerdict,
+  summarizeResolvers,
+  verdictPresentation,
+  veritasConnection,
+} from "/js/check-verdict.js";
 
 const status = document.getElementById("status");
 const results = document.getElementById("results");
@@ -31,114 +43,103 @@ function waitForLeaflet(timeoutMs = 4000) {
         resolve();
       } else if (Date.now() - started > timeoutMs) {
         window.clearInterval(timer);
-        reject(new Error("Map library failed to load"));
+        reject(new Error("map"));
       }
     }, 50);
   });
 }
 
-async function probeDns(onProgress) {
-  try {
-    const session = await fetchJson("/api/check/dns/session", { method: "POST" });
-    const baseUrl = session.probeUrl || "https://edns.ip-api.com/json";
-    const count = session.probes || 6;
-    const ips = new Set();
-    for (let i = 0; i < count; i += 1) {
-      onProgress?.(i, count);
-      try {
-        const url = `${baseUrl}?_=${Date.now()}-${i}`;
-        const res = await fetch(url, { cache: "no-store", mode: "cors", redirect: "follow" });
-        if (!res.ok) continue;
-        const ans = await res.json();
-        if (ans && ans.dns && ans.dns.ip) ips.add(ans.dns.ip);
-      } catch {
-        /* continue */
-      }
-      onProgress?.(i + 1, count);
-    }
-    return [...ips];
-  } catch {
-    return [];
-  }
-}
-
 async function run() {
   if (!btn) return;
-  setCheckBusy(btn, true, "Running…");
+  const pack = checkStrings();
+  setCheckBusy(btn, true, pack.report.busy);
   setOutcome(outcome, null);
-  showResultSkeletons(results, 6);
-  setStatus(status, "running", "Starting full connection report…");
+  showResultSkeletons(results, 8);
+  setStatus(status, "running", pack.report.starting);
   try {
-    setStatus(status, "running", "Collecting IP, WebRTC, and IPv6…");
-    const [ipInfo, rtcIps, v6] = await Promise.all([
+    setStatus(status, "running", pack.report.collecting);
+    const [ipInfo, rtc, v6, egress] = await Promise.all([
       getPublicIp(),
-      detectWebRtcIPs(),
+      detectWebRtcCandidates(),
       detectIPv6(),
+      fetchEgressStatus(),
     ]);
-
-    const dnsIps = await probeDns((done, total) => {
-      setStatus(status, "running", "Probing DNS resolvers…", {
-        progress: done,
-        total,
-      });
-    });
-
-    setStatus(status, "running", "Assembling report…");
-    const facts = collectBrowserFacts();
-    const publicRtc = rtcIps.filter((ip) => !isPrivateIP(ip));
-    const findings = [];
-    if (dnsIps.length) findings.push(`DNS resolvers visible: ${dnsIps.join(", ")}`);
-    else findings.push("DNS resolver probe returned no identities (may be blocked)");
-    if (publicRtc.length) findings.push(`WebRTC public candidates: ${publicRtc.join(", ")}`);
-    if (v6) findings.push(`IPv6 observed: ${v6}`);
-
-    clearResults(results);
-    addResult(results, "Public IP", ipInfo.ip);
-    addResult(results, "Network hint", ipInfo.asOrganization || ipInfo.country || "—");
-    addResult(results, "DNS resolvers", dnsIps.length ? dnsIps.join(", ") : "None detected");
-    addResult(results, "WebRTC", rtcIps.length ? rtcIps.join(", ") : "None detected");
-    addResult(results, "IPv6", v6 || "None detected");
-    addResult(results, "Timezone", facts.timezone);
-    addResult(results, "Language", facts.language);
-    addResult(results, "Platform", facts.platform);
-    addResult(results, "Summary", findings.join(" · "));
-
+    let resolvers = [];
     try {
-      setStatus(status, "running", "Loading approximate location map…");
-      await waitForLeaflet();
-      renderIpMap(mapEl, ipInfo, { unavailableEl: mapUnavailable });
+      const probe = await probeDnsResolvers((done, total) => {
+        setStatus(status, "running", pack.report.probing, { progress: done, total });
+      });
+      resolvers = probe.resolvers;
     } catch {
-      renderIpMap(mapEl, {}, { unavailableEl: mapUnavailable });
-      if (mapUnavailable) {
-        mapUnavailable.textContent = "Map library failed to load.";
-        mapUnavailable.classList.add("is-visible");
-      }
+      resolvers = [];
     }
 
-    const warn = Boolean(dnsIps.length || publicRtc.length);
-    setStatus(
-      status,
-      warn ? "warn" : "ok",
-      warn
-        ? "This session shows network or DNS signals worth protecting."
-        : "Quick checks look quiet for this session."
+    setStatus(status, "running", pack.report.assembling);
+    const facts = collectBrowserFacts();
+    const connection = veritasConnection(ipInfo.ip, egress);
+    const shown = connectionPresentation(connection, pack.connection);
+    const leaks = rtc.filter(isLeakCandidate);
+    const dns = summarizeResolvers(resolvers);
+    const ipv6Mismatch = Boolean(v6 && ipInfo.ip && v6 !== ipInfo.ip);
+    const findings = [];
+    if (resolvers.length) findings.push(`${pack.report.dnsVisible}: ${resolvers.map((item) => item.ip).join(", ")}`);
+    else findings.push(pack.report.dnsBlocked);
+    if (leaks.length) findings.push(`${pack.report.webrtcPublic}: ${leaks.map((item) => item.address).join(", ")}`);
+    if (v6) findings.push(`${pack.report.ipv6Observed}: ${v6}`);
+
+    clearResults(results);
+    addResult(results, pack.report.rowVeritas, shown.body, { prose: true });
+    addResult(results, pack.report.rowIp, ipInfo.ip);
+    addResult(results, pack.report.rowNetwork, ipInfo.asOrganization || ipInfo.country || pack.report.dash);
+    addResult(results, pack.report.rowDns, resolvers.length ? resolvers.map((item) => item.ip).join(", ") : pack.report.dnsNone);
+    addResult(results, pack.report.rowDnsPath, dnsBlurb(dns.kind, connection.status, pack.dnsPath), { prose: true });
+    addResult(
+      results,
+      pack.report.rowWebrtc,
+      rtc.length ? rtc.map((item) => formatCandidate(item, pack.webrtcKind)).join(", ") : pack.report.none,
+      { prose: true }
     );
-    setOutcome(outcome, {
-      state: warn ? "warn" : "ok",
-      title: "What this means",
-      body: warn
-        ? "Taken together, these signals show how this session can be placed (IP), which resolvers see your lookups (DNS), and whether the browser leaks extra addresses (WebRTC/IPv6). Connect VeritasVPN and re-run — you want the public IP to become the VPN exit and DNS to leave your ISP/public resolver path."
-        : "Nothing loud stood out in this quick pass. Re-run after connecting VeritasVPN to confirm the IP and DNS path actually change — that before/after comparison is the best proof the tunnel is doing its job.",
+    addResult(results, pack.report.rowIpv6, v6 || pack.report.none);
+    addResult(results, pack.report.rowTimezone, facts.timezone);
+    addResult(results, pack.report.rowLanguage, facts.language);
+    addResult(results, pack.report.rowPlatform, facts.platform);
+    addResult(results, pack.report.rowSummary, findings.join(" · "), { prose: true });
+
+    try {
+      setStatus(status, "running", pack.report.mapping);
+      await waitForLeaflet();
+      renderIpMap(mapEl, ipInfo, {
+        unavailableEl: mapUnavailable,
+        mapFailed: pack.report.mapFailed,
+        mapUnavailable: pack.report.mapUnavailable,
+        approximateLabel: pack.report.mapLabel,
+      });
+    } catch {
+      renderIpMap(mapEl, {}, {
+        unavailableEl: mapUnavailable,
+        mapFailed: pack.report.mapFailed,
+        mapUnavailable: pack.report.mapUnavailable,
+      });
+    }
+
+    const key = sessionVerdict({
+      connection: connection.status,
+      dns: dns.kind,
+      webLeak: leaks.length > 0,
+      ipv6Mismatch,
     });
+    const presented = verdictPresentation(key, pack);
+    setStatus(status, presented.state === "ok" ? "ok" : "warn", presented.state === "ok" ? pack.report.statusQuiet : pack.report.statusWarn);
+    setOutcome(outcome, presented);
   } catch (err) {
     clearResults(results);
-    setStatus(status, "bad", err.message || "Report failed");
-    setOutcome(outcome, {
-      state: "bad",
-      title: "What this means",
-      body: "The full report did not finish, so we cannot summarize this session’s exposure right now. Retry in a moment.",
+    setStatus(status, "bad", describeCheckError(err, { ...pack.common, checkFailed: pack.report.failed }));
+    setOutcome(outcome, { state: "bad", title: pack.common.whatThisMeans, body: pack.report.failedBody });
+    renderIpMap(mapEl, {}, {
+      unavailableEl: mapUnavailable,
+      mapFailed: pack.report.mapFailed,
+      mapUnavailable: pack.report.mapUnavailable,
     });
-    renderIpMap(mapEl, {}, { unavailableEl: mapUnavailable });
   } finally {
     setCheckBusy(btn, false);
   }

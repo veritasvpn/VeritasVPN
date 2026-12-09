@@ -4,12 +4,39 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Privacy Check — VeritasVPN</title>
-  <meta name="description" content="Free privacy tools from VeritasVPN: IP check, DNS leak test, VPN leak test, browser reveal, and breach check. See what this connection exposes.">
+  <meta name="description" content="Free privacy checks from VeritasVPN: IP, DNS leak, VPN exit, Wi-Fi visibility, browser signals, and breach check. Snapshots, not a full guarantee.">
   <link rel="canonical" href="https://veritasvpn.cloud/check/">
+  <link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/">
+  <link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/">
+  <link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/">
   <link rel="stylesheet" href="/css/style-typography1.css">
   <link rel="stylesheet" href="/css/check.css">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://veritasvpn.cloud/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Privacy check",
+          "item": "https://veritasvpn.cloud/check/"
+        }
+      ]
+    }
+  ]
+}
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -27,6 +54,7 @@
                 <li><a href="/#faq">FAQ</a></li>
       </ul>
       <div class="nav-auth">
+        <a class="nav-lang" href="/es/check/" hreflang="es" lang="es">Español</a>
         <div id="navAuthLoggedOut" class="nav-auth-logged-out">
           <a href="/?signin=1" class="btn btn-primary nav-login">Log in</a>
         </div>
@@ -48,19 +76,18 @@
       </button>
     </div>
   </nav>
-
   <main id="main" class="check-page">
     <div class="container">
       <header class="check-hero">
         <span class="section-kicker">Free privacy check</span>
-        <h1>How private is this connection?</h1>
-        <p>These tools show what this browser session exposes on the network and in the page itself. Use them to understand the risk, then protect the path with VeritasVPN.</p>
+        <h1>What does this connection show?</h1>
+        <p>Each check is a snapshot of this browser on this network. One compares your address with the published VeritasVPN exits. Another describes what a Wi-Fi or ISP path can see. None of them is a full guarantee.</p>
+        <p class="check-lang"><a href="/es/check/" hreflang="es" lang="es">Leer en español</a></p>
       </header>
-
       <div class="check-grid">
         <a class="check-card" href="/check/ip">
           <strong>Am I leaking my IP?</strong>
-          <span>See the public address sites can use to place and identify this connection — and why a VPN exit hides it.</span>
+          <span>See the public address sites can use to place this connection.</span>
         </a>
         <a class="check-card" href="/check/dns">
           <strong>DNS leak test</strong>
@@ -68,7 +95,11 @@
         </a>
         <a class="check-card" href="/check/vpn">
           <strong>VPN leak test</strong>
-          <span>Catch common bypasses (WebRTC / IPv6) that can reveal you outside an expected VPN path.</span>
+          <span>Compare this address with the VeritasVPN exits, and check WebRTC and IPv6.</span>
+        </a>
+        <a class="check-card" href="/check/wifi">
+          <strong>What does this Wi-Fi know?</strong>
+          <span>Who on this network can see the address, the site name, and DNS lookups — and what they cannot see.</span>
         </a>
         <a class="check-card" href="/check/browser">
           <strong>What does my browser reveal?</strong>
@@ -76,11 +107,11 @@
         </a>
         <a class="check-card" href="/check/breach">
           <strong>Is my email in a breach?</strong>
-          <span>Check public breach corpora so you know if an address (and often a password) was exposed before.</span>
+          <span>Check public breach corpora so you know if an address was exposed before.</span>
         </a>
         <a class="check-card" href="/check/report">
           <strong>Full connection report</strong>
-          <span>Run the core network checks together and get one plain-language summary of what stands out.</span>
+          <span>Run the core network checks together, including whether VeritasVPN was detected.</span>
         </a>
         <a class="check-card" href="/check/phishing">
           <strong>Phishing link check</strong>
@@ -88,13 +119,12 @@
         </a>
         <a class="check-card" href="/learn/">
           <strong>Privacy concepts explained</strong>
-          <span>VeritasVPN Learn: VPN, DNS, leaks, and kill switches in plain language—then come back and re-test.</span>
+          <span>VeritasVPN Learn: VPN, DNS, leaks, and Wi-Fi, in plain language.</span>
         </a>
       </div>
-
-      <aside class="check-cta" aria-label="Protect this connection">
-        <h2>Already exposed? Protect the next hop.</h2>
-        <p>VeritasVPN routes Android and Linux traffic through WireGuard in Paraguay with Veritas Shield DNS security while connected—malware, phishing, scam, crypto, and trackers (ads optional).</p>
+      <aside class="check-cta">
+        <h2>Connect, then run a check again</h2>
+        <p>VeritasVPN routes Android and Linux traffic through WireGuard in Paraguay, with Veritas Shield DNS security while connected. The useful part of these pages is the before-and-after, not a single scary number.</p>
         <div class="cta-row">
           <a class="btn btn-primary" href="/downloads">Download VeritasVPN</a>
           <a class="btn btn-outline" href="/#dns">Veritas Shield</a>
@@ -103,8 +133,7 @@
       </aside>
     </div>
   </main>
-
-  <footer class="footer">
+<footer class="footer">
     <div class="container">
         <div class="footer-grid">
             <div class="footer-brand">

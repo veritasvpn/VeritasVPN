@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://veritasvpn.cloud/</loc>
     <changefreq>weekly</changefreq>
@@ -9,6 +9,17 @@
     <loc>https://veritasvpn.cloud/check/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/"/>
+  </url>
+  <url>
+    <loc>https://veritasvpn.cloud/es/check/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/"/>
   </url>
   <url>
     <loc>https://veritasvpn.cloud/check/ip</loc>
@@ -19,11 +30,33 @@
     <loc>https://veritasvpn.cloud/check/dns</loc>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/dns"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/dns"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/dns"/>
+  </url>
+  <url>
+    <loc>https://veritasvpn.cloud/es/check/dns</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/dns"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/dns"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/dns"/>
   </url>
   <url>
     <loc>https://veritasvpn.cloud/check/vpn</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/vpn"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/vpn"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/vpn"/>
+  </url>
+  <url>
+    <loc>https://veritasvpn.cloud/es/check/vpn</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/vpn"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/vpn"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/vpn"/>
   </url>
   <url>
     <loc>https://veritasvpn.cloud/check/browser</loc>
@@ -39,6 +72,38 @@
     <loc>https://veritasvpn.cloud/check/report</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/report"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/report"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/report"/>
+  </url>
+  <url>
+    <loc>https://veritasvpn.cloud/es/check/report</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/report"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/report"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/report"/>
+  </url>
+  <url>
+    <loc>https://veritasvpn.cloud/check/phishing</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://veritasvpn.cloud/check/wifi</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/wifi"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/wifi"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/wifi"/>
+  </url>
+  <url>
+    <loc>https://veritasvpn.cloud/es/check/wifi</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/wifi"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/wifi"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/wifi"/>
   </url>
   <url>
     <loc>https://veritasvpn.cloud/downloads</loc>
@@ -148,6 +213,14 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://veritasvpn.cloud/learn/what-can-wifi-owner-see</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/learn/what-can-wifi-owner-see"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/learn/what-can-wifi-owner-see"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/learn/what-can-wifi-owner-see"/>
+  </url>
+  <url>
     <loc>https://veritasvpn.cloud/learn/what-is-a-kill-switch</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -206,6 +279,14 @@
     <loc>https://veritasvpn.cloud/learn/why-server-location-matters</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://veritasvpn.cloud/es/learn/what-can-wifi-owner-see</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/learn/what-can-wifi-owner-see"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/learn/what-can-wifi-owner-see"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/learn/what-can-wifi-owner-see"/>
   </url>
   <!-- LEARN_SITEMAP_END -->
 </urlset>

@@ -3,7 +3,7 @@ title: Is public Wi‑Fi safe?
 description: What attackers can and cannot do on café and hotel networks—and how a VPN changes the risk.
 category: threats
 slug: is-public-wifi-safe
-related: [what-is-a-vpn, how-to-secure-your-wifi, can-isp-see-vpn-traffic]
+related: [what-can-wifi-owner-see, what-is-a-vpn, how-to-secure-your-wifi, can-isp-see-vpn-traffic]
 updated: 2026-09-04
 lede: Public Wi‑Fi is convenient and often hostile: other clients share a broadcast domain where snooping and spoofing are easier than at home.
 ---

@@ -20,10 +20,13 @@ function initSiteNav() {
     // This is the single owner of the shared navigation. Some pages also load
     // feature-specific modules, so keeping the toggle here avoids a second
     // click handler immediately toggling the menu closed again.
+    const menuLabel = (document.documentElement.lang || "").toLowerCase().startsWith("es")
+      ? { open: "Abrir menú", close: "Cerrar menú" }
+      : { open: "Open menu", close: "Close menu" };
     const setMenuOpen = (open) => {
       navLinks.classList.toggle("active", open);
       mobileToggle.setAttribute("aria-expanded", String(open));
-      mobileToggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+      mobileToggle.setAttribute("aria-label", open ? menuLabel.close : menuLabel.open);
       const spans = mobileToggle.querySelectorAll("span");
       if (open) {
         if (spans[0]) spans[0].style.transform = "rotate(45deg) translate(4px, 4px)";

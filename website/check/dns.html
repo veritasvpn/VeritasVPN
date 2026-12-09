@@ -3,13 +3,99 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DNS Leak Test — VeritasVPN</title>
+  <title>DNS Leak Test: Which Resolvers See Your Lookups | VeritasVPN</title>
   <meta name="description" content="Free DNS leak test from VeritasVPN. See which DNS resolvers handle lookups for this browser session.">
   <link rel="canonical" href="https://veritasvpn.cloud/check/dns">
+  <link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/dns">
+  <link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/dns">
+  <link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/dns">
   <link rel="stylesheet" href="/css/style-typography1.css">
   <link rel="stylesheet" href="/css/check.css">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "DNS Leak Test: Which Resolvers See Your Lookups | VeritasVPN",
+      "description": "Free DNS leak test from VeritasVPN. See which DNS resolvers handle lookups for this browser session.",
+      "url": "https://veritasvpn.cloud/check/dns",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Web",
+      "browserRequirements": "Requires JavaScript",
+      "isAccessibleForFree": true,
+      "inLanguage": "en",
+      "provider": {
+        "@type": "Organization",
+        "name": "VeritasVPN",
+        "url": "https://veritasvpn.cloud/"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://veritasvpn.cloud/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Check",
+          "item": "https://veritasvpn.cloud/check/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "DNS leak test",
+          "item": "https://veritasvpn.cloud/check/dns"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is a DNS leak?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A resolver learns the hostnames you look up. If that resolver is not the one you expected, the lookup left the path you meant to use."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does HTTPS hide those lookups?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "HTTPS hides page contents. It does not hide the name the resolver was asked for, unless the lookup itself is encrypted."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why would the test find nothing?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "An ad blocker or a blocked probe often stops the result. Then the page can't tell. Retry."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "If I see Cloudflare or Google, am I on Veritas Shield?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Shield forwards unblocked lookups to Cloudflare and Google, and a device can use those resolvers on its own. That pair is consistent with Shield only when the address also matches a VeritasVPN exit. It is not proof by itself."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -27,6 +113,7 @@
                 <li><a href="/#faq">FAQ</a></li>
       </ul>
       <div class="nav-auth">
+        <a class="nav-lang" href="/es/check/dns" hreflang="es" lang="es">Español</a>
         <div id="navAuthLoggedOut" class="nav-auth-logged-out">
           <a href="/?signin=1" class="btn btn-primary nav-login">Log in</a>
         </div>
@@ -48,16 +135,15 @@
       </button>
     </div>
   </nav>
-
   <main id="main" class="check-page">
     <div class="container">
-      <a class="check-back" href="/check/">← All checks</a>
+      <a class="check-back" href="https://veritasvpn.cloud/check/">← All checks</a>
       <header class="check-hero">
         <span class="section-kicker">DNS leak test</span>
         <h1>Which DNS resolvers see your lookups?</h1>
-        <p>Before a page loads, your device asks a DNS resolver for the site’s address. Whoever answers that query can learn which hostnames you visit.</p>
+        <p>Before a page loads, your device asks a DNS resolver for the site&#x27;s address. Whoever answers that query can learn which hostnames you visit.</p>
+        <p class="check-lang"><a href="/es/check/dns" hreflang="es" lang="es">Leer en español</a></p>
       </header>
-
       <aside class="check-explain" aria-label="About this check">
         <div>
           <h3>What this checks</h3>
@@ -68,10 +154,9 @@
           <p>HTTPS hides page content, not the names you resolve. ISP or third-party DNS can still build a browsing map. On VeritasVPN, Veritas Shield keeps resolution on the in-tunnel path instead.</p>
         </div>
       </aside>
-
       <section class="check-panel">
         <h2>DNS resolvers</h2>
-        <p class="check-note">Probe provider: edns.ip-api.com. See the Privacy Policy for details.</p>
+        <p class="check-note">Probe provider: edns.ip-api.com. See the Privacy Policy for details. This page still uses that probe.</p>
         <div class="check-actions">
           <button type="button" class="btn btn-primary" id="runCheck">Run DNS leak test</button>
         </div>
@@ -79,10 +164,37 @@
         <ul class="check-result-list" id="results"></ul>
         <div class="check-outcome" id="outcome" hidden></div>
       </section>
-
+      <section class="check-faq" id="faq" aria-labelledby="check-faq-title">
+        <h2 id="check-faq-title">Questions</h2>
+        <div class="check-faq-item">
+          <h3>What is a DNS leak?</h3>
+          <p>A resolver learns the hostnames you look up. If that resolver is not the one you expected, the lookup left the path you meant to use.</p>
+        </div>
+        <div class="check-faq-item">
+          <h3>Does HTTPS hide those lookups?</h3>
+          <p>HTTPS hides page contents. It does not hide the name the resolver was asked for, unless the lookup itself is encrypted.</p>
+        </div>
+        <div class="check-faq-item">
+          <h3>Why would the test find nothing?</h3>
+          <p>An ad blocker or a blocked probe often stops the result. Then the page can&#x27;t tell. Retry.</p>
+        </div>
+        <div class="check-faq-item">
+          <h3>If I see Cloudflare or Google, am I on Veritas Shield?</h3>
+          <p>Shield forwards unblocked lookups to Cloudflare and Google, and a device can use those resolvers on its own. That pair is consistent with Shield only when the address also matches a VeritasVPN exit. It is not proof by itself.</p>
+        </div>
+      </section>
+      <section class="check-links" aria-labelledby="check-links-title">
+        <h2 id="check-links-title">Read more</h2>
+        <ul>
+          <li><a href="/learn/what-is-dns-leak">What is a DNS leak?</a></li>
+          <li><a href="/learn/what-is-dns">What is DNS?</a></li>
+          <li><a href="/learn/what-is-protected-dns">What is protected DNS?</a></li>
+          <li><a href="/check/vpn">VPN leak test</a></li>
+        </ul>
+      </section>
       <aside class="check-cta">
-        <h2>Your ISP can see DNS. Veritas Shield does not leave that path open the same way.</h2>
-        <p>While connected, Android and Linux peers resolve through our in-tunnel gateway over DNS-over-HTTPS. Veritas Shield can NXDOMAIN malware, phishing, scam, crypto, and tracker names. Trackers are their own Premium toggle and start on. Premium can also block known ad and adult domains. Well-known public DoH resolvers are blocked; uncommon or custom DoH endpoints remain a residual risk. This is DNS blocking, not page rewriting.</p>
+        <h2>Your ISP can see plain DNS. Shield does not leave that path open the same way.</h2>
+        <p>While connected, Android and Linux peers resolve through the in-tunnel gateway over DNS-over-HTTPS. Veritas Shield can NXDOMAIN malware, phishing, scam, crypto, and tracker names. Trackers are their own Premium toggle and start on. Premium can also block known ad and adult domains. Well-known public DoH resolvers are blocked; uncommon or custom DoH endpoints remain a residual risk. This is DNS blocking, not page rewriting.</p>
         <div class="cta-row">
           <a class="btn btn-primary" href="/downloads">Download VeritasVPN</a>
           <a class="btn btn-outline" href="/#dns">How Veritas Shield works</a>
@@ -90,8 +202,7 @@
       </aside>
     </div>
   </main>
-
-  <footer class="footer">
+<footer class="footer">
     <div class="container">
         <div class="footer-grid">
             <div class="footer-brand">
@@ -145,7 +256,6 @@
         </div>
     </div>
 </footer>
-
   <script type="module" src="/js/check-dns.js"></script>
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
 </body>

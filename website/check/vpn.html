@@ -3,13 +3,107 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VPN Leak Test — VeritasVPN</title>
-  <meta name="description" content="Free VPN leak test from VeritasVPN. Check public IP, WebRTC, and IPv6 exposure for this browser session.">
+  <title>VPN Leak Test: IP, WebRTC and IPv6 | VeritasVPN</title>
+  <meta name="description" content="Free VPN leak test. Compare this browser&#x27;s address with the published VeritasVPN exits, and check WebRTC (including mDNS and server-reflexive) and IPv6.">
   <link rel="canonical" href="https://veritasvpn.cloud/check/vpn">
+  <link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/vpn">
+  <link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/vpn">
+  <link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/vpn">
   <link rel="stylesheet" href="/css/style-typography1.css">
   <link rel="stylesheet" href="/css/check.css">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "VPN Leak Test: IP, WebRTC and IPv6 | VeritasVPN",
+      "description": "Free VPN leak test. Compare this browser's address with the published VeritasVPN exits, and check WebRTC (including mDNS and server-reflexive) and IPv6.",
+      "url": "https://veritasvpn.cloud/check/vpn",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Web",
+      "browserRequirements": "Requires JavaScript",
+      "isAccessibleForFree": true,
+      "inLanguage": "en",
+      "provider": {
+        "@type": "Organization",
+        "name": "VeritasVPN",
+        "url": "https://veritasvpn.cloud/"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://veritasvpn.cloud/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Check",
+          "item": "https://veritasvpn.cloud/check/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "VPN leak test",
+          "item": "https://veritasvpn.cloud/check/vpn"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does a matching address mean I am fully protected?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. A match means this browser's public address is a published VeritasVPN exit. Other apps, IPv6, or WebRTC can still take another path. It is not a full guarantee."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does not detected mean?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The address is not one of the published exits. A split tunnel, a browser-only setup, or another network path can cause that. The page only says VeritasVPN was not detected."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does it sometimes say it can't tell?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The exit check failed, or the published result is older than 15 minutes. Retry in a moment."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is an mDNS (.local) candidate?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The browser replaced a local address with a .local name. That hides the local address. It is not a public IP."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is a server-reflexive address?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A STUN server learned a public address for this browser. That address can identify the path even when the page's HTTPS address looks like a VPN exit."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -27,6 +121,7 @@
                 <li><a href="/#faq">FAQ</a></li>
       </ul>
       <div class="nav-auth">
+        <a class="nav-lang" href="/es/check/vpn" hreflang="es" lang="es">Español</a>
         <div id="navAuthLoggedOut" class="nav-auth-logged-out">
           <a href="/?signin=1" class="btn btn-primary nav-login">Log in</a>
         </div>
@@ -48,30 +143,28 @@
       </button>
     </div>
   </nav>
-
   <main id="main" class="check-page">
     <div class="container">
-      <a class="check-back" href="/check/">← All checks</a>
+      <a class="check-back" href="https://veritasvpn.cloud/check/">← All checks</a>
       <header class="check-hero">
         <span class="section-kicker">VPN leak test</span>
-        <h1>Is this session leaking outside the tunnel?</h1>
-        <p>A VPN only helps if traffic actually stays on the tunnel. This check looks for common ways browsers still expose a real-world address.</p>
+        <h1>Is this session leaving through VeritasVPN?</h1>
+        <p>A VPN only helps if traffic actually stays on the tunnel. This check compares your public address with the published exits, then looks for WebRTC and IPv6 paths that can still identify you.</p>
+        <p class="check-lang"><a href="/es/check/vpn" hreflang="es" lang="es">Leer en español</a></p>
       </header>
-
       <aside class="check-explain" aria-label="About this check">
         <div>
           <h3>What this checks</h3>
-          <p>Your public HTTPS IP, WebRTC ICE candidates (which can reveal local or public addresses), and whether an IPv6 path appears via a separate lookup.</p>
+          <p>Your public HTTPS address against the exit list VeritasVPN publishes, WebRTC candidates (mDNS names and server-reflexive addresses included), and whether a separate lookup shows an IPv6 path.</p>
         </div>
         <div>
           <h3>Why it matters</h3>
-          <p>If you expect only a VPN exit but WebRTC or IPv6 still shows another address, sites can identify you anyway. Run this before and after connecting to compare.</p>
+          <p>A match means this browser is using a published exit. It is not a full guarantee. A different address is reported as not detected. If the exit check is stale or failed, the page says it can&#x27;t tell right now.</p>
         </div>
       </aside>
-
       <section class="check-panel">
         <h2>Leak scorecard</h2>
-        <p class="check-note">This page cannot see your Veritas tunnel state directly — compare the addresses yourself.</p>
+        <p class="check-note">The comparison runs in this browser. It does not read the app&#x27;s connected switch. A split tunnel or a browser-only setup can differ.</p>
         <div class="check-actions">
           <button type="button" class="btn btn-primary" id="runCheck">Run VPN leak test</button>
         </div>
@@ -79,10 +172,41 @@
         <ul class="check-result-list" id="results"></ul>
         <div class="check-outcome" id="outcome" hidden></div>
       </section>
-
+      <section class="check-faq" id="faq" aria-labelledby="check-faq-title">
+        <h2 id="check-faq-title">Questions</h2>
+        <div class="check-faq-item">
+          <h3>Does a matching address mean I am fully protected?</h3>
+          <p>No. A match means this browser&#x27;s public address is a published VeritasVPN exit. Other apps, IPv6, or WebRTC can still take another path. It is not a full guarantee.</p>
+        </div>
+        <div class="check-faq-item">
+          <h3>What does not detected mean?</h3>
+          <p>The address is not one of the published exits. A split tunnel, a browser-only setup, or another network path can cause that. The page only says VeritasVPN was not detected.</p>
+        </div>
+        <div class="check-faq-item">
+          <h3>Why does it sometimes say it can&#x27;t tell?</h3>
+          <p>The exit check failed, or the published result is older than 15 minutes. Retry in a moment.</p>
+        </div>
+        <div class="check-faq-item">
+          <h3>What is an mDNS (.local) candidate?</h3>
+          <p>The browser replaced a local address with a .local name. That hides the local address. It is not a public IP.</p>
+        </div>
+        <div class="check-faq-item">
+          <h3>What is a server-reflexive address?</h3>
+          <p>A STUN server learned a public address for this browser. That address can identify the path even when the page&#x27;s HTTPS address looks like a VPN exit.</p>
+        </div>
+      </section>
+      <section class="check-links" aria-labelledby="check-links-title">
+        <h2 id="check-links-title">Read more</h2>
+        <ul>
+          <li><a href="/learn/what-is-webrtc-leak">What is a WebRTC leak?</a></li>
+          <li><a href="/learn/what-is-dns-leak">What is a DNS leak?</a></li>
+          <li><a href="/check/dns">DNS leak test</a></li>
+          <li><a href="/check/wifi">What does this Wi-Fi know?</a></li>
+        </ul>
+      </section>
       <aside class="check-cta">
-        <h2>Want a full-device tunnel, not only browser tricks?</h2>
-        <p>VeritasVPN for Linux uses a firewall kill switch while connected. Android Connect requires Always-on VPN and Block connections without VPN.</p>
+        <h2>Want the tunnel on the whole device?</h2>
+        <p>VeritasVPN for Linux uses a firewall kill switch while connected. Android Connect requires Always-on VPN and Block connections without VPN. Connect, then run this again to compare.</p>
         <div class="cta-row">
           <a class="btn btn-primary" href="/downloads">Download</a>
           <a class="btn btn-outline" href="/check/dns">DNS leak test</a>
@@ -90,8 +214,7 @@
       </aside>
     </div>
   </main>
-
-  <footer class="footer">
+<footer class="footer">
     <div class="container">
         <div class="footer-grid">
             <div class="footer-brand">
@@ -145,7 +268,6 @@
         </div>
     </div>
 </footer>
-
   <script type="module" src="/js/check-vpn.js"></script>
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
 </body>

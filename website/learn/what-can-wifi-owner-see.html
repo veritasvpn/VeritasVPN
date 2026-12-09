@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>What a Wi-Fi owner can and cannot see — VeritasVPN Learn</title>
+  <meta name="description" content="What the person who runs a Wi-Fi network can observe, what stays hidden, and what a VPN moves rather than erases.">
+  <link rel="canonical" href="https://veritasvpn.cloud/learn/what-can-wifi-owner-see">
+  <link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/learn/what-can-wifi-owner-see">
+  <link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/learn/what-can-wifi-owner-see">
+  <link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/learn/what-can-wifi-owner-see">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "What a Wi-Fi owner can and cannot see",
+      "description": "What the person who runs a Wi-Fi network can observe, what stays hidden, and what a VPN moves rather than erases.",
+      "dateModified": "2026-12-09",
+      "inLanguage": "en",
+      "mainEntityOfPage": "https://veritasvpn.cloud/learn/what-can-wifi-owner-see",
+      "author": {
+        "@type": "Organization",
+        "name": "VeritasVPN",
+        "url": "https://veritasvpn.cloud/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "VeritasVPN",
+        "url": "https://veritasvpn.cloud/"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://veritasvpn.cloud/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Learn",
+          "item": "https://veritasvpn.cloud/learn/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "What a Wi-Fi owner can and cannot see",
+          "item": "https://veritasvpn.cloud/learn/what-can-wifi-owner-see"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <link rel="stylesheet" href="/css/style-typography1.css">
+  <link rel="stylesheet" href="/css/learn.css">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <nav class="navbar" id="navbar">
+    <div class="container">
+      <a href="/" class="logo">
+        <img src="/assets/logo-mark.png" alt="" class="logo-mark" width="36" height="36">
+        <span class="logo-text">Veritas<span class="logo-highlight">VPN</span></span>
+      </a>
+      <ul class="nav-links">
+                <li><a href="/learn/" aria-current="page">Learn</a></li>
+                <li><a href="/check/">Check</a></li>
+                <li><a href="/#pricing">Pricing</a></li>
+                <li><a href="/downloads">Download</a></li>
+                <li><a href="/#faq">FAQ</a></li>
+      </ul>
+      <div class="nav-auth">
+        <a class="nav-lang" href="/es/learn/what-can-wifi-owner-see" hreflang="es" lang="es">Español</a>
+        <div id="navAuthLoggedOut" class="nav-auth-logged-out">
+          <a href="/?signin=1" class="btn btn-primary nav-login">Log in</a>
+        </div>
+        <div id="navAuthLoggedIn" class="nav-auth-logged-in is-hidden">
+          <span id="navPlanBadge" class="nav-plan-badge" hidden>Inactive</span>
+          <button type="button" class="nav-user-btn" id="navUserMenuBtn" aria-haspopup="true" aria-expanded="false">
+            <span class="nav-user-avatar" aria-hidden="true"></span>
+            <span id="navUserEmail" class="nav-user-email"></span>
+          </button>
+          <div class="nav-user-menu" id="navUserMenu" role="menu">
+            <a href="/account/" class="nav-user-menu-item" role="menuitem">Open dashboard</a>
+            <button type="button" class="nav-user-menu-item nav-user-menu-item--signout" id="authSignOutAll" role="menuitem">Sign out from all devices</button>
+            <button type="button" class="nav-user-menu-item nav-user-menu-item--signout" id="authSignOut" role="menuitem">Sign out from this device</button>
+          </div>
+        </div>
+      </div>
+      <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+  <main id="main" class="learn-page">
+    <div class="container">
+      <article class="learn-article">
+        <a class="learn-back" href="/learn/">← All topics</a>
+        <span class="learn-kicker">Threats &amp; leaks</span>
+        <h1>What a Wi-Fi owner can and cannot see</h1>
+        <p class="learn-meta">Updated 2026-12-09</p>
+        <p class="learn-lede">The network operator sees metadata about your connection. They do not get a window into every app, and a website cannot list the other devices in the room.</p>
+        <div class="learn-prose">
+<h2>Who this is about</h2>
+<p>&quot;Wi-Fi owner&quot; here means whoever runs the access point and, on the way out, the ISP that carries the traffic. A café, a hotel, a school, or the admin of your own router. It is not a claim about every stranger sitting nearby unless the network is open. For that risk, read <a href="/learn/is-public-wifi-safe">is public Wi-Fi safe?</a>. For locking down a network you administer, read <a href="/learn/how-to-secure-your-wifi">how to secure your Wi-Fi</a>. This page does not repeat those steps.</p>
+<h2>What they can see</h2>
+<ul><li><strong>That you joined</strong>, and roughly how much data you move and when</li><li><strong>Destination addresses</strong> of connections that are not inside a VPN tunnel</li><li><strong>The site name</strong>, often, because TLS still sends the server name (SNI) in plain text unless the browser uses Encrypted Client Hello</li><li><strong>DNS lookups</strong>, when the resolver speaks plain DNS. An ISP resolver is likely in that category. A public resolver may be encrypted, depending on the device. &quot;Likely&quot; is the honest word</li><li><strong>The address your traffic uses</strong> once it leaves the network, which sites on that path can also see</li></ul>
+<h2>What they cannot see</h2>
+<ul><li>The contents of an HTTPS page</li><li>Your Wi-Fi name, from a website. This site cannot read it</li><li>A list of other devices, or the router&#x27;s logs. Those stay on hardware this page cannot open</li><li>What you typed inside an encrypted app, beyond the fact that a connection happened</li></ul>
+<h2>What a VPN changes</h2>
+<p>A VPN moves much of that view from the Wi-Fi operator to the VPN operator. The café sees a tunnel to the VPN server. The VPN server sees the traffic the tunnel carries, within the limits of what that provider actually logs. Read <a href="/learn/vpn-logging-explained">VPN logging explained</a> and the <a href="/privacy">privacy policy</a> instead of a slogan.</p>
+<p>VeritasVPN has one live exit, in Paraguay. Connecting does not place you in another country. This article does not claim that any particular site behaves a certain way over the tunnel.</p>
+<h2>Check this connection</h2>
+<p><a href="/check/wifi">What does this Wi-Fi know about you?</a> runs the checks this site already has: address, resolvers, WebRTC, and whether this request sent the site name in plain text. Connect and run it again if you want a before-and-after. It is a snapshot, not a full guarantee.</p>
+<p>En español: <a href="/es/learn/what-can-wifi-owner-see">qué puede ver quien controla el Wi-Fi</a>.</p>
+        </div>
+      <nav class="learn-related" aria-label="Related articles">
+        <h2>Keep learning</h2>
+        <ul>
+        <li><a href="/learn/is-public-wifi-safe">Is public Wi‑Fi safe?</a></li>
+        <li><a href="/learn/how-to-secure-your-wifi">How to secure your Wi‑Fi</a></li>
+        <li><a href="/learn/vpn-logging-explained">VPN logging explained</a></li>
+        <li><a href="/learn/what-is-dns-leak">What is a DNS leak?</a></li>
+        </ul>
+      </nav>
+        <aside class="learn-cta" aria-label="Need protection">
+          <h2>Need protection? Try VeritasVPN</h2>
+          <p>When you want the concepts on this page applied on your device: WireGuard tunnel, Veritas Shield, and clear limits—not inflated claims.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="/downloads">Download VeritasVPN</a>
+            <a class="btn btn-outline" href="/#pricing">Pricing</a>
+            <a class="btn btn-outline" href="/check/">Run a privacy check</a>
+          </div>
+        </aside>
+        <p class="learn-footer-note">Part of <a href="/learn/">VeritasVPN Learn</a>. Educational only—not legal advice.</p>
+      </article>
+    </div>
+  </main>
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a href="/" class="logo">
+                    <img src="/assets/logo-mark.png" alt="" class="logo-mark" width="40" height="40">
+                    <span class="logo-text">Veritas<span class="logo-highlight">VPN</span></span>
+                </a>
+                <p>The truth about online privacy. WireGuard from Paraguay plus Veritas Shield. Source-available under BSL.</p>
+                <div class="footer-social">
+                    <a href="https://github.com/veritasvpn/VeritasVPN" target="_blank" rel="noopener" aria-label="GitHub">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+                    </a>
+                </div>
+            </div>
+            <div class="footer-links">
+                <h4>Product</h4>
+                <ul>
+                    <li><a href="/learn/">Learn</a></li>
+                    <li><a href="/check/">Privacy check</a></li>
+                    <li><a href="/#network">Network</a></li>
+                    <li><a href="/#dns">Veritas Shield</a></li>
+                    <li><a href="/#pricing">Pricing</a></li>
+                    <li><a href="/downloads">Download</a></li>
+                    <li><a href="/downloads">Install guides</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Trust</h4>
+                <ul>
+                    <li><a href="/transparency">Transparency</a></li>
+                    <li><a href="/canary.txt">Warrant Canary</a></li>
+                    <li><a href="https://github.com/veritasvpn/VeritasVPN" target="_blank" rel="noopener">Source (BSL)</a></li>
+                    <li><a href="/contact">Contact</a></li>
+                    <li><a href="/support">Support</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Legal</h4>
+                <ul>
+                    <li><a href="/privacy">Privacy</a></li>
+                    <li><a href="/terms">Terms</a></li>
+                    <li><a href="/transparency">Transparency</a></li>
+                    <li><a href="/cookies">Cookies</a></li>
+                    <li><a href="/contact">Contact</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 VeritasVPN. All rights reserved.</p>
+            <p class="footer-tagline">Paraguay · WireGuard · BSL on GitHub</p>
+        </div>
+    </div>
+</footer>
+  <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+</body>
+</html>

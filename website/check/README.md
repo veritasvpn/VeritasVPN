@@ -8,10 +8,12 @@ Static pages under `website/check/` plus Cloudflare Pages Functions under
 | `/check/` | Hub |
 | `/check/ip.html` | Public IP via `/api/check/ip` + approximate OSM map |
 | `/check/dns.html` | DNS leak probe via session + edns.ip-api.com hostnames |
-| `/check/vpn.html` | IP + WebRTC + IPv6 |
+| `/check/vpn.html` | Exit comparison + WebRTC (mDNS and server-reflexive) + IPv6 |
+| `/check/wifi.html` | What this Wi-Fi can see, using the current DNS probe and `/cdn-cgi/trace` |
 | `/check/browser.html` | Local browser signals |
 | `/check/breach.html` | Email breach corpus check via `/api/check/breach` |
-| `/check/report.html` | Combined report |
+| `/check/report.html` | Combined report, including the exit comparison |
+| `/es/check/` | Spanish mirrors of the hub, DNS, VPN, report, and Wi-Fi pages |
 
 ## Privacy notes
 

@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prueba de filtración DNS: qué resolutores ven tus consultas | VeritasVPN</title>
+  <meta name="description" content="Prueba gratis de filtración DNS de VeritasVPN. Mira qué resolutores atienden las consultas de esta sesión del navegador.">
+  <link rel="canonical" href="https://veritasvpn.cloud/es/check/dns">
+  <link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/dns">
+  <link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/dns">
+  <link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/dns">
+  <link rel="stylesheet" href="/css/style-typography1.css">
+  <link rel="stylesheet" href="/css/check.css">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Prueba de filtración DNS: qué resolutores ven tus consultas | VeritasVPN",
+      "description": "Prueba gratis de filtración DNS de VeritasVPN. Mira qué resolutores atienden las consultas de esta sesión del navegador.",
+      "url": "https://veritasvpn.cloud/es/check/dns",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Web",
+      "browserRequirements": "Requires JavaScript",
+      "isAccessibleForFree": true,
+      "inLanguage": "es",
+      "provider": {
+        "@type": "Organization",
+        "name": "VeritasVPN",
+        "url": "https://veritasvpn.cloud/"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Inicio",
+          "item": "https://veritasvpn.cloud/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Comprobar",
+          "item": "https://veritasvpn.cloud/es/check/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Prueba de filtración DNS",
+          "item": "https://veritasvpn.cloud/es/check/dns"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "¿Qué es una filtración de DNS?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Un resolutor se entera de los nombres que buscas. Si no es el resolutor que esperabas, la consulta salió del camino que querías usar."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿HTTPS oculta esas consultas?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "HTTPS oculta el contenido de la página. No oculta el nombre que se le pidió al resolutor, salvo que la consulta misma vaya cifrada."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Por qué la prueba puede no encontrar nada?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Un bloqueador de anuncios o una prueba bloqueada suelen impedir el resultado. Entonces la página no puede saber. Vuelve a intentar."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Si veo Cloudflare o Google, ¿estoy en Veritas Shield?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Shield reenvía las consultas no bloqueadas a Cloudflare y a Google, y un dispositivo también puede usar esos resolutores por su cuenta. Ese par es consistente con Shield solo cuando la dirección también coincide con una salida de VeritasVPN. No es una prueba por sí solo."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+  <nav class="navbar" id="navbar">
+    <div class="container">
+      <a href="/" class="logo">
+        <img src="/assets/logo-mark.png" alt="" class="logo-mark" width="36" height="36">
+        <span class="logo-text">Veritas<span class="logo-highlight">VPN</span></span>
+      </a>
+      <ul class="nav-links">
+                <li><a href="/learn/">Aprender</a></li>
+                <li><a href="/es/check/" aria-current="page">Comprobar</a></li>
+                <li><a href="/#pricing">Precios</a></li>
+                <li><a href="/downloads">Descargar</a></li>
+                <li><a href="/#faq">Preguntas</a></li>
+      </ul>
+      <div class="nav-auth">
+        <a class="nav-lang" href="/check/dns" hreflang="en" lang="en">English</a>
+        <div id="navAuthLoggedOut" class="nav-auth-logged-out">
+          <a href="/?signin=1" class="btn btn-primary nav-login">Entrar</a>
+        </div>
+        <div id="navAuthLoggedIn" class="nav-auth-logged-in is-hidden">
+          <span id="navPlanBadge" class="nav-plan-badge" hidden>Inactivo</span>
+          <button type="button" class="nav-user-btn" id="navUserMenuBtn" aria-haspopup="true" aria-expanded="false">
+            <span class="nav-user-avatar" aria-hidden="true"></span>
+            <span id="navUserEmail" class="nav-user-email"></span>
+          </button>
+          <div class="nav-user-menu" id="navUserMenu" role="menu">
+            <a href="/account/" class="nav-user-menu-item" role="menuitem">Abrir el panel</a>
+            <button type="button" class="nav-user-menu-item nav-user-menu-item--signout" id="authSignOutAll" role="menuitem">Cerrar sesión en todos los dispositivos</button>
+            <button type="button" class="nav-user-menu-item nav-user-menu-item--signout" id="authSignOut" role="menuitem">Cerrar sesión en este dispositivo</button>
+          </div>
+        </div>
+      </div>
+      <button class="mobile-toggle" id="mobileToggle" aria-label="Abrir menú">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+  <main id="main" class="check-page">
+    <div class="container">
+      <a class="check-back" href="https://veritasvpn.cloud/es/check/">← Todas las comprobaciones</a>
+      <header class="check-hero">
+        <span class="section-kicker">Prueba de filtración DNS</span>
+        <h1>¿Qué resolutores DNS ven tus consultas?</h1>
+        <p>Antes de que cargue una página, tu dispositivo le pide a un resolutor DNS la dirección del sitio. Quien responde esa consulta puede saber qué nombres visitas.</p>
+        <p class="check-lang"><a href="/check/dns" hreflang="en" lang="en">Read in English</a></p>
+      </header>
+      <aside class="check-explain" aria-label="Sobre esta comprobación">
+        <div>
+          <h3>Qué comprueba</h3>
+          <p>Qué resolutores DNS recursivos atienden las consultas de esta sesión, con nombres de prueba de vida corta. Veritas no guarda esos nombres.</p>
+        </div>
+        <div>
+          <h3>Por qué importa</h3>
+          <p>HTTPS oculta el contenido de la página, no los nombres que resuelves. El DNS del ISP o de un tercero igual puede armar un mapa de navegación. En VeritasVPN, Veritas Shield deja la resolución en el camino del túnel.</p>
+        </div>
+      </aside>
+      <section class="check-panel">
+        <h2>Resolutores DNS</h2>
+        <p class="check-note">Proveedor de la prueba: edns.ip-api.com. Los detalles están en la política de privacidad. Esta página sigue usando esa prueba.</p>
+        <div class="check-actions">
+          <button type="button" class="btn btn-primary" id="runCheck">Ejecutar la prueba DNS</button>
+        </div>
+        <div class="check-status" id="status" data-state="">Listo</div>
+        <ul class="check-result-list" id="results"></ul>
+        <div class="check-outcome" id="outcome" hidden></div>
+      </section>
+      <section class="check-faq" id="faq" aria-labelledby="check-faq-title">
+        <h2 id="check-faq-title">Preguntas</h2>
+        <div class="check-faq-item">
+          <h3>¿Qué es una filtración de DNS?</h3>
+          <p>Un resolutor se entera de los nombres que buscas. Si no es el resolutor que esperabas, la consulta salió del camino que querías usar.</p>
+        </div>
+        <div class="check-faq-item">
+          <h3>¿HTTPS oculta esas consultas?</h3>
+          <p>HTTPS oculta el contenido de la página. No oculta el nombre que se le pidió al resolutor, salvo que la consulta misma vaya cifrada.</p>
+        </div>
+        <div class="check-faq-item">
+          <h3>¿Por qué la prueba puede no encontrar nada?</h3>
+          <p>Un bloqueador de anuncios o una prueba bloqueada suelen impedir el resultado. Entonces la página no puede saber. Vuelve a intentar.</p>
+        </div>
+        <div class="check-faq-item">
+          <h3>Si veo Cloudflare o Google, ¿estoy en Veritas Shield?</h3>
+          <p>Shield reenvía las consultas no bloqueadas a Cloudflare y a Google, y un dispositivo también puede usar esos resolutores por su cuenta. Ese par es consistente con Shield solo cuando la dirección también coincide con una salida de VeritasVPN. No es una prueba por sí solo.</p>
+        </div>
+      </section>
+      <section class="check-links" aria-labelledby="check-links-title">
+        <h2 id="check-links-title">Sigue leyendo</h2>
+        <ul>
+          <li><a href="/learn/what-is-dns-leak">¿Qué es una filtración de DNS? (en inglés)</a></li>
+          <li><a href="/learn/what-is-dns">¿Qué es el DNS? (en inglés)</a></li>
+          <li><a href="/learn/what-is-protected-dns">¿Qué es el DNS protegido? (en inglés)</a></li>
+          <li><a href="/es/check/vpn">Prueba de filtración VPN</a></li>
+        </ul>
+      </section>
+      <aside class="check-cta">
+        <h2>Tu ISP puede ver el DNS simple. Shield no deja ese camino abierto de la misma forma.</h2>
+        <p>Mientras estás conectado, los pares de Android y Linux resuelven por la pasarela del túnel con DNS sobre HTTPS. Veritas Shield puede responder NXDOMAIN a nombres de malware, phishing, estafas, cripto y rastreadores. Los rastreadores tienen su propio interruptor de Premium y empiezan activados. Premium también puede bloquear dominios conocidos de anuncios y de contenido adulto. Los resolutores DoH públicos conocidos están bloqueados; los endpoints DoH poco comunes o a medida siguen siendo un riesgo residual. Esto es bloqueo de DNS, no reescritura de páginas.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="/downloads">Descargar VeritasVPN</a>
+          <a class="btn btn-outline" href="/#dns">Cómo funciona Veritas Shield</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a href="/" class="logo">
+                    <img src="/assets/logo-mark.png" alt="" class="logo-mark" width="40" height="40">
+                    <span class="logo-text">Veritas<span class="logo-highlight">VPN</span></span>
+                </a>
+                <p>La verdad sobre la privacidad en línea. WireGuard desde Paraguay, más Veritas Shield. Código disponible bajo BSL.</p>
+                <div class="footer-social">
+                    <a href="https://github.com/veritasvpn/VeritasVPN" target="_blank" rel="noopener" aria-label="GitHub">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+                    </a>
+                </div>
+            </div>
+            <div class="footer-links">
+                <h4>Producto</h4>
+                <ul>
+                    <li><a href="/learn/">Aprender</a></li>
+                    <li><a href="/es/check/">Comprobación de privacidad</a></li>
+                    <li><a href="/#network">Red</a></li>
+                    <li><a href="/#dns">Veritas Shield</a></li>
+                    <li><a href="/#pricing">Precios</a></li>
+                    <li><a href="/downloads">Descargar</a></li>
+                    <li><a href="/downloads">Guías de instalación</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Confianza</h4>
+                <ul>
+                    <li><a href="/transparency">Transparencia</a></li>
+                    <li><a href="/canary.txt">Canario de garantías</a></li>
+                    <li><a href="https://github.com/veritasvpn/VeritasVPN" target="_blank" rel="noopener">Código (BSL)</a></li>
+                    <li><a href="/contact">Contacto</a></li>
+                    <li><a href="/support">Soporte</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Legal</h4>
+                <ul>
+                    <li><a href="/privacy">Privacidad</a></li>
+                    <li><a href="/terms">Términos</a></li>
+                    <li><a href="/transparency">Transparencia</a></li>
+                    <li><a href="/cookies">Cookies</a></li>
+                    <li><a href="/contact">Contacto</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 VeritasVPN. Todos los derechos reservados.</p>
+            <p class="footer-tagline">Paraguay · WireGuard · BSL en GitHub</p>
+        </div>
+    </div>
+</footer>
+  <script type="module" src="/js/check-dns.js"></script>
+  <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+</body>
+</html>

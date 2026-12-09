@@ -42,7 +42,7 @@ test("terms and privacy name the operator and are not drafts", () => {
     assert.equal(/starting point|legal counsel|legal advice|open item|early.stage/i.test(page), false);
   }
   assert.match(terms, /Last updated: November 5, 2026/);
-  assert.match(privacy, /Last updated: November 5, 2026/);
+  assert.match(privacy, /Last updated: December 9, 2026/);
   assert.match(terms, /Republic of Paraguay/);
   assert.match(terms, /courts of Asunción/);
   assert.match(terms, /Google Play/);

@@ -16,14 +16,72 @@ NAV_LINKS: list[tuple[str, str, str]] = [
 ]
 
 
-def nav_html(active: str = "") -> str:
-    """Return the shared marketing navbar HTML."""
+# Pages that have an /es/ mirror. Keys are website-relative HTML paths.
+LANG_MIRRORS = {
+    "check/index.html": "/es/check/",
+    "check/vpn.html": "/es/check/vpn",
+    "check/dns.html": "/es/check/dns",
+    "check/report.html": "/es/check/report",
+    "check/wifi.html": "/es/check/wifi",
+    "learn/what-can-wifi-owner-see.html": "/es/learn/what-can-wifi-owner-see",
+    "es/check/index.html": "/check/",
+    "es/check/vpn.html": "/check/vpn",
+    "es/check/dns.html": "/check/dns",
+    "es/check/report.html": "/check/report",
+    "es/check/wifi.html": "/check/wifi",
+    "es/learn/what-can-wifi-owner-see.html": "/learn/what-can-wifi-owner-see",
+}
+
+NAV_LINKS_ES: list[tuple[str, str, str]] = [
+    ("/learn/", "Aprender", "learn"),
+    ("/es/check/", "Comprobar", "check"),
+    ("/#pricing", "Precios", "pricing"),
+    ("/downloads", "Descargar", "download"),
+    ("/#faq", "Preguntas", "faq"),
+]
+
+
+def nav_html(active: str = "", rel: str = "") -> str:
+    """Return the shared marketing navbar HTML.
+
+    rel is the website-relative HTML path. Spanish pages (es/…) get Spanish
+    labels. Mirrored pages get one language switch. Other pages stay as before.
+    """
+
+    rel_key = rel.replace("\\", "/").lstrip("/")
+    lang = "es" if rel_key.startswith("es/") else "en"
+    links_src = NAV_LINKS_ES if lang == "es" else NAV_LINKS
+    copy = {
+        "en": {
+            "login": "Log in",
+            "inactive": "Inactive",
+            "dashboard": "Open dashboard",
+            "sign_out_all": "Sign out from all devices",
+            "sign_out": "Sign out from this device",
+            "menu": "Toggle menu",
+        },
+        "es": {
+            "login": "Entrar",
+            "inactive": "Inactivo",
+            "dashboard": "Abrir el panel",
+            "sign_out_all": "Cerrar sesión en todos los dispositivos",
+            "sign_out": "Cerrar sesión en este dispositivo",
+            "menu": "Abrir menú",
+        },
+    }[lang]
 
     def item(href: str, label: str, key: str) -> str:
         cur = ' aria-current="page"' if active == key else ""
         return f'<li><a href="{href}"{cur}>{label}</a></li>'
 
-    links = "\n                ".join(item(h, label, key) for h, label, key in NAV_LINKS)
+    links = "\n                ".join(item(h, label, key) for h, label, key in links_src)
+    mirror = LANG_MIRRORS.get(rel_key, "")
+    if mirror and lang == "es":
+        switch = f'\n        <a class="nav-lang" href="{mirror}" hreflang="en" lang="en">English</a>'
+    elif mirror:
+        switch = f'\n        <a class="nav-lang" href="{mirror}" hreflang="es" lang="es">Español</a>'
+    else:
+        switch = ""
     return f"""  <nav class="navbar" id="navbar">
     <div class="container">
       <a href="/" class="logo">
@@ -33,24 +91,24 @@ def nav_html(active: str = "") -> str:
       <ul class="nav-links">
                 {links}
       </ul>
-      <div class="nav-auth">
+      <div class="nav-auth">{switch}
         <div id="navAuthLoggedOut" class="nav-auth-logged-out">
-          <a href="/?signin=1" class="btn btn-primary nav-login">Log in</a>
+          <a href="/?signin=1" class="btn btn-primary nav-login">{copy["login"]}</a>
         </div>
         <div id="navAuthLoggedIn" class="nav-auth-logged-in is-hidden">
-          <span id="navPlanBadge" class="nav-plan-badge" hidden>Inactive</span>
+          <span id="navPlanBadge" class="nav-plan-badge" hidden>{copy["inactive"]}</span>
           <button type="button" class="nav-user-btn" id="navUserMenuBtn" aria-haspopup="true" aria-expanded="false">
             <span class="nav-user-avatar" aria-hidden="true"></span>
             <span id="navUserEmail" class="nav-user-email"></span>
           </button>
           <div class="nav-user-menu" id="navUserMenu" role="menu">
-            <a href="/account/" class="nav-user-menu-item" role="menuitem">Open dashboard</a>
-            <button type="button" class="nav-user-menu-item nav-user-menu-item--signout" id="authSignOutAll" role="menuitem">Sign out from all devices</button>
-            <button type="button" class="nav-user-menu-item nav-user-menu-item--signout" id="authSignOut" role="menuitem">Sign out from this device</button>
+            <a href="/account/" class="nav-user-menu-item" role="menuitem">{copy["dashboard"]}</a>
+            <button type="button" class="nav-user-menu-item nav-user-menu-item--signout" id="authSignOutAll" role="menuitem">{copy["sign_out_all"]}</button>
+            <button type="button" class="nav-user-menu-item nav-user-menu-item--signout" id="authSignOut" role="menuitem">{copy["sign_out"]}</button>
           </div>
         </div>
       </div>
-      <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle menu">
+      <button class="mobile-toggle" id="mobileToggle" aria-label="{copy["menu"]}">
         <span></span><span></span><span></span>
       </button>
     </div>
@@ -60,6 +118,8 @@ def nav_html(active: str = "") -> str:
 def active_key_for_path(path: str) -> str:
     """Best-effort active nav key from a site-relative path."""
     p = path.replace("\\", "/").lstrip("/")
+    if p.startswith("es/"):
+        p = p[3:]
     if p.startswith("learn"):
         return "learn"
     if p.startswith("check"):
@@ -74,6 +134,15 @@ def active_key_for_path(path: str) -> str:
 
 
 SITE = "https://veritasvpn.cloud"
+
+
+def hreflang_html(en_url: str, es_url: str) -> str:
+    """Alternate links for a translated pair. x-default is English."""
+    return (
+        f'  <link rel="alternate" hreflang="en" href="{en_url}">\n'
+        f'  <link rel="alternate" hreflang="es" href="{es_url}">\n'
+        f'  <link rel="alternate" hreflang="x-default" href="{en_url}">'
+    )
 
 # Final URL for stub pages that only exist to redirect.
 REDIRECT_CANONICAL = {
@@ -174,8 +243,10 @@ ICON_LINKS = """<link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/assets/favicon.png">"""
 
 
-def footer_html() -> str:
+def footer_html(lang: str = "en") -> str:
     """Shared public footer. Every link is a final pretty URL."""
+    if lang == "es":
+        return _footer_es()
     return """<footer class="footer">
     <div class="container">
         <div class="footer-grid">
@@ -227,6 +298,64 @@ def footer_html() -> str:
         <div class="footer-bottom">
             <p>&copy; 2026 VeritasVPN. All rights reserved.</p>
             <p class="footer-tagline">Paraguay · WireGuard · BSL on GitHub</p>
+        </div>
+    </div>
+</footer>"""
+
+
+def _footer_es() -> str:
+    """Spanish labels. Legal and trust URLs stay on the English pages."""
+    return """<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a href="/" class="logo">
+                    <img src="/assets/logo-mark.png" alt="" class="logo-mark" width="40" height="40">
+                    <span class="logo-text">Veritas<span class="logo-highlight">VPN</span></span>
+                </a>
+                <p>La verdad sobre la privacidad en línea. WireGuard desde Paraguay, más Veritas Shield. Código disponible bajo BSL.</p>
+                <div class="footer-social">
+                    <a href="https://github.com/veritasvpn/VeritasVPN" target="_blank" rel="noopener" aria-label="GitHub">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+                    </a>
+                </div>
+            </div>
+            <div class="footer-links">
+                <h4>Producto</h4>
+                <ul>
+                    <li><a href="/learn/">Aprender</a></li>
+                    <li><a href="/es/check/">Comprobación de privacidad</a></li>
+                    <li><a href="/#network">Red</a></li>
+                    <li><a href="/#dns">Veritas Shield</a></li>
+                    <li><a href="/#pricing">Precios</a></li>
+                    <li><a href="/downloads">Descargar</a></li>
+                    <li><a href="/downloads">Guías de instalación</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Confianza</h4>
+                <ul>
+                    <li><a href="/transparency">Transparencia</a></li>
+                    <li><a href="/canary.txt">Canario de garantías</a></li>
+                    <li><a href="https://github.com/veritasvpn/VeritasVPN" target="_blank" rel="noopener">Código (BSL)</a></li>
+                    <li><a href="/contact">Contacto</a></li>
+                    <li><a href="/support">Soporte</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Legal</h4>
+                <ul>
+                    <li><a href="/privacy">Privacidad</a></li>
+                    <li><a href="/terms">Términos</a></li>
+                    <li><a href="/transparency">Transparencia</a></li>
+                    <li><a href="/cookies">Cookies</a></li>
+                    <li><a href="/contact">Contacto</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 VeritasVPN. Todos los derechos reservados.</p>
+            <p class="footer-tagline">Paraguay · WireGuard · BSL en GitHub</p>
         </div>
     </div>
 </footer>"""

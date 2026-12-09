@@ -51,7 +51,7 @@
   <main class="legal-page">
     <div class="container">
       <h1>Privacy Policy</h1>
-      <p class="legal-meta">Effective date: October 21, 2026. Last updated: November 5, 2026. Published at https://veritasvpn.cloud/privacy. <a href="#no-logs">No-logs policy</a>. <a href="/transparency">Transparency</a>.</p>
+      <p class="legal-meta">Effective date: October 21, 2026. Last updated: December 9, 2026. Published at https://veritasvpn.cloud/privacy. <a href="#no-logs">No-logs policy</a>. <a href="/transparency">Transparency</a>.</p>
 
       <h2 id="no-logs">No-logs policy</h2>
       <ul>
@@ -228,6 +228,7 @@
         <li>The browser check can open a WebRTC connection to a Google STUN server (stun.l.google.com) and can ask api64.ipify.org about IPv6. Those calls run in your browser. We do not store the result.</li>
         <li>The phishing check holds the visitor IP in memory for one minute, as the key for that rate limit, and sends that IP to Cloudflare Turnstile with the challenge token. It does not write the IP or the checked URL to a log.</li>
         <li>The DNS leak test resolves short-lived names through edns.ip-api.com. We do not operate that DNS authority and we do not store those query names.</li>
+        <li>The Wi-Fi check reuses the IP check, that same DNS probe, and the WebRTC STUN call. It also reads /cdn-cgi/trace on this website and shows whether that request sent the site name in plaintext. The VPN leak test, the Wi-Fi check, and the connection report compare the IP-check address with the published VeritasVPN exit list. The comparison runs in your browser. We do not store those results.</li>
         <li>The breach check sends the email you type to our edge function and then to XposedOrNot. We do not store that email.</li>
         <li>After the Android app connects, it asks api.ipify.org, ifconfig.me, and icanhazip.com for the public address seen through the VPN. Those requests are bound to the VPN network. They are not sent on the network outside the tunnel, including in Stealth mode. We do not store the address they return. The app can show it as the VPN address.</li>
         <li>The Linux app contacts api.ipify.org to test whether the tunnel has working public egress. It does not contact ifconfig.me or icanhazip.com. We do not store the address ipify returns.</li>

@@ -1,5 +1,30 @@
 /* Shared helpers for /check tools */
 
+import { checkMessages } from "/js/check-messages.js";
+import { EGRESS_URL, classifyIceCandidate } from "/js/check-verdict.js";
+
+export function pageLang() {
+  if (typeof document === "undefined") return "en";
+  const lang = (document.documentElement.lang || "en").toLowerCase();
+  return lang.startsWith("es") ? "es" : "en";
+}
+
+export function checkStrings() {
+  return checkMessages(pageLang());
+}
+
+/**
+ * Pick a sentence for the visitor. Never surface a status code or a raw error token.
+ * @param {unknown} err
+ * @param {{ tooMany: string, tryAgain: string, checkFailed: string }} pack
+ */
+export function describeCheckError(err, pack) {
+  const status = err && typeof err === "object" ? Number(err.status) : NaN;
+  if (status === 429) return pack.tooMany;
+  if (status === 503) return pack.tryAgain;
+  return pack.checkFailed;
+}
+
 /**
  * @param {HTMLElement | null} el
  * @param {string} state
@@ -138,9 +163,21 @@ export function setOutcome(el, outcome) {
   const body = document.createElement("p");
   body.textContent = outcome.body;
   el.append(title, body);
+  if (Array.isArray(outcome.links) && outcome.links.length) {
+    const nav = document.createElement("p");
+    nav.className = "check-outcome-links";
+    for (const link of outcome.links) {
+      if (!link || !link.href || !link.label) continue;
+      const anchor = document.createElement("a");
+      anchor.href = link.href;
+      anchor.textContent = link.label;
+      nav.append(anchor);
+    }
+    if (nav.childNodes.length) el.append(nav);
+  }
 }
 
-export function addResult(listEl, label, value) {
+export function addResult(listEl, label, value, opts = {}) {
   if (!listEl) return;
   listEl.classList.remove("is-loading");
   const li = document.createElement("li");
@@ -148,7 +185,7 @@ export function addResult(listEl, label, value) {
   lab.className = "label";
   lab.textContent = label;
   const val = document.createElement("span");
-  val.className = "value";
+  val.className = opts.prose ? "value value--prose" : "value";
   val.textContent = value == null || value === "" ? "—" : String(value);
   li.append(lab, val);
   listEl.appendChild(li);
@@ -203,32 +240,36 @@ export function collectBrowserFacts() {
   };
 }
 
-export function detectWebRtcIPs() {
+export function detectWebRtcCandidates() {
   return new Promise((resolve) => {
-    const ips = new Set();
-    const pc = new RTCPeerConnection({
-      iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
-    });
+    const found = new Map();
+    let pc;
     const done = () => {
       try {
-        pc.close();
+        pc?.close();
       } catch {
         /* ignore */
       }
-      resolve([...ips]);
+      resolve([...found.values()]);
     };
+    try {
+      pc = new RTCPeerConnection({
+        iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
+      });
+    } catch {
+      resolve([]);
+      return;
+    }
     const timer = window.setTimeout(done, 2500);
     try {
       pc.createDataChannel("veritas-check");
       pc.onicecandidate = (event) => {
         const cand = event.candidate && event.candidate.candidate;
         if (!cand) return;
-        const match = cand.match(
-          /([0-9]{1,3}(?:\.[0-9]{1,3}){3}|[a-fA-F0-9:]+)/
-        );
-        if (!match) return;
-        const ip = match[1];
-        if (ip.includes(".") || ip.includes(":")) ips.add(ip);
+        const parsed = classifyIceCandidate(cand);
+        if (!parsed) return;
+        const key = `${parsed.kind}|${parsed.address}`;
+        if (!found.has(key)) found.set(key, parsed);
       };
       pc.createOffer()
         .then((offer) => pc.setLocalDescription(offer))
@@ -241,6 +282,29 @@ export function detectWebRtcIPs() {
       done();
     }
   });
+}
+
+export async function detectWebRtcIPs() {
+  const candidates = await detectWebRtcCandidates();
+  return candidates.map((item) => item.address);
+}
+
+export async function fetchEgressStatus() {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), 8000);
+  try {
+    const response = await fetch(EGRESS_URL, {
+      method: "GET",
+      cache: "no-store",
+      signal: controller.signal,
+    });
+    if (!response.ok) return null;
+    return await response.json();
+  } catch {
+    return null;
+  } finally {
+    window.clearTimeout(timer);
+  }
 }
 
 export async function detectIPv6() {
