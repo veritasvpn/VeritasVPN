@@ -160,6 +160,104 @@ function linksChromeWebStore(html) {
   return false;
 }
 
+test("check pages name the VeritasVPN result, the Wi-Fi page, and Spanish mirrors", () => {
+  const pairs = [
+    ["website/check/index.html", "website/es/check/index.html", "https://veritasvpn.cloud/check/", "https://veritasvpn.cloud/es/check/"],
+    ["website/check/vpn.html", "website/es/check/vpn.html", "https://veritasvpn.cloud/check/vpn", "https://veritasvpn.cloud/es/check/vpn"],
+    ["website/check/dns.html", "website/es/check/dns.html", "https://veritasvpn.cloud/check/dns", "https://veritasvpn.cloud/es/check/dns"],
+    ["website/check/report.html", "website/es/check/report.html", "https://veritasvpn.cloud/check/report", "https://veritasvpn.cloud/es/check/report"],
+    ["website/check/wifi.html", "website/es/check/wifi.html", "https://veritasvpn.cloud/check/wifi", "https://veritasvpn.cloud/es/check/wifi"],
+    ["website/learn/what-can-wifi-owner-see.html", "website/es/learn/what-can-wifi-owner-see.html", "https://veritasvpn.cloud/learn/what-can-wifi-owner-see", "https://veritasvpn.cloud/es/learn/what-can-wifi-owner-see"],
+  ];
+  const sitemap = read("website/sitemap.xml");
+  assert.match(sitemap, /xmlns:xhtml="http:\/\/www\.w3\.org\/1999\/xhtml"/);
+  assert.match(sitemap, /https:\/\/veritasvpn\.cloud\/check\/phishing</);
+  for (const [enPath, esPath, enUrl, esUrl] of pairs) {
+    const en = read(enPath);
+    const es = read(esPath);
+    assert.match(en, /<html lang="en">/, enPath);
+    assert.match(es, /<html lang="es">/, esPath);
+    assert.ok(en.includes(`hreflang="es" href="${esUrl}"`), enPath);
+    assert.ok(en.includes(`hreflang="en" href="${enUrl}"`), enPath);
+    assert.ok(en.includes(`hreflang="x-default" href="${enUrl}"`), enPath);
+    assert.ok(es.includes(`hreflang="en" href="${enUrl}"`), esPath);
+    assert.ok(es.includes(`hreflang="es" href="${esUrl}"`), esPath);
+    assert.ok(es.includes(`rel="canonical" href="${esUrl}"`), esPath);
+    assert.equal(/unprotected/i.test(en), false, enPath);
+    assert.equal(/unprotected/i.test(es), false, esPath);
+    assert.equal(es.includes("desprotegido"), false, esPath);
+    assert.ok(sitemap.includes(`<loc>${enUrl}</loc>`), enUrl);
+    assert.ok(sitemap.includes(`<loc>${esUrl}</loc>`), esUrl);
+  }
+  const wifi = read("website/check/wifi.html");
+  assert.match(wifi, /What Does This Wi-Fi Know About You\?/);
+  assert.match(wifi, /edns\.ip-api\.com/);
+  assert.match(wifi, /plaintext \(SNI\)/);
+  assert.match(wifi, /Wi-Fi name/);
+  assert.match(wifi, /href="\/learn\/what-can-wifi-owner-see"/);
+  assert.match(wifi, /href="\/learn\/vpn-logging-explained"/);
+  assert.match(wifi, /href="\/privacy"/);
+  assert.match(wifi, /Connect to VeritasVPN and run this again to compare/);
+  assert.equal(/you are exposed/i.test(wifi), false);
+  const vpn = read("website/check/vpn.html");
+  assert.match(vpn, /VPN Leak Test: IP, DNS, WebRTC and IPv6 \| VeritasVPN/);
+  assert.match(vpn, /mDNS \.local/);
+  assert.match(vpn, /server-reflexive/);
+  const hub = read("website/check/index.html");
+  assert.match(hub, /href="\/check\/wifi"/);
+  assert.match(read("website/learn/content/what-can-wifi-owner-see.md"), /is-public-wifi-safe/);
+  assert.match(read("website/learn/content/what-can-wifi-owner-see.md"), /how-to-secure-your-wifi/);
+});
+
+test("JSON-LD blocks are data and match the visible questions", () => {
+  const scriptRe = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
+  const pages = walk(website.pathname);
+  let jsonLd = 0;
+  for (const path of pages) {
+    const html = readFileSync(path, "utf8");
+    for (const match of html.matchAll(scriptRe)) {
+      const attrs = match[1];
+      const body = match[2].trim();
+      if (/\bsrc=/.test(attrs)) {
+        assert.equal(body, "", `${path} script with src has a body`);
+        continue;
+      }
+      assert.match(attrs, /type="application\/ld\+json"/, path);
+      const data = JSON.parse(body);
+      jsonLd += 1;
+      const graph = data["@graph"] || [data];
+      const faq = graph.find((node) => node["@type"] === "FAQPage");
+      if (!faq) continue;
+      const fromLd = faq.mainEntity.map((q) => [q.name, q.acceptedAnswer.text]);
+      const fromHtml = [...html.matchAll(/<summary>(.*?)<\/summary>\s*<p>(.*?)<\/p>/gs)].map((m) => [m[1], m[2]]);
+      assert.deepEqual(fromHtml, fromLd, path);
+    }
+  }
+  assert.ok(jsonLd >= 8, "expected JSON-LD on the English and Spanish check tools");
+});
+
+test("check tools add no third party, no limiter bucket, and no raw status text", () => {
+  const headers = read("website/_headers");
+  assert.match(headers, /connect-src 'self' https:\/\/api\.veritasvpn\.cloud https:\/\/btcpay-mainnet\.veritasvpn\.cloud https:\/\/cloudflareinsights\.com https:\/\/challenges\.cloudflare\.com https:\/\/edns\.ip-api\.com https:\/\/\*\.edns\.ip-api\.com https:\/\/api64\.ipify\.org https:\/\/tile\.openstreetmap\.org stun:/);
+  assert.equal(headers.includes("movieofthenight"), false);
+  assert.equal(headers.includes("leak.veritasvpn"), false);
+  const security = read("website/functions/_lib/security.js");
+  assert.match(security, /\["check-ip", "check-dns-session", "check-breach"\]/);
+  assert.equal(security.includes("check-streaming"), false);
+  const privacy = read("website/privacy.html");
+  assert.match(privacy, /Asunción, Paraguay/);
+  assert.match(privacy, /contact@veritasvpn\.cloud/);
+  assert.match(privacy, /edns\.ip-api\.com/);
+  assert.match(privacy, /api64\.ipify\.org/);
+  for (const name of ["check-vpn.js", "check-dns.js", "check-report.js", "check-wifi.js", "check-leak.js"]) {
+    const js = read(`website/js/${name}`);
+    assert.equal(js.includes("err.message"), false, name);
+    assert.equal(js.includes("Request failed"), false, name);
+  }
+  assert.equal(read("website/js/check-vpn.js").includes("/js/status.js"), false);
+  assert.match(read("website/js/check-vpn.js"), /check-verdict\.js/);
+});
+
 test("Chrome extension is labeled not yet available and is not given a store link", () => {
   for (const path of ["website/privacy.html", "website/terms.html", "website/support.html", "website/downloads.html"]) {
     const html = read(path);

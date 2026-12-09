@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Comprobación de privacidad | VeritasVPN</title>
+  <meta name="description" content="Pruebas gratuitas de esta conexión: dirección pública, DNS, WebRTC y lo que puede ver una red Wi-Fi o el proveedor. Una coincidencia no es una garantía completa.">
+  <link rel="canonical" href="https://veritasvpn.cloud/es/check/">
+  <link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/">
+  <link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/">
+  <link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/">
+  <link rel="stylesheet" href="/css/style-typography1.css">
+  <link rel="stylesheet" href="/css/check.css">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+  <nav class="navbar" id="navbar">
+    <div class="container">
+      <a href="/" class="logo">
+        <img src="/assets/logo-mark.png" alt="" class="logo-mark" width="36" height="36">
+        <span class="logo-text">Veritas<span class="logo-highlight">VPN</span></span>
+      </a>
+      <ul class="nav-links">
+                <li><a href="/es/learn/">Aprender</a></li>
+                <li><a href="/es/check/" aria-current="page">Comprobar</a></li>
+                <li><a href="/#pricing">Precios</a></li>
+                <li><a href="/downloads">Descargar</a></li>
+                <li><a href="/#faq">Preguntas</a></li>
+      </ul>
+      <div class="nav-auth">
+        <div id="navAuthLoggedOut" class="nav-auth-logged-out">
+          <a href="/?signin=1" class="btn btn-primary nav-login">Entrar</a>
+        </div>
+        <div id="navAuthLoggedIn" class="nav-auth-logged-in is-hidden">
+          <span id="navPlanBadge" class="nav-plan-badge" hidden>Inactivo</span>
+          <button type="button" class="nav-user-btn" id="navUserMenuBtn" aria-haspopup="true" aria-expanded="false">
+            <span class="nav-user-avatar" aria-hidden="true"></span>
+            <span id="navUserEmail" class="nav-user-email"></span>
+          </button>
+          <div class="nav-user-menu" id="navUserMenu" role="menu">
+            <a href="/account/" class="nav-user-menu-item" role="menuitem">Abrir el panel</a>
+            <button type="button" class="nav-user-menu-item nav-user-menu-item--signout" id="authSignOutAll" role="menuitem">Cerrar sesión en todos los dispositivos</button>
+            <button type="button" class="nav-user-menu-item nav-user-menu-item--signout" id="authSignOut" role="menuitem">Cerrar sesión en este dispositivo</button>
+          </div>
+        </div>
+      </div>
+      <button class="mobile-toggle" id="mobileToggle" aria-label="Abrir menú">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <main id="main" class="check-page">
+    <div class="container">
+      <header class="check-hero">
+        <span class="section-kicker">Comprobación gratuita</span>
+        <h1>¿Qué muestra esta conexión?</h1>
+        <p>Estas pruebas muestran la dirección pública, los resolvers DNS, WebRTC y lo que una red Wi-Fi o el proveedor puede ver desde este navegador. Una coincidencia con VeritasVPN es una buena señal. No es una garantía completa.</p>
+        <p class="check-lang"><a href="/check/" hreflang="en" lang="en">English</a></p>
+      </header>
+      <div class="check-grid">
+        <a class="check-card" href="/check/ip">
+          <strong>¿Cuál es mi IP pública?</strong>
+          <span>La dirección pública que los sitios pueden usar para ubicar esta conexión. Esta página sigue en inglés.</span>
+        </a>
+        <a class="check-card" href="/es/check/dns">
+          <strong>Prueba de fugas DNS</strong>
+          <span>Mira qué resolvers se enteran de los nombres que consultas, aunque la página vaya por HTTPS.</span>
+        </a>
+        <a class="check-card" href="/es/check/vpn">
+          <strong>Prueba de fugas de la VPN</strong>
+          <span>Mira si esta dirección coincide con una salida de VeritasVPN, y si DNS, WebRTC o IPv6 muestran otro camino.</span>
+        </a>
+        <a class="check-card" href="/es/check/wifi">
+          <strong>¿Qué puede saber esta red Wi-Fi?</strong>
+          <span>Qué pueden leer los sitios y esta red: IP, DNS, el nombre del sitio (SNI) y señales del navegador. No el nombre de la red ni los registros del router.</span>
+        </a>
+        <a class="check-card" href="/check/browser">
+          <strong>¿Qué revela mi navegador?</strong>
+          <span>Señales locales que un sitio puede leer sin pedirlas. Esta página sigue en inglés.</span>
+        </a>
+        <a class="check-card" href="/check/breach">
+          <strong>¿Mi correo aparece en una filtración?</strong>
+          <span>Busca el correo en listas públicas de filtraciones. Esta página sigue en inglés.</span>
+        </a>
+        <a class="check-card" href="/es/check/report">
+          <strong>Informe de la conexión</strong>
+          <span>Las pruebas de red juntas, con un resumen en lenguaje claro y si la dirección coincide con VeritasVPN.</span>
+        </a>
+        <a class="check-card" href="/check/phishing">
+          <strong>Revisión de enlaces de phishing</strong>
+          <span>Revisa un enlace pegado en busca de señales comunes de estafa, sin abrir la página. Esta página sigue en inglés.</span>
+        </a>
+        <a class="check-card" href="/es/learn/">
+          <strong>Conceptos, explicados</strong>
+          <span>Guías de VeritasVPN. La guía nueva está en español. El resto de las guías sigue en inglés.</span>
+        </a>
+      </div>
+      <aside class="check-cta" aria-label="Proteger esta conexión">
+        <h2>Lleva el siguiente tramo por el túnel.</h2>
+        <p>VeritasVPN lleva el tráfico de Android y Linux por WireGuard en Paraguay, con la seguridad DNS de Veritas Shield mientras estás conectado: malware, phishing, estafas, cripto y rastreadores (los anuncios son opcionales).</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="/downloads">Descargar VeritasVPN</a>
+          <a class="btn btn-outline" href="/#dns">Veritas Shield</a>
+          <a class="btn btn-outline" href="/#pricing">Premium</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a href="/" class="logo">
+                    <img src="/assets/logo-mark.png" alt="" class="logo-mark" width="40" height="40">
+                    <span class="logo-text">Veritas<span class="logo-highlight">VPN</span></span>
+                </a>
+                <p>La verdad sobre la privacidad en línea. WireGuard desde Paraguay, más Veritas Shield. Código disponible bajo BSL.</p>
+                <div class="footer-social">
+                    <a href="https://github.com/veritasvpn/VeritasVPN" target="_blank" rel="noopener" aria-label="GitHub">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+                    </a>
+                </div>
+            </div>
+            <div class="footer-links">
+                <h4>Producto</h4>
+                <ul>
+                    <li><a href="/es/learn/">Aprender</a></li>
+                    <li><a href="/es/check/">Comprobación de privacidad</a></li>
+                    <li><a href="/#network">Red</a></li>
+                    <li><a href="/#dns">Veritas Shield</a></li>
+                    <li><a href="/#pricing">Precios</a></li>
+                    <li><a href="/downloads">Descargar</a></li>
+                    <li><a href="/downloads">Guías de instalación</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Confianza</h4>
+                <ul>
+                    <li><a href="/transparency">Transparencia</a></li>
+                    <li><a href="/canary.txt">Canario de órdenes judiciales</a></li>
+                    <li><a href="https://github.com/veritasvpn/VeritasVPN" target="_blank" rel="noopener">Código (BSL)</a></li>
+                    <li><a href="/contact">Contacto</a></li>
+                    <li><a href="/support">Soporte</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Legal</h4>
+                <ul>
+                    <li><a href="/privacy">Privacidad</a></li>
+                    <li><a href="/terms">Términos</a></li>
+                    <li><a href="/transparency">Transparencia</a></li>
+                    <li><a href="/cookies">Cookies</a></li>
+                    <li><a href="/contact">Contacto</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 VeritasVPN. Todos los derechos reservados.</p>
+            <p class="footer-tagline">Paraguay · WireGuard · BSL en GitHub</p>
+        </div>
+    </div>
+</footer>
+
+  <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+</body>
+</html>

@@ -1,5 +1,39 @@
 /* Shared helpers for /check tools */
 
+import { EGRESS_URL } from "/js/egress-probe.js";
+import { copy as copyEn } from "/js/check-copy.en.js";
+import { copy as copyEs } from "/js/check-copy.es.js";
+import {
+  classifyIceCandidate,
+  isPrivateIP,
+  parseSni,
+} from "/js/check-verdict.js";
+
+export { isPrivateIP };
+
+const COPY = { en: copyEn, es: copyEs };
+
+export function pageLang() {
+  if (typeof document === "undefined") return "en";
+  const lang = String(document.documentElement.lang || "en").toLowerCase();
+  return lang.startsWith("es") ? "es" : "en";
+}
+
+export function checkCopy() {
+  return COPY[pageLang()] || copyEn;
+}
+
+/**
+ * Show a descriptive sentence. Never the raw status code from fetchJson.
+ */
+export function describeCheckError(err, copy = checkCopy()) {
+  const msg = err && typeof err.message === "string" ? err.message.trim() : "";
+  if (msg === "Too many requests. Try again shortly.") return copy.rateLimited;
+  if (msg === "Rate limit unavailable. Try again shortly.") return copy.rateLimitedLater;
+  if (msg === "Cross-origin requests are not allowed") return copy.sameOrigin;
+  return copy.failed;
+}
+
 /**
  * @param {HTMLElement | null} el
  * @param {string} state
@@ -138,6 +172,18 @@ export function setOutcome(el, outcome) {
   const body = document.createElement("p");
   body.textContent = outcome.body;
   el.append(title, body);
+  if (Array.isArray(outcome.links) && outcome.links.length) {
+    const links = document.createElement("p");
+    outcome.links.forEach((link) => {
+      if (!link || !link.href) return;
+      if (links.childNodes.length) links.append(document.createTextNode(" · "));
+      const a = document.createElement("a");
+      a.href = link.href;
+      a.textContent = link.label || link.href;
+      links.append(a);
+    });
+    if (links.childNodes.length) el.append(links);
+  }
 }
 
 export function addResult(listEl, label, value) {
@@ -203,32 +249,40 @@ export function collectBrowserFacts() {
   };
 }
 
-export function detectWebRtcIPs() {
+export function detectWebRtcCandidates() {
   return new Promise((resolve) => {
-    const ips = new Set();
-    const pc = new RTCPeerConnection({
-      iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
-    });
+    const found = new Map();
+    let pc;
     const done = () => {
       try {
         pc.close();
       } catch {
         /* ignore */
       }
-      resolve([...ips]);
+      resolve([...found.values()]);
     };
+    try {
+      pc = new RTCPeerConnection({
+        iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
+      });
+    } catch {
+      resolve([]);
+      return;
+    }
     const timer = window.setTimeout(done, 2500);
     try {
       pc.createDataChannel("veritas-check");
       pc.onicecandidate = (event) => {
-        const cand = event.candidate && event.candidate.candidate;
-        if (!cand) return;
-        const match = cand.match(
-          /([0-9]{1,3}(?:\.[0-9]{1,3}){3}|[a-fA-F0-9:]+)/
-        );
-        if (!match) return;
-        const ip = match[1];
-        if (ip.includes(".") || ip.includes(":")) ips.add(ip);
+        const c = event.candidate;
+        if (!c) return;
+        const info = classifyIceCandidate({
+          candidate: c.candidate || "",
+          address: c.address || "",
+          type: c.type || "",
+        });
+        if (!info.address && info.kind === "unknown") return;
+        const key = `${info.kind}|${info.address}`;
+        if (!found.has(key)) found.set(key, info);
       };
       pc.createOffer()
         .then((offer) => pc.setLocalDescription(offer))
@@ -241,6 +295,99 @@ export function detectWebRtcIPs() {
       done();
     }
   });
+}
+
+export async function detectWebRtcIPs() {
+  const found = await detectWebRtcCandidates();
+  return found.map((item) => item.address).filter(Boolean);
+}
+
+async function probeDnsOnce(baseUrl, n) {
+  const ctrl = new AbortController();
+  const timer = window.setTimeout(() => ctrl.abort(), 8000);
+  try {
+    const url = `${baseUrl}${baseUrl.includes("?") ? "&" : "?"}_=${Date.now()}-${n}`;
+    const res = await fetch(url, {
+      signal: ctrl.signal,
+      cache: "no-store",
+      mode: "cors",
+      redirect: "follow",
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
+/**
+ * Current DNS probe (edns.ip-api.com via the session function).
+ * Does not throw. failed means the session call did not succeed.
+ */
+export async function probeDnsResolvers(onProgress) {
+  const empty = { resolvers: [], notice: "", provider: "", failed: true };
+  let session;
+  try {
+    session = await fetchJson("/api/check/dns/session", { method: "POST" });
+  } catch {
+    return empty;
+  }
+  const baseUrl = session.probeUrl || "https://edns.ip-api.com/json";
+  const count = session.probes || 6;
+  const resolverMap = new Map();
+  for (let i = 0; i < count; i += 1) {
+    onProgress?.(i, count);
+    const ans = await probeDnsOnce(baseUrl, i);
+    onProgress?.(i + 1, count);
+    const dns = ans && ans.dns;
+    const ip = dns && dns.ip;
+    if (!ip) continue;
+    const geo = dns.geo || "";
+    if (!resolverMap.has(ip)) resolverMap.set(ip, { ip, geo, hits: 0 });
+    resolverMap.get(ip).hits += 1;
+  }
+  const resolvers = [...resolverMap.values()].sort((a, b) => b.hits - a.hits);
+  return {
+    resolvers,
+    notice: session.notice || "",
+    provider: session.provider || "",
+    sessionId: session.sessionId || "",
+    failed: false,
+  };
+}
+
+export async function fetchEgress() {
+  const ctrl = new AbortController();
+  const timer = window.setTimeout(() => ctrl.abort(), 8000);
+  try {
+    const res = await fetch(EGRESS_URL, {
+      method: "GET",
+      cache: "no-store",
+      signal: ctrl.signal,
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
+export async function readSni() {
+  const ctrl = new AbortController();
+  const timer = window.setTimeout(() => ctrl.abort(), 8000);
+  try {
+    const res = await fetch("/cdn-cgi/trace", { cache: "no-store", signal: ctrl.signal });
+    if (!res.ok) return "unknown";
+    return parseSni(await res.text());
+  } catch {
+    return "unknown";
+  } finally {
+    window.clearTimeout(timer);
+  }
 }
 
 export async function detectIPv6() {
@@ -261,18 +408,3 @@ export async function detectIPv6() {
   }
 }
 
-export function isPrivateIP(ip) {
-  if (!ip) return false;
-  if (ip.includes(":")) {
-    const lower = ip.toLowerCase();
-    return (
-      lower === "::1" ||
-      lower.startsWith("fc") ||
-      lower.startsWith("fd") ||
-      lower.startsWith("fe80:")
-    );
-  }
-  return /^(10\.|127\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[0-1])\.)/.test(
-    ip
-  );
-}

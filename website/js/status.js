@@ -1,3 +1,7 @@
+import { EGRESS_STALE_MS, EGRESS_URL, isEgressStale } from './egress-probe.js';
+
+export { EGRESS_STALE_MS, EGRESS_URL, isEgressStale };
+
 const checks = [
   { id: 'website', url: '/assets/favicon.png', method: 'HEAD', healthy: status => status === 200 },
   { id: 'api', url: 'https://api.veritasvpn.cloud/healthz', method: 'GET', healthy: status => status === 200 },
@@ -7,8 +11,6 @@ const checks = [
 
 // Gateway probe published by deploy/ops/verify-vpn-egress.sh.
 // Do not use /api/check/ip here: that endpoint reports the visitor, not the VPN exit.
-export const EGRESS_URL = 'https://api.veritasvpn.cloud/api/v1/status/egress';
-export const EGRESS_STALE_MS = 15 * 60 * 1000;
 
 function isIpv4(value) {
   if (typeof value !== 'string' || !/^(\d{1,3}\.){3}\d{1,3}$/.test(value)) return false;
@@ -20,9 +22,7 @@ export function egressState(body, nowMs = Date.now(), staleMs = EGRESS_STALE_MS)
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
     return { className: 'is-down', label: 'Unavailable', detail: paraguay, title: '' };
   }
-  const checkedAt = Date.parse(body.checked_at);
-  const age = nowMs - checkedAt;
-  const stale = !Number.isFinite(checkedAt) || age > staleMs || age < -2 * 60 * 1000;
+  const stale = isEgressStale(body, nowMs, staleMs);
   const observed = isIpv4(body.observed_ip) ? body.observed_ip : '';
   const title = [body.checked_at, body.error].filter(part => typeof part === 'string' && part).join(' — ');
   if (stale) {
