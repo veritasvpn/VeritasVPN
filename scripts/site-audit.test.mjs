@@ -209,28 +209,72 @@ test("check pages name the VeritasVPN result, the Wi-Fi page, and Spanish mirror
   assert.match(read("website/learn/content/what-can-wifi-owner-see.md"), /how-to-secure-your-wifi/);
 });
 
+function nextTag(html, tag, from) {
+  const lower = html.toLowerCase();
+  const open = `<${tag}`;
+  let at = from;
+  while (at < html.length) {
+    const start = lower.indexOf(open, at);
+    if (start === -1) return null;
+    const boundary = lower[start + open.length];
+    if (boundary !== ">" && boundary !== "/" && !/\s/.test(boundary || "")) {
+      at = start + open.length;
+      continue;
+    }
+    const openEnd = html.indexOf(">", start);
+    if (openEnd === -1) return null;
+    const close = lower.indexOf(`</${tag}`, openEnd + 1);
+    if (close === -1) return null;
+    const closeEnd = html.indexOf(">", close);
+    if (closeEnd === -1) return null;
+    return {
+      start,
+      attrs: html.slice(start + open.length, openEnd),
+      body: html.slice(openEnd + 1, close),
+      next: closeEnd + 1,
+    };
+  }
+  return null;
+}
+
+function visibleFaq(html) {
+  const pairs = [];
+  let from = 0;
+  while (from < html.length) {
+    const summary = nextTag(html, "summary", from);
+    if (!summary) break;
+    const answer = nextTag(html, "p", summary.next);
+    if (!answer) break;
+    const between = html.slice(summary.next, answer.start);
+    if (between.trim() === "") pairs.push([summary.body, answer.body]);
+    from = summary.next;
+  }
+  return pairs;
+}
+
 test("JSON-LD blocks are data and match the visible questions", () => {
-  const scriptRe = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
   const pages = walk(website.pathname);
   let jsonLd = 0;
   for (const path of pages) {
     const html = readFileSync(path, "utf8");
-    for (const match of html.matchAll(scriptRe)) {
-      const attrs = match[1];
-      const body = match[2].trim();
-      if (/\bsrc=/.test(attrs)) {
+    let from = 0;
+    while (from < html.length) {
+      const script = nextTag(html, "script", from);
+      if (!script) break;
+      from = script.next;
+      const body = script.body.trim();
+      if (/\bsrc\s*=/.test(script.attrs)) {
         assert.equal(body, "", `${path} script with src has a body`);
         continue;
       }
-      assert.match(attrs, /type="application\/ld\+json"/, path);
+      assert.match(script.attrs, /type\s*=\s*"application\/ld\+json"/, path);
       const data = JSON.parse(body);
       jsonLd += 1;
       const graph = data["@graph"] || [data];
       const faq = graph.find((node) => node["@type"] === "FAQPage");
       if (!faq) continue;
       const fromLd = faq.mainEntity.map((q) => [q.name, q.acceptedAnswer.text]);
-      const fromHtml = [...html.matchAll(/<summary>(.*?)<\/summary>\s*<p>(.*?)<\/p>/gs)].map((m) => [m[1], m[2]]);
-      assert.deepEqual(fromHtml, fromLd, path);
+      assert.deepEqual(visibleFaq(html), fromLd, path);
     }
   }
   assert.ok(jsonLd >= 8, "expected JSON-LD on the English and Spanish check tools");
