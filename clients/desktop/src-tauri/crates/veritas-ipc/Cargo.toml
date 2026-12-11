@@ -1,6 +1,6 @@
 [package]
 name = "veritas-ipc"
-version = "0.2.105"
+version = "0.2.106"
 edition = "2021"
 publish = false
 description = "Versioned messages between the VeritasVPN window and the Windows service"
