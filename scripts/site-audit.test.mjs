@@ -297,6 +297,7 @@ test("check tools add no third party, no limiter bucket, and no raw status text"
   assert.match(privacy, /contact@veritasvpn\.cloud/);
   assert.match(privacy, /edns\.ip-api\.com/);
   assert.match(privacy, /api64\.ipify\.org/);
+  assert.match(privacy, /Are you on VeritasVPN\?[^<]*SHA-256 hash of your IP for one minute/);
   for (const name of ["check-vpn.js", "check-dns.js", "check-report.js", "check-wifi.js", "check-leak.js", "check-ip.js", "check-browser.js", "check-breach.js", "check-phishing.js"]) {
     const js = read(`website/js/${name}`);
     assert.equal(js.includes("err.message"), false, name);
