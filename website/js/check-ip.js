@@ -6,6 +6,9 @@ import {
   clearResults,
   addResult,
   getPublicIp,
+  checkCopy,
+  describeCheckError,
+  fillCopy,
 } from "/js/check-common.js";
 import { renderIpMap } from "/js/check-map.js";
 
@@ -26,7 +29,7 @@ function waitForLeaflet(timeoutMs = 4000) {
         resolve();
       } else if (Date.now() - started > timeoutMs) {
         window.clearInterval(timer);
-        reject(new Error("Map library failed to load"));
+        reject(new Error("map-library"));
       }
     }, 50);
   });
@@ -34,49 +37,50 @@ function waitForLeaflet(timeoutMs = 4000) {
 
 async function run() {
   if (!btn) return;
-  setCheckBusy(btn, true, "Checking…");
+  const copy = checkCopy();
+  const t = copy.ip;
+  const labels = t.labels;
+  setCheckBusy(btn, true, t.busy);
   setOutcome(outcome, null);
   showResultSkeletons(results, 5);
-  setStatus(status, "running", "Looking up this connection’s public IP…");
+  setStatus(status, "running", t.running);
   try {
     const data = await getPublicIp();
     clearResults(results);
-    addResult(results, "Public IP", data.ip);
-    addResult(results, "Country", data.country);
-    addResult(results, "Network / ASN hint", data.asOrganization);
-    addResult(results, "City", data.city);
-    addResult(results, "Region", data.region);
-    addResult(results, "Edge colo", data.colo);
-    addResult(results, "Checked at", data.checkedAt);
-    setStatus(status, "ok", "Public IP retrieved for this request.");
+    addResult(results, labels.ip, data.ip);
+    addResult(results, labels.country, data.country);
+    addResult(results, labels.network, data.asOrganization);
+    addResult(results, labels.city, data.city);
+    addResult(results, labels.region, data.region);
+    addResult(results, labels.colo, data.colo);
+    addResult(results, labels.checkedAt, data.checkedAt);
+    setStatus(status, "ok", t.done);
     setOutcome(outcome, {
       state: "ok",
-      title: "What this means",
-      body: data.ip
-        ? `Sites and networks that see this connection can treat ${data.ip} as the public address for this path. Off a VPN, that is usually an address your ISP (or mobile carrier) assigned to this connection—not your street address. Geo hints are city-level at best. Connect VeritasVPN and re-check — destinations should see the Paraguay exit IP instead.`
-        : "We could not determine a public IP for this request. Try again, or check from another network.",
+      title: t.title,
+      body: data.ip ? fillCopy(t.body, { ip: data.ip }) : t.noIp,
     });
 
     try {
-      setStatus(status, "running", "Loading approximate location map…");
+      setStatus(status, "running", t.mapLoading);
       await waitForLeaflet();
       renderIpMap(mapEl, data, { unavailableEl: mapUnavailable });
-      setStatus(status, "ok", "Public IP retrieved for this request.");
+      setStatus(status, "ok", t.done);
     } catch {
       renderIpMap(mapEl, {}, { unavailableEl: mapUnavailable });
       if (mapUnavailable) {
-        mapUnavailable.textContent = "Map library failed to load.";
+        mapUnavailable.textContent = copy.map.libraryFailed;
         mapUnavailable.classList.add("is-visible");
       }
-      setStatus(status, "ok", "Public IP retrieved for this request.");
+      setStatus(status, "ok", t.done);
     }
   } catch (err) {
     clearResults(results);
-    setStatus(status, "bad", err.message || "Check failed");
+    setStatus(status, "bad", describeCheckError(err, copy));
     setOutcome(outcome, {
       state: "bad",
-      title: "What this means",
-      body: "The IP lookup failed, so we cannot show what this connection exposes right now. Retry in a moment.",
+      title: t.title,
+      body: t.failBody,
     });
     renderIpMap(mapEl, {}, { unavailableEl: mapUnavailable });
   } finally {
