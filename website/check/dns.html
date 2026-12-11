@@ -3,13 +3,67 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DNS Leak Test — VeritasVPN</title>
-  <meta name="description" content="Free DNS leak test from VeritasVPN. See which DNS resolvers handle lookups for this browser session.">
+  <title>DNS Leak Test: Which Resolvers See Your Lookups | VeritasVPN</title>
+  <meta name="description" content="Free DNS leak test. See which resolvers learn the hostnames this browser looks up. An empty result means we can't tell, not a pass.">
   <link rel="canonical" href="https://veritasvpn.cloud/check/dns">
+  <link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/dns">
+  <link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/dns">
+  <link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/dns">
   <link rel="stylesheet" href="/css/style-typography1.css">
   <link rel="stylesheet" href="/css/check.css">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "DNS Leak Test",
+        "applicationCategory": "SecurityApplication",
+        "operatingSystem": "Any",
+        "isAccessibleForFree": true,
+        "url": "https://veritasvpn.cloud/check/dns",
+        "inLanguage": "en",
+        "description": "See which resolvers learn the hostnames this browser looks up.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "provider": { "@type": "Organization", "name": "VeritasVPN", "url": "https://veritasvpn.cloud/" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Check", "item": "https://veritasvpn.cloud/check/" },
+          { "@type": "ListItem", "position": 2, "name": "DNS leak test", "item": "https://veritasvpn.cloud/check/dns" }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is a DNS leak?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Name lookups go to a resolver you did not expect, often the ISP, even when other traffic uses a VPN." }
+          },
+          {
+            "@type": "Question",
+            "name": "Why might this probe return nothing?",
+            "acceptedAnswer": { "@type": "Answer", "text": "An ad blocker, a strict DNS setting, or a blocked probe host can stop it. Empty means we can't tell. It is not a pass." }
+          },
+          {
+            "@type": "Question",
+            "name": "Does HTTPS hide these lookups?",
+            "acceptedAnswer": { "@type": "Answer", "text": "HTTPS hides the page. It does not hide the name your resolver was asked for, unless the lookup itself is encrypted." }
+          },
+          {
+            "@type": "Question",
+            "name": "What should change on VeritasVPN?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Connect and run the test again. The resolver list should move off your usual ISP path. That is a sign, not a full guarantee. A Cloudflare or Google resolver does not, by itself, prove Veritas Shield, because people set those by hand." }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -55,7 +109,8 @@
       <header class="check-hero">
         <span class="section-kicker">DNS leak test</span>
         <h1>Which DNS resolvers see your lookups?</h1>
-        <p>Before a page loads, your device asks a DNS resolver for the site’s address. Whoever answers that query can learn which hostnames you visit.</p>
+        <p>Before a page loads, your device asks a DNS resolver for the site's address. Whoever answers that query can learn which hostnames you visit.</p>
+        <p class="check-lang"><a href="/es/check/dns" hreflang="es" lang="es">Español</a></p>
       </header>
 
       <aside class="check-explain" aria-label="About this check">
@@ -79,6 +134,35 @@
         <ul class="check-result-list" id="results"></ul>
         <div class="check-outcome" id="outcome" hidden></div>
       </section>
+
+      <section class="check-faq" aria-labelledby="dns-faq">
+        <h2 id="dns-faq">Questions</h2>
+        <details>
+          <summary>What is a DNS leak?</summary>
+          <p>Name lookups go to a resolver you did not expect, often the ISP, even when other traffic uses a VPN.</p>
+        </details>
+        <details>
+          <summary>Why might this probe return nothing?</summary>
+          <p>An ad blocker, a strict DNS setting, or a blocked probe host can stop it. Empty means we can't tell. It is not a pass.</p>
+        </details>
+        <details>
+          <summary>Does HTTPS hide these lookups?</summary>
+          <p>HTTPS hides the page. It does not hide the name your resolver was asked for, unless the lookup itself is encrypted.</p>
+        </details>
+        <details>
+          <summary>What should change on VeritasVPN?</summary>
+          <p>Connect and run the test again. The resolver list should move off your usual ISP path. That is a sign, not a full guarantee. A Cloudflare or Google resolver does not, by itself, prove Veritas Shield, because people set those by hand.</p>
+        </details>
+      </section>
+
+      <nav class="check-related" aria-label="Related guides">
+        <h2>Read more</h2>
+        <ul>
+          <li><a href="/learn/what-is-dns-leak">What is a DNS leak</a></li>
+          <li><a href="/learn/what-is-dns">What is DNS</a></li>
+          <li><a href="/check/vpn">VPN leak test</a></li>
+        </ul>
+      </nav>
 
       <aside class="check-cta">
         <h2>Your ISP can see DNS. Veritas Shield does not leave that path open the same way.</h2>

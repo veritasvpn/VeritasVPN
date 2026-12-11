@@ -141,10 +141,29 @@ function orderProblems(text, label) {
       /^!insertmacro NSIS_HOOK_PREINSTALL$/,
       /^!insertmacro VeritasCheckAppFree$/,
       /^!insertmacro VeritasStopServiceForUpgrade$/,
-      /^File\s/,
+      /^!insertmacro VeritasPreCopyProbe$/,
+      /^!insertmacro VeritasRetryFile\b/,
     ])
   ) {
     errors.push(`${label} must run PREINSTALL, the app file check and the service stop before copying files`);
+  } else if (install.some((line) => /^File\s/.test(line))) {
+    errors.push(`${label} copies a file outside the retry loop`);
+  }
+  const retry = macroLines(lines, "VeritasRetryFile");
+  if (!retry) {
+    errors.push(`${label} lacks VeritasRetryFile`);
+  } else if (
+    !retry.includes("SetOverwrite try") ||
+    !retry.some((line) => line.startsWith("IfErrors")) ||
+    indexOfLine(retry, /^File\s/) < 0
+  ) {
+    errors.push(`${label} must retry a locked file with SetOverwrite try and IfErrors, without the stock dialog`);
+  } else {
+    const copied = indexOfLine(retry, /^File\s/);
+    const touched = indexOfLine(retry, /^StrCpy \$VeritasFilesTouched 1$/);
+    if (touched < 0 || touched < copied) {
+      errors.push(`${label} must mark files copied only after a File instruction succeeds`);
+    }
   }
   const uninstall = block(lines, /^Section Uninstall$/, /^SectionEnd$/);
   if (!uninstall) {
@@ -153,11 +172,22 @@ function orderProblems(text, label) {
     !inOrder(uninstall, [
       /^!insertmacro NSIS_HOOK_PREUNINSTALL$/,
       /^!insertmacro VeritasCheckUninstallFree$/,
+      /^!insertmacro VeritasPreDeleteProbe$/,
       /^!insertmacro VeritasRemoveService$/,
-      /^Delete\s/,
+      /^!insertmacro VeritasRetryDelete\b/,
     ])
   ) {
     errors.push(`${label} must check the app file before removing the service or any file`);
+  } else {
+    const removeAt = indexOfLine(uninstall, /^!insertmacro VeritasRemoveService$/);
+    const earlyDelete = uninstall.findIndex((line, i) => i < removeAt && /^Delete\s/.test(line));
+    if (earlyDelete >= 0) {
+      errors.push(`${label} deletes a file before the service is removed`);
+    }
+  }
+  const del = macroLines(lines, "VeritasRetryDelete");
+  if (!del || indexOfLine(del, /^Delete\s/) < 0 || !del.some((line) => line.startsWith("IfErrors") || line.startsWith("IfFileExists"))) {
+    errors.push(`${label} must retry deleting a locked file`);
   }
   const failed = block(lines, /^Function \.onInstFailed$/, /^FunctionEnd$/);
   if (!failed || indexOfLine(failed, /^!insertmacro VeritasRestoreService\b/) < 0) {
@@ -218,8 +248,9 @@ export function hooksProblems(text) {
       /veritas-service\.exe" stop/,
       /^!insertmacro VeritasWaitFileFree "\$INSTDIR\\service\\veritas-service\.exe"/,
       /^!insertmacro VeritasRestoreService\b/,
+      /^!insertmacro VeritasProbeCriticalFiles pre_reset_probe$/,
+      /^!insertmacro VeritasRestoreService\b/,
       /veritas-service\.exe" reset/,
-      /^StrCpy \$VeritasFilesTouched 1$/,
     ])
   ) {
     errors.push("the service stop must check its files and restore on failure before reset and before files are copied");
@@ -230,6 +261,42 @@ export function hooksProblems(text) {
     if (firstReset < firstStop || firstReset < lastRestore) {
       errors.push("the service stop must check its files and restore on failure before reset and before files are copied");
     }
+  }
+  if (stop.some((line) => line === "StrCpy $VeritasFilesTouched 1")) {
+    errors.push("the service stop must not mark files copied before the copy");
+  }
+  const critical = need("VeritasProbeCriticalFiles");
+  for (const path of [
+    "$INSTDIR\\${MAINBINARYNAME}.exe",
+    "$INSTDIR\\service\\veritas-service.exe",
+    "$INSTDIR\\service\\wireguard.dll",
+    "$INSTDIR\\service\\wstunnel.exe",
+  ]) {
+    if (!critical.some((line) => line.includes(path))) {
+      errors.push(`the pre-copy probe must wait on ${path}`);
+    }
+  }
+  const precopy = need("VeritasPreCopyProbe");
+  if (
+    !precopy.some((line) => line.includes("VeritasProbeCriticalFiles pre_copy_probe")) ||
+    !precopy.some((line) => line.startsWith("!insertmacro VeritasRestoreService"))
+  ) {
+    errors.push("the pre-copy probe must recheck the files after reset and restore the service on failure");
+  }
+  const predelete = need("VeritasPreDeleteProbe");
+  if (!predelete.some((line) => line.includes("VeritasWaitFileFree") && line.includes("${MAINBINARYNAME}.exe"))) {
+    errors.push("uninstall must probe the app file again before the service is removed");
+  }
+  if (predelete.some((line) => line.includes('veritas-service.exe" uninstall'))) {
+    errors.push("the pre-delete probe must not remove the service");
+  }
+  const fail = need("VeritasFail");
+  if (
+    !fail.some((line) => line.includes("${Silent}")) ||
+    !fail.some((line) => line.includes("$PassiveMode")) ||
+    !fail.some((line) => line.includes("$UpdateMode"))
+  ) {
+    errors.push("failure text must not pop up for silent, passive or /UPDATE installs");
   }
   const restore = need("VeritasRestoreService");
   if (

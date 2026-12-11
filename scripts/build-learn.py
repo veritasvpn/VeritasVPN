@@ -117,35 +117,40 @@ def markdown_to_html(md: str) -> str:
     return "\n".join(out)
 
 
-def page_shell(title: str, description: str, canonical: str, body: str, active: str = "learn") -> str:
+def page_shell(title: str, description: str, canonical: str, body: str, active: str = "learn", lang: str = "en", extra_head: str = "") -> str:
+    brand = "VeritasVPN Aprender" if lang == "es" else "VeritasVPN Learn"
+    skip = "Saltar al contenido" if lang == "es" else "Skip to content"
+    head_extra = f"\n{extra_head}" if extra_head else ""
     return f"""<!DOCTYPE html>
-<html lang="en">
+<html lang="{lang}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{html.escape(title)} — VeritasVPN Learn</title>
+  <title>{html.escape(title)} — {brand}</title>
   <meta name="description" content="{html.escape(description)}">
-  <link rel="canonical" href="{html.escape(canonical)}">
+  <link rel="canonical" href="{html.escape(canonical)}">{head_extra}
   <link rel="stylesheet" href="/css/style-typography1.css">
   <link rel="stylesheet" href="/css/learn.css">
   {ICON_LINKS}
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
-{nav_html(active)}
+  <a class="skip-link" href="#main">{skip}</a>
+{nav_html(active, lang)}
 {body}
-{footer_html()}
+{footer_html(lang)}
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
 </body>
 </html>
 """
 
 
-def load_articles() -> list[dict]:
-    if not CONTENT_DIR.is_dir():
-        raise SystemExit(f"missing content dir: {CONTENT_DIR}")
+def load_articles(content_dir: Path = CONTENT_DIR) -> list[dict]:
+    if not content_dir.is_dir():
+        if content_dir == CONTENT_DIR:
+            raise SystemExit(f"missing content dir: {content_dir}")
+        return []
     articles = []
-    for path in sorted(CONTENT_DIR.glob("*.md")):
+    for path in sorted(content_dir.glob("*.md")):
         meta, body = parse_frontmatter(path.read_text(encoding="utf-8"))
         slug = meta.get("slug") or path.stem
         cat = meta.get("category", "basics")
@@ -170,7 +175,21 @@ def load_articles() -> list[dict]:
     return articles
 
 
-def render_hub(articles: list[dict]) -> str:
+def alternate_head(slug: str) -> str:
+    en = f"{SITE}/learn/{slug}"
+    es = f"{SITE}/es/learn/{slug}"
+    return "\n".join(
+        [
+            f'  <link rel="alternate" hreflang="en" href="{en}">',
+            f'  <link rel="alternate" hreflang="es" href="{es}">',
+            f'  <link rel="alternate" hreflang="x-default" href="{en}">',
+        ]
+    )
+
+
+def render_hub(articles: list[dict], lang: str = "en") -> str:
+    if lang == "es":
+        return _render_hub_es(articles)
     by_cat: dict[str, list] = defaultdict(list)
     for a in articles:
         by_cat[a["category"]].append(a)
@@ -234,7 +253,9 @@ def render_hub(articles: list[dict]) -> str:
     )
 
 
-def render_article(a: dict) -> str:
+def render_article(a: dict, lang: str = "en", extra_head: str = "") -> str:
+    if lang == "es":
+        return _render_article_es(a, extra_head)
     related = ""
     if a["related_resolved"]:
         links = "\n".join(
@@ -274,14 +295,150 @@ def render_article(a: dict) -> str:
       </article>
     </div>
   </main>"""
-    return page_shell(a["title"], a["description"], f"{SITE}/learn/{a['slug']}", body)
+    return page_shell(a["title"], a["description"], f"{SITE}/learn/{a['slug']}", body, extra_head=extra_head)
+
+
+CATEGORY_LABEL_ES = {
+    "basics": "Conceptos",
+    "threats": "Riesgos y fugas",
+    "compare": "Comparar",
+    "protect": "Proteger",
+}
+
+
+def _render_hub_es(articles: list[dict]) -> str:
+    by_cat: dict[str, list] = defaultdict(list)
+    for a in articles:
+        by_cat[a["category"]].append(a)
+    labels = {
+        "basics": ("Conceptos", "Ideas de base, en castellano."),
+        "threats": ("Riesgos y fugas", "Qué se ve en la red y qué no."),
+        "compare": ("Comparar", "Cómo se comparan las herramientas."),
+        "protect": ("Proteger", "Pasos prácticos."),
+    }
+    sections = []
+    for key, label, blurb in ((k, *labels[k]) for k, _, _ in CATEGORIES):
+        items = by_cat.get(key) or []
+        if not items:
+            continue
+        links = []
+        for a in items:
+            links.append(
+                f"""        <li>
+          <a href="/es/learn/{html.escape(a['slug'])}">
+            <span class="learn-list-title">{html.escape(a['title'])}</span>
+            <span class="learn-list-desc">{html.escape(a['description'])}</span>
+            <span class="learn-list-meta">Leer</span>
+          </a>
+        </li>"""
+            )
+        sections.append(
+            f"""      <section class="learn-section" id="{html.escape(key)}" aria-labelledby="learn-{html.escape(key)}">
+        <div class="learn-section-head">
+          <h2 id="learn-{html.escape(key)}">{html.escape(label)}</h2>
+          <p>{html.escape(blurb)}</p>
+        </div>
+        <ul class="learn-list">
+{chr(10).join(links)}
+        </ul>
+      </section>"""
+        )
+    body = f"""  <main id="main" class="learn-page">
+    <div class="container">
+      <header class="learn-hero">
+        <p class="learn-brand">Veritas<span class="logo-highlight">VPN</span> Aprender</p>
+        <h1>Privacidad, sin letra chica</h1>
+        <p class="learn-lede">Guías en castellano sobre lo que una red puede ver. El resto de la biblioteca sigue en inglés.</p>
+        <div class="learn-hero-actions">
+          <a class="btn btn-primary" href="#threats">Ver temas</a>
+          <a class="btn btn-outline" href="/downloads">Obtener VeritasVPN</a>
+        </div>
+      </header>
+{chr(10).join(sections)}
+      <aside class="learn-cta" aria-label="Probar VeritasVPN">
+        <h2>¿Quieres protección en el siguiente salto?</h2>
+        <p>VeritasVPN es WireGuard desde Paraguay, más la seguridad DNS de Veritas Shield mientras estás conectado. Documentación honesta. Código en GitHub.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="/downloads">Descargar VeritasVPN</a>
+          <a class="btn btn-outline" href="/es/check/">Comprobación de privacidad</a>
+          <a class="btn btn-outline" href="/#pricing">Precios</a>
+        </div>
+      </aside>
+    </div>
+  </main>"""
+    return page_shell(
+        "Educación en ciberseguridad",
+        "Guías en castellano sobre lo que una red puede ver. El resto de VeritasVPN Aprender sigue en inglés.",
+        f"{SITE}/es/learn/",
+        body,
+        lang="es",
+    )
+
+
+def _render_article_es(a: dict, extra_head: str) -> str:
+    related = ""
+    if a["related_resolved"]:
+        links = "\n".join(
+            f'        <li><a href="{html.escape(r.get("href") or "/learn/" + r["slug"])}">{html.escape(r["title"])}</a></li>'
+            for r in a["related_resolved"]
+        )
+        related = f"""      <nav class="learn-related" aria-label="Artículos relacionados">
+        <h2>Sigue leyendo</h2>
+        <ul>
+{links}
+        </ul>
+      </nav>"""
+    cat_label = CATEGORY_LABEL_ES.get(a["category"], a["category"])
+    body = f"""  <main id="main" class="learn-page">
+    <div class="container">
+      <article class="learn-article">
+        <a class="learn-back" href="/es/learn/">← Todos los temas</a>
+        <span class="learn-kicker">{html.escape(cat_label)}</span>
+        <h1>{html.escape(a['title'])}</h1>
+        <p class="learn-meta">Actualizado {html.escape(a['updated'])}</p>
+        <p class="learn-lede">{html.escape(a['lede'])}</p>
+        <div class="learn-prose">
+{a['body_html']}
+        </div>
+{related}
+        <aside class="learn-cta" aria-label="Hace falta protección">
+          <h2>¿Quieres aplicar esto en el dispositivo?</h2>
+          <p>Cuando quieras llevar estos conceptos al dispositivo: túnel WireGuard, Veritas Shield y límites claros. Sin promesas infladas.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="/downloads">Descargar VeritasVPN</a>
+            <a class="btn btn-outline" href="/#pricing">Precios</a>
+            <a class="btn btn-outline" href="/es/check/">Ejecutar una comprobación</a>
+          </div>
+        </aside>
+        <p class="learn-footer-note">Parte de <a href="/es/learn/">VeritasVPN Aprender</a>. Solo es material educativo. No es asesoría legal.</p>
+      </article>
+    </div>
+  </main>"""
+    return page_shell(
+        a["title"],
+        a["description"],
+        f"{SITE}/es/learn/{a['slug']}",
+        body,
+        lang="es",
+        extra_head=extra_head,
+    )
 
 
 LEARN_SITEMAP_START = "  <!-- LEARN_SITEMAP_START -->"
 LEARN_SITEMAP_END = "  <!-- LEARN_SITEMAP_END -->"
 
 
-def update_sitemap(articles: list[dict]) -> None:
+def _xhtml_links(en_url: str, es_url: str) -> list[str]:
+    return [
+        f'    <xhtml:link rel="alternate" hreflang="en" href="{en_url}"/>',
+        f'    <xhtml:link rel="alternate" hreflang="es" href="{es_url}"/>',
+        f'    <xhtml:link rel="alternate" hreflang="x-default" href="{en_url}"/>',
+    ]
+
+
+def update_sitemap(articles: list[dict], es_articles: list[dict] | None = None) -> None:
+    es_articles = es_articles or []
+    es_slugs = {a["slug"] for a in es_articles}
     entries = [
         "  <url>",
         f"    <loc>{SITE}/learn/</loc>",
@@ -290,15 +447,36 @@ def update_sitemap(articles: list[dict]) -> None:
         "  </url>",
     ]
     for a in articles:
+        rows = [
+            "  <url>",
+            f"    <loc>{SITE}/learn/{a['slug']}</loc>",
+            "    <changefreq>monthly</changefreq>",
+            "    <priority>0.7</priority>",
+        ]
+        if a["slug"] in es_slugs:
+            rows.extend(_xhtml_links(f"{SITE}/learn/{a['slug']}", f"{SITE}/es/learn/{a['slug']}"))
+        rows.append("  </url>")
+        entries.extend(rows)
+    if es_articles:
         entries.extend(
             [
                 "  <url>",
-                f"    <loc>{SITE}/learn/{a['slug']}</loc>",
-                "    <changefreq>monthly</changefreq>",
-                "    <priority>0.7</priority>",
+                f"    <loc>{SITE}/es/learn/</loc>",
+                "    <changefreq>weekly</changefreq>",
+                "    <priority>0.6</priority>",
                 "  </url>",
             ]
         )
+        for a in es_articles:
+            rows = [
+                "  <url>",
+                f"    <loc>{SITE}/es/learn/{a['slug']}</loc>",
+                "    <changefreq>monthly</changefreq>",
+                "    <priority>0.6</priority>",
+            ]
+            rows.extend(_xhtml_links(f"{SITE}/learn/{a['slug']}", f"{SITE}/es/learn/{a['slug']}"))
+            rows.append("  </url>")
+            entries.extend(rows)
     block = LEARN_SITEMAP_START + "\n" + "\n".join(entries) + "\n" + LEARN_SITEMAP_END
 
     text = SITEMAP.read_text(encoding="utf-8")
@@ -314,11 +492,32 @@ def update_sitemap(articles: list[dict]) -> None:
     SITEMAP.write_text(text, encoding="utf-8")
 
 
+def _resolve_es_related(es_articles: list[dict], en_articles: list[dict]) -> None:
+    en_by = {a["slug"]: a for a in en_articles}
+    es_by = {a["slug"]: a for a in es_articles}
+    for article in es_articles:
+        resolved = []
+        for slug in article["related"]:
+            if slug in es_by:
+                item = dict(es_by[slug])
+                item["href"] = f"/es/learn/{slug}"
+                resolved.append(item)
+            elif slug in en_by:
+                item = dict(en_by[slug])
+                item["href"] = f"/learn/{slug}"
+                resolved.append(item)
+        article["related_resolved"] = resolved
+
+
 def main() -> int:
     articles = load_articles()
     if len(articles) < 1:
         print("no articles found", file=sys.stderr)
         return 1
+    es_dir = CONTENT_DIR / "es"
+    es_articles = load_articles(es_dir)
+    _resolve_es_related(es_articles, articles)
+    es_slugs = {a["slug"] for a in es_articles}
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     # Remove previously generated article HTML (keep content/)
@@ -327,10 +526,25 @@ def main() -> int:
 
     (OUT_DIR / "index.html").write_text(render_hub(articles), encoding="utf-8")
     for a in articles:
-        (OUT_DIR / f"{a['slug']}.html").write_text(render_article(a), encoding="utf-8")
+        extra = alternate_head(a["slug"]) if a["slug"] in es_slugs else ""
+        (OUT_DIR / f"{a['slug']}.html").write_text(render_article(a, extra_head=extra), encoding="utf-8")
 
-    update_sitemap(articles)
+    if es_articles:
+        es_out = ROOT / "website" / "es" / "learn"
+        es_out.mkdir(parents=True, exist_ok=True)
+        for old in es_out.glob("*.html"):
+            old.unlink()
+        (es_out / "index.html").write_text(render_hub(es_articles, "es"), encoding="utf-8")
+        for a in es_articles:
+            (es_out / f"{a['slug']}.html").write_text(
+                render_article(a, "es", alternate_head(a["slug"])),
+                encoding="utf-8",
+            )
+
+    update_sitemap(articles, es_articles)
     print(f"generated {len(articles)} articles + hub → {OUT_DIR}")
+    if es_articles:
+        print(f"generated {len(es_articles)} Spanish articles + hub")
     return 0
 
 

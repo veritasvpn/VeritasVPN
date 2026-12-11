@@ -3,13 +3,15 @@
  * Expects Leaflet globals from /assets/leaflet/leaflet.js.
  */
 
+import { checkCopy } from "/js/check-common.js";
+
 let activeMap = null;
 
-function buildLabel({ ip, city, region, country } = {}) {
+function buildLabel({ ip, city, region, country } = {}, fallback = "Approximate location") {
   const place = [city, region, country].filter(Boolean).join(", ");
   if (ip && place) return `${ip} · ${place}`;
   if (ip) return String(ip);
-  return place || "Approximate location";
+  return place || fallback;
 }
 
 /**
@@ -20,6 +22,7 @@ function buildLabel({ ip, city, region, country } = {}) {
  */
 export function renderIpMap(container, data = {}, opts = {}) {
   const unavailableEl = opts.unavailableEl || null;
+  const copy = checkCopy();
   const lat = Number(data.latitude);
   const lng = Number(data.longitude);
   const hasCoords = Number.isFinite(lat) && Number.isFinite(lng);
@@ -31,8 +34,8 @@ export function renderIpMap(container, data = {}, opts = {}) {
     container.replaceChildren();
     if (unavailableEl) {
       unavailableEl.textContent = hasCoords
-        ? "Map library failed to load."
-        : "Map unavailable for this request.";
+        ? copy.map.libraryFailed
+        : copy.map.unavailable;
       unavailableEl.classList.add("is-visible");
     }
     if (activeMap) {
@@ -79,7 +82,7 @@ export function renderIpMap(container, data = {}, opts = {}) {
       '&copy; <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer" target="_blank">OpenStreetMap</a>',
   }).addTo(map);
 
-  const label = buildLabel(data);
+  const label = buildLabel(data, copy.map.fallbackLabel);
   window.L.marker([lat, lng], { icon: markerIcon }).addTo(map).bindPopup(label);
 
   // Ensure correct sizing after becoming visible.
