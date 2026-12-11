@@ -205,6 +205,18 @@ test("hooks keep the service running until the app file is free", () => {
   const anyState = editHooks((text) => text.replace("  ${If} $VeritasFilesTouched != 1\n", "  ${If} 1 == 1\n"));
   assert.match(anyState, /only start a service that was running, before any file was copied/);
 
+  // proc_wait=timeout must mean the program really stayed running.
+  const psWait = editHooks((text) =>
+    text.replace(
+      "  ExecWait 'taskkill /F /IM ${image}' $0\n",
+      "  ExecWait 'taskkill /F /IM ${image}' $0\n  nsExec::ExecToStack 'powershell.exe -Command \"Wait-Process -Name x -Timeout 15\"'\n",
+    ),
+  );
+  assert.match(psWait, /must not wait with PowerShell Wait-Process/);
+
+  const alwaysTimeout = editHooks((text) => text.replace("  ${If} $R7 == 0\n    StrCpy $R4 \"timeout\"", "  ${If} 1 == 1\n    StrCpy $R4 \"timeout\""));
+  assert.match(alwaysTimeout, /proc_wait=timeout must only be set/);
+
   const unguarded = editHooks((text) => text.replace("  ${AndIf} $UpdateMode != 1\n", ""));
   assert.match(unguarded, /skipped for silent, passive and \/UPDATE installs/);
 

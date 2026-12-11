@@ -182,12 +182,31 @@ mod tests {
         // Restart Manager still lists the exiting PID and the installer
         // aborts with "Failed to kill VeritasVPN".
         let stop_helper = macro_body(INSTALLER_HOOKS, "StopDesktopAndHelper");
-        let kill = position(stop_helper, "taskkill /F /IM veritasvpn-desktop.exe");
-        let handle = position(stop_helper, "VeritasNoteProcessWait");
-        let wait = position(stop_helper, "WaitUntilImageGone \"veritasvpn-desktop.exe\"");
-        assert!(kill < handle && handle < wait, "must wait after taskkill, not before");
-        let note = macro_body(INSTALLER_HOOKS, "VeritasNoteProcessWait");
-        assert!(note.contains("Wait-Process"), "wait on the process handle, not only the task list");
+        assert!(
+            stop_helper.contains("VeritasCloseImage \"veritasvpn-desktop.exe\""),
+            "StopDesktopAndHelper closes the window through VeritasCloseImage"
+        );
+        let close = macro_body(INSTALLER_HOOKS, "VeritasCloseImage");
+        let kill = position(close, "taskkill /F /IM ${image}");
+        let wait = position(close, "WaitUntilImageGone \"${image}\"");
+        assert!(kill < wait, "must wait after taskkill, not before");
+        // Wait-Process reports failure when the process is already gone, which
+        // is the normal case just after a forced close. It made the hook log
+        // proc_wait=timeout when nothing had timed out. The task list is the
+        // only wait, and a timeout means the image was still listed.
+        let code: String = INSTALLER_HOOKS
+            .lines()
+            .filter(|line| !line.trim_start().starts_with(';'))
+            .collect::<Vec<_>>()
+            .join("\n")
+            .to_lowercase();
+        assert!(!code.contains("wait-process"), "no Wait-Process: a gone process is not a timeout");
+        assert!(!code.contains("powershell"), "the close hook does not depend on PowerShell");
+        let timeout = position(close, "StrCpy $R4 \"timeout\"");
+        assert!(
+            close[..timeout].trim_end().ends_with("${If} $R7 == 0"),
+            "timeout is logged only when the image was still listed after the last try"
+        );
 
         let wait_macro = macro_body(INSTALLER_HOOKS, "WaitUntilImageGone");
         assert!(wait_macro.contains("tasklist"), "wait must check that the process has exited");

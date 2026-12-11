@@ -335,6 +335,11 @@ try {
     if ($code -ne 0) { throw "reinstall exit $code" }
     if (-not ($hookLines | Where-Object { $_.Trim() -eq "desktop_gone" })) { throw "reinstall did not wait for the window to exit" }
     if (-not ($hookLines | Where-Object { $_ -like "reset=*" })) { throw "reinstall did not run the reset hook" }
+    # The app was left running, so the close must be seen as done. A timeout
+    # here means the window was still listed after 15 seconds, which fails the
+    # install's next check anyway; a false timeout was the old Wait-Process bug.
+    if ($hookLines | Where-Object { $_.Trim() -eq "proc_wait=timeout" }) { throw "reinstall reported that the app did not close in time" }
+    if (-not ($hookLines | Where-Object { $_.Trim() -eq "proc_wait=ok" })) { throw "reinstall did not record that the running app was closed" }
     if (-not ($hookLines | Where-Object { $_.Trim() -eq "svc_before=running" })) { throw "reinstall did not see the running service" }
     if (-not ($hookLines | Where-Object { $_.Trim() -eq "lock_probe=ok" })) { throw "reinstall did not check the app file" }
     if (-not ($hookLines | Where-Object { $_.Trim() -eq "svc_stop=ok" })) { throw "reinstall did not stop the service after the check" }
