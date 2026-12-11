@@ -162,6 +162,66 @@ function Stop-FileHolder($Proc) {
     }
 }
 
+function Set-OldStamp([string]$Path) {
+    $stamp = [datetime]::new(2001, 1, 1, 0, 0, 0, [DateTimeKind]::Utc)
+    (Get-Item -LiteralPath $Path).LastWriteTimeUtc = $stamp
+    return (Get-Item -LiteralPath $Path).LastWriteTimeUtc
+}
+
+# Locks $Path with share None once $Needle shows up in $HookPath. HoldSeconds
+# of 0 holds until the test stops the process. The poll does not sleep, so it
+# can lock in the gap after the hook line and before the next file open.
+function Start-HookLock([string]$Path, [string]$HookPath, [string]$Needle, [int]$HoldSeconds) {
+    $hold = 900
+    if ($HoldSeconds -gt 0) { $hold = $HoldSeconds }
+    $body = @"
+`$needle16 = [System.Text.Encoding]::Unicode.GetBytes('$Needle')
+`$needle8 = [System.Text.Encoding]::UTF8.GetBytes('$Needle')
+function Find-Bytes([byte[]]`$Hay, [byte[]]`$Pin) {
+    if (`$Pin.Length -eq 0 -or `$Hay.Length -lt `$Pin.Length) { return -1 }
+    for (`$i = 0; `$i -le `$Hay.Length - `$Pin.Length; `$i++) {
+        `$ok = `$true
+        for (`$j = 0; `$j -lt `$Pin.Length; `$j++) {
+            if (`$Hay[`$i + `$j] -ne `$Pin[`$j]) { `$ok = `$false; break }
+        }
+        if (`$ok) { return `$i }
+    }
+    return -1
+}
+`$deadline = (Get-Date).AddSeconds(180)
+`$found = `$false
+while ((Get-Date) -lt `$deadline) {
+    if (Test-Path -LiteralPath '$HookPath') {
+        try {
+            `$fs = [System.IO.File]::Open('$HookPath', 'Open', 'Read', 'ReadWrite')
+            try {
+                `$buf = New-Object byte[] `$fs.Length
+                [void]`$fs.Read(`$buf, 0, `$buf.Length)
+                if ((Find-Bytes `$buf `$needle16) -ge 0 -or (Find-Bytes `$buf `$needle8) -ge 0) { `$found = `$true }
+            } finally { `$fs.Close() }
+        } catch {}
+        if (`$found) { break }
+    }
+}
+if (-not `$found) { exit 2 }
+`$lock = `$null
+for (`$n = 0; `$n -lt 50 -and -not `$lock; `$n++) {
+    try { `$lock = [System.IO.File]::Open('$Path', 'Open', 'Read', 'None') } catch { Start-Sleep -Milliseconds 20 }
+}
+if (-not `$lock) { exit 3 }
+Start-Sleep -Seconds $hold
+`$lock.Close()
+"@
+    $holderScript = Join-Path $env:TEMP ("veritas-hooklock-" + [guid]::NewGuid().ToString("N") + ".ps1")
+    Set-Content -Path $holderScript -Value $body -Encoding UTF8
+    $proc = Start-Process -FilePath "powershell.exe" -ArgumentList @("-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", $holderScript) -WindowStyle Hidden -PassThru
+    $script:holders += $proc
+    # Let the watcher reach its poll loop before setup writes the hook line.
+    Start-Sleep -Milliseconds 1500
+    if ($proc.HasExited) { throw "hook lock exited before setup started ($($proc.ExitCode))" }
+    return $proc
+}
+
 function Stop-App {
     $kill = Start-Process -FilePath "taskkill" -ArgumentList @("/F", "/IM", "veritasvpn-desktop.exe") -WindowStyle Hidden -PassThru
     if (-not $kill.WaitForExit(8000)) { taskkill /F /PID $kill.Id | Out-Null }
@@ -388,6 +448,44 @@ try {
     Assert-PipeOk $installDir
     Write-Host "ABORT_AFTER_STOP_RESTORES_SERVICE"
 
+    # A lock that appears after the service files were free must not show the
+    # stock file dialog, must not replace the exe, and must leave the service running.
+    $before = Set-OldStamp $ui
+    if (Test-Path $hook) { Remove-Item $hook -Force }
+    $late = Start-HookLock $ui $hook "svc_files=ok" 0
+    $code = Invoke-Bounded $installer.FullName @("/S") 240
+    Stop-FileHolder $late
+    $lines = Read-HookLines $hook "LATE_LOCK_HOOK"
+    if ($code -eq 0) { throw "setup reported success while the app file stayed locked" }
+    $sawLate = $lines | Where-Object { $_ -eq "pre_reset_probe=locked" -or $_ -eq "pre_copy_probe=locked" }
+    if (-not $sawLate) { throw "setup did not report the lock that appeared before the copy" }
+    Assert-Has $lines "abort_restore=ok" "setup did not start the service again"
+    Assert-Lacks $lines "postinstall=ok" "setup finished after a locked app file"
+    Assert-Lacks $lines "reset=*" "setup reached the postinstall reset after a locked app file"
+    Assert-Lacks $lines "files_touched=1" "setup replaced a file that was locked"
+    Assert-ServiceRunningNow "setup left the service stopped after a late lock"
+    $after = (Get-Item -LiteralPath $ui).LastWriteTimeUtc
+    if ($after.Ticks -ne $before.Ticks) { throw "setup replaced veritasvpn-desktop.exe while it was locked" }
+    Assert-PipeOk $installDir
+    Write-Host "LATE_LOCK_BEFORE_COPY"
+
+    # The same lock, held only briefly, must be waited out. The exe's timestamp
+    # changes only when the copy really writes it.
+    $before = Set-OldStamp $ui
+    if (Test-Path $hook) { Remove-Item $hook -Force }
+    $brief = Start-HookLock $ui $hook "desktop_gone" 2
+    $code = Invoke-Bounded $installer.FullName @("/S") 240
+    if (-not $brief.HasExited) { Stop-FileHolder $brief }
+    $lines = Read-HookLines $hook "LATE_LOCK_RELEASE_HOOK"
+    if ($code -ne 0) { throw "setup failed after a brief lock (exit $code)" }
+    Assert-Has $lines "pre_copy_probe=ok" "setup did not recheck the app file before copying"
+    Assert-Has $lines "postinstall=ok" "setup did not finish after the brief lock"
+    Assert-ServiceRunning 45
+    $after = (Get-Item -LiteralPath $ui).LastWriteTimeUtc
+    if ($after.Ticks -eq $before.Ticks) { throw "setup left the old veritasvpn-desktop.exe in place" }
+    Assert-PipeOk $installDir
+    Write-Host "LATE_LOCK_RELEASES"
+
     # Uninstall with the app file locked must not remove the service.
     $unHook = Join-Path $env:TEMP "veritas-uninstall-hook.txt"
     if (Test-Path $unHook) { Remove-Item $unHook -Force }
@@ -417,6 +515,34 @@ try {
     if (-not (Test-Path $ui)) { throw "uninstall removed the app with the app file locked" }
     Assert-PipeOk $installDir
     Write-Host "UNINSTALL_ABORT_KEEPS_SERVICE"
+
+    # A lock that appears after the first uninstall check must still leave the service.
+    if (Test-Path $unHook) { Remove-Item $unHook -Force }
+    $lateUn = Start-HookLock $ui $unHook "pre_delete_probe=begin" 0
+    $starter = Start-Process -FilePath $un -ArgumentList "/S" -WindowStyle Hidden -PassThru
+    if (-not $starter.WaitForExit(20000)) {
+        taskkill /F /T /PID $starter.Id | Out-Null
+        Stop-FileHolder $lateUn
+        throw "deadline waiting for the late uninstall starter"
+    }
+    $deadline = (Get-Date).AddSeconds(120)
+    $unLines = @()
+    while ((Get-Date) -lt $deadline) {
+        if (Test-Path $unHook) {
+            $unLines = @(Read-NsisLog $unHook)
+            if ($unLines | Where-Object { $_ -like "pre_delete_probe=locked" -or $_ -like "svc_uninstall=*" }) { break }
+        }
+        Start-Sleep -Milliseconds 500
+    }
+    Start-Sleep -Seconds 3
+    Stop-FileHolder $lateUn
+    $unLines = Read-HookLines $unHook "LATE_UNINSTALL_HOOK"
+    Assert-Has $unLines "pre_delete_probe=locked" "uninstall did not recheck the app file before removing the service"
+    Assert-Lacks $unLines "svc_uninstall=*" "uninstall removed the service after a late lock"
+    Assert-ServiceRunningNow "uninstall left the service stopped or removed after a late lock"
+    if (-not (Test-Path $ui)) { throw "uninstall removed the app after a late lock" }
+    Assert-PipeOk $installDir
+    Write-Host "UNINSTALL_LATE_LOCK_KEEPS_SERVICE"
 
     # Service health, still on the installed app, before uninstall removes it.
     Wait-ServiceStopped 20

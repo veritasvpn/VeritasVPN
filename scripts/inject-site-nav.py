@@ -59,7 +59,8 @@ def rewrite_file(path: Path) -> bool:
         return False
     rel = path.relative_to(WEBSITE).as_posix()
     active = active_key_for_path(rel)
-    replacement = nav_html(active)
+    lang = "es" if rel == "es" or rel.startswith("es/") else "en"
+    replacement = nav_html(active, lang)
     updated = NAV_RE.sub(replacement, original, count=1)
     updated = ensure_site_nav_script(updated)
     if updated == original:

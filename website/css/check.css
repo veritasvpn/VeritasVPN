@@ -495,3 +495,58 @@
   .check-hero h1 { font-size: clamp(2.55rem, 13vw, 3.7rem); }
   .check-card { min-height: 0; padding: 21px; }
 }
+
+.check-lang {
+  margin: 14px 0 0;
+  font-size: var(--text-ui);
+}
+
+.check-lang a {
+  color: var(--cyan);
+}
+
+.check-outcome p + p {
+  margin-top: 10px;
+}
+
+.check-outcome a,
+.check-related a,
+.check-faq a {
+  color: var(--cyan);
+}
+
+.check-faq,
+.check-related {
+  margin: 8px 0 28px;
+}
+
+.check-faq h2,
+.check-related h2 {
+  margin: 0 0 8px;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 1.3rem;
+  color: var(--paper);
+}
+
+.check-faq details {
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+}
+
+.check-faq summary {
+  cursor: pointer;
+  color: var(--paper);
+  font-weight: 600;
+}
+
+.check-faq details p,
+.check-related li {
+  margin: 8px 0 0;
+  color: var(--paper-muted);
+  line-height: 1.6;
+}
+
+.check-related ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}

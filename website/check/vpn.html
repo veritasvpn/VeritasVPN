@@ -3,13 +3,72 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VPN Leak Test — VeritasVPN</title>
-  <meta name="description" content="Free VPN leak test from VeritasVPN. Check public IP, WebRTC, and IPv6 exposure for this browser session.">
+  <title>VPN Leak Test: IP, DNS, WebRTC and IPv6 | VeritasVPN</title>
+  <meta name="description" content="Free VPN leak test. Compare this connection with the VeritasVPN exit, and check DNS, WebRTC, and IPv6. A match is not a full guarantee.">
   <link rel="canonical" href="https://veritasvpn.cloud/check/vpn">
+  <link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/vpn">
+  <link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/vpn">
+  <link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/vpn">
   <link rel="stylesheet" href="/css/style-typography1.css">
   <link rel="stylesheet" href="/css/check.css">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "VPN Leak Test",
+        "applicationCategory": "SecurityApplication",
+        "operatingSystem": "Any",
+        "isAccessibleForFree": true,
+        "url": "https://veritasvpn.cloud/check/vpn",
+        "inLanguage": "en",
+        "description": "Compare this connection with the VeritasVPN exit, and check DNS, WebRTC, and IPv6. A match is not a full guarantee.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "provider": { "@type": "Organization", "name": "VeritasVPN", "url": "https://veritasvpn.cloud/" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Check", "item": "https://veritasvpn.cloud/check/" },
+          { "@type": "ListItem", "position": 2, "name": "VPN leak test", "item": "https://veritasvpn.cloud/check/vpn" }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does a match mean the whole device is covered?",
+            "acceptedAnswer": { "@type": "Answer", "text": "No. A match means this browser's public address is one of the exits VeritasVPN last published. It is not a full guarantee. Other apps can take another path." }
+          },
+          {
+            "@type": "Question",
+            "name": "Why say not detected instead of grading the whole connection?",
+            "acceptedAnswer": { "@type": "Answer", "text": "A browser-only proxy or a split tunnel can show a different address than the VPN app. The page reports what it can see. It does not grade the rest of the device." }
+          },
+          {
+            "@type": "Question",
+            "name": "Why does the page sometimes say it can't tell?",
+            "acceptedAnswer": { "@type": "Answer", "text": "The exit list is ignored when it is older than 15 minutes, missing, or the check failed. That is the same rule as the status page. Retry in a moment." }
+          },
+          {
+            "@type": "Question",
+            "name": "What is an mDNS .local candidate?",
+            "acceptedAnswer": { "@type": "Answer", "text": "The browser replaced a local address with a .local name. That hides the address. It is not a public IP." }
+          },
+          {
+            "@type": "Question",
+            "name": "What is a server-reflexive address?",
+            "acceptedAnswer": { "@type": "Answer", "text": "A STUN server mapped a public address for this page. That address can identify the connection outside the tunnel." }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -55,23 +114,24 @@
       <header class="check-hero">
         <span class="section-kicker">VPN leak test</span>
         <h1>Is this session leaking outside the tunnel?</h1>
-        <p>A VPN only helps if traffic actually stays on the tunnel. This check looks for common ways browsers still expose a real-world address.</p>
+        <p>This check compares your public address with the VeritasVPN exits last published, then looks at DNS, WebRTC, and IPv6. A match is a good sign. It is not a full guarantee.</p>
+        <p class="check-lang"><a href="/es/check/vpn" hreflang="es" lang="es">Español</a></p>
       </header>
 
       <aside class="check-explain" aria-label="About this check">
         <div>
           <h3>What this checks</h3>
-          <p>Your public HTTPS IP, WebRTC ICE candidates (which can reveal local or public addresses), and whether an IPv6 path appears via a separate lookup.</p>
+          <p>Your public HTTPS address against the published exits, which DNS resolvers answer, WebRTC candidates (including mDNS .local names and server-reflexive addresses), and whether an IPv6 path differs.</p>
         </div>
         <div>
           <h3>Why it matters</h3>
-          <p>If you expect only a VPN exit but WebRTC or IPv6 still shows another address, sites can identify you anyway. Run this before and after connecting to compare.</p>
+          <p>Not detected means this address is not one of those exits. A browser-only setup or a split tunnel can disagree with the app. If the exit check is older than 15 minutes or it failed, the page says it can't tell.</p>
         </div>
       </aside>
 
       <section class="check-panel">
         <h2>Leak scorecard</h2>
-        <p class="check-note">This page cannot see your Veritas tunnel state directly — compare the addresses yourself.</p>
+        <p class="check-note">The page reads the public exit list. It does not read the app's tunnel state. Run it again after you connect to compare.</p>
         <div class="check-actions">
           <button type="button" class="btn btn-primary" id="runCheck">Run VPN leak test</button>
         </div>
@@ -79,6 +139,39 @@
         <ul class="check-result-list" id="results"></ul>
         <div class="check-outcome" id="outcome" hidden></div>
       </section>
+
+      <section class="check-faq" aria-labelledby="vpn-faq">
+        <h2 id="vpn-faq">Questions</h2>
+        <details>
+          <summary>Does a match mean the whole device is covered?</summary>
+          <p>No. A match means this browser's public address is one of the exits VeritasVPN last published. It is not a full guarantee. Other apps can take another path.</p>
+        </details>
+        <details>
+          <summary>Why say not detected instead of grading the whole connection?</summary>
+          <p>A browser-only proxy or a split tunnel can show a different address than the VPN app. The page reports what it can see. It does not grade the rest of the device.</p>
+        </details>
+        <details>
+          <summary>Why does the page sometimes say it can't tell?</summary>
+          <p>The exit list is ignored when it is older than 15 minutes, missing, or the check failed. That is the same rule as the status page. Retry in a moment.</p>
+        </details>
+        <details>
+          <summary>What is an mDNS .local candidate?</summary>
+          <p>The browser replaced a local address with a .local name. That hides the address. It is not a public IP.</p>
+        </details>
+        <details>
+          <summary>What is a server-reflexive address?</summary>
+          <p>A STUN server mapped a public address for this page. That address can identify the connection outside the tunnel.</p>
+        </details>
+      </section>
+
+      <nav class="check-related" aria-label="Related guides">
+        <h2>Read more</h2>
+        <ul>
+          <li><a href="/learn/what-is-dns-leak">What is a DNS leak</a></li>
+          <li><a href="/learn/what-is-webrtc-leak">What is a WebRTC leak</a></li>
+          <li><a href="/check/wifi">What does this Wi-Fi know?</a></li>
+        </ul>
+      </nav>
 
       <aside class="check-cta">
         <h2>Want a full-device tunnel, not only browser tricks?</h2>
