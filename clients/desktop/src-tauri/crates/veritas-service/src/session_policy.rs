@@ -165,8 +165,9 @@ mod tests {
         // Both happen after the app file check, never in PREINSTALL.
         let upgrade = macro_body(INSTALLER_HOOKS, "VeritasStopServiceForUpgrade");
         let stop = position(upgrade, "veritas-service.exe\" stop");
+        let pre_probe = position(upgrade, "VeritasProbeCriticalFiles pre_reset_probe");
         let pre_reset = position(upgrade, "veritas-service.exe\" reset");
-        assert!(stop < pre_reset);
+        assert!(stop < pre_probe && pre_probe < pre_reset);
         let pre = macro_body(INSTALLER_HOOKS, "NSIS_HOOK_PREINSTALL");
         for cmd in ["stop", "reset", "uninstall"] {
             let needle = format!("veritas-service.exe\" {cmd}");
@@ -182,8 +183,11 @@ mod tests {
         // aborts with "Failed to kill VeritasVPN".
         let stop_helper = macro_body(INSTALLER_HOOKS, "StopDesktopAndHelper");
         let kill = position(stop_helper, "taskkill /F /IM veritasvpn-desktop.exe");
+        let handle = position(stop_helper, "VeritasNoteProcessWait");
         let wait = position(stop_helper, "WaitUntilImageGone \"veritasvpn-desktop.exe\"");
-        assert!(kill < wait, "must wait after taskkill, not before");
+        assert!(kill < handle && handle < wait, "must wait after taskkill, not before");
+        let note = macro_body(INSTALLER_HOOKS, "VeritasNoteProcessWait");
+        assert!(note.contains("Wait-Process"), "wait on the process handle, not only the task list");
 
         let wait_macro = macro_body(INSTALLER_HOOKS, "WaitUntilImageGone");
         assert!(wait_macro.contains("tasklist"), "wait must check that the process has exited");
@@ -212,8 +216,9 @@ mod tests {
         let section = &template[position(template, "Section Install")..];
         let check = position(section, "!insertmacro VeritasCheckAppFree");
         let stop = position(section, "!insertmacro VeritasStopServiceForUpgrade");
-        let copy = position(section, "File \"${MAINBINARYSRCPATH}\"");
-        assert!(check < stop && stop < copy, "check, then stop, then copy");
+        let precopy = position(section, "!insertmacro VeritasPreCopyProbe");
+        let copy = position(section, "!insertmacro VeritasRetryFile main");
+        assert!(check < stop && stop < precopy && precopy < copy, "check, then stop, then copy");
         let failed = &template[position(template, "Function .onInstFailed")..];
         let failed = &failed[..position(failed, "FunctionEnd")];
         assert!(failed.contains("VeritasRestoreService"), "a failed install starts the service again");
@@ -222,9 +227,19 @@ mod tests {
         let stop = position(upgrade, "veritas-service.exe\" stop");
         let probe = position(upgrade, "VeritasWaitFileFree \"$INSTDIR\\service\\veritas-service.exe\"");
         let restore = position(upgrade, "VeritasRestoreService");
+        let again = position(upgrade, "VeritasProbeCriticalFiles pre_reset_probe");
         let reset = position(upgrade, "veritas-service.exe\" reset");
-        let touched = position(upgrade, "StrCpy $VeritasFilesTouched 1");
-        assert!(stop < probe && probe < restore && restore < reset && reset < touched);
+        assert!(stop < probe && probe < restore && restore < again && again < reset);
+        assert!(
+            !upgrade.contains("StrCpy $VeritasFilesTouched 1"),
+            "the stop must not mark files copied before a File instruction succeeds"
+        );
+        let retry = macro_body(INSTALLER_TEMPLATE, "VeritasRetryFile");
+        assert!(retry.contains("SetOverwrite try"), "a locked file must not raise the stock dialog");
+        assert!(retry.contains("IfErrors"));
+        let copied = position(retry, "File \"");
+        let touched = position(retry, "StrCpy $VeritasFilesTouched 1");
+        assert!(copied < touched, "mark files copied only after a File succeeds");
 
         // Restore only a service that was running, and only before any file
         // was copied; after that the app's stopped-service card takes over.
@@ -237,8 +252,10 @@ mod tests {
         assert!(!unpre.contains("veritas-service.exe\" uninstall"));
         let unsection = &template[position(template, "Section Uninstall")..];
         let uncheck = position(unsection, "!insertmacro VeritasCheckUninstallFree");
+        let unprobe = position(unsection, "!insertmacro VeritasPreDeleteProbe");
         let unremove = position(unsection, "!insertmacro VeritasRemoveService");
-        assert!(uncheck < unremove);
+        let undelete = position(unsection, "!insertmacro VeritasRetryDelete");
+        assert!(uncheck < unprobe && unprobe < unremove && unremove < undelete);
         let remove = macro_body(INSTALLER_HOOKS, "VeritasRemoveService");
         assert!(remove.contains("veritas-service.exe\" uninstall"));
     }

@@ -128,13 +128,29 @@ test("the stock CheckIfAppIsRunning, or the service stop before the app check, f
 
     const unOrder = withTemplate(dir, "uninstall.nsi", (text) =>
       text.replace(
-        "  !insertmacro VeritasCheckUninstallFree\n  !insertmacro VeritasRemoveService\n",
-        "  !insertmacro VeritasRemoveService\n  !insertmacro VeritasCheckUninstallFree\n",
+        "  !insertmacro VeritasCheckUninstallFree\n  !insertmacro VeritasPreDeleteProbe\n  !insertmacro VeritasRemoveService\n",
+        "  !insertmacro VeritasCheckUninstallFree\n  !insertmacro VeritasRemoveService\n  !insertmacro VeritasPreDeleteProbe\n",
       ),
     );
     assert.match(
       checkRepo({ templatePath: unOrder }).errors.join("\n"),
       /before removing the service/,
+    );
+
+    const bareFile = withTemplate(dir, "bare-file.nsi", (text) =>
+      text.replace(
+        "  !insertmacro VeritasStopServiceForUpgrade\n",
+        "  !insertmacro VeritasStopServiceForUpgrade\n  File \"locked.exe\"\n",
+      ),
+    );
+    assert.match(checkRepo({ templatePath: bareFile }).errors.join("\n"), /outside the retry loop/);
+
+    const forced = withTemplate(dir, "forced-overwrite.nsi", (text) =>
+      text.replace("\n  SetOverwrite try\n", "\n  SetOverwrite on\n"),
+    );
+    assert.match(
+      checkRepo({ templatePath: forced }).errors.join("\n"),
+      /SetOverwrite try/,
     );
 
     const noRestore = withTemplate(dir, "no-restore.nsi", (text) =>
@@ -202,4 +218,20 @@ test("hooks keep the service running until the app file is free", () => {
     ),
   );
   assert.match(coded, /shows a code or number/);
+
+  const markedEarly = editHooks((text) =>
+    text.replace(
+      "!insertmacro VeritasProbeCriticalFiles pre_reset_probe\n",
+      "!insertmacro VeritasProbeCriticalFiles pre_reset_probe\n  StrCpy $VeritasFilesTouched 1\n",
+    ),
+  );
+  assert.match(markedEarly, /must not mark files copied/);
+
+  const boxed = editHooks((text) =>
+    text.replace(
+      "${If} $PassiveMode == 1\n    ${OrIf} $UpdateMode == 1\n",
+      "${If} 1 == 0\n",
+    ),
+  );
+  assert.match(boxed, /must not pop up for silent, passive or \/UPDATE/);
 });
