@@ -2,7 +2,7 @@ module github.com/veritasvpn/services/telegram-notifier
 
 go 1.25.0
 
-toolchain go1.26.11
+toolchain go1.26.12
 
 require github.com/nats-io/nats.go v1.36.0
 
