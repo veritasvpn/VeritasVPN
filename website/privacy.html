@@ -225,6 +225,7 @@
       <p>The Chrome extension is not yet available (coming soon). It is not on the Chrome Web Store. This section describes what it does when it is offered. It does not change the rest of this policy.</p>
       <ul>
         <li>The IP check on /check returns the request IP and coarse Cloudflare edge metadata for that page view. We do not build a profile from it. If coordinates are present, your browser loads OpenStreetMap tiles.</li>
+        <li>The "Are you on VeritasVPN?" check on /check/vpn and /check/report gets your address from the IP check above and compares it, in your browser, with the exit addresses we publish at api.veritasvpn.cloud, so the result is not sent to us or stored; the only server-side trace is the rate-limit counter, which keeps a SHA-256 hash of your IP for one minute, and the site-name (SNI) line on /check/wifi is read in your browser from a Cloudflare trace of your own visit, which we do not store.</li>
         <li>The browser check can open a WebRTC connection to a Google STUN server (stun.l.google.com) and can ask api64.ipify.org about IPv6. Those calls run in your browser. We do not store the result.</li>
         <li>The phishing check holds the visitor IP in memory for one minute, as the key for that rate limit, and sends that IP to Cloudflare Turnstile with the challenge token. It does not write the IP or the checked URL to a log.</li>
         <li>The DNS leak test resolves short-lived names through edns.ip-api.com. We do not operate that DNS authority and we do not store those query names.</li>
