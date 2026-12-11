@@ -1,6 +1,6 @@
 [package]
 name = "veritas-service"
-version = "0.2.105"
+version = "0.2.106"
 edition = "2021"
 publish = false
 description = "VeritasVPN Windows service: Direct mode WireGuardNT tunnel"
