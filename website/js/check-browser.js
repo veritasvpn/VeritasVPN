@@ -6,6 +6,7 @@ import {
   clearResults,
   addResult,
   collectBrowserFacts,
+  checkCopy,
 } from "/js/check-common.js";
 
 const status = document.getElementById("status");
@@ -15,33 +16,36 @@ const btn = document.getElementById("runCheck");
 
 function run() {
   if (!btn) return;
-  setCheckBusy(btn, true, "Reading…");
+  const copy = checkCopy();
+  const t = copy.browser;
+  const labels = t.labels;
+  setCheckBusy(btn, true, t.busy);
   setOutcome(outcome, null);
   showResultSkeletons(results, 5);
-  setStatus(status, "running", "Reading local browser signals…");
+  setStatus(status, "running", t.running);
   window.requestAnimationFrame(() => {
     window.setTimeout(() => {
       clearResults(results);
       const facts = collectBrowserFacts();
-      addResult(results, "User agent", facts.userAgent);
-      addResult(results, "Language", facts.language);
-      addResult(results, "Languages", facts.languages);
-      addResult(results, "Platform", facts.platform);
-      addResult(results, "Timezone", facts.timezone);
-      addResult(results, "Timezone offset (min)", facts.timezoneOffsetMin);
-      addResult(results, "Screen", facts.screen);
-      addResult(results, "Viewport", facts.viewport);
-      addResult(results, "CPU cores (reported)", facts.hardwareConcurrency);
-      addResult(results, "Device memory (reported)", facts.deviceMemory);
-      addResult(results, "Touch points", facts.touchPoints);
-      addResult(results, "Cookies enabled", facts.cookieEnabled);
-      addResult(results, "Do Not Track", facts.doNotTrack || "unset");
-      addResult(results, "Network info API", facts.connection || "unavailable");
-      setStatus(status, "ok", "Local browser snapshot ready.");
+      addResult(results, labels.userAgent, facts.userAgent);
+      addResult(results, labels.language, facts.language);
+      addResult(results, labels.languages, facts.languages);
+      addResult(results, labels.platform, facts.platform);
+      addResult(results, labels.timezone, facts.timezone);
+      addResult(results, labels.tzOffset, facts.timezoneOffsetMin);
+      addResult(results, labels.screen, facts.screen);
+      addResult(results, labels.viewport, facts.viewport);
+      addResult(results, labels.cores, facts.hardwareConcurrency);
+      addResult(results, labels.memory, facts.deviceMemory);
+      addResult(results, labels.touch, facts.touchPoints);
+      addResult(results, labels.cookies, facts.cookieEnabled ? t.yes : t.no);
+      addResult(results, labels.dnt, facts.doNotTrack || t.unset);
+      addResult(results, labels.network, facts.connection || t.unavailable);
+      setStatus(status, "ok", t.done);
       setOutcome(outcome, {
         state: "ok",
-        title: "What this means",
-        body: "Sites can read many of these fields without asking. Together they help fingerprint a browser even when your IP changes. A VPN hides the network path; it does not erase these signals. Reduce extensions/unique setups and use privacy-minded browser settings when that matters.",
+        title: t.title,
+        body: t.body,
       });
       setCheckBusy(btn, false);
     }, 180);

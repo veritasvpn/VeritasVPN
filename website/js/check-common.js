@@ -23,14 +23,56 @@ export function checkCopy() {
   return COPY[pageLang()] || copyEn;
 }
 
+// Fixed messages that our own check endpoints send. Each maps to a key in the
+// page copy, so the visitor reads it in the page language and never a status code.
+const SERVER_ERROR_IDS = {
+  "Too many requests. Try again shortly.": "rateLimited",
+  "Rate limit unavailable. Try again shortly.": "rateLimitedLater",
+  "Cross-origin requests are not allowed": "sameOrigin",
+  "Cross-origin requests are not allowed.": "sameOrigin",
+  "Verification required": "verifyNeeded",
+  "Complete the verification challenge, then try again.": "verifyNeeded",
+  "Verification failed": "verifyFailed",
+  "Verification failed.": "verifyFailed",
+  "Verification unavailable": "verifyDown",
+  "Verification is unavailable. Try again later.": "verifyDown",
+  "Enter a valid email address.": "invalidEmail",
+  "Breach check is temporarily unavailable.": "breachDown",
+  "Breach check is temporarily unavailable. Try again later.": "breachDown",
+  "Too many checks. Try again in a minute.": "phishRate",
+  "Enter one valid URL.": "phishUrlInvalid",
+  "Enter an HTTP or HTTPS URL under 2,048 characters.": "phishUrlLength",
+  "Enter a complete URL beginning with http:// or https://.": "phishUrlShape",
+  "URLs containing a username or password are not accepted.": "phishCreds",
+  "Only the standard web ports (80 and 443) can be checked.": "phishPort",
+  "Enter a valid public hostname.": "phishHost",
+  "Private, local, and reserved network addresses cannot be checked.": "phishPrivateIp",
+  "The hostname could not be resolved.": "phishUnresolved",
+  "The hostname resolves to a private, local, or reserved address and cannot be checked.": "phishResolvesPrivate",
+};
+
+/** An error that carries a copy key, so the page shows its own sentence. */
+export function checkError(id) {
+  const err = new Error(id);
+  err.checkId = id;
+  return err;
+}
+
+/** Fill {name} placeholders in a copy string. */
+export function fillCopy(text, values = {}) {
+  return String(text).replace(/\{(\w+)\}/g, (match, key) => (key in values ? String(values[key]) : match));
+}
+
 /**
  * Show a descriptive sentence. Never the raw status code from fetchJson.
  */
 export function describeCheckError(err, copy = checkCopy()) {
+  if (err && typeof err.checkId === "string" && typeof copy[err.checkId] === "string") {
+    return copy[err.checkId];
+  }
   const msg = err && typeof err.message === "string" ? err.message.trim() : "";
-  if (msg === "Too many requests. Try again shortly.") return copy.rateLimited;
-  if (msg === "Rate limit unavailable. Try again shortly.") return copy.rateLimitedLater;
-  if (msg === "Cross-origin requests are not allowed") return copy.sameOrigin;
+  const id = SERVER_ERROR_IDS[msg];
+  if (id && typeof copy[id] === "string") return copy[id];
   return copy.failed;
 }
 

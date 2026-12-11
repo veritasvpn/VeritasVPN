@@ -13,7 +13,7 @@ Static pages under `website/check/` plus Cloudflare Pages Functions under
 | `/check/browser.html` | Local browser signals |
 | `/check/breach.html` | Email breach corpus check via `/api/check/breach` |
 | `/check/report.html` | Combined report, including the VeritasVPN exit comparison |
-| `/es/check/` | Spanish mirrors of the hub and the pages this set touches |
+| `/es/check/` | Spanish mirrors of the hub and of every check page (`ip`, `dns`, `vpn`, `wifi`, `browser`, `breach`, `phishing`, `report`) |
 
 ## Privacy notes
 
@@ -28,4 +28,7 @@ Static pages under `website/check/` plus Cloudflare Pages Functions under
   probe says the page cannot tell. Nothing from that comparison is stored.
 - Spanish strings for the check scripts live in `website/js/check-copy.en.js`
   and `website/js/check-copy.es.js`. The page `lang` attribute selects them.
+  Every visible sentence the scripts print, including results and error messages, comes
+  from those two files. Fixed English messages from our own endpoints map to a copy key in
+  `check-common.js` (`describeCheckError`), so a visitor never sees a status code.
 - Breach checks proxy XposedOrNot; Veritas does not store the submitted email.

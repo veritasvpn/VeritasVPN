@@ -25,6 +25,17 @@
     <loc>https://veritasvpn.cloud/check/ip</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/ip"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/ip"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/ip"/>
+  </url>
+  <url>
+    <loc>https://veritasvpn.cloud/es/check/ip</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/ip"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/ip"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/ip"/>
   </url>
   <url>
     <loc>https://veritasvpn.cloud/check/dns</loc>
@@ -62,11 +73,33 @@
     <loc>https://veritasvpn.cloud/check/browser</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/browser"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/browser"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/browser"/>
+  </url>
+  <url>
+    <loc>https://veritasvpn.cloud/es/check/browser</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/browser"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/browser"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/browser"/>
   </url>
   <url>
     <loc>https://veritasvpn.cloud/check/breach</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/breach"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/breach"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/breach"/>
+  </url>
+  <url>
+    <loc>https://veritasvpn.cloud/es/check/breach</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/breach"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/breach"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/breach"/>
   </url>
   <url>
     <loc>https://veritasvpn.cloud/check/report</loc>
@@ -88,6 +121,17 @@
     <loc>https://veritasvpn.cloud/check/phishing</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/phishing"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/phishing"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/phishing"/>
+  </url>
+  <url>
+    <loc>https://veritasvpn.cloud/es/check/phishing</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/phishing"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/phishing"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/phishing"/>
   </url>
   <url>
     <loc>https://veritasvpn.cloud/check/wifi</loc>

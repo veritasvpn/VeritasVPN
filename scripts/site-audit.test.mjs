@@ -167,6 +167,10 @@ test("check pages name the VeritasVPN result, the Wi-Fi page, and Spanish mirror
     ["website/check/dns.html", "website/es/check/dns.html", "https://veritasvpn.cloud/check/dns", "https://veritasvpn.cloud/es/check/dns"],
     ["website/check/report.html", "website/es/check/report.html", "https://veritasvpn.cloud/check/report", "https://veritasvpn.cloud/es/check/report"],
     ["website/check/wifi.html", "website/es/check/wifi.html", "https://veritasvpn.cloud/check/wifi", "https://veritasvpn.cloud/es/check/wifi"],
+    ["website/check/ip.html", "website/es/check/ip.html", "https://veritasvpn.cloud/check/ip", "https://veritasvpn.cloud/es/check/ip"],
+    ["website/check/browser.html", "website/es/check/browser.html", "https://veritasvpn.cloud/check/browser", "https://veritasvpn.cloud/es/check/browser"],
+    ["website/check/breach.html", "website/es/check/breach.html", "https://veritasvpn.cloud/check/breach", "https://veritasvpn.cloud/es/check/breach"],
+    ["website/check/phishing.html", "website/es/check/phishing.html", "https://veritasvpn.cloud/check/phishing", "https://veritasvpn.cloud/es/check/phishing"],
     ["website/learn/what-can-wifi-owner-see.html", "website/es/learn/what-can-wifi-owner-see.html", "https://veritasvpn.cloud/learn/what-can-wifi-owner-see", "https://veritasvpn.cloud/es/learn/what-can-wifi-owner-see"],
   ];
   const sitemap = read("website/sitemap.xml");
@@ -294,7 +298,7 @@ test("check tools add no third party, no limiter bucket, and no raw status text"
   assert.match(privacy, /edns\.ip-api\.com/);
   assert.match(privacy, /api64\.ipify\.org/);
   assert.match(privacy, /Are you on VeritasVPN\?[^<]*SHA-256 hash of your IP for one minute/);
-  for (const name of ["check-vpn.js", "check-dns.js", "check-report.js", "check-wifi.js", "check-leak.js"]) {
+  for (const name of ["check-vpn.js", "check-dns.js", "check-report.js", "check-wifi.js", "check-leak.js", "check-ip.js", "check-browser.js", "check-breach.js", "check-phishing.js"]) {
     const js = read(`website/js/${name}`);
     assert.equal(js.includes("err.message"), false, name);
     assert.equal(js.includes("Request failed"), false, name);

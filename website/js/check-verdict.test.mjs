@@ -250,3 +250,30 @@ test("English and Spanish check copy expose the same keys", () => {
   assert.equal(/unprotected/i.test(JSON.stringify(en)), false);
   assert.equal(JSON.stringify(es).includes("desprotegido"), false);
 });
+
+test("every phishing finding code and server message has an English and a Spanish sentence", async () => {
+  const { readFileSync } = await import("node:fs");
+  const source = readFileSync("services/phishing-checker/main.go", "utf8");
+  const codes = [...source.matchAll(/add\("([a-z_]+)",/g)].map((m) => m[1]);
+  assert.ok(codes.length >= 11);
+  for (const code of codes) {
+    assert.equal(typeof en.phishing.findings[code], "string", `en ${code}`);
+    assert.equal(typeof es.phishing.findings[code], "string", `es ${code}`);
+    assert.equal(es.phishing.findings[code], es.phishing.findings[code].trim());
+  }
+  for (const verdict of ["high_risk", "suspicious", "no_obvious_signals"]) {
+    assert.ok(source.includes(`"${verdict}"`), verdict);
+    assert.ok(es.phishing.verdicts[verdict].label.length > 0);
+  }
+  const common = readFileSync("website/js/check-common.js", "utf8");
+  const ids = [...common.matchAll(/^\s+"[^"]+": "([A-Za-z]+)",$/gm)].map((m) => m[1]);
+  assert.ok(ids.length >= 20);
+  for (const id of new Set(ids)) {
+    assert.equal(typeof en[id], "string", `en ${id}`);
+    assert.equal(typeof es[id], "string", `es ${id}`);
+  }
+  const goErrors = [...source.matchAll(/errors\.New\("([^"]+)"\)/g)].map((m) => m[1]).filter((m) => /^[A-Z]/.test(m));
+  for (const message of goErrors) {
+    assert.ok(common.includes(`"${message}"`), `check-common maps "${message}"`);
+  }
+});

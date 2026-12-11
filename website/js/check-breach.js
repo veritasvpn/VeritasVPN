@@ -6,6 +6,9 @@ import {
   clearResults,
   addResult,
   fetchJson,
+  checkCopy,
+  checkError,
+  describeCheckError,
 } from "/js/check-common.js";
 import { TURNSTILE_SITE_KEY } from "/js/config.js";
 
@@ -28,7 +31,7 @@ function loadTurnstile() {
     script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
     script.async = true;
     script.onload = () => resolve();
-    script.onerror = () => reject(new Error("Could not load verification"));
+    script.onerror = () => reject(checkError("verifyLoad"));
     document.head.appendChild(script);
   });
   return turnstileScriptPromise;
@@ -70,15 +73,17 @@ void ensureTurnstile().catch(() => {
 
 form?.addEventListener("submit", async (event) => {
   event.preventDefault();
+  const copy = checkCopy();
+  const t = copy.breach;
   const email = document.getElementById("email")?.value.trim() || "";
-  setCheckBusy(btn, true, "Checking…");
+  setCheckBusy(btn, true, t.busy);
   setOutcome(outcome, null);
   showResultSkeletons(results, 3);
-  setStatus(status, "running", "Checking public breach corpora…");
+  setStatus(status, "running", t.running);
   try {
     await ensureTurnstile();
     if (TURNSTILE_SITE_KEY && !turnstileToken) {
-      throw new Error("Complete the verification challenge, then try again.");
+      throw checkError("verifyNeeded");
     }
     const data = await fetchJson("/api/check/breach", {
       method: "POST",
@@ -86,35 +91,23 @@ form?.addEventListener("submit", async (event) => {
       body: JSON.stringify({ email, turnstile_token: turnstileToken || undefined }),
     });
     clearResults(results);
-    addResult(results, "Appears breached", data.breached ? "Yes" : "No matches found");
-    addResult(results, "Breach count", data.breachCount);
+    addResult(results, t.labels.breached, data.breached ? t.yes : t.none);
+    addResult(results, t.labels.count, data.breachCount);
     if (data.breaches && data.breaches.length) {
-      addResult(results, "Named sources", data.breaches.join(", "));
+      addResult(results, t.labels.sources, data.breaches.join(", "));
     }
-    addResult(results, "Notice", data.notice);
+    addResult(results, t.labels.notice, t.notice);
     if (data.breached) {
-      setStatus(status, "warn", "This address appears in at least one public corpus.");
-      setOutcome(outcome, {
-        state: "warn",
-        title: "What this means",
-        body: "Public breach data lists this email (and often a password used with it) from one or more past incidents. Change any reused passwords, enable 2FA where you can, and treat this as a credential-hygiene alert — not a VeritasVPN outage. Network privacy is separate: still protect DNS and IP with a tunnel.",
-      });
+      setStatus(status, "warn", t.warnStatus);
+      setOutcome(outcome, { state: "warn", title: t.title, body: t.warnBody });
     } else {
-      setStatus(status, "ok", "No match in the checked corpus.");
-      setOutcome(outcome, {
-        state: "ok",
-        title: "What this means",
-        body: "This address was not found in the corpora we queried. That is good news, but public dumps are incomplete — it is not a full security audit. Keep unique passwords and 2FA anyway, and protect your connection path with VeritasVPN.",
-      });
+      setStatus(status, "ok", t.okStatus);
+      setOutcome(outcome, { state: "ok", title: t.title, body: t.okBody });
     }
   } catch (err) {
     clearResults(results);
-    setStatus(status, "bad", err.message || "Breach check failed");
-    setOutcome(outcome, {
-      state: "bad",
-      title: "What this means",
-      body: "The breach lookup failed, so we cannot say whether this address appears in public dumps right now. Retry in a moment.",
-    });
+    setStatus(status, "bad", describeCheckError(err, copy));
+    setOutcome(outcome, { state: "bad", title: t.title, body: t.failBody });
   } finally {
     resetTurnstile();
     setCheckBusy(btn, false);

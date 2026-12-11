@@ -1,4 +1,17 @@
-import { addResult, clearResults, fetchJson, setCheckBusy, setOutcome, setStatus, showResultSkeletons } from "/js/check-common.js";
+import {
+  addResult,
+  checkCopy,
+  checkError,
+  clearResults,
+  describeCheckError,
+  fetchJson,
+  fillCopy,
+  pageLang,
+  setCheckBusy,
+  setOutcome,
+  setStatus,
+  showResultSkeletons,
+} from "/js/check-common.js";
 import { TURNSTILE_SITE_KEY } from "/js/config.js";
 
 const form = document.getElementById("phishingForm");
@@ -21,7 +34,7 @@ function loadTurnstile() {
     script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
     script.async = true;
     script.onload = () => resolve();
-    script.onerror = () => reject(new Error("Could not load verification"));
+    script.onerror = () => reject(checkError("verifyLoad"));
     document.head.appendChild(script);
   });
   return turnstileScriptPromise;
@@ -61,63 +74,67 @@ void ensureTurnstile().catch(() => {
   /* widget stays hidden until the next attempt reports the error */
 });
 
-const verdicts = {
-  high_risk: {
-    state: "bad",
-    label: "High risk signals found",
-    body: "This link has several warning signs. Do not sign in, pay, download files, or give it information unless you independently verify the destination.",
-  },
-  suspicious: {
-    state: "warn",
-    label: "Some caution signals found",
-    body: "This link has one or more patterns worth checking. Confirm the real destination through a known bookmark, official app, or independently typed address.",
-  },
-  no_obvious_signals: {
-    state: "ok",
-    label: "No obvious phishing signals found",
-    body: "The link did not trigger this tool’s checks. That is not a safety guarantee—new scams and compromised sites can still look normal.",
-  },
-};
-
 function titleCase(value) {
   return String(value || "").replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
+/** The server sends a fixed English sentence and a stable code. Show the copy for that code. */
+function findingText(finding, t) {
+  const template = t.findings[finding.code];
+  if (!template) return pageLang() === "en" ? finding.message : t.findingOther;
+  const brand = /mentions (.+?) but is not an official/.exec(String(finding.message || ""));
+  return fillCopy(template, { brand: brand ? brand[1] : "" });
+}
+
 form?.addEventListener("submit", async (event) => {
   event.preventDefault();
+  const copy = checkCopy();
+  const t = copy.phishing;
   const url = input.value.trim();
   clearResults(results);
   setOutcome(outcome, null);
-  setStatus(status, "running", "Checking the link without opening the page…");
+  setStatus(status, "running", t.running);
   showResultSkeletons(results, 3);
-  setCheckBusy(button, true, "Analyzing…");
+  setCheckBusy(button, true, t.busy);
   try {
     await ensureTurnstile();
     if (TURNSTILE_SITE_KEY && !turnstileToken) {
-      throw new Error("Complete the verification challenge, then try again.");
+      throw checkError("verifyNeeded");
     }
     const data = await fetchJson("https://api.veritasvpn.cloud/api/v1/phishing/check", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ url, turnstile_token: turnstileToken || undefined }),
     });
-    const verdict = verdicts[data.verdict] || verdicts.suspicious;
+    const verdict = t.verdicts[data.verdict] || t.verdicts.suspicious;
     clearResults(results);
-    addResult(results, "Assessment", verdict.label);
-    addResult(results, "Checked host", data.hostname);
-    addResult(results, "Resolved public addresses", (data.resolvedIps || []).join(", ") || "Not available");
+    addResult(results, t.labels.assessment, verdict.label);
+    addResult(results, t.labels.host, data.hostname);
+    addResult(results, t.labels.ips, (data.resolvedIps || []).join(", ") || t.notAvailable);
     if (data.tls) {
-      addResult(results, "HTTPS certificate", data.tls.verified ? `Verified${data.tls.issuer ? ` — ${data.tls.issuer}` : ""}` : "Could not be verified");
-      if (data.tls.expiresAt) addResult(results, "Certificate expires", new Date(data.tls.expiresAt).toLocaleString());
+      addResult(
+        results,
+        t.labels.tls,
+        data.tls.verified
+          ? data.tls.issuer
+            ? fillCopy(t.tlsVerifiedBy, { issuer: data.tls.issuer })
+            : t.tlsVerified
+          : t.tlsUnverified,
+      );
+      if (data.tls.expiresAt) {
+        addResult(results, t.labels.expires, new Date(data.tls.expiresAt).toLocaleString(pageLang()));
+      }
     }
-    for (const finding of data.findings || []) addResult(results, titleCase(finding.severity), finding.message);
-    addResult(results, "Privacy", data.notice);
+    for (const finding of data.findings || []) {
+      addResult(results, t.severity[finding.severity] || titleCase(finding.severity), findingText(finding, t));
+    }
+    addResult(results, t.labels.privacy, t.notice);
     setStatus(status, verdict.state, verdict.label);
-    setOutcome(outcome, { state: verdict.state, title: "What this means", body: verdict.body });
+    setOutcome(outcome, { state: verdict.state, title: t.title, body: verdict.body });
   } catch (error) {
     clearResults(results);
-    setStatus(status, "bad", error.message || "The link check failed.");
-    setOutcome(outcome, { state: "bad", title: "No result", body: "The link could not be checked. Do not treat that as a safe result—try again later or verify the destination through an official channel." });
+    setStatus(status, "bad", describeCheckError(error, copy));
+    setOutcome(outcome, { state: "bad", title: t.failTitle, body: t.failBody });
   } finally {
     resetTurnstile();
     setCheckBusy(button, false);
