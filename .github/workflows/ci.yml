@@ -508,10 +508,12 @@ jobs:
           grep -q 'Content-Security-Policy' website/_headers
           ! grep -q "unsafe-inline" website/_headers
           ! grep -RInE '<style|style="' website --include='*.html'
-          ! grep -RInP '<script(?![^>]*\bsrc=)' website --include='*.html'
+          # Executable inline scripts stay banned. JSON-LD is data (type=application/ld+json)
+          # and is not run under the site CSP, which has no unsafe-inline.
+          ! grep -RInP '<script(?![^>]*\bsrc=)(?![^>]*\btype="application/ld\+json")' website --include='*.html'
           ! grep -RIn 'minlength="[0-9]"' website clients/browser-extension
       - name: Security regression tests
-        run: node --test website/functions/_lib/*.test.mjs scripts/verify-release-source.test.mjs scripts/privacy-disclosure.test.mjs scripts/verify-android-play-cta.test.mjs scripts/site-audit.test.mjs scripts/check-nsis-template.test.mjs monitoring/uptime-worker/src/state.test.mjs
+        run: node --test website/functions/_lib/*.test.mjs website/js/status-egress.test.mjs website/js/check-verdict.test.mjs scripts/verify-release-source.test.mjs scripts/privacy-disclosure.test.mjs scripts/verify-android-play-cta.test.mjs scripts/site-audit.test.mjs scripts/check-nsis-template.test.mjs monitoring/uptime-worker/src/state.test.mjs
 
       - name: Check Cloudflare zone hardening logic
         run: python3 scripts/cloudflare-zone-hardening.py --self-test

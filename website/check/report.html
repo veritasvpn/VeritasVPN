@@ -3,14 +3,63 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Connection Privacy Report — VeritasVPN</title>
-  <meta name="description" content="Run IP, DNS, VPN leak, and browser checks together for a plain-language connection report.">
+  <title>Connection Privacy Report | VeritasVPN</title>
+  <meta name="description" content="One report for this browser: public IP, DNS, WebRTC, IPv6, and whether the address matches a VeritasVPN exit.">
   <link rel="canonical" href="https://veritasvpn.cloud/check/report">
+  <link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/report">
+  <link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/report">
+  <link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/report">
   <link rel="stylesheet" href="/css/style-typography1.css">
   <link rel="stylesheet" href="/css/check.css">
   <link rel="stylesheet" href="/assets/leaflet/leaflet.css">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "Connection Privacy Report",
+        "applicationCategory": "SecurityApplication",
+        "operatingSystem": "Any",
+        "isAccessibleForFree": true,
+        "url": "https://veritasvpn.cloud/check/report",
+        "inLanguage": "en",
+        "description": "One report for this browser: public IP, DNS, WebRTC, IPv6, and whether the address matches a VeritasVPN exit.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "provider": { "@type": "Organization", "name": "VeritasVPN", "url": "https://veritasvpn.cloud/" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Check", "item": "https://veritasvpn.cloud/check/" },
+          { "@type": "ListItem", "position": 2, "name": "Connection report", "item": "https://veritasvpn.cloud/check/report" }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What does not detected mean?",
+            "acceptedAnswer": { "@type": "Answer", "text": "This browser's public address is not one of the published VeritasVPN exits. A browser-only setup or a split tunnel can disagree with the app." }
+          },
+          {
+            "@type": "Question",
+            "name": "Why might the map disagree with where I am?",
+            "acceptedAnswer": { "@type": "Answer", "text": "The pin is an approximate place for the public address, from the network, not from GPS. A VPN exit is in Paraguay." }
+          },
+          {
+            "@type": "Question",
+            "name": "Is this a full audit?",
+            "acceptedAnswer": { "@type": "Answer", "text": "No. It is a practical snapshot of this browser session. It is not a full guarantee." }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -56,23 +105,24 @@
       <header class="check-hero">
         <span class="section-kicker">Full report</span>
         <h1>How private is my connection?</h1>
-        <p>One run across the core network checks for this browser session — then a plain-language summary of what stands out.</p>
+        <p>One run for this browser: the public address, whether it matches a published VeritasVPN exit, DNS, WebRTC, IPv6, and a few local signals. Not a full guarantee.</p>
+        <p class="check-lang"><a href="/es/check/report" hreflang="es" lang="es">Español</a></p>
       </header>
 
       <aside class="check-explain" aria-label="About this check">
         <div>
           <h3>What this checks</h3>
-          <p>Public IP and approximate location, DNS resolvers, WebRTC/IPv6 leak signals, and basic browser facts. Not a lab-grade audit — a practical exposure snapshot.</p>
+          <p>Public IP and approximate location, the published VeritasVPN exits, DNS resolvers, WebRTC (including mDNS and server-reflexive addresses), IPv6, and basic browser facts.</p>
         </div>
         <div>
           <h3>Why it matters</h3>
-          <p>Privacy problems rarely show up as one number. Seeing IP, DNS, and leak paths together shows whether this session is easy to place, track, or bypass a VPN you thought you were using.</p>
+          <p>Not detected means this address is not one of those exits. A browser-only setup or a split tunnel can disagree with the app. If the exit check is stale or it failed, the page says it can't tell.</p>
         </div>
       </aside>
 
       <section class="check-panel">
         <h2>Session report</h2>
-        <p class="check-note">Re-run after connecting VeritasVPN to compare the before/after picture.</p>
+        <p class="check-note">Run it again after you connect to compare. The page does not read the app's tunnel state.</p>
         <div class="check-actions">
           <button type="button" class="btn btn-primary" id="runCheck">Run full report</button>
         </div>
@@ -85,6 +135,31 @@
           <p id="ipMapUnavailable" class="check-map-unavailable" role="status"></p>
         </div>
       </section>
+
+      <section class="check-faq" aria-labelledby="report-faq">
+        <h2 id="report-faq">Questions</h2>
+        <details>
+          <summary>What does not detected mean?</summary>
+          <p>This browser's public address is not one of the published VeritasVPN exits. A browser-only setup or a split tunnel can disagree with the app.</p>
+        </details>
+        <details>
+          <summary>Why might the map disagree with where I am?</summary>
+          <p>The pin is an approximate place for the public address, from the network, not from GPS. A VPN exit is in Paraguay.</p>
+        </details>
+        <details>
+          <summary>Is this a full audit?</summary>
+          <p>No. It is a practical snapshot of this browser session. It is not a full guarantee.</p>
+        </details>
+      </section>
+
+      <nav class="check-related" aria-label="Related guides">
+        <h2>Read more</h2>
+        <ul>
+          <li><a href="/learn/what-is-dns-leak">What is a DNS leak</a></li>
+          <li><a href="/learn/what-is-webrtc-leak">What is a WebRTC leak</a></li>
+          <li><a href="/check/wifi">What does this Wi-Fi know?</a></li>
+        </ul>
+      </nav>
 
       <aside class="check-cta">
         <h2>Turn this into a protected path</h2>
