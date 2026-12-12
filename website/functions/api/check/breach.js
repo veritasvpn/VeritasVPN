@@ -71,7 +71,7 @@ export async function onRequestPost(context) {
         "User-Agent": "VeritasVPN-CheckTools",
       },
       signal: AbortSignal.timeout(6000),
-      redirect: "error",
+      redirect: "manual",
     }
   ).catch(() => null);
 

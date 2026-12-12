@@ -59,7 +59,13 @@ export function rejectForeignOrigin(request) {
   return jsonResponse({ error: "Cross-origin requests are not allowed" }, 403);
 }
 
-/** Atomic Redis quotas. Only this authenticated hop may forward a visitor IP. */
+/**
+ * Atomic Redis quotas. Only this authenticated hop may forward a visitor IP.
+ * Outbound calls use redirect: "manual" and treat any redirect as a failure.
+ * redirect: "error" throws in the Pages runtime unless the
+ * fetch_redirect_error compatibility flag is on (default only from 2026-12-22),
+ * which made every limiter call fail closed with 503.
+ */
 export async function rateLimit(request, env, { bucket } = {}) {
   const ip = clientIP(request);
   const secret = env?.TOOLS_RATE_LIMIT_SECRET || "";
@@ -81,7 +87,7 @@ export async function rateLimit(request, env, { bucket } = {}) {
       },
       body: JSON.stringify({ bucket, ip }),
       signal: AbortSignal.timeout(4000),
-      redirect: "error",
+      redirect: "manual",
     });
     await response.body?.cancel();
     if (response.status === 204) return null;
@@ -130,7 +136,7 @@ export async function verifyTurnstile(env, token, remoteIP) {
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: form,
       signal: AbortSignal.timeout(4000),
-      redirect: "error",
+      redirect: "manual",
     }
   );
   if (!resp.ok) {
