@@ -30,4 +30,9 @@ python3 scripts/build-learn.py
 
 3. Commit both the Markdown source and generated `website/learn/*.html`.
 
+Spanish articles live in `website/learn/content/es/<slug>.md` and are written to
+`website/es/learn/`. Only slugs that exist there get hreflang. The generator
+links a Spanish article's related slugs to `/es/learn/` when a translation
+exists, and to the English article otherwise.
+
 CI runs the generator on Pages deploy so HTML cannot silently drift from content.

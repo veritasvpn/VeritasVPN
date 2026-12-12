@@ -3,9 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Privacy Check — VeritasVPN</title>
-  <meta name="description" content="Free privacy tools from VeritasVPN: IP check, DNS leak test, VPN leak test, browser reveal, and breach check. See what this connection exposes.">
+  <title>Privacy Check | VeritasVPN</title>
+  <meta name="description" content="Free checks for this connection: public address, DNS, WebRTC, and what a Wi-Fi network or ISP can see. A match is not a full guarantee.">
   <link rel="canonical" href="https://veritasvpn.cloud/check/">
+  <link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/">
+  <link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/">
+  <link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/">
   <link rel="stylesheet" href="/css/style-typography1.css">
   <link rel="stylesheet" href="/css/check.css">
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -53,8 +56,9 @@
     <div class="container">
       <header class="check-hero">
         <span class="section-kicker">Free privacy check</span>
-        <h1>How private is this connection?</h1>
-        <p>These tools show what this browser session exposes on the network and in the page itself. Use them to understand the risk, then protect the path with VeritasVPN.</p>
+        <h1>What does this connection expose?</h1>
+        <p>These checks show the public address, the DNS resolvers, WebRTC, and what a Wi-Fi network or ISP can see from this browser. A match with VeritasVPN is a good sign. It is not a full guarantee.</p>
+        <p class="check-lang"><a href="/es/check/" hreflang="es" lang="es">Español</a></p>
       </header>
 
       <div class="check-grid">
@@ -68,7 +72,11 @@
         </a>
         <a class="check-card" href="/check/vpn">
           <strong>VPN leak test</strong>
-          <span>Catch common bypasses (WebRTC / IPv6) that can reveal you outside an expected VPN path.</span>
+          <span>See whether this address matches a VeritasVPN exit, and whether DNS, WebRTC, or IPv6 still shows another path.</span>
+        </a>
+        <a class="check-card" href="/check/wifi">
+          <strong>What does this Wi-Fi know?</strong>
+          <span>See what sites and this network can read: IP, DNS, the site name (SNI), and browser signals. Not the Wi-Fi name or the router logs.</span>
         </a>
         <a class="check-card" href="/check/browser">
           <strong>What does my browser reveal?</strong>
@@ -93,7 +101,7 @@
       </div>
 
       <aside class="check-cta" aria-label="Protect this connection">
-        <h2>Already exposed? Protect the next hop.</h2>
+        <h2>Put the next hop on the tunnel.</h2>
         <p>VeritasVPN routes Android and Linux traffic through WireGuard in Paraguay with Veritas Shield DNS security while connected—malware, phishing, scam, crypto, and trackers (ads optional).</p>
         <div class="cta-row">
           <a class="btn btn-primary" href="/downloads">Download VeritasVPN</a>

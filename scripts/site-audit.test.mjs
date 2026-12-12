@@ -31,7 +31,7 @@ const SKIP = new Set([
 const FOOTER_LINKS = ["/privacy", "/terms", "/transparency", "/cookies", "/contact"];
 const ANDROID_SHA = "fa35911058e4db426fb58d587a9d4fc7194d326b194c0d3a3f88e87e18880599";
 
-test("Android pin is 0.2.100, Linux pin is 0.2.99, and Windows pin is 0.2.105", () => {
+test("Android pin is 0.2.100, Linux pin is 0.2.99, and Windows pin is 0.2.106", () => {
   const android = DOWNLOADS["veritasvpn-android.apk"];
   assert.equal(android.tag, "android-v0.2.100");
   assert.equal(android.sha256, ANDROID_SHA);
@@ -41,8 +41,8 @@ test("Android pin is 0.2.100, Linux pin is 0.2.99, and Windows pin is 0.2.105", 
   assert.equal(DOWNLOADS["veritasvpn-linux.AppImage"].tag, "linux-v0.2.99");
   assert.equal(DOWNLOADS["veritasvpn-linux.deb"].sha256, "c253eb4fe8902c38b52f35c8e6bcea9b38d9599fb8fcec65a96633923169fe4e");
   assert.equal(windowsPinReady(), true);
-  assert.equal(WINDOWS_INSTALLER.tag, "windows-v0.2.105");
-  assert.equal(WINDOWS_INSTALLER.sha256, "33c24293d2d854cd6dae09482bb7ca6fc5f4a8888e7bbf8cb0a6b3ea01056485");
+  assert.equal(WINDOWS_INSTALLER.tag, "windows-v0.2.106");
+  assert.equal(WINDOWS_INSTALLER.sha256, "b2f6d9d3887ca9398e688fa6839d4f79f784c1926d5f87240ff8f8e4a2b6f788");
 });
 
 test("canary names the business only and is not a signed blob", () => {
@@ -159,6 +159,153 @@ function linksChromeWebStore(html) {
   }
   return false;
 }
+
+test("check pages name the VeritasVPN result, the Wi-Fi page, and Spanish mirrors", () => {
+  const pairs = [
+    ["website/check/index.html", "website/es/check/index.html", "https://veritasvpn.cloud/check/", "https://veritasvpn.cloud/es/check/"],
+    ["website/check/vpn.html", "website/es/check/vpn.html", "https://veritasvpn.cloud/check/vpn", "https://veritasvpn.cloud/es/check/vpn"],
+    ["website/check/dns.html", "website/es/check/dns.html", "https://veritasvpn.cloud/check/dns", "https://veritasvpn.cloud/es/check/dns"],
+    ["website/check/report.html", "website/es/check/report.html", "https://veritasvpn.cloud/check/report", "https://veritasvpn.cloud/es/check/report"],
+    ["website/check/wifi.html", "website/es/check/wifi.html", "https://veritasvpn.cloud/check/wifi", "https://veritasvpn.cloud/es/check/wifi"],
+    ["website/check/ip.html", "website/es/check/ip.html", "https://veritasvpn.cloud/check/ip", "https://veritasvpn.cloud/es/check/ip"],
+    ["website/check/browser.html", "website/es/check/browser.html", "https://veritasvpn.cloud/check/browser", "https://veritasvpn.cloud/es/check/browser"],
+    ["website/check/breach.html", "website/es/check/breach.html", "https://veritasvpn.cloud/check/breach", "https://veritasvpn.cloud/es/check/breach"],
+    ["website/check/phishing.html", "website/es/check/phishing.html", "https://veritasvpn.cloud/check/phishing", "https://veritasvpn.cloud/es/check/phishing"],
+    ["website/learn/what-can-wifi-owner-see.html", "website/es/learn/what-can-wifi-owner-see.html", "https://veritasvpn.cloud/learn/what-can-wifi-owner-see", "https://veritasvpn.cloud/es/learn/what-can-wifi-owner-see"],
+  ];
+  const sitemap = read("website/sitemap.xml");
+  assert.match(sitemap, /xmlns:xhtml="http:\/\/www\.w3\.org\/1999\/xhtml"/);
+  assert.match(sitemap, /https:\/\/veritasvpn\.cloud\/check\/phishing</);
+  for (const [enPath, esPath, enUrl, esUrl] of pairs) {
+    const en = read(enPath);
+    const es = read(esPath);
+    assert.match(en, /<html lang="en">/, enPath);
+    assert.match(es, /<html lang="es">/, esPath);
+    assert.ok(en.includes(`hreflang="es" href="${esUrl}"`), enPath);
+    assert.ok(en.includes(`hreflang="en" href="${enUrl}"`), enPath);
+    assert.ok(en.includes(`hreflang="x-default" href="${enUrl}"`), enPath);
+    assert.ok(es.includes(`hreflang="en" href="${enUrl}"`), esPath);
+    assert.ok(es.includes(`hreflang="es" href="${esUrl}"`), esPath);
+    assert.ok(es.includes(`rel="canonical" href="${esUrl}"`), esPath);
+    assert.equal(/unprotected/i.test(en), false, enPath);
+    assert.equal(/unprotected/i.test(es), false, esPath);
+    assert.equal(es.includes("desprotegido"), false, esPath);
+    assert.ok(sitemap.includes(`<loc>${enUrl}</loc>`), enUrl);
+    assert.ok(sitemap.includes(`<loc>${esUrl}</loc>`), esUrl);
+  }
+  const wifi = read("website/check/wifi.html");
+  assert.match(wifi, /What Does This Wi-Fi Know About You\?/);
+  assert.match(wifi, /edns\.ip-api\.com/);
+  assert.match(wifi, /plaintext \(SNI\)/);
+  assert.match(wifi, /Wi-Fi name/);
+  assert.match(wifi, /href="\/learn\/what-can-wifi-owner-see"/);
+  assert.match(wifi, /href="\/learn\/vpn-logging-explained"/);
+  assert.match(wifi, /href="\/privacy"/);
+  assert.match(wifi, /Connect to VeritasVPN and run this again to compare/);
+  assert.equal(/you are exposed/i.test(wifi), false);
+  const vpn = read("website/check/vpn.html");
+  assert.match(vpn, /VPN Leak Test: IP, DNS, WebRTC and IPv6 \| VeritasVPN/);
+  assert.match(vpn, /mDNS \.local/);
+  assert.match(vpn, /server-reflexive/);
+  const hub = read("website/check/index.html");
+  assert.match(hub, /href="\/check\/wifi"/);
+  assert.match(read("website/learn/content/what-can-wifi-owner-see.md"), /is-public-wifi-safe/);
+  assert.match(read("website/learn/content/what-can-wifi-owner-see.md"), /how-to-secure-your-wifi/);
+});
+
+function nextTag(html, tag, from) {
+  const lower = html.toLowerCase();
+  const open = `<${tag}`;
+  let at = from;
+  while (at < html.length) {
+    const start = lower.indexOf(open, at);
+    if (start === -1) return null;
+    const boundary = lower[start + open.length];
+    if (boundary !== ">" && boundary !== "/" && !/\s/.test(boundary || "")) {
+      at = start + open.length;
+      continue;
+    }
+    const openEnd = html.indexOf(">", start);
+    if (openEnd === -1) return null;
+    const close = lower.indexOf(`</${tag}`, openEnd + 1);
+    if (close === -1) return null;
+    const closeEnd = html.indexOf(">", close);
+    if (closeEnd === -1) return null;
+    return {
+      start,
+      attrs: html.slice(start + open.length, openEnd),
+      body: html.slice(openEnd + 1, close),
+      next: closeEnd + 1,
+    };
+  }
+  return null;
+}
+
+function visibleFaq(html) {
+  const pairs = [];
+  let from = 0;
+  while (from < html.length) {
+    const summary = nextTag(html, "summary", from);
+    if (!summary) break;
+    const answer = nextTag(html, "p", summary.next);
+    if (!answer) break;
+    const between = html.slice(summary.next, answer.start);
+    if (between.trim() === "") pairs.push([summary.body, answer.body]);
+    from = summary.next;
+  }
+  return pairs;
+}
+
+test("JSON-LD blocks are data and match the visible questions", () => {
+  const pages = walk(website.pathname);
+  let jsonLd = 0;
+  for (const path of pages) {
+    const html = readFileSync(path, "utf8");
+    let from = 0;
+    while (from < html.length) {
+      const script = nextTag(html, "script", from);
+      if (!script) break;
+      from = script.next;
+      const body = script.body.trim();
+      if (/\bsrc\s*=/.test(script.attrs)) {
+        assert.equal(body, "", `${path} script with src has a body`);
+        continue;
+      }
+      assert.match(script.attrs, /type\s*=\s*"application\/ld\+json"/, path);
+      const data = JSON.parse(body);
+      jsonLd += 1;
+      const graph = data["@graph"] || [data];
+      const faq = graph.find((node) => node["@type"] === "FAQPage");
+      if (!faq) continue;
+      const fromLd = faq.mainEntity.map((q) => [q.name, q.acceptedAnswer.text]);
+      assert.deepEqual(visibleFaq(html), fromLd, path);
+    }
+  }
+  assert.ok(jsonLd >= 8, "expected JSON-LD on the English and Spanish check tools");
+});
+
+test("check tools add no third party, no limiter bucket, and no raw status text", () => {
+  const headers = read("website/_headers");
+  assert.match(headers, /connect-src 'self' https:\/\/api\.veritasvpn\.cloud https:\/\/btcpay-mainnet\.veritasvpn\.cloud https:\/\/cloudflareinsights\.com https:\/\/challenges\.cloudflare\.com https:\/\/edns\.ip-api\.com https:\/\/\*\.edns\.ip-api\.com https:\/\/api64\.ipify\.org https:\/\/tile\.openstreetmap\.org stun:/);
+  assert.equal(headers.includes("movieofthenight"), false);
+  assert.equal(headers.includes("leak.veritasvpn"), false);
+  const security = read("website/functions/_lib/security.js");
+  assert.match(security, /\["check-ip", "check-dns-session", "check-breach"\]/);
+  assert.equal(security.includes("check-streaming"), false);
+  const privacy = read("website/privacy.html");
+  assert.match(privacy, /Asunción, Paraguay/);
+  assert.match(privacy, /contact@veritasvpn\.cloud/);
+  assert.match(privacy, /edns\.ip-api\.com/);
+  assert.match(privacy, /api64\.ipify\.org/);
+  assert.match(privacy, /Are you on VeritasVPN\?[^<]*SHA-256 hash of your IP for one minute/);
+  for (const name of ["check-vpn.js", "check-dns.js", "check-report.js", "check-wifi.js", "check-leak.js", "check-ip.js", "check-browser.js", "check-breach.js", "check-phishing.js"]) {
+    const js = read(`website/js/${name}`);
+    assert.equal(js.includes("err.message"), false, name);
+    assert.equal(js.includes("Request failed"), false, name);
+  }
+  assert.equal(read("website/js/check-vpn.js").includes("/js/status.js"), false);
+  assert.match(read("website/js/check-vpn.js"), /check-verdict\.js/);
+});
 
 test("Chrome extension is labeled not yet available and is not given a store link", () => {
   for (const path of ["website/privacy.html", "website/terms.html", "website/support.html", "website/downloads.html"]) {

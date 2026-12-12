@@ -3,7 +3,7 @@ title: How to secure your Wi‑Fi
 description: Practical steps to harden a home wireless network without turning your router into a science project.
 category: protect
 slug: how-to-secure-your-wifi
-related: [is-public-wifi-safe, what-is-a-vpn, what-is-dns]
+related: [is-public-wifi-safe, what-is-a-vpn, what-is-dns, what-can-wifi-owner-see]
 updated: 2026-09-04
 lede: Strong Wi‑Fi hygiene reduces local attackers and drive-by abuse—complementary to using a VPN on untrusted networks.
 ---

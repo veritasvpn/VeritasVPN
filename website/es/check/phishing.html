@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Revisión de enlaces de phishing — VeritasVPN</title>
+  <meta name="description" content="Revisa un enlace web en busca de señales comunes de phishing y de dominios que imitan a otros, sin abrir la página.">
+  <link rel="canonical" href="https://veritasvpn.cloud/es/check/phishing">
+  <link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/phishing">
+  <link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/phishing">
+  <link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/phishing">
+  <link rel="stylesheet" href="/css/style-typography1.css">
+  <link rel="stylesheet" href="/css/check.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "Revisión de enlaces de phishing",
+        "applicationCategory": "SecurityApplication",
+        "operatingSystem": "Any",
+        "isAccessibleForFree": true,
+        "url": "https://veritasvpn.cloud/es/check/phishing",
+        "inLanguage": "es",
+        "description": "Revisa un enlace web en busca de señales comunes de phishing y de dominios que imitan a otros, sin abrir la página.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "provider": {
+          "@type": "Organization",
+          "name": "VeritasVPN",
+          "url": "https://veritasvpn.cloud/"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Comprobar",
+            "item": "https://veritasvpn.cloud/es/check/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Revisión de enlaces de phishing",
+            "item": "https://veritasvpn.cloud/es/check/phishing"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+  <nav class="navbar" id="navbar">
+    <div class="container">
+      <a href="/" class="logo">
+        <img src="/assets/logo-mark.png" alt="" class="logo-mark" width="36" height="36">
+        <span class="logo-text">Veritas<span class="logo-highlight">VPN</span></span>
+      </a>
+      <ul class="nav-links">
+                <li><a href="/es/learn/">Aprender</a></li>
+                <li><a href="/es/check/" aria-current="page">Comprobar</a></li>
+                <li><a href="/#pricing">Precios</a></li>
+                <li><a href="/downloads">Descargar</a></li>
+                <li><a href="/#faq">Preguntas</a></li>
+      </ul>
+      <div class="nav-auth">
+        <div id="navAuthLoggedOut" class="nav-auth-logged-out">
+          <a href="/?signin=1" class="btn btn-primary nav-login">Entrar</a>
+        </div>
+        <div id="navAuthLoggedIn" class="nav-auth-logged-in is-hidden">
+          <span id="navPlanBadge" class="nav-plan-badge" hidden>Inactivo</span>
+          <button type="button" class="nav-user-btn" id="navUserMenuBtn" aria-haspopup="true" aria-expanded="false">
+            <span class="nav-user-avatar" aria-hidden="true"></span>
+            <span id="navUserEmail" class="nav-user-email"></span>
+          </button>
+          <div class="nav-user-menu" id="navUserMenu" role="menu">
+            <a href="/account/" class="nav-user-menu-item" role="menuitem">Abrir el panel</a>
+            <button type="button" class="nav-user-menu-item nav-user-menu-item--signout" id="authSignOutAll" role="menuitem">Cerrar sesión en todos los dispositivos</button>
+            <button type="button" class="nav-user-menu-item nav-user-menu-item--signout" id="authSignOut" role="menuitem">Cerrar sesión en este dispositivo</button>
+          </div>
+        </div>
+      </div>
+      <button class="mobile-toggle" id="mobileToggle" aria-label="Abrir menú">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <main id="main" class="check-page">
+    <div class="container">
+      <a class="check-back" href="/es/check/">← Todas las pruebas</a>
+      <header class="check-hero">
+        <span class="section-kicker">Revisión de seguridad de enlaces</span>
+        <h1>¿Este enlace parece sospechoso?</h1>
+        <p>Pega una dirección web para buscar patrones comunes de phishing antes de abrirla. Esta herramienta no visita la página, no sigue redirecciones ni ejecuta su código.</p>
+        <p class="check-lang"><a href="/check/phishing" hreflang="en" lang="en">English</a></p>
+      </header>
+
+      <aside class="check-explain" aria-label="Sobre esta prueba">
+        <div>
+          <h3>Qué revisa</h3>
+          <p>HTTPS, nombres de marca engañosos, Punycode, enlaces inusualmente largos, patrones riesgosos en la dirección, la resolución DNS pública y el certificado HTTPS, cuando está disponible.</p>
+        </div>
+        <div>
+          <h3>Qué no hace</h3>
+          <p>Un resultado no puede probar que una página sea segura. Las estafas nuevas y los sitios legítimos vulnerados pueden no mostrar estas señales. Nunca escribas una contraseña ni datos de pago solo porque una revisión salga limpia.</p>
+        </div>
+      </aside>
+
+      <section class="check-panel">
+        <h2>Revisa un enlace</h2>
+        <p class="check-note">Solo se aceptan direcciones HTTP y HTTPS públicas. No guardamos los enlaces que envías.</p>
+        <form class="check-breach-form" id="phishingForm">
+          <input id="url" name="url" type="url" inputmode="url" autocomplete="url" required maxlength="2048" placeholder="https://ejemplo.com/login" aria-label="Dirección web que quieres revisar">
+          <div id="phishingTurnstile" class="check-turnstile" hidden></div>
+          <button type="submit" class="btn btn-primary" id="runCheck">Analizar enlace</button>
+        </form>
+        <div class="check-status" id="status" data-state="">Listo</div>
+        <div class="check-outcome" id="outcome" hidden></div>
+        <ul class="check-result-list" id="results"></ul>
+      </section>
+
+      <aside class="check-cta">
+        <h2>La protección funciona mejor antes del clic.</h2>
+        <p>Mientras estás conectado, el DNS de Veritas Shield bloquea dominios conocidos de phishing y malware. Mantén actualizados el navegador y el dispositivo, usa un gestor de contraseñas y verifica por tu cuenta los mensajes inesperados.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="/downloads">Descargar VeritasVPN</a>
+          <a class="btn btn-outline" href="/#dns">Conoce Veritas Shield</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a href="/" class="logo">
+                    <img src="/assets/logo-mark.png" alt="" class="logo-mark" width="40" height="40">
+                    <span class="logo-text">Veritas<span class="logo-highlight">VPN</span></span>
+                </a>
+                <p>La verdad sobre la privacidad en línea. WireGuard desde Paraguay, más Veritas Shield. Código disponible bajo BSL.</p>
+                <div class="footer-social">
+                    <a href="https://github.com/veritasvpn/VeritasVPN" target="_blank" rel="noopener" aria-label="GitHub">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+                    </a>
+                </div>
+            </div>
+            <div class="footer-links">
+                <h4>Producto</h4>
+                <ul>
+                    <li><a href="/es/learn/">Aprender</a></li>
+                    <li><a href="/es/check/">Comprobación de privacidad</a></li>
+                    <li><a href="/#network">Red</a></li>
+                    <li><a href="/#dns">Veritas Shield</a></li>
+                    <li><a href="/#pricing">Precios</a></li>
+                    <li><a href="/downloads">Descargar</a></li>
+                    <li><a href="/downloads">Guías de instalación</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Confianza</h4>
+                <ul>
+                    <li><a href="/transparency">Transparencia</a></li>
+                    <li><a href="/canary.txt">Canario de órdenes judiciales</a></li>
+                    <li><a href="https://github.com/veritasvpn/VeritasVPN" target="_blank" rel="noopener">Código (BSL)</a></li>
+                    <li><a href="/contact">Contacto</a></li>
+                    <li><a href="/support">Soporte</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Legal</h4>
+                <ul>
+                    <li><a href="/privacy">Privacidad</a></li>
+                    <li><a href="/terms">Términos</a></li>
+                    <li><a href="/transparency">Transparencia</a></li>
+                    <li><a href="/cookies">Cookies</a></li>
+                    <li><a href="/contact">Contacto</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 VeritasVPN. Todos los derechos reservados.</p>
+            <p class="footer-tagline">Paraguay · WireGuard · BSL en GitHub</p>
+        </div>
+    </div>
+</footer>
+
+  <script type="module" src="/js/check-phishing.js?v=phishi18n1"></script>
+  <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+</body>
+</html>

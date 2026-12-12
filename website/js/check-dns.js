@@ -5,6 +5,8 @@ import {
   showResultSkeletons,
   clearResults,
   addResult,
+  checkCopy,
+  describeCheckError,
   fetchJson,
 } from "/js/check-common.js";
 
@@ -24,36 +26,32 @@ async function probeOnce(baseUrl, n) {
       mode: "cors",
       redirect: "follow",
     });
-    window.clearTimeout(timer);
     if (!res.ok) return null;
     return await res.json();
   } catch {
-    window.clearTimeout(timer);
     return null;
+  } finally {
+    window.clearTimeout(timer);
   }
 }
 
 async function run() {
   if (!btn) return;
-  setCheckBusy(btn, true, "Probing…");
+  const copy = checkCopy();
+  const page = copy.dnsPage;
+  setCheckBusy(btn, true, page.busy);
   setOutcome(outcome, null);
   showResultSkeletons(results, 6);
-  setStatus(status, "running", "Creating DNS probe session…");
+  setStatus(status, "running", page.starting);
   try {
     const session = await fetchJson("/api/check/dns/session", { method: "POST" });
     const count = session.probes || 6;
     const baseUrl = session.probeUrl || "https://edns.ip-api.com/json";
     const answers = [];
     for (let i = 0; i < count; i += 1) {
-      setStatus(status, "running", "Probing recursive resolvers…", {
-        progress: i,
-        total: count,
-      });
+      setStatus(status, "running", page.probing, { progress: i, total: count });
       answers.push(await probeOnce(baseUrl, i));
-      setStatus(status, "running", "Probing recursive resolvers…", {
-        progress: i + 1,
-        total: count,
-      });
+      setStatus(status, "running", page.probing, { progress: i + 1, total: count });
     }
     const resolverMap = new Map();
     for (const ans of answers) {
@@ -61,54 +59,37 @@ async function run() {
       const ip = dns && dns.ip;
       if (!ip) continue;
       const geo = dns.geo || "";
-      if (!resolverMap.has(ip)) {
-        resolverMap.set(ip, { ip, geo, hits: 0 });
-      }
+      if (!resolverMap.has(ip)) resolverMap.set(ip, { ip, geo, hits: 0 });
       resolverMap.get(ip).hits += 1;
     }
     const resolvers = [...resolverMap.values()].sort((a, b) => b.hits - a.hits);
     clearResults(results);
     if (!resolvers.length) {
-      setStatus(
-        status,
-        "warn",
-        "No resolver identities returned."
-      );
-      addResult(results, "Session", session.sessionId);
-      addResult(results, "Notice", session.notice || "");
-      setOutcome(outcome, {
-        state: "warn",
-        title: "What this means",
-        body: "We could not identify which DNS resolvers answered. An ad blocker, strict DNS setting, or blocked probe host may have stopped the test — or your resolver path is hard to fingerprint. Try again after disabling blockers, or re-run while connected to VeritasVPN.",
-      });
+      setStatus(status, "warn", page.emptyStatus);
+      addResult(results, page.labels.session, session.sessionId);
+      addResult(results, page.labels.notice, session.notice || "");
+      setOutcome(outcome, { state: "warn", title: page.emptyTitle, body: page.emptyBody });
       return;
     }
     resolvers.forEach((r, idx) => {
       addResult(
         results,
-        `Resolver ${idx + 1}`,
-        `${r.ip}${r.geo ? ` (${r.geo})` : ""} · seen ${r.hits}×`
+        `${page.labels.resolver} ${idx + 1}`,
+        `${r.ip}${r.geo ? ` (${r.geo})` : ""} · ${page.seen} ${r.hits}×`
       );
     });
-    addResult(results, "Session", session.sessionId);
-    addResult(results, "Method", session.notice || session.provider);
-    setStatus(
-      status,
-      "warn",
-      "Resolver identities were detected for this session."
-    );
-    setOutcome(outcome, {
-      state: "warn",
-      title: "What this means",
-      body: "These resolvers learn the hostnames this browser looks up. If you expected only Veritas Shield, seeing ISP, Google, Cloudflare, or other third-party resolvers means DNS may be leaking outside the tunnel. Connect VeritasVPN and re-run — the list should change away from your normal ISP/public DNS path.",
-    });
+    addResult(results, page.labels.session, session.sessionId);
+    addResult(results, page.labels.method, session.notice || session.provider);
+    setStatus(status, "warn", page.foundStatus);
+    setOutcome(outcome, { state: "warn", title: page.foundTitle, body: page.foundBody });
   } catch (err) {
     clearResults(results);
-    setStatus(status, "bad", err.message || "DNS leak test failed");
+    const message = describeCheckError(err, copy);
+    setStatus(status, "bad", message);
     setOutcome(outcome, {
       state: "bad",
-      title: "What this means",
-      body: "The DNS probe failed, so we cannot tell which resolvers see your lookups right now. Retry in a moment.",
+      title: copy.verdicts.cant_tell.title,
+      body: message,
     });
   } finally {
     setCheckBusy(btn, false);
