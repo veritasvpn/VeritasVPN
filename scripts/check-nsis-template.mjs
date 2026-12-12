@@ -238,6 +238,16 @@ export function hooksProblems(text) {
       errors.push("the prompt must come before the app is closed");
     }
   }
+  if (lines.some((line) => /Wait-Process|powershell/i.test(line))) {
+    errors.push(
+      "hooks must not wait with PowerShell Wait-Process; it fails for a process that is already gone and logs a false proc_wait=timeout",
+    );
+  }
+  const closeImage = need("VeritasCloseImage");
+  const timeoutAt = closeImage.findIndex((line) => line === 'StrCpy $R4 "timeout"');
+  if (timeoutAt < 1 || closeImage[timeoutAt - 1] !== "${If} $R7 == 0") {
+    errors.push("proc_wait=timeout must only be set when the program was still listed after the last try");
+  }
   const unpre = need("NSIS_HOOK_PREUNINSTALL");
   if (unpre.some((line) => line.includes('veritas-service.exe" uninstall'))) {
     errors.push("PREUNINSTALL must not remove the service before the app file check");

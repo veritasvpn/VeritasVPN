@@ -54,40 +54,33 @@ Var VeritasCopyTries
   veritas_waited_${tag}:
 !macroend
 
-; $0 is taskkill's exit code. When a process was killed, wait on its handle.
-; $R4 starts as not_needed and keeps the worst result: timeout, then skipped
-; (PowerShell missing), then ok.
-!macro VeritasNoteProcessWait procname tag
-  ${If} $0 == 0
-    nsExec::ExecToStack 'powershell.exe -NoProfile -NonInteractive -Command "Wait-Process -Name ${procname} -Timeout 15 -ErrorAction SilentlyContinue"'
-    Pop $R7
-    Pop $R6
-    StrCmp $R7 "error" veritas_pw_skip_${tag}
-    StrCmp $R7 "0" veritas_pw_ok_${tag}
+; Closes one program and waits, with a bound, until it is really gone. The
+; wait is the task list, not a PowerShell Wait-Process: that command reports
+; failure when the process is already gone (the normal case a moment after a
+; forced close), and the hook then logged a timeout that never happened.
+; $R4 starts as not_needed and keeps the worst result: timeout (the program
+; was still listed after every try), then ok. A program that was not running
+; is not_needed. On a real timeout the image name is logged on its own line.
+; A polite close is not tried first: VeritasVPN hides to the tray when its
+; window is closed, so only a forced close ends it.
+!macro VeritasCloseImage image tag attempts
+  ExecWait 'taskkill /F /IM ${image}' $0
+  !insertmacro WaitUntilImageGone "${image}" ${tag} ${attempts}
+  ; $R7 is 0 only when find still listed the image after the last try.
+  ${If} $R7 == 0
     StrCpy $R4 "timeout"
-    Goto veritas_pw_done_${tag}
-    veritas_pw_skip_${tag}:
-      ${If} $R4 != "timeout"
-        StrCpy $R4 "skipped"
-      ${EndIf}
-      Goto veritas_pw_done_${tag}
-    veritas_pw_ok_${tag}:
-      ${If} $R4 != "timeout"
-      ${AndIf} $R4 != "skipped"
-        StrCpy $R4 "ok"
-      ${EndIf}
-    veritas_pw_done_${tag}:
+    !insertmacro VeritasLogRuntime "proc_wait_left=${image}"
+  ${ElseIf} $0 == 0
+    ${If} $R4 != "timeout"
+      StrCpy $R4 "ok"
+    ${EndIf}
   ${EndIf}
 !macroend
 
 !macro StopDesktopAndHelper
   StrCpy $R4 "not_needed"
-  ExecWait 'taskkill /F /IM veritasvpn-desktop.exe' $0
-  !insertmacro VeritasNoteProcessWait "veritasvpn-desktop" desk
-  ExecWait 'taskkill /F /IM wstunnel.exe' $0
-  !insertmacro VeritasNoteProcessWait "wstunnel" help
-  !insertmacro WaitUntilImageGone "veritasvpn-desktop.exe" desktop 30
-  !insertmacro WaitUntilImageGone "wstunnel.exe" helper 10
+  !insertmacro VeritasCloseImage "veritasvpn-desktop.exe" desktop 30
+  !insertmacro VeritasCloseImage "wstunnel.exe" helper 10
   !insertmacro VeritasLogRuntime "proc_wait=$R4"
 !macroend
 
@@ -95,12 +88,8 @@ Var VeritasCopyTries
 ; Labels differ so this can follow StopDesktopAndHelper in the same section.
 !macro StopDesktopAndHelperAgain
   StrCpy $R4 "not_needed"
-  ExecWait 'taskkill /F /IM veritasvpn-desktop.exe' $0
-  !insertmacro VeritasNoteProcessWait "veritasvpn-desktop" againdesk
-  ExecWait 'taskkill /F /IM wstunnel.exe' $0
-  !insertmacro VeritasNoteProcessWait "wstunnel" againhelp
-  !insertmacro WaitUntilImageGone "veritasvpn-desktop.exe" againdesktop 30
-  !insertmacro WaitUntilImageGone "wstunnel.exe" againhelper 10
+  !insertmacro VeritasCloseImage "veritasvpn-desktop.exe" againdesktop 30
+  !insertmacro VeritasCloseImage "wstunnel.exe" againhelper 10
   ${If} $R4 != "not_needed"
     !insertmacro VeritasLogRuntime "proc_wait=$R4"
   ${EndIf}
