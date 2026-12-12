@@ -46,8 +46,8 @@ export const DOWNLOADS = {
 export const WINDOWS_INSTALLER = {
   filename: "veritasvpn-windows-setup.exe",
   published: true,
-  tag: "windows-v0.2.106",
-  sha256: "b2f6d9d3887ca9398e688fa6839d4f79f784c1926d5f87240ff8f8e4a2b6f788",
+  tag: "windows-v0.2.107",
+  sha256: "c4974a4c61b1758321761621eb80fce0925ad1998e1364ba8ead9521e71e6dfd",
   contentType: "application/vnd.microsoft.portable-executable",
   unavailable: "Windows installer is temporarily unavailable.",
 };
