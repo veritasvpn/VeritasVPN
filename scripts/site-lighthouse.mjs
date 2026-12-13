@@ -48,7 +48,17 @@ function summarize(report) {
   };
 }
 
+// Lighthouse sometimes fails to record a trace (e.g. NO_NAVSTART); retry once.
 function run(url) {
+  try {
+    return runOnce(url);
+  } catch (err) {
+    console.error("Lighthouse failed for " + url + ", retrying once.");
+    return runOnce(url);
+  }
+}
+
+function runOnce(url) {
   const dir = mkdtempSync(join(tmpdir(), "site-lh-"));
   const out = join(dir, "report.json");
   try {
