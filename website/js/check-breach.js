@@ -1,115 +1,160 @@
 import {
   setStatus,
   setCheckBusy,
-  setOutcome,
-  showResultSkeletons,
-  clearResults,
-  addResult,
   fetchJson,
   checkCopy,
   checkError,
   describeCheckError,
 } from "/js/check-common.js";
-import { TURNSTILE_SITE_KEY } from "/js/config.js";
+import {
+  fill,
+  toolLang,
+  setRunState,
+  renderSteps,
+  hideSteps,
+  showTileSkeletons,
+  renderTiles,
+  setVerdict,
+} from "/js/check-ui.js?v=tool1";
+import { toolCopy } from "/js/check-tool-copy.js?v=tool3";
+import { toolCopy7 } from "/js/check-tool-copy7.js?v=tool3";
+import { createHumanCheck } from "/js/check-human.js?v=tool3";
 
+const root = document.querySelector(".tool-page");
 const status = document.getElementById("status");
 const results = document.getElementById("results");
-const outcome = document.getElementById("outcome");
+const verdictCard = document.getElementById("outcome");
 const form = document.getElementById("breachForm");
 const btn = document.getElementById("runCheck");
-const turnstileEl = document.getElementById("breachTurnstile");
+const steps = document.getElementById("steps");
+const countEl = document.getElementById("breachCount");
+const chips = document.getElementById("breachChips");
+const cards = document.getElementById("breachCards");
+const cardsTitle = document.getElementById("cardsTitle");
+const detailsTitle = document.getElementById("detailsTitle");
+const emailInput = document.getElementById("email");
 
-let turnstileWidgetId = null;
-let turnstileToken = "";
-let turnstileScriptPromise = null;
+const MAX_CARDS = 12;
+const lang = toolLang();
+const T = { ...toolCopy[lang], ...toolCopy7[lang] };
 
-function loadTurnstile() {
-  if (window.turnstile) return Promise.resolve();
-  if (turnstileScriptPromise) return turnstileScriptPromise;
-  turnstileScriptPromise = new Promise((resolve, reject) => {
-    const script = document.createElement("script");
-    script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-    script.async = true;
-    script.onload = () => resolve();
-    script.onerror = () => reject(checkError("verifyLoad"));
-    document.head.appendChild(script);
-  });
-  return turnstileScriptPromise;
-}
-
-async function ensureTurnstile() {
-  if (!turnstileEl || !TURNSTILE_SITE_KEY) return;
-  await loadTurnstile();
-  turnstileEl.hidden = false;
-  if (turnstileWidgetId != null) return;
-  turnstileWidgetId = window.turnstile.render(turnstileEl, {
-    sitekey: TURNSTILE_SITE_KEY,
-    callback: (token) => {
-      turnstileToken = token;
-    },
-    "expired-callback": () => {
-      turnstileToken = "";
-    },
-    "error-callback": () => {
-      turnstileToken = "";
-    },
-  });
-}
-
-function resetTurnstile() {
-  turnstileToken = "";
-  if (turnstileWidgetId != null && window.turnstile) {
-    try {
-      window.turnstile.reset(turnstileWidgetId);
-    } catch {
-      /* ignore */
-    }
-  }
-}
-
-void ensureTurnstile().catch(() => {
-  /* widget optional until submit */
+const human = createHumanCheck({
+  el: document.getElementById("breachTurnstile"),
+  card: document.getElementById("humanCard"),
+  note: document.getElementById("humanNote"),
+  button: btn,
+  t: T.human,
+  lang,
 });
+
+function renderCards(names) {
+  if (!cards) return;
+  cards.replaceChildren();
+  const shown = names.slice(0, MAX_CARDS);
+  shown.forEach((name, i) => {
+    const li = document.createElement("li");
+    li.className = "tool-breach";
+    li.style.setProperty("--i", String(i));
+    const title = document.createElement("strong");
+    title.textContent = name;
+    const chip = document.createElement("span");
+    chip.className = "tool-breach-chip";
+    chip.textContent = T.breach.cardChip;
+    li.append(title, chip);
+    cards.append(li);
+  });
+  if (names.length > shown.length) {
+    const li = document.createElement("li");
+    li.className = "tool-breach tool-breach--more";
+    li.style.setProperty("--i", String(shown.length));
+    li.textContent = fill(T.breach.more, { n: names.length - shown.length });
+    cards.append(li);
+  }
+  if (cardsTitle) cardsTitle.hidden = names.length === 0;
+}
+
+function renderChips(names) {
+  if (!chips) return;
+  chips.replaceChildren();
+  names.slice(0, 3).forEach((name) => {
+    const li = document.createElement("li");
+    li.className = "tool-chip";
+    li.textContent = name;
+    chips.append(li);
+  });
+}
+
+function clearOutput() {
+  results.classList.remove("is-loading");
+  results.replaceChildren();
+  renderCards([]);
+  renderChips([]);
+  if (detailsTitle) detailsTitle.hidden = true;
+}
 
 form?.addEventListener("submit", async (event) => {
   event.preventDefault();
   const copy = checkCopy();
   const t = copy.breach;
-  const email = document.getElementById("email")?.value.trim() || "";
+  const tb = T.breach;
+  const email = emailInput?.value.trim() || "";
+  human.setBusy(true);
   setCheckBusy(btn, true, t.busy);
-  setOutcome(outcome, null);
-  showResultSkeletons(results, 3);
+  setRunState(root, "checking");
+  setVerdict(verdictCard, null);
+  clearOutput();
+  if (countEl) countEl.textContent = tb.countChecking;
+  showTileSkeletons(results, 3);
+  renderSteps(steps, tb.steps, 0, T);
   setStatus(status, "running", t.running);
   try {
-    await ensureTurnstile();
-    if (TURNSTILE_SITE_KEY && !turnstileToken) {
+    await human.ensure();
+    if (human.enabled && !human.token()) {
       throw checkError("verifyNeeded");
     }
+    renderSteps(steps, tb.steps, 1, T);
     const data = await fetchJson("/api/check/breach", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, turnstile_token: turnstileToken || undefined }),
+      body: JSON.stringify({ email, turnstile_token: human.token() || undefined }),
     });
-    clearResults(results);
-    addResult(results, t.labels.breached, data.breached ? t.yes : t.none);
-    addResult(results, t.labels.count, data.breachCount);
-    if (data.breaches && data.breaches.length) {
-      addResult(results, t.labels.sources, data.breaches.join(", "));
-    }
-    addResult(results, t.labels.notice, t.notice);
+    renderSteps(steps, tb.steps, 2, T);
+    const names = Array.isArray(data.breaches) ? data.breaches.map(String) : [];
+    const count = Number(data.breachCount) || names.length;
+    if (countEl) countEl.textContent = String(count);
+    renderChips(names);
+    renderCards(names);
+    if (detailsTitle) detailsTitle.hidden = false;
+    renderTiles(results, [
+      { label: t.labels.breached, value: data.breached ? t.yes : t.none },
+      { label: t.labels.count, value: count },
+      { label: t.labels.notice, value: t.notice },
+    ], T);
     if (data.breached) {
+      setRunState(root, "warn");
       setStatus(status, "warn", t.warnStatus);
-      setOutcome(outcome, { state: "warn", title: t.title, body: t.warnBody });
+      setVerdict(verdictCard, { state: "warn", title: count === 1 ? tb.warnTitleOne : fill(tb.warnTitleMany, { n: count }), body: t.warnBody });
     } else {
+      setRunState(root, "ok");
       setStatus(status, "ok", t.okStatus);
-      setOutcome(outcome, { state: "ok", title: t.title, body: t.okBody });
+      setVerdict(verdictCard, { state: "ok", title: tb.okTitle, body: t.okBody });
     }
   } catch (err) {
-    clearResults(results);
-    setStatus(status, "bad", describeCheckError(err, copy));
-    setOutcome(outcome, { state: "bad", title: t.title, body: t.failBody });
+    const message = describeCheckError(err, copy);
+    clearOutput();
+    if (countEl) countEl.textContent = tb.countIdle;
+    setRunState(root, "bad");
+    setStatus(status, "bad", message);
+    setVerdict(verdictCard, {
+      state: "bad",
+      title: T.errorTitle,
+      body: message + " " + t.failBody,
+      actions: [{ label: T.tryAgain, primary: true, onClick: () => { emailInput?.focus(); emailInput?.scrollIntoView({ block: "center" }); } }],
+    });
   } finally {
-    resetTurnstile();
+    hideSteps(steps);
+    human.reset();
     setCheckBusy(btn, false);
+    human.setBusy(false);
   }
 });

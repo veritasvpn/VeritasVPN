@@ -19,7 +19,8 @@ import {
   renderTiles,
   setVerdict,
 } from "/js/check-ui.js?v=tool1";
-import { toolCopy } from "/js/check-tool-copy.js?v=tool2";
+import { toolCopy } from "/js/check-tool-copy.js?v=tool3";
+import { toolCopy6 } from "/js/check-tool-copy6.js?v=tool3";
 
 const root = document.querySelector(".tool-page");
 const status = document.getElementById("status");
@@ -76,7 +77,7 @@ async function run() {
   if (!btn) return;
   const lang = toolLang();
   const copy = checkCopy();
-  const t = toolCopy[lang];
+  const t = { ...toolCopy[lang], ...toolCopy6[lang] };
   const tw = t.wifi;
   setRunState(root, "checking");
   setCheckBusy(btn, true, copy.wifi.busy);
