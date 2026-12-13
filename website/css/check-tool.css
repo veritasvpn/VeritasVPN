@@ -419,6 +419,7 @@ html.motion-lite .check-map-pin-ring {
 .tool-sort-pending-title { margin: 0 0 10px; font-size: .8rem; color: var(--slate); }
 .tool-sort-pending { grid-template-columns: 1fr 1fr; }
 .tool-sort-pending .tool-sort-item { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); background: transparent; }
+.tool-sort-pending-wrap:has(.tool-sort-pending:empty) { display: none; }
 .tool-sort-pending .tool-sort-item.is-unknown { border: 1px dashed rgba(154, 168, 187, .4); box-shadow: none; }
 
 .tool-flip-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
