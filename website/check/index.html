@@ -12,7 +12,7 @@
   <link rel="preload" href="/assets/fonts/space-grotesk-700-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/inter-400-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style-typography1.css?v=speed1">
-  <link rel="stylesheet" href="/css/check.css">
+  <link rel="stylesheet" href="/css/check-hub.css?v=hub1">
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="/assets/favicon.png">
@@ -55,64 +55,137 @@
     </div>
   </nav>
 
-  <main id="main" class="check-page">
-    <div class="container">
-      <header class="check-hero">
-        <span class="section-kicker">Free privacy check</span>
-        <h1>What does this connection expose?</h1>
-        <p>These checks show the public address, the DNS resolvers, WebRTC, and what a Wi-Fi network or ISP can see from this browser. A match with VeritasVPN is a good sign. It is not a full guarantee.</p>
-        <p class="check-lang"><a href="/es/check/" hreflang="es" lang="es">Español</a></p>
-      </header>
-
-      <div class="check-grid">
-        <a class="check-card" href="/check/ip">
-          <strong>Am I leaking my IP?</strong>
-          <span>See the public address sites can use to place and identify this connection — and why a VPN exit hides it.</span>
-        </a>
-        <a class="check-card" href="/check/dns">
-          <strong>DNS leak test</strong>
-          <span>Find which resolvers learn the hostnames you look up, even when pages are HTTPS.</span>
-        </a>
-        <a class="check-card" href="/check/vpn">
-          <strong>VPN leak test</strong>
-          <span>See whether this address matches a VeritasVPN exit, and whether DNS, WebRTC, or IPv6 still shows another path.</span>
-        </a>
-        <a class="check-card" href="/check/wifi">
-          <strong>What does this Wi-Fi know?</strong>
-          <span>See what sites and this network can read: IP, DNS, the site name (SNI), and browser signals. Not the Wi-Fi name or the router logs.</span>
-        </a>
-        <a class="check-card" href="/check/browser">
-          <strong>What does my browser reveal?</strong>
-          <span>See the local signals websites can read without asking — separate from your IP or VPN.</span>
-        </a>
-        <a class="check-card" href="/check/breach">
-          <strong>Is my email in a breach?</strong>
-          <span>Check public breach corpora so you know if an address (and often a password) was exposed before.</span>
-        </a>
-        <a class="check-card" href="/check/report">
-          <strong>Full connection report</strong>
-          <span>Run the core network checks together and get one plain-language summary of what stands out.</span>
-        </a>
-        <a class="check-card" href="/check/phishing">
-          <strong>Phishing link check</strong>
-          <span>Check a pasted link for common scam signals without opening the page.</span>
-        </a>
-        <a class="check-card" href="/learn/">
-          <strong>Privacy concepts explained</strong>
-          <span>VeritasVPN Learn: VPN, DNS, leaks, and kill switches in plain language—then come back and re-test.</span>
-        </a>
-      </div>
-
-      <aside class="check-cta" aria-label="Protect this connection">
-        <h2>Put the next hop on the tunnel.</h2>
-        <p>VeritasVPN routes Android and Linux traffic through WireGuard in Paraguay with Veritas Shield DNS security while connected—malware, phishing, scam, crypto, and trackers (ads optional).</p>
-        <div class="cta-row">
-          <a class="btn btn-primary" href="/downloads">Download VeritasVPN</a>
-          <a class="btn btn-outline" href="/#dns">Veritas Shield</a>
-          <a class="btn btn-outline" href="/#pricing">Premium</a>
+  <main id="main" class="hub-page">
+    <div class="hub-backdrop" aria-hidden="true"><div class="hub-aurora" data-ambient-loop></div><div class="hub-grid-dots"></div></div>
+    <header class="hub-hero">
+      <div class="container hub-hero-inner">
+        <div class="hub-hero-copy">
+          <div class="hub-hero-top">
+            <p class="hub-kicker"><span aria-hidden="true"></span>Free privacy check</p>
+            <nav class="hub-lang" aria-label="Language">
+              <a href="/check/" hreflang="en" lang="en" aria-current="true">EN</a>
+              <a href="/es/check/" hreflang="es" lang="es">ES</a>
+            </nav>
+          </div>
+          <h1 class="hub-title"><span class="w"><span>What</span></span> <span class="w"><span>does</span></span> <span class="w"><span>this</span></span> <span class="w"><span>connection</span></span> <span class="w"><em><span>expose?</span></em></span></h1>
+          <p class="hub-sub">Eight free checks show what sites, networks and your internet provider can see from this browser: your public address, DNS, WebRTC and more. A match with VeritasVPN is a good sign, not a full guarantee.</p>
+        <div class="hub-scanner" aria-hidden="true">
+          <div class="hub-scanner-sweep" data-ambient-loop></div>
+          <svg class="hub-scanner-svg" viewBox="-180 -180 360 360">
+            <circle class="hub-ring hub-ring-outer" r="150"/>
+            <circle class="hub-ring" r="112"/>
+            <circle class="hub-ring" r="74"/>
+            <circle class="hub-ring hub-ring-inner" r="38"/>
+            <path class="hub-cross" d="M-150 0H150M0 -150V150"/>
+            <g class="hub-dot hub-dot-1"><circle class="hub-dot-halo" cx="0.0" cy="-112.0" r="9"/><circle class="hub-dot-core" cx="0.0" cy="-112.0" r="4"/></g><g class="hub-dot hub-dot-2"><circle class="hub-dot-halo" cx="79.2" cy="-79.2" r="9"/><circle class="hub-dot-core" cx="79.2" cy="-79.2" r="4"/></g><g class="hub-dot hub-dot-3"><circle class="hub-dot-halo" cx="112.0" cy="0.0" r="9"/><circle class="hub-dot-core" cx="112.0" cy="0.0" r="4"/></g><g class="hub-dot hub-dot-4"><circle class="hub-dot-halo" cx="79.2" cy="79.2" r="9"/><circle class="hub-dot-core" cx="79.2" cy="79.2" r="4"/></g><g class="hub-dot hub-dot-5"><circle class="hub-dot-halo" cx="0.0" cy="112.0" r="9"/><circle class="hub-dot-core" cx="0.0" cy="112.0" r="4"/></g><g class="hub-dot hub-dot-6"><circle class="hub-dot-halo" cx="-79.2" cy="79.2" r="9"/><circle class="hub-dot-core" cx="-79.2" cy="79.2" r="4"/></g><g class="hub-dot hub-dot-7"><circle class="hub-dot-halo" cx="-112.0" cy="0.0" r="9"/><circle class="hub-dot-core" cx="-112.0" cy="0.0" r="4"/></g><g class="hub-dot hub-dot-8"><circle class="hub-dot-halo" cx="-79.2" cy="-79.2" r="9"/><circle class="hub-dot-core" cx="-79.2" cy="-79.2" r="4"/></g>
+            <g class="hub-ring-labels"><text x="0.0" y="-136.0" text-anchor="middle">IP</text><text x="99.0" y="-95.0" text-anchor="start">DNS</text><text x="140.0" y="4.0" text-anchor="start">VPN</text><text x="99.0" y="103.0" text-anchor="start">Wi-Fi</text><text x="0.0" y="144.0" text-anchor="middle">Report</text><text x="-99.0" y="103.0" text-anchor="end">Phishing</text><text x="-140.0" y="4.0" text-anchor="end">Breach</text><text x="-99.0" y="-95.0" text-anchor="end">Browser</text></g>
+          </svg>
+          <div class="hub-scanner-core"><span>8</span><small>checks</small></div>
         </div>
-      </aside>
-    </div>
+          <div class="hub-actions">
+            <a class="btn btn-primary btn-lg hub-primary" href="/check/report">Run the full report <small>about 10 s</small></a>
+            <a class="btn btn-outline btn-lg" href="#checks">Pick one check</a>
+          </div>
+          <p class="hub-scan-caption">Preview only. Nothing runs until you press a button.</p>
+        </div>
+      </div>
+    </header>
+
+    <section class="hub-section hub-section-network" id="checks" aria-labelledby="hub-g1">
+      <div class="container">
+        <div class="hub-section-head">
+          <h2 id="hub-g1">Your network</h2>
+          <p>What sites and networks can learn from this connection.</p>
+        </div>
+        <div class="hub-bento">
+          <a class="hub-card hub-card-featured" href="/check/report" data-spotlight>
+            <span class="hub-featured-tag">Start here</span>
+            <span class="hub-card-icon"><svg class="hub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/></svg></span>
+            <strong class="hub-card-title">Full connection report</strong>
+            <span class="hub-card-desc">Runs the address, DNS, WebRTC, IPv6 and browser checks together and gives one plain-language summary.</span>
+            <span class="hub-report-preview" aria-hidden="true">
+              <svg class="hub-report-ring" viewBox="-44 -44 88 88"><circle class="hub-seg-track" r="34"/><circle class="hub-seg hub-seg-1" r="34" pathLength="100"/><circle class="hub-seg hub-seg-2" r="34" pathLength="100"/><circle class="hub-seg hub-seg-3" r="34" pathLength="100"/><circle class="hub-seg hub-seg-4" r="34" pathLength="100"/><circle class="hub-seg hub-seg-5" r="34" pathLength="100"/></svg>
+              <ul class="hub-report-parts"><li>Address</li><li>DNS</li><li>WebRTC</li><li>IPv6</li><li>Browser</li></ul>
+            </span>
+            <span class="hub-card-foot"><ul class="hub-chips"><li>~10 s</li><li>No sign-up</li></ul><span class="hub-card-cta">Run the full report <svg class="hub-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+          </a>
+          <a class="hub-card" href="/check/ip" data-spotlight>
+            <span class="hub-card-icon"><svg class="hub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
+            <strong class="hub-card-title">Am I leaking my IP?</strong>
+            <span class="hub-card-desc">The public address sites use to place and link this connection.</span>
+            <span class="hub-card-foot"><ul class="hub-chips"><li>~1 s</li></ul><svg class="hub-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </a>
+          <a class="hub-card" href="/check/dns" data-spotlight>
+            <span class="hub-card-icon"><svg class="hub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h.01M7 17h.01"/></svg></span>
+            <strong class="hub-card-title">DNS leak test</strong>
+            <span class="hub-card-desc">Which resolvers learn the sites you look up, even on HTTPS.</span>
+            <span class="hub-card-foot"><ul class="hub-chips"><li>~10 s</li><li class="hub-chip-note">Uses edns.ip-api.com</li></ul><svg class="hub-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </a>
+          <a class="hub-card" href="/check/vpn" data-spotlight>
+            <span class="hub-card-icon"><svg class="hub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>
+            <strong class="hub-card-title">VPN leak test</strong>
+            <span class="hub-card-desc">Whether this address is a VeritasVPN exit, and if DNS, WebRTC or IPv6 show another path.</span>
+            <span class="hub-card-foot"><ul class="hub-chips"><li>~10 s</li></ul><svg class="hub-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </a>
+          <a class="hub-card" href="/check/wifi" data-spotlight>
+            <span class="hub-card-icon"><svg class="hub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8.5a14 14 0 0 1 19 0M5.5 12a9.5 9.5 0 0 1 13 0M8.5 15.5a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1.2"/></svg></span>
+            <strong class="hub-card-title">What does this Wi-Fi know?</strong>
+            <span class="hub-card-desc">What this network and sites can read: IP, DNS, site names (SNI) and browser signals.</span>
+            <span class="hub-card-foot"><ul class="hub-chips"><li>~10 s</li></ul><svg class="hub-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="hub-section" aria-labelledby="hub-g2">
+      <div class="container">
+        <div class="hub-section-head" data-reveal>
+          <h2 id="hub-g2">Your browser and identity</h2>
+          <p>What leaks from the browser, your email and the links you get.</p>
+        </div>
+        <div class="hub-trio" data-stagger>
+          <a class="hub-card" data-reveal href="/check/browser" data-spotlight>
+            <span class="hub-card-icon"><svg class="hub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/></svg></span>
+            <strong class="hub-card-title">What does my browser reveal?</strong>
+            <span class="hub-card-desc">Signals any site can read without asking, separate from your IP.</span>
+            <span class="hub-card-foot"><ul class="hub-chips"><li>Instant</li></ul><svg class="hub-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </a>
+          <a class="hub-card" data-reveal href="/check/breach" data-spotlight>
+            <span class="hub-card-icon"><svg class="hub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
+            <strong class="hub-card-title">Is my email in a breach?</strong>
+            <span class="hub-card-desc">Whether an email address shows up in public breach lists.</span>
+            <span class="hub-card-foot"><ul class="hub-chips"><li>~5 s</li><li class="hub-chip-human">Human check</li></ul><svg class="hub-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </a>
+          <a class="hub-card" data-reveal href="/check/phishing" data-spotlight>
+            <span class="hub-card-icon"><svg class="hub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span>
+            <strong class="hub-card-title">Phishing link check</strong>
+            <span class="hub-card-desc">Scam signals in a pasted link, without opening the page.</span>
+            <span class="hub-card-foot"><ul class="hub-chips"><li>~5 s</li><li class="hub-chip-human">Human check</li></ul><svg class="hub-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </a>
+        </div>
+        <a class="hub-learn" href="/learn/" data-reveal>
+          <span class="hub-card-icon"><svg class="hub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg></span>
+          <span class="hub-learn-copy"><strong>New to this?</strong> <span>Privacy concepts in plain language: VPN, DNS, leaks and kill switches. Then come back and re-test.</span></span>
+          <span class="hub-card-cta">Open Learn <svg class="hub-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </a>
+        <ul class="hub-trust" data-reveal><li><svg class="hub-trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg><span>Runs in your browser</span></li><li><svg class="hub-trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>No account</span></li><li><svg class="hub-trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.1A10 10 0 0 1 12 6c5 0 9 6 9 6a17 17 0 0 1-3 3.6M6.6 6.6C4.3 8.2 3 12 3 12s4 6 9 6a9 9 0 0 0 4-.9"/></svg><span>No profile kept</span></li><li><a href="https://github.com/veritasvpn/VeritasVPN" target="_blank" rel="noopener"><svg class="hub-trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 4l-4 16"/></svg><span>Source on GitHub</span></a></li></ul>
+      </div>
+    </section>
+
+    <section class="hub-section hub-section-cta" aria-label="Protect this connection">
+      <div class="container">
+        <aside class="hub-cta" data-reveal>
+          <div class="hub-cta-border" data-ambient-loop aria-hidden="true"></div>
+          <h2>Put the next hop on the tunnel.</h2>
+          <p>VeritasVPN routes Android and Linux traffic through WireGuard in Paraguay with Veritas Shield DNS security while connected—malware, phishing, scam, crypto, and trackers (ads optional).</p>
+          <div class="hub-cta-row">
+            <a class="btn btn-primary" href="/downloads">Download VeritasVPN</a>
+            <a class="btn btn-outline" href="/#dns">Veritas Shield</a>
+            <a class="btn btn-outline" href="/#pricing">Premium</a>
+          </div>
+        </aside>
+      </div>
+    </section>
   </main>
 
   <footer class="footer">
