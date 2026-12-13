@@ -1,0 +1,87 @@
+{
+  "lighthouse": "lighthouse@12.8.2",
+  "formFactor": "mobile",
+  "base": "https://veritasvpn.cloud",
+  "measuredAt": "2026-12-13T09:56:34.218Z",
+  "runs": 3,
+  "pages": {
+    "home": {
+      "path": "/",
+      "performance": 77,
+      "accessibility": 94,
+      "lcpMs": 6489,
+      "cls": 0,
+      "tbtMs": 0,
+      "totalKB": 1082,
+      "firstPartyKB": 1044,
+      "fontKB": 792,
+      "scriptKB": 100,
+      "cssKB": 19,
+      "budgetMisses": [
+        "performance 77 < 90",
+        "accessibility 94 < 98",
+        "lcpMs 6489 > 2500",
+        "firstPartyKB 1044 > 600",
+        "fontKB 792 > 200"
+      ]
+    },
+    "check-index": {
+      "path": "/check/",
+      "performance": 99,
+      "accessibility": 94,
+      "lcpMs": 2007,
+      "cls": 0.001,
+      "tbtMs": 0,
+      "totalKB": 622,
+      "firstPartyKB": 612,
+      "fontKB": 487,
+      "scriptKB": 11,
+      "cssKB": 23,
+      "budgetMisses": [
+        "accessibility 94 < 98",
+        "lcpMs 2007 > 2000",
+        "firstPartyKB 612 > 350",
+        "fontKB 487 > 200"
+      ]
+    },
+    "check-ip": {
+      "path": "/check/ip",
+      "performance": 97,
+      "accessibility": 95,
+      "lcpMs": 2402,
+      "cls": 0.001,
+      "tbtMs": 26,
+      "totalKB": 771,
+      "firstPartyKB": 688,
+      "fontKB": 487,
+      "scriptKB": 80,
+      "cssKB": 28,
+      "budgetMisses": [
+        "accessibility 95 < 98",
+        "lcpMs 2402 > 2000",
+        "firstPartyKB 688 > 350",
+        "fontKB 487 > 200"
+      ]
+    },
+    "check-breach": {
+      "path": "/check/breach",
+      "performance": 98,
+      "accessibility": 94,
+      "lcpMs": 2125,
+      "cls": 0.041,
+      "tbtMs": 0,
+      "totalKB": 2676,
+      "firstPartyKB": 636,
+      "fontKB": 487,
+      "scriptKB": 63,
+      "cssKB": 23,
+      "budgetMisses": [
+        "accessibility 94 < 98",
+        "lcpMs 2125 > 2000",
+        "cls 0.041 > 0.02",
+        "firstPartyKB 636 > 350",
+        "fontKB 487 > 200"
+      ]
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "_note": "Website rework budgets (Lighthouse mobile), from the implementation plan. Checked by scripts/site-lighthouse.mjs. firstPartyKB leaves out third-party bytes such as the Turnstile widget.",
+  "pages": {
+    "default": {
+      "performance": {
+        "min": 95
+      },
+      "accessibility": {
+        "min": 98
+      },
+      "lcpMs": {
+        "max": 2000
+      },
+      "cls": {
+        "max": 0.02
+      },
+      "tbtMs": {
+        "max": 100
+      },
+      "firstPartyKB": {
+        "max": 350
+      },
+      "fontKB": {
+        "max": 200
+      }
+    },
+    "home": {
+      "performance": {
+        "min": 90
+      },
+      "lcpMs": {
+        "max": 2500
+      },
+      "firstPartyKB": {
+        "max": 600
+      }
+    }
+  }
+}
