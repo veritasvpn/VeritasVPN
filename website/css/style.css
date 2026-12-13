@@ -1,34 +1,34 @@
 @font-face {
   font-family: "Inter"; font-style: normal; font-weight: 400; font-display: swap;
-  src: url("../assets/fonts/inter_400.ttf") format("truetype");
+  src: url("../assets/fonts/inter-400-latin-v1.woff2") format("woff2");
 }
 @font-face {
   font-family: "Inter"; font-style: normal; font-weight: 500; font-display: swap;
-  src: url("../assets/fonts/inter_500.ttf") format("truetype");
+  src: url("../assets/fonts/inter-500-latin-v1.woff2") format("woff2");
 }
 @font-face {
   font-family: "Inter"; font-style: normal; font-weight: 600; font-display: swap;
-  src: url("../assets/fonts/inter_600.ttf") format("truetype");
+  src: url("../assets/fonts/inter-600-latin-v1.woff2") format("woff2");
 }
 @font-face {
   font-family: "Inter"; font-style: normal; font-weight: 700; font-display: swap;
-  src: url("../assets/fonts/inter_700.ttf") format("truetype");
+  src: url("../assets/fonts/inter-700-latin-v1.woff2") format("woff2");
 }
 @font-face {
   font-family: "Inter"; font-style: normal; font-weight: 800; font-display: swap;
-  src: url("../assets/fonts/inter_800.ttf") format("truetype");
+  src: url("../assets/fonts/inter-800-latin-v1.woff2") format("woff2");
 }
 @font-face {
   font-family: "Space Grotesk"; font-style: normal; font-weight: 500; font-display: swap;
-  src: url("../assets/fonts/space_grotesk_500.ttf") format("truetype");
+  src: url("../assets/fonts/space-grotesk-500-latin-v1.woff2") format("woff2");
 }
 @font-face {
   font-family: "Space Grotesk"; font-style: normal; font-weight: 600; font-display: swap;
-  src: url("../assets/fonts/space_grotesk_600.ttf") format("truetype");
+  src: url("../assets/fonts/space-grotesk-600-latin-v1.woff2") format("woff2");
 }
 @font-face {
   font-family: "Space Grotesk"; font-style: normal; font-weight: 700; font-display: swap;
-  src: url("../assets/fonts/space_grotesk_700.ttf") format("truetype");
+  src: url("../assets/fonts/space-grotesk-700-latin-v1.woff2") format("woff2");
 }
 
 /* VeritasVPN brand palette (matches logo / Figma)
@@ -44,7 +44,7 @@
   --line-strong: rgba(255, 255, 255, 0.18);
   --paper: #ffffff;
   --paper-muted: #9aa8bc;
-  --paper-dim: #6b7a90;
+  --paper-dim: #7a899f;
   --cyan: #00d2ff;
   --blue: #0047ff;
   --blue-deep: #002984;
@@ -1169,8 +1169,9 @@ button { font-family: inherit; }
   border-color: var(--leaf);
   color: var(--leaf);
 }
-.footer-links h4 {
+.footer-links h2 {
   font-family: var(--font-display);
+  line-height: inherit;
   font-size: 0.85rem;
   margin-bottom: 14px;
 }

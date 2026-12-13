@@ -246,7 +246,7 @@ def footer_html(lang: str = "en") -> str:
                 </div>
             </div>
             <div class="footer-links">
-                <h4>Product</h4>
+                <h2 class="footer-heading">Product</h2>
                 <ul>
                     <li><a href="/learn/">Learn</a></li>
                     <li><a href="/check/">Privacy check</a></li>
@@ -258,7 +258,7 @@ def footer_html(lang: str = "en") -> str:
                 </ul>
             </div>
             <div class="footer-links">
-                <h4>Trust</h4>
+                <h2 class="footer-heading">Trust</h2>
                 <ul>
                     <li><a href="/transparency">Transparency</a></li>
                     <li><a href="/canary.txt">Warrant Canary</a></li>
@@ -268,7 +268,7 @@ def footer_html(lang: str = "en") -> str:
                 </ul>
             </div>
             <div class="footer-links">
-                <h4>Legal</h4>
+                <h2 class="footer-heading">Legal</h2>
                 <ul>
                     <li><a href="/privacy">Privacy</a></li>
                     <li><a href="/terms">Terms</a></li>
@@ -304,7 +304,7 @@ def _footer_html_es() -> str:
                 </div>
             </div>
             <div class="footer-links">
-                <h4>Producto</h4>
+                <h2 class="footer-heading">Producto</h2>
                 <ul>
                     <li><a href="/es/learn/">Aprender</a></li>
                     <li><a href="/es/check/">Comprobación de privacidad</a></li>
@@ -316,7 +316,7 @@ def _footer_html_es() -> str:
                 </ul>
             </div>
             <div class="footer-links">
-                <h4>Confianza</h4>
+                <h2 class="footer-heading">Confianza</h2>
                 <ul>
                     <li><a href="/transparency">Transparencia</a></li>
                     <li><a href="/canary.txt">Canario de órdenes judiciales</a></li>
@@ -326,7 +326,7 @@ def _footer_html_es() -> str:
                 </ul>
             </div>
             <div class="footer-links">
-                <h4>Legal</h4>
+                <h2 class="footer-heading">Legal</h2>
                 <ul>
                     <li><a href="/privacy">Privacidad</a></li>
                     <li><a href="/terms">Términos</a></li>
