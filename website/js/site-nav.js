@@ -1,6 +1,9 @@
+import "/js/motion.js?v=motion1";
+
 /**
  * Shared marketing navbar behavior: scroll opacity + mobile menu.
  * Auth UI (when present on the page) continues to own Log in / user menu.
+ * Also loads the shared motion helpers (/js/motion.js) on every public page.
  */
 function initSiteNav() {
   const navbar = document.getElementById("navbar") || document.querySelector(".navbar");
