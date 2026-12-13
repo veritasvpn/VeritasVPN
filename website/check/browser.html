@@ -12,7 +12,7 @@
   <link rel="preload" href="/assets/fonts/space-grotesk-700-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/inter-400-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style-typography1.css?v=speed1">
-  <link rel="stylesheet" href="/css/check.css">
+  <link rel="stylesheet" href="/css/check-tool.css?v=tool2">
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="/assets/favicon.png">
@@ -99,47 +99,79 @@
     </div>
   </nav>
 
-  <main id="main" class="check-page">
-    <div class="container">
-      <a class="check-back" href="/check/">← All checks</a>
-      <header class="check-hero">
-        <span class="section-kicker">Browser privacy</span>
-        <h1>What does my browser reveal?</h1>
-        <p>Even with a hidden IP, websites can still read many details from the browser itself. This is an educational snapshot, not a scare score.</p>
-        <p class="check-lang"><a href="/es/check/browser" hreflang="es" lang="es">Español</a></p>
-      </header>
+  <main id="main" class="tool-page" data-tool="browser" data-run="ready">
+    <div class="tool-backdrop" aria-hidden="true"><div class="tool-aurora" data-ambient-loop></div></div>
+    <header class="tool-hero">
+      <div class="container tool-hero-grid">
+        <div class="tool-hero-copy">
+          <div class="tool-hero-top">
+            <a class="tool-back" href="/check/">← All checks</a>
+            <nav class="tool-lang" aria-label="Language">
+              <a href="/check/browser" hreflang="en" lang="en" aria-current="true">EN</a>
+              <a href="/es/check/browser" hreflang="es" lang="es">ES</a>
+            </nav>
+          </div>
+          <p class="tool-kicker"><span class="tool-kicker-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/></svg></span>Browser privacy</p>
+          <h1 class="tool-title">What does my browser reveal?</h1>
+          <p class="tool-sub">Even with a hidden IP, websites can still read many details from the browser itself. This is an educational snapshot, not a scare score.</p>
+          <div class="tool-run">
+            <button type="button" class="btn btn-primary btn-lg tool-run-btn" id="runCheck">Reveal browser details</button>
+          </div>
+          <div class="tool-status" id="status" data-state="">Ready</div>
+          <ol class="tool-steps" id="steps" hidden aria-label="Progress"></ol>
+          <p class="tool-note">Collected locally in your browser. Nothing here is uploaded by this page.</p>
+        </div>
+        <div class="tool-instrument tool-flip">
+          <p class="tool-instrument-title" id="flipTitle">Sites can read without asking</p>
+          <ul class="tool-flip-grid" id="flipGrid" aria-labelledby="flipTitle">
+            <li class="tool-flip-card" data-key="language"><span class="tool-flip-inner"><span class="tool-flip-back" aria-hidden="true">?</span><span class="tool-flip-front"><span class="tool-flip-label">Language</span><span class="tool-flip-value">—</span></span></span></li>
+            <li class="tool-flip-card" data-key="timezone"><span class="tool-flip-inner"><span class="tool-flip-back" aria-hidden="true">?</span><span class="tool-flip-front"><span class="tool-flip-label">Time zone</span><span class="tool-flip-value">—</span></span></span></li>
+            <li class="tool-flip-card" data-key="screen"><span class="tool-flip-inner"><span class="tool-flip-back" aria-hidden="true">?</span><span class="tool-flip-front"><span class="tool-flip-label">Screen</span><span class="tool-flip-value">—</span></span></span></li>
+            <li class="tool-flip-card" data-key="platform"><span class="tool-flip-inner"><span class="tool-flip-back" aria-hidden="true">?</span><span class="tool-flip-front"><span class="tool-flip-label">Platform</span><span class="tool-flip-value">—</span></span></span></li>
+            <li class="tool-flip-card" data-key="cores"><span class="tool-flip-inner"><span class="tool-flip-back" aria-hidden="true">?</span><span class="tool-flip-front"><span class="tool-flip-label">CPU cores</span><span class="tool-flip-value">—</span></span></span></li>
+            <li class="tool-flip-card" data-key="touch"><span class="tool-flip-inner"><span class="tool-flip-back" aria-hidden="true">?</span><span class="tool-flip-front"><span class="tool-flip-label">Touch points</span><span class="tool-flip-value">—</span></span></span></li>
+          </ul>
+        </div>
+      </div>
+    </header>
 
-      <aside class="check-explain" aria-label="About this check">
-        <div>
-          <h3>What this checks</h3>
-          <p>Local signals this browser exposes in JavaScript: language, timezone, screen size, platform, hardware hints, and similar fields sites often use for fingerprinting.</p>
-        </div>
-        <div>
-          <h3>Why it matters</h3>
-          <p>A VPN protects the network path; it does not make the browser anonymous. These signals can still help sites recognize a returning device. Use both network and browser defenses when privacy matters.</p>
-        </div>
-      </aside>
+    <section class="tool-results" aria-label="Result">
+      <div class="container">
+        <div class="tool-verdict" id="outcome" hidden></div>
+        <h2 class="tool-group-title">Sites can read without asking</h2>
+        <ul class="tool-tiles tool-tiles--flip" id="results"></ul>
+      </div>
+    </section>
 
-      <section class="check-panel">
-        <h2>Browser signals</h2>
-        <p class="check-note">Collected locally in your browser. Nothing here is uploaded by this page.</p>
-        <div class="check-actions">
-          <button type="button" class="btn btn-primary" id="runCheck">Reveal browser details</button>
+    <section class="tool-explain" aria-labelledby="aboutTitle">
+      <div class="container tool-explain-grid">
+        <div class="tool-acc">
+          <h2 id="aboutTitle">About this check</h2>
+          <details class="tool-acc-item" open>
+            <summary>What this checks</summary>
+            <div class="tool-acc-body"><p>Local signals this browser exposes in JavaScript: language, timezone, screen size, platform, hardware hints, and similar fields sites often use for fingerprinting.</p></div>
+          </details>
+          <details class="tool-acc-item">
+            <summary>Why it matters</summary>
+            <div class="tool-acc-body"><p>A VPN protects the network path; it does not make the browser anonymous. These signals can still help sites recognize a returning device. Use both network and browser defenses when privacy matters.</p></div>
+          </details>
         </div>
-        <div class="check-status" id="status" data-state="">Ready</div>
-        <ul class="check-result-list" id="results"></ul>
-        <div class="check-outcome" id="outcome" hidden></div>
-      </section>
+      </div>
+    </section>
 
-      <aside class="check-cta">
-        <h2>A VPN does not make a browser anonymous</h2>
-        <p>VeritasVPN protects the network path and DNS for WireGuard clients. Browser fingerprinting is a separate surface — use both defenses when privacy matters.</p>
-        <div class="cta-row">
-          <a class="btn btn-primary" href="/downloads">Download VeritasVPN</a>
-          <a class="btn btn-outline" href="/check/report">Full report</a>
-        </div>
-      </aside>
-    </div>
+    <section class="tool-next" aria-label="Protect this connection">
+      <div class="container">
+        <aside class="tool-cta" data-reveal>
+          <div class="tool-cta-border" data-ambient-loop aria-hidden="true"></div>
+          <h2>A VPN does not make a browser anonymous</h2>
+          <p>VeritasVPN protects the network path and DNS for WireGuard clients. Browser fingerprinting is a separate surface — use both defenses when privacy matters.</p>
+          <div class="tool-cta-row">
+            <a class="btn btn-primary" href="/downloads">Download VeritasVPN</a>
+            <a class="btn btn-outline" href="/check/report">Full report</a>
+          </div>
+        </aside>
+      </div>
+    </section>
   </main>
 
   <footer class="footer">
@@ -197,7 +229,7 @@
     </div>
 </footer>
 
-  <script type="module" src="/js/check-browser.js"></script>
+  <script type="module" src="/js/check-browser.js?v=tool2"></script>
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
 </body>
 </html>

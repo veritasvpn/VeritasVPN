@@ -12,7 +12,7 @@
   <link rel="preload" href="/assets/fonts/space-grotesk-700-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/inter-400-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style-typography1.css?v=speed1">
-  <link rel="stylesheet" href="/css/check.css">
+  <link rel="stylesheet" href="/css/check-tool.css?v=tool2">
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="/assets/favicon.png">
@@ -111,80 +111,100 @@
     </div>
   </nav>
 
-  <main id="main" class="check-page">
-    <div class="container">
-      <a class="check-back" href="/check/">← All checks</a>
-      <header class="check-hero">
-        <span class="section-kicker">VPN leak test</span>
-        <h1>Is this session leaking outside the tunnel?</h1>
-        <p>This check compares your public address with the VeritasVPN exits last published, then looks at DNS, WebRTC, and IPv6. A match is a good sign. It is not a full guarantee.</p>
-        <p class="check-lang"><a href="/es/check/vpn" hreflang="es" lang="es">Español</a></p>
-      </header>
-
-      <aside class="check-explain" aria-label="About this check">
-        <div>
-          <h3>What this checks</h3>
-          <p>Your public HTTPS address against the published exits, which DNS resolvers answer, WebRTC candidates (including mDNS .local names and server-reflexive addresses), and whether an IPv6 path differs.</p>
+  <main id="main" class="tool-page" data-tool="vpn" data-run="ready">
+    <div class="tool-backdrop" aria-hidden="true"><div class="tool-aurora" data-ambient-loop></div></div>
+    <header class="tool-hero">
+      <div class="container tool-hero-grid">
+        <div class="tool-hero-copy">
+          <div class="tool-hero-top">
+            <a class="tool-back" href="/check/">← All checks</a>
+            <nav class="tool-lang" aria-label="Language">
+              <a href="/check/vpn" hreflang="en" lang="en" aria-current="true">EN</a>
+              <a href="/es/check/vpn" hreflang="es" lang="es">ES</a>
+            </nav>
+          </div>
+          <p class="tool-kicker"><span class="tool-kicker-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>VPN leak test</p>
+          <h1 class="tool-title">Is this session leaking outside the tunnel?</h1>
+          <p class="tool-sub">This check compares your public address with the VeritasVPN exits last published, then looks at DNS, WebRTC, and IPv6. A match is a good sign. It is not a full guarantee.</p>
+          <div class="tool-run">
+            <button type="button" class="btn btn-primary btn-lg tool-run-btn" id="runCheck">Run VPN leak test</button>
+          </div>
+          <div class="tool-status" id="status" data-state="">Ready</div>
+          <ol class="tool-steps" id="steps" hidden aria-label="Progress"></ol>
+          <p class="tool-note">The page reads the public exit list. It does not read the app's tunnel state. Run it again after you connect to compare.</p>
         </div>
-        <div>
-          <h3>Why it matters</h3>
-          <p>Not detected means this address is not one of those exits. A browser-only setup or a split tunnel can disagree with the app. If the exit check is older than 15 minutes or it failed, the page says it can't tell.</p>
+        <div class="tool-instrument tool-lanes">
+          <p class="tool-instrument-title" id="lanesTitle">Leak lanes</p>
+          <ol class="tool-lanes-list" id="lanes" aria-labelledby="lanesTitle">
+            <li class="tool-lane" data-lane="address" data-state="idle"><span class="tool-lane-light" aria-hidden="true"></span><span class="tool-lane-name">Address</span><span class="tool-lane-value">Not run yet</span></li>
+            <li class="tool-lane" data-lane="dns" data-state="idle"><span class="tool-lane-light" aria-hidden="true"></span><span class="tool-lane-name">DNS</span><span class="tool-lane-value">Not run yet</span></li>
+            <li class="tool-lane" data-lane="webrtc" data-state="idle"><span class="tool-lane-light" aria-hidden="true"></span><span class="tool-lane-name">WebRTC</span><span class="tool-lane-value">Not run yet</span></li>
+            <li class="tool-lane" data-lane="ipv6" data-state="idle"><span class="tool-lane-light" aria-hidden="true"></span><span class="tool-lane-name">IPv6</span><span class="tool-lane-value">Not run yet</span></li>
+          </ol>
         </div>
-      </aside>
+      </div>
+    </header>
 
-      <section class="check-panel">
-        <h2>Leak scorecard</h2>
-        <p class="check-note">The page reads the public exit list. It does not read the app's tunnel state. Run it again after you connect to compare.</p>
-        <div class="check-actions">
-          <button type="button" class="btn btn-primary" id="runCheck">Run VPN leak test</button>
+    <section class="tool-results" aria-label="Result">
+      <div class="container">
+        <div class="tool-verdict" id="outcome" hidden></div>
+        <ul class="tool-tiles" id="results"></ul>
+      </div>
+    </section>
+
+    <section class="tool-explain" aria-labelledby="aboutTitle">
+      <div class="container tool-explain-grid">
+        <div class="tool-acc">
+          <h2 id="aboutTitle">About this check</h2>
+          <details class="tool-acc-item" open>
+            <summary>What this checks</summary>
+            <div class="tool-acc-body"><p>Your public HTTPS address against the published exits, which DNS resolvers answer, WebRTC candidates (including mDNS .local names and server-reflexive addresses), and whether an IPv6 path differs.</p></div>
+          </details>
+          <details class="tool-acc-item">
+            <summary>Why it matters</summary>
+            <div class="tool-acc-body"><p>Not detected means this address is not one of those exits. A browser-only setup or a split tunnel can disagree with the app. If the exit check is older than 15 minutes or it failed, the page says it can't tell.</p></div>
+          </details>
+          <details class="tool-acc-item">
+            <summary>Does a match mean the whole device is covered?</summary>
+            <p>No. A match means this browser's public address is one of the exits VeritasVPN last published. It is not a full guarantee. Other apps can take another path.</p>
+          </details>
+          <details class="tool-acc-item">
+            <summary>Why say not detected instead of grading the whole connection?</summary>
+            <p>A browser-only proxy or a split tunnel can show a different address than the VPN app. The page reports what it can see. It does not grade the rest of the device.</p>
+          </details>
+          <details class="tool-acc-item">
+            <summary>Why does the page sometimes say it can't tell?</summary>
+            <p>The exit list is ignored when it is older than 15 minutes, missing, or the check failed. That is the same rule as the status page. Retry in a moment.</p>
+          </details>
+          <details class="tool-acc-item">
+            <summary>What is an mDNS .local candidate?</summary>
+            <p>The browser replaced a local address with a .local name. That hides the address. It is not a public IP.</p>
+          </details>
+          <details class="tool-acc-item">
+            <summary>What is a server-reflexive address?</summary>
+            <p>A STUN server mapped a public address for this page. That address can identify the connection outside the tunnel.</p>
+          </details>
         </div>
-        <div class="check-status" id="status" data-state="">Ready</div>
-        <ul class="check-result-list" id="results"></ul>
-        <div class="check-outcome" id="outcome" hidden></div>
-      </section>
+        <nav class="tool-related" aria-label="Related guides">
+          <h2>Read more</h2>
+          <ul><li><a href="/learn/what-is-dns-leak">What is a DNS leak</a></li><li><a href="/learn/what-is-webrtc-leak">What is a WebRTC leak</a></li><li><a href="/check/wifi">What does this Wi-Fi know?</a></li></ul>
+        </nav>
+      </div>
+    </section>
 
-      <section class="check-faq" aria-labelledby="vpn-faq">
-        <h2 id="vpn-faq">Questions</h2>
-        <details>
-          <summary>Does a match mean the whole device is covered?</summary>
-          <p>No. A match means this browser's public address is one of the exits VeritasVPN last published. It is not a full guarantee. Other apps can take another path.</p>
-        </details>
-        <details>
-          <summary>Why say not detected instead of grading the whole connection?</summary>
-          <p>A browser-only proxy or a split tunnel can show a different address than the VPN app. The page reports what it can see. It does not grade the rest of the device.</p>
-        </details>
-        <details>
-          <summary>Why does the page sometimes say it can't tell?</summary>
-          <p>The exit list is ignored when it is older than 15 minutes, missing, or the check failed. That is the same rule as the status page. Retry in a moment.</p>
-        </details>
-        <details>
-          <summary>What is an mDNS .local candidate?</summary>
-          <p>The browser replaced a local address with a .local name. That hides the address. It is not a public IP.</p>
-        </details>
-        <details>
-          <summary>What is a server-reflexive address?</summary>
-          <p>A STUN server mapped a public address for this page. That address can identify the connection outside the tunnel.</p>
-        </details>
-      </section>
-
-      <nav class="check-related" aria-label="Related guides">
-        <h2>Read more</h2>
-        <ul>
-          <li><a href="/learn/what-is-dns-leak">What is a DNS leak</a></li>
-          <li><a href="/learn/what-is-webrtc-leak">What is a WebRTC leak</a></li>
-          <li><a href="/check/wifi">What does this Wi-Fi know?</a></li>
-        </ul>
-      </nav>
-
-      <aside class="check-cta">
-        <h2>Want a full-device tunnel, not only browser tricks?</h2>
-        <p>VeritasVPN for Linux uses a firewall kill switch while connected. Android Connect requires Always-on VPN and Block connections without VPN.</p>
-        <div class="cta-row">
-          <a class="btn btn-primary" href="/downloads">Download</a>
-          <a class="btn btn-outline" href="/check/dns">DNS leak test</a>
-        </div>
-      </aside>
-    </div>
+    <section class="tool-next" aria-label="Protect this connection">
+      <div class="container">
+        <aside class="tool-cta" data-reveal>
+          <div class="tool-cta-border" data-ambient-loop aria-hidden="true"></div>
+          <h2>Want a full-device tunnel, not only browser tricks?</h2>
+          <p>VeritasVPN for Linux uses a firewall kill switch while connected. Android Connect requires Always-on VPN and Block connections without VPN.</p>
+          <div class="tool-cta-row">
+            <a class="btn btn-primary" href="/downloads">Download</a>
+            <a class="btn btn-outline" href="/check/dns">DNS leak test</a>
+          </div>
+        </aside>
+      </div>
+    </section>
   </main>
 
   <footer class="footer">
@@ -242,7 +262,7 @@
     </div>
 </footer>
 
-  <script type="module" src="/js/check-vpn.js"></script>
+  <script type="module" src="/js/check-vpn.js?v=tool2"></script>
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
 </body>
 </html>

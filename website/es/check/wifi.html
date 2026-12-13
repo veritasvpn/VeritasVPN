@@ -12,7 +12,7 @@
   <link rel="preload" href="/assets/fonts/space-grotesk-700-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/inter-400-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style-typography1.css?v=speed1">
-  <link rel="stylesheet" href="/css/check.css">
+  <link rel="stylesheet" href="/css/check-tool.css?v=tool2">
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
   <script type="application/ld+json">
   {
@@ -144,82 +144,110 @@
     </div>
   </nav>
 
-  <main id="main" class="check-page">
-    <div class="container">
-      <a class="check-back" href="/es/check/">← Todas las pruebas</a>
-      <header class="check-hero">
-        <span class="section-kicker">Prueba de Wi-Fi</span>
-        <h1>¿Qué puede saber esta red Wi-Fi de ti?</h1>
-        <p>Quién puede ver qué, en esta conexión. La página lista señales. No te pone un puntaje y no conoce el nombre de la red.</p>
-        <p class="check-lang"><a href="/check/wifi" hreflang="en" lang="en">English</a></p>
-      </header>
-
-      <aside class="check-explain" aria-label="Sobre esta prueba">
-        <div>
-          <h3>Qué mira</h3>
-          <p>La dirección pública, el lugar aproximado y las señales del navegador que cualquier sitio puede leer. El resolver DNS y si esta visita manda el nombre del sitio en texto plano (SNI). Las direcciones de destino, los tiempos y el volumen se explican: no se miden.</p>
+  <main id="main" class="tool-page" data-tool="wifi" data-run="ready">
+    <div class="tool-backdrop" aria-hidden="true"><div class="tool-aurora" data-ambient-loop></div></div>
+    <header class="tool-hero">
+      <div class="container tool-hero-grid">
+        <div class="tool-hero-copy">
+          <div class="tool-hero-top">
+            <a class="tool-back" href="/es/check/">← Todas las pruebas</a>
+            <nav class="tool-lang" aria-label="Idioma">
+              <a href="/check/wifi" hreflang="en" lang="en">EN</a>
+              <a href="/es/check/wifi" hreflang="es" lang="es" aria-current="true">ES</a>
+            </nav>
+          </div>
+          <p class="tool-kicker"><span class="tool-kicker-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8.5a14 14 0 0 1 19 0M5.5 12a9.5 9.5 0 0 1 13 0M8.5 15.5a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1.2"/></svg></span>Prueba de Wi-Fi</p>
+          <h1 class="tool-title">¿Qué puede saber esta red Wi-Fi de ti?</h1>
+          <p class="tool-sub">Quién puede ver qué, en esta conexión. La página lista señales. No te pone un puntaje y no conoce el nombre de la red.</p>
+          <div class="tool-run">
+            <button type="button" class="btn btn-primary btn-lg tool-run-btn" id="runCheck">Ejecutar esta prueba</button>
+          </div>
+          <div class="tool-status" id="status" data-state="">Listo</div>
+          <ol class="tool-steps" id="steps" hidden aria-label="Progreso"></ol>
+          <p class="tool-note">La detección del resolver DNS usa edns.ip-api.com. VeritasVPN no guarda la consulta. El SNI se lee solo en este sitio. Las señales del navegador se quedan en la página.</p>
         </div>
-        <div>
-          <h3>Qué no puede saber</h3>
-          <p>El nombre del Wi-Fi, los otros dispositivos de la red y lo que registró el router. Eso queda en equipos que esta página no puede ver.</p>
+        <div class="tool-instrument tool-sort">
+          <div class="tool-sort-cols">
+            <div class="tool-sort-col tool-sort-col--seen">
+              <p class="tool-instrument-title" id="sortSeenTitle">La red puede ver</p>
+              <ul id="sortSeen" aria-labelledby="sortSeenTitle"><li class="tool-sort-item" data-item="ip"><svg class="tool-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Tu IP pública</span><span class="tool-sort-note"></span></li><li class="tool-sort-item" data-item="dest"><svg class="tool-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Destinos, horarios y volumen</span><span class="tool-sort-note"></span></li></ul>
+            </div>
+            <div class="tool-sort-col tool-sort-col--hidden">
+              <p class="tool-instrument-title" id="sortHiddenTitle">Oculto por HTTPS</p>
+              <ul id="sortHidden" aria-labelledby="sortHiddenTitle"><li class="tool-sort-item" data-item="pages"><svg class="tool-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path class="tool-lock-shackle" d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Contenido de las páginas</span><span class="tool-sort-note"></span></li><li class="tool-sort-item" data-item="secrets"><svg class="tool-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path class="tool-lock-shackle" d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Contraseñas y mensajes</span><span class="tool-sort-note"></span></li></ul>
+            </div>
+          </div>
+          <div class="tool-sort-pending-wrap">
+            <p class="tool-sort-pending-title" id="sortPendingTitle">Se ordena después de la prueba</p>
+            <ul class="tool-sort-pending" id="sortPending" aria-labelledby="sortPendingTitle"><li class="tool-sort-item tool-sort-item--sortable" data-item="dns"><svg class="tool-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="tool-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path class="tool-lock-shackle" d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Consultas DNS</span><span class="tool-sort-note"></span></li><li class="tool-sort-item tool-sort-item--sortable" data-item="sni"><svg class="tool-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="tool-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path class="tool-lock-shackle" d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Nombre del sitio (SNI)</span><span class="tool-sort-note"></span></li></ul>
+          </div>
         </div>
-      </aside>
+      </div>
+    </header>
 
-      <section class="check-panel">
-        <h2>Esta conexión</h2>
-        <p class="check-note">La detección del resolver DNS usa edns.ip-api.com. VeritasVPN no guarda la consulta. El SNI se lee solo en este sitio. Las señales del navegador se quedan en la página.</p>
-        <div class="check-actions">
-          <button type="button" class="btn btn-primary" id="runCheck">Ejecutar esta prueba</button>
+    <section class="tool-results" aria-label="Resultado">
+      <div class="container">
+        <div class="tool-verdict" id="outcome" hidden></div>
+        <h2 class="tool-group-title">Cualquier sitio puede ver</h2>
+        <ul class="tool-tiles" id="results"></ul>
+        <h2 class="tool-group-title">Esta red puede ver</h2>
+        <ul class="tool-tiles" id="results2"></ul>
+      </div>
+    </section>
+
+    <section class="tool-explain" aria-labelledby="aboutTitle">
+      <div class="container tool-explain-grid">
+        <div class="tool-acc">
+          <h2 id="aboutTitle">Sobre esta prueba</h2>
+          <details class="tool-acc-item" open>
+            <summary>Qué mira</summary>
+            <div class="tool-acc-body"><p>La dirección pública, el lugar aproximado y las señales del navegador que cualquier sitio puede leer. El resolver DNS y si esta visita manda el nombre del sitio en texto plano (SNI). Las direcciones de destino, los tiempos y el volumen se explican: no se miden.</p></div>
+          </details>
+          <details class="tool-acc-item">
+            <summary>Qué no puede saber</summary>
+            <div class="tool-acc-body"><p>El nombre del Wi-Fi, los otros dispositivos de la red y lo que registró el router. Eso queda en equipos que esta página no puede ver.</p></div>
+          </details>
+          <details class="tool-acc-item">
+            <summary>¿Esta página puede ver el nombre de mi Wi-Fi?</summary>
+            <p>No. No puede ver el nombre de la red, los otros dispositivos, ni lo que registró el router.</p>
+          </details>
+          <details class="tool-acc-item">
+            <summary>¿Si el SNI va en texto plano, se ve el contenido de la página?</summary>
+            <p>No. El SNI es el nombre del sitio en el saludo inicial. HTTPS sigue ocultando la página, las contraseñas y los mensajes.</p>
+          </details>
+          <details class="tool-acc-item">
+            <summary>Si el resolver parece el de mi proveedor, ¿la red puede leer cada consulta?</summary>
+            <p>Es probable, cuando ese DNS va sin cifrar. Esta página no puede ver el cifrado. Lo marca como probable, no como una certeza.</p>
+          </details>
+          <details class="tool-acc-item">
+            <summary>¿Qué cambia una VPN?</summary>
+            <p>Una VPN traslada lo que el dueño del Wi-Fi podía ver hacia el proveedor de la VPN. Lee la guía de registros y la política de privacidad. VeritasVPN tiene una salida, en Paraguay. Esta página no afirma que cubra todas las aplicaciones.</p>
+          </details>
+          <details class="tool-acc-item">
+            <summary>¿Las señales del navegador son un puntaje de huella?</summary>
+            <p>No. La página lista idioma, zona horaria, pantalla y plataforma. No las resume en un hash, no les pone puntaje y no las envía a un servidor.</p>
+          </details>
         </div>
-        <div class="check-status" id="status" data-state="">Listo</div>
-        <ul class="check-result-list" id="results"></ul>
-        <div class="check-outcome" id="outcome" hidden></div>
-      </section>
+        <nav class="tool-related" aria-label="Sigue leyendo">
+          <h2>Sigue leyendo</h2>
+          <ul><li><a href="/es/learn/what-can-wifi-owner-see">Qué puede y qué no puede ver el dueño de un Wi-Fi</a></li><li><a href="/learn/is-public-wifi-safe">¿Es seguro el Wi-Fi público?</a></li><li><a href="/learn/how-to-secure-your-wifi">Cómo proteger tu Wi-Fi</a></li><li><a href="/learn/vpn-logging-explained">Qué significa el registro de una VPN</a></li><li><a href="/privacy">Política de privacidad</a></li></ul>
+        </nav>
+      </div>
+    </section>
 
-      <section class="check-faq" aria-labelledby="wifi-faq">
-        <h2 id="wifi-faq">Preguntas</h2>
-        <details>
-          <summary>¿Esta página puede ver el nombre de mi Wi-Fi?</summary>
-          <p>No. No puede ver el nombre de la red, los otros dispositivos, ni lo que registró el router.</p>
-        </details>
-        <details>
-          <summary>¿Si el SNI va en texto plano, se ve el contenido de la página?</summary>
-          <p>No. El SNI es el nombre del sitio en el saludo inicial. HTTPS sigue ocultando la página, las contraseñas y los mensajes.</p>
-        </details>
-        <details>
-          <summary>Si el resolver parece el de mi proveedor, ¿la red puede leer cada consulta?</summary>
-          <p>Es probable, cuando ese DNS va sin cifrar. Esta página no puede ver el cifrado. Lo marca como probable, no como una certeza.</p>
-        </details>
-        <details>
-          <summary>¿Qué cambia una VPN?</summary>
-          <p>Una VPN traslada lo que el dueño del Wi-Fi podía ver hacia el proveedor de la VPN. Lee la guía de registros y la política de privacidad. VeritasVPN tiene una salida, en Paraguay. Esta página no afirma que cubra todas las aplicaciones.</p>
-        </details>
-        <details>
-          <summary>¿Las señales del navegador son un puntaje de huella?</summary>
-          <p>No. La página lista idioma, zona horaria, pantalla y plataforma. No las resume en un hash, no les pone puntaje y no las envía a un servidor.</p>
-        </details>
-      </section>
-
-      <nav class="check-related" aria-label="Sigue leyendo">
-        <h2>Sigue leyendo</h2>
-        <ul>
-          <li><a href="/es/learn/what-can-wifi-owner-see">Qué puede y qué no puede ver el dueño de un Wi-Fi</a></li>
-          <li><a href="/learn/is-public-wifi-safe">¿Es seguro el Wi-Fi público?</a></li>
-          <li><a href="/learn/how-to-secure-your-wifi">Cómo proteger tu Wi-Fi</a></li>
-          <li><a href="/learn/vpn-logging-explained">Qué significa el registro de una VPN</a></li>
-          <li><a href="/privacy">Política de privacidad</a></li>
-        </ul>
-      </nav>
-
-      <aside class="check-cta">
-        <h2>Conéctate a VeritasVPN y vuelve a ejecutar esto para comparar</h2>
-        <p>Una VPN traslada lo que el dueño del Wi-Fi podía ver hacia el proveedor de la VPN. VeritasVPN tiene una salida, en Paraguay. Lee la guía de registros y la política de privacidad: esta página no hace esa afirmación por su cuenta. Tampoco dice que cubra todas las aplicaciones.</p>
-        <div class="cta-row">
-          <a class="btn btn-primary" href="/downloads">Descargar</a>
-          <a class="btn btn-outline" href="/es/learn/what-can-wifi-owner-see">Qué puede y qué no puede ver el dueño de un Wi-Fi</a>
-        </div>
-      </aside>
-    </div>
+    <section class="tool-next" aria-label="Proteger esta conexión">
+      <div class="container">
+        <aside class="tool-cta" data-reveal>
+          <div class="tool-cta-border" data-ambient-loop aria-hidden="true"></div>
+          <h2>Conéctate a VeritasVPN y vuelve a ejecutar esto para comparar</h2>
+          <p>Una VPN traslada lo que el dueño del Wi-Fi podía ver hacia el proveedor de la VPN. VeritasVPN tiene una salida, en Paraguay. Lee la guía de registros y la política de privacidad: esta página no hace esa afirmación por su cuenta. Tampoco dice que cubra todas las aplicaciones.</p>
+          <div class="tool-cta-row">
+            <a class="btn btn-primary" href="/downloads">Descargar</a>
+            <a class="btn btn-outline" href="/es/learn/what-can-wifi-owner-see">Qué puede y qué no puede ver el dueño de un Wi-Fi</a>
+          </div>
+        </aside>
+      </div>
+    </section>
   </main>
 
 <footer class="footer">
@@ -277,7 +305,7 @@
     </div>
 </footer>
 
-  <script type="module" src="/js/check-wifi.js"></script>
+  <script type="module" src="/js/check-wifi.js?v=tool2"></script>
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
 </body>
 </html>

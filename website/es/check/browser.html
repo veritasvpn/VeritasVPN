@@ -12,7 +12,7 @@
   <link rel="preload" href="/assets/fonts/space-grotesk-700-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/inter-400-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style-typography1.css?v=speed1">
-  <link rel="stylesheet" href="/css/check.css">
+  <link rel="stylesheet" href="/css/check-tool.css?v=tool2">
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
   <script type="application/ld+json">
   {
@@ -99,47 +99,79 @@
     </div>
   </nav>
 
-  <main id="main" class="check-page">
-    <div class="container">
-      <a class="check-back" href="/es/check/">← Todas las pruebas</a>
-      <header class="check-hero">
-        <span class="section-kicker">Privacidad del navegador</span>
-        <h1>¿Qué revela mi navegador?</h1>
-        <p>Aunque tu IP esté oculta, los sitios web pueden leer muchos datos del propio navegador. Es una instantánea educativa, no un puntaje para asustar.</p>
-        <p class="check-lang"><a href="/check/browser" hreflang="en" lang="en">English</a></p>
-      </header>
+  <main id="main" class="tool-page" data-tool="browser" data-run="ready">
+    <div class="tool-backdrop" aria-hidden="true"><div class="tool-aurora" data-ambient-loop></div></div>
+    <header class="tool-hero">
+      <div class="container tool-hero-grid">
+        <div class="tool-hero-copy">
+          <div class="tool-hero-top">
+            <a class="tool-back" href="/es/check/">← Todas las pruebas</a>
+            <nav class="tool-lang" aria-label="Idioma">
+              <a href="/check/browser" hreflang="en" lang="en">EN</a>
+              <a href="/es/check/browser" hreflang="es" lang="es" aria-current="true">ES</a>
+            </nav>
+          </div>
+          <p class="tool-kicker"><span class="tool-kicker-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/></svg></span>Privacidad del navegador</p>
+          <h1 class="tool-title">¿Qué revela mi navegador?</h1>
+          <p class="tool-sub">Aunque tu IP esté oculta, los sitios web pueden leer muchos datos del propio navegador. Es una instantánea educativa, no un puntaje para asustar.</p>
+          <div class="tool-run">
+            <button type="button" class="btn btn-primary btn-lg tool-run-btn" id="runCheck">Mostrar los datos del navegador</button>
+          </div>
+          <div class="tool-status" id="status" data-state="">Listo</div>
+          <ol class="tool-steps" id="steps" hidden aria-label="Progreso"></ol>
+          <p class="tool-note">Se recopilan localmente en tu navegador. Esta página no sube nada.</p>
+        </div>
+        <div class="tool-instrument tool-flip">
+          <p class="tool-instrument-title" id="flipTitle">Los sitios pueden leerlo sin pedirlo</p>
+          <ul class="tool-flip-grid" id="flipGrid" aria-labelledby="flipTitle">
+            <li class="tool-flip-card" data-key="language"><span class="tool-flip-inner"><span class="tool-flip-back" aria-hidden="true">?</span><span class="tool-flip-front"><span class="tool-flip-label">Idioma</span><span class="tool-flip-value">—</span></span></span></li>
+            <li class="tool-flip-card" data-key="timezone"><span class="tool-flip-inner"><span class="tool-flip-back" aria-hidden="true">?</span><span class="tool-flip-front"><span class="tool-flip-label">Zona horaria</span><span class="tool-flip-value">—</span></span></span></li>
+            <li class="tool-flip-card" data-key="screen"><span class="tool-flip-inner"><span class="tool-flip-back" aria-hidden="true">?</span><span class="tool-flip-front"><span class="tool-flip-label">Pantalla</span><span class="tool-flip-value">—</span></span></span></li>
+            <li class="tool-flip-card" data-key="platform"><span class="tool-flip-inner"><span class="tool-flip-back" aria-hidden="true">?</span><span class="tool-flip-front"><span class="tool-flip-label">Plataforma</span><span class="tool-flip-value">—</span></span></span></li>
+            <li class="tool-flip-card" data-key="cores"><span class="tool-flip-inner"><span class="tool-flip-back" aria-hidden="true">?</span><span class="tool-flip-front"><span class="tool-flip-label">Núcleos de CPU</span><span class="tool-flip-value">—</span></span></span></li>
+            <li class="tool-flip-card" data-key="touch"><span class="tool-flip-inner"><span class="tool-flip-back" aria-hidden="true">?</span><span class="tool-flip-front"><span class="tool-flip-label">Puntos táctiles</span><span class="tool-flip-value">—</span></span></span></li>
+          </ul>
+        </div>
+      </div>
+    </header>
 
-      <aside class="check-explain" aria-label="Sobre esta prueba">
-        <div>
-          <h3>Qué comprueba</h3>
-          <p>Las señales locales que este navegador expone en JavaScript: idioma, zona horaria, tamaño de pantalla, plataforma, datos del hardware y otros campos parecidos que los sitios suelen usar para crear huellas digitales.</p>
-        </div>
-        <div>
-          <h3>Por qué importa</h3>
-          <p>Una VPN protege el camino de red, pero no vuelve anónimo al navegador. Estas señales aún pueden ayudar a un sitio a reconocer un dispositivo que vuelve. Si la privacidad te importa, usa defensas tanto en la red como en el navegador.</p>
-        </div>
-      </aside>
+    <section class="tool-results" aria-label="Resultado">
+      <div class="container">
+        <div class="tool-verdict" id="outcome" hidden></div>
+        <h2 class="tool-group-title">Los sitios pueden leerlo sin pedirlo</h2>
+        <ul class="tool-tiles tool-tiles--flip" id="results"></ul>
+      </div>
+    </section>
 
-      <section class="check-panel">
-        <h2>Señales del navegador</h2>
-        <p class="check-note">Se recopilan localmente en tu navegador. Esta página no sube nada.</p>
-        <div class="check-actions">
-          <button type="button" class="btn btn-primary" id="runCheck">Mostrar los datos del navegador</button>
+    <section class="tool-explain" aria-labelledby="aboutTitle">
+      <div class="container tool-explain-grid">
+        <div class="tool-acc">
+          <h2 id="aboutTitle">Sobre esta prueba</h2>
+          <details class="tool-acc-item" open>
+            <summary>Qué comprueba</summary>
+            <div class="tool-acc-body"><p>Las señales locales que este navegador expone en JavaScript: idioma, zona horaria, tamaño de pantalla, plataforma, datos del hardware y otros campos parecidos que los sitios suelen usar para crear huellas digitales.</p></div>
+          </details>
+          <details class="tool-acc-item">
+            <summary>Por qué importa</summary>
+            <div class="tool-acc-body"><p>Una VPN protege el camino de red, pero no vuelve anónimo al navegador. Estas señales aún pueden ayudar a un sitio a reconocer un dispositivo que vuelve. Si la privacidad te importa, usa defensas tanto en la red como en el navegador.</p></div>
+          </details>
         </div>
-        <div class="check-status" id="status" data-state="">Listo</div>
-        <ul class="check-result-list" id="results"></ul>
-        <div class="check-outcome" id="outcome" hidden></div>
-      </section>
+      </div>
+    </section>
 
-      <aside class="check-cta">
-        <h2>Una VPN no vuelve anónimo a un navegador</h2>
-        <p>VeritasVPN protege el camino de red y el DNS de los clientes WireGuard. La huella del navegador es otra superficie: usa ambas defensas cuando la privacidad importe.</p>
-        <div class="cta-row">
-          <a class="btn btn-primary" href="/downloads">Descargar VeritasVPN</a>
-          <a class="btn btn-outline" href="/es/check/report">Informe completo</a>
-        </div>
-      </aside>
-    </div>
+    <section class="tool-next" aria-label="Proteger esta conexión">
+      <div class="container">
+        <aside class="tool-cta" data-reveal>
+          <div class="tool-cta-border" data-ambient-loop aria-hidden="true"></div>
+          <h2>Una VPN no vuelve anónimo a un navegador</h2>
+          <p>VeritasVPN protege el camino de red y el DNS de los clientes WireGuard. La huella del navegador es otra superficie: usa ambas defensas cuando la privacidad importe.</p>
+          <div class="tool-cta-row">
+            <a class="btn btn-primary" href="/downloads">Descargar VeritasVPN</a>
+            <a class="btn btn-outline" href="/es/check/report">Informe completo</a>
+          </div>
+        </aside>
+      </div>
+    </section>
   </main>
 
 <footer class="footer">
@@ -197,7 +229,7 @@
     </div>
 </footer>
 
-  <script type="module" src="/js/check-browser.js"></script>
+  <script type="module" src="/js/check-browser.js?v=tool2"></script>
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
 </body>
 </html>

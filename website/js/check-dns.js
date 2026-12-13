@@ -16,7 +16,7 @@ import {
   renderTiles,
   setVerdict,
 } from "/js/check-ui.js?v=tool1";
-import { toolCopy } from "/js/check-tool-copy.js?v=tool1";
+import { toolCopy } from "/js/check-tool-copy.js?v=tool2";
 
 const root = document.querySelector(".tool-page");
 const status = document.getElementById("status");
@@ -121,7 +121,7 @@ async function run() {
     }
     renderSteps(steps, t.dns.steps, 2, t);
     const resolvers = [...resolverMap.values()].sort((a, b) => b.hits - a.hits);
-    const method = session.notice || session.provider || "";
+    const method = t.dns.method;
     if (meta) {
       meta.textContent = fill(t.dns.meta, { session: session.sessionId || "—", method });
       meta.hidden = false;
