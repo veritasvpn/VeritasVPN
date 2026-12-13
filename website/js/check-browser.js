@@ -1,52 +1,73 @@
 import {
   setStatus,
   setCheckBusy,
-  setOutcome,
-  showResultSkeletons,
-  clearResults,
-  addResult,
   collectBrowserFacts,
   checkCopy,
 } from "/js/check-common.js";
+import { toolLang, setRunState, showTileSkeletons, renderTiles, setVerdict } from "/js/check-ui.js?v=tool1";
+import { toolCopy } from "/js/check-tool-copy.js?v=tool2";
 
+const root = document.querySelector(".tool-page");
 const status = document.getElementById("status");
 const results = document.getElementById("results");
-const outcome = document.getElementById("outcome");
+const verdictCard = document.getElementById("outcome");
 const btn = document.getElementById("runCheck");
+const flipGrid = document.getElementById("flipGrid");
+
+function fillCards(values) {
+  if (!flipGrid) return;
+  flipGrid.querySelectorAll(".tool-flip-card").forEach((card, i) => {
+    card.classList.remove("is-flipped");
+    const v = card.querySelector(".tool-flip-value");
+    if (v) v.textContent = values[card.dataset.key] ?? "—";
+    card.style.setProperty("--i", String(i));
+  });
+  void flipGrid.offsetWidth;
+  flipGrid.querySelectorAll(".tool-flip-card").forEach((card) => card.classList.add("is-flipped"));
+}
 
 function run() {
   if (!btn) return;
+  const lang = toolLang();
   const copy = checkCopy();
   const t = copy.browser;
+  const tt = toolCopy[lang];
   const labels = t.labels;
+  setRunState(root, "checking");
   setCheckBusy(btn, true, t.busy);
-  setOutcome(outcome, null);
-  showResultSkeletons(results, 5);
+  setVerdict(verdictCard, null);
+  showTileSkeletons(results, 6);
   setStatus(status, "running", t.running);
   window.requestAnimationFrame(() => {
     window.setTimeout(() => {
-      clearResults(results);
       const facts = collectBrowserFacts();
-      addResult(results, labels.userAgent, facts.userAgent);
-      addResult(results, labels.language, facts.language);
-      addResult(results, labels.languages, facts.languages);
-      addResult(results, labels.platform, facts.platform);
-      addResult(results, labels.timezone, facts.timezone);
-      addResult(results, labels.tzOffset, facts.timezoneOffsetMin);
-      addResult(results, labels.screen, facts.screen);
-      addResult(results, labels.viewport, facts.viewport);
-      addResult(results, labels.cores, facts.hardwareConcurrency);
-      addResult(results, labels.memory, facts.deviceMemory);
-      addResult(results, labels.touch, facts.touchPoints);
-      addResult(results, labels.cookies, facts.cookieEnabled ? t.yes : t.no);
-      addResult(results, labels.dnt, facts.doNotTrack || t.unset);
-      addResult(results, labels.network, facts.connection || t.unavailable);
-      setStatus(status, "ok", t.done);
-      setOutcome(outcome, {
-        state: "ok",
-        title: t.title,
-        body: t.body,
+      fillCards({
+        language: facts.language || "—",
+        timezone: facts.timezone || "—",
+        screen: facts.screen || "—",
+        platform: facts.platform || "—",
+        cores: facts.hardwareConcurrency || "—",
+        touch: String(facts.touchPoints),
       });
+      renderTiles(results, [
+        { label: labels.userAgent, value: facts.userAgent, copy: true },
+        { label: labels.language, value: facts.language },
+        { label: labels.languages, value: facts.languages },
+        { label: labels.platform, value: facts.platform },
+        { label: labels.timezone, value: facts.timezone },
+        { label: labels.tzOffset, value: facts.timezoneOffsetMin },
+        { label: labels.screen, value: facts.screen },
+        { label: labels.viewport, value: facts.viewport },
+        { label: labels.cores, value: facts.hardwareConcurrency },
+        { label: labels.memory, value: facts.deviceMemory },
+        { label: labels.touch, value: facts.touchPoints },
+        { label: labels.cookies, value: facts.cookieEnabled ? t.yes : t.no },
+        { label: labels.dnt, value: facts.doNotTrack || t.unset },
+        { label: labels.network, value: facts.connection || t.unavailable },
+      ], tt);
+      setRunState(root, "neutral");
+      setStatus(status, "ok", t.done);
+      setVerdict(verdictCard, { state: "neutral", title: tt.browser.doneTitle, body: t.body });
       setCheckBusy(btn, false);
     }, 180);
   });

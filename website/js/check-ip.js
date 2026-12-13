@@ -20,7 +20,7 @@ import {
   formatLocalTime,
   edgeName,
 } from "/js/check-ui.js?v=tool1";
-import { toolCopy } from "/js/check-tool-copy.js?v=tool1";
+import { toolCopy } from "/js/check-tool-copy.js?v=tool2";
 
 const root = document.querySelector(".tool-page");
 const status = document.getElementById("status");

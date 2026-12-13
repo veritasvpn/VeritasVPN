@@ -12,7 +12,7 @@
   <link rel="preload" href="/assets/fonts/space-grotesk-700-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/inter-400-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style-typography1.css?v=speed1">
-  <link rel="stylesheet" href="/css/check.css">
+  <link rel="stylesheet" href="/css/check-tool.css?v=tool2">
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
   <script type="application/ld+json">
   {
@@ -144,82 +144,110 @@
     </div>
   </nav>
 
-  <main id="main" class="check-page">
-    <div class="container">
-      <a class="check-back" href="/check/">← All checks</a>
-      <header class="check-hero">
-        <span class="section-kicker">Wi-Fi check</span>
-        <h1>What does this Wi-Fi know about you?</h1>
-        <p>Who can see what, on this connection. The page lists signals. It does not score you, and it does not know the Wi-Fi name.</p>
-        <p class="check-lang"><a href="/es/check/wifi" hreflang="es" lang="es">Español</a></p>
-      </header>
-
-      <aside class="check-explain" aria-label="About this check">
-        <div>
-          <h3>What this checks</h3>
-          <p>The public address, the rough place, and browser signals any site can read. The DNS resolver and whether this visit sends the site name in plaintext (SNI). Destination addresses, timing, and data volume are explained, not measured.</p>
+  <main id="main" class="tool-page" data-tool="wifi" data-run="ready">
+    <div class="tool-backdrop" aria-hidden="true"><div class="tool-aurora" data-ambient-loop></div></div>
+    <header class="tool-hero">
+      <div class="container tool-hero-grid">
+        <div class="tool-hero-copy">
+          <div class="tool-hero-top">
+            <a class="tool-back" href="/check/">← All checks</a>
+            <nav class="tool-lang" aria-label="Language">
+              <a href="/check/wifi" hreflang="en" lang="en" aria-current="true">EN</a>
+              <a href="/es/check/wifi" hreflang="es" lang="es">ES</a>
+            </nav>
+          </div>
+          <p class="tool-kicker"><span class="tool-kicker-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8.5a14 14 0 0 1 19 0M5.5 12a9.5 9.5 0 0 1 13 0M8.5 15.5a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1.2"/></svg></span>Wi-Fi check</p>
+          <h1 class="tool-title">What does this Wi-Fi know about you?</h1>
+          <p class="tool-sub">Who can see what, on this connection. The page lists signals. It does not score you, and it does not know the Wi-Fi name.</p>
+          <div class="tool-run">
+            <button type="button" class="btn btn-primary btn-lg tool-run-btn" id="runCheck">Run this check</button>
+          </div>
+          <div class="tool-status" id="status" data-state="">Ready</div>
+          <ol class="tool-steps" id="steps" hidden aria-label="Progress"></ol>
+          <p class="tool-note">DNS resolver detection uses edns.ip-api.com. VeritasVPN does not store the lookup. SNI is read from this site only. Browser signals stay in the page.</p>
         </div>
-        <div>
-          <h3>What it cannot know</h3>
-          <p>The Wi-Fi name, other devices on the network, and what the router logged. Those stay on equipment this page cannot see.</p>
+        <div class="tool-instrument tool-sort">
+          <div class="tool-sort-cols">
+            <div class="tool-sort-col tool-sort-col--seen">
+              <p class="tool-instrument-title" id="sortSeenTitle">The network can see</p>
+              <ul id="sortSeen" aria-labelledby="sortSeenTitle"><li class="tool-sort-item" data-item="ip"><svg class="tool-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Your public IP</span><span class="tool-sort-note"></span></li><li class="tool-sort-item" data-item="dest"><svg class="tool-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Destinations, timing and volume</span><span class="tool-sort-note"></span></li></ul>
+            </div>
+            <div class="tool-sort-col tool-sort-col--hidden">
+              <p class="tool-instrument-title" id="sortHiddenTitle">Hidden by HTTPS</p>
+              <ul id="sortHidden" aria-labelledby="sortHiddenTitle"><li class="tool-sort-item" data-item="pages"><svg class="tool-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path class="tool-lock-shackle" d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Page contents</span><span class="tool-sort-note"></span></li><li class="tool-sort-item" data-item="secrets"><svg class="tool-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path class="tool-lock-shackle" d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Passwords and messages</span><span class="tool-sort-note"></span></li></ul>
+            </div>
+          </div>
+          <div class="tool-sort-pending-wrap">
+            <p class="tool-sort-pending-title" id="sortPendingTitle">Sorting after the check</p>
+            <ul class="tool-sort-pending" id="sortPending" aria-labelledby="sortPendingTitle"><li class="tool-sort-item tool-sort-item--sortable" data-item="dns"><svg class="tool-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="tool-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path class="tool-lock-shackle" d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>DNS lookups</span><span class="tool-sort-note"></span></li><li class="tool-sort-item tool-sort-item--sortable" data-item="sni"><svg class="tool-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="tool-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path class="tool-lock-shackle" d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Site name (SNI)</span><span class="tool-sort-note"></span></li></ul>
+          </div>
         </div>
-      </aside>
+      </div>
+    </header>
 
-      <section class="check-panel">
-        <h2>This connection</h2>
-        <p class="check-note">DNS resolver detection uses edns.ip-api.com. VeritasVPN does not store the lookup. SNI is read from this site only. Browser signals stay in the page.</p>
-        <div class="check-actions">
-          <button type="button" class="btn btn-primary" id="runCheck">Run this check</button>
+    <section class="tool-results" aria-label="Result">
+      <div class="container">
+        <div class="tool-verdict" id="outcome" hidden></div>
+        <h2 class="tool-group-title">Every site can see</h2>
+        <ul class="tool-tiles" id="results"></ul>
+        <h2 class="tool-group-title">This network can see</h2>
+        <ul class="tool-tiles" id="results2"></ul>
+      </div>
+    </section>
+
+    <section class="tool-explain" aria-labelledby="aboutTitle">
+      <div class="container tool-explain-grid">
+        <div class="tool-acc">
+          <h2 id="aboutTitle">About this check</h2>
+          <details class="tool-acc-item" open>
+            <summary>What this checks</summary>
+            <div class="tool-acc-body"><p>The public address, the rough place, and browser signals any site can read. The DNS resolver and whether this visit sends the site name in plaintext (SNI). Destination addresses, timing, and data volume are explained, not measured.</p></div>
+          </details>
+          <details class="tool-acc-item">
+            <summary>What it cannot know</summary>
+            <div class="tool-acc-body"><p>The Wi-Fi name, other devices on the network, and what the router logged. Those stay on equipment this page cannot see.</p></div>
+          </details>
+          <details class="tool-acc-item">
+            <summary>Can this page see my Wi-Fi name?</summary>
+            <p>No. It cannot see the network name, other devices, or what the router logged.</p>
+          </details>
+          <details class="tool-acc-item">
+            <summary>Does plaintext SNI mean the page contents are visible?</summary>
+            <p>No. SNI is the site name in the handshake. HTTPS still hides the page, the passwords, and the messages.</p>
+          </details>
+          <details class="tool-acc-item">
+            <summary>If the resolver looks like my ISP, can the network read every lookup?</summary>
+            <p>Likely, when that DNS is plain. This page cannot see the encryption. It says likely, not certain.</p>
+          </details>
+          <details class="tool-acc-item">
+            <summary>What does a VPN change?</summary>
+            <p>A VPN moves what the Wi-Fi owner could see to the VPN provider. Read the logging guide and the privacy policy. VeritasVPN has one exit, in Paraguay. This page does not claim that every app is covered.</p>
+          </details>
+          <details class="tool-acc-item">
+            <summary>Are the browser signals a fingerprint score?</summary>
+            <p>No. The page lists language, timezone, screen, and platform. It does not hash them, score them, or send them to a server.</p>
+          </details>
         </div>
-        <div class="check-status" id="status" data-state="">Ready</div>
-        <ul class="check-result-list" id="results"></ul>
-        <div class="check-outcome" id="outcome" hidden></div>
-      </section>
+        <nav class="tool-related" aria-label="Read more">
+          <h2>Read more</h2>
+          <ul><li><a href="/learn/what-can-wifi-owner-see">What a Wi-Fi owner can and cannot see</a></li><li><a href="/learn/is-public-wifi-safe">Is public Wi-Fi safe?</a></li><li><a href="/learn/how-to-secure-your-wifi">How to secure your Wi-Fi</a></li><li><a href="/learn/vpn-logging-explained">VPN logging explained</a></li><li><a href="/privacy">Privacy policy</a></li></ul>
+        </nav>
+      </div>
+    </section>
 
-      <section class="check-faq" aria-labelledby="wifi-faq">
-        <h2 id="wifi-faq">Questions</h2>
-        <details>
-          <summary>Can this page see my Wi-Fi name?</summary>
-          <p>No. It cannot see the network name, other devices, or what the router logged.</p>
-        </details>
-        <details>
-          <summary>Does plaintext SNI mean the page contents are visible?</summary>
-          <p>No. SNI is the site name in the handshake. HTTPS still hides the page, the passwords, and the messages.</p>
-        </details>
-        <details>
-          <summary>If the resolver looks like my ISP, can the network read every lookup?</summary>
-          <p>Likely, when that DNS is plain. This page cannot see the encryption. It says likely, not certain.</p>
-        </details>
-        <details>
-          <summary>What does a VPN change?</summary>
-          <p>A VPN moves what the Wi-Fi owner could see to the VPN provider. Read the logging guide and the privacy policy. VeritasVPN has one exit, in Paraguay. This page does not claim that every app is covered.</p>
-        </details>
-        <details>
-          <summary>Are the browser signals a fingerprint score?</summary>
-          <p>No. The page lists language, timezone, screen, and platform. It does not hash them, score them, or send them to a server.</p>
-        </details>
-      </section>
-
-      <nav class="check-related" aria-label="Read more">
-        <h2>Read more</h2>
-        <ul>
-          <li><a href="/learn/what-can-wifi-owner-see">What a Wi-Fi owner can and cannot see</a></li>
-          <li><a href="/learn/is-public-wifi-safe">Is public Wi-Fi safe?</a></li>
-          <li><a href="/learn/how-to-secure-your-wifi">How to secure your Wi-Fi</a></li>
-          <li><a href="/learn/vpn-logging-explained">VPN logging explained</a></li>
-          <li><a href="/privacy">Privacy policy</a></li>
-        </ul>
-      </nav>
-
-      <aside class="check-cta">
-        <h2>Connect to VeritasVPN and run this again to compare</h2>
-        <p>A VPN moves what the Wi-Fi owner could see to the VPN provider. VeritasVPN has one exit, in Paraguay. Read the logging guide and the privacy policy rather than taking a claim from this page. This does not say that every app is covered.</p>
-        <div class="cta-row">
-          <a class="btn btn-primary" href="/downloads">Download</a>
-          <a class="btn btn-outline" href="/learn/what-can-wifi-owner-see">What a Wi-Fi owner can and cannot see</a>
-        </div>
-      </aside>
-    </div>
+    <section class="tool-next" aria-label="Protect this connection">
+      <div class="container">
+        <aside class="tool-cta" data-reveal>
+          <div class="tool-cta-border" data-ambient-loop aria-hidden="true"></div>
+          <h2>Connect to VeritasVPN and run this again to compare</h2>
+          <p>A VPN moves what the Wi-Fi owner could see to the VPN provider. VeritasVPN has one exit, in Paraguay. Read the logging guide and the privacy policy rather than taking a claim from this page. This does not say that every app is covered.</p>
+          <div class="tool-cta-row">
+            <a class="btn btn-primary" href="/downloads">Download</a>
+            <a class="btn btn-outline" href="/learn/what-can-wifi-owner-see">What a Wi-Fi owner can and cannot see</a>
+          </div>
+        </aside>
+      </div>
+    </section>
   </main>
 
 <footer class="footer">
@@ -277,7 +305,7 @@
     </div>
 </footer>
 
-  <script type="module" src="/js/check-wifi.js"></script>
+  <script type="module" src="/js/check-wifi.js?v=tool2"></script>
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
 </body>
 </html>
