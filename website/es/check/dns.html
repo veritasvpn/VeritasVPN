@@ -12,7 +12,7 @@
   <link rel="preload" href="/assets/fonts/space-grotesk-700-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/inter-400-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style-typography1.css?v=speed1">
-  <link rel="stylesheet" href="/css/check.css">
+  <link rel="stylesheet" href="/css/check-tool.css?v=tool1">
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
   <script type="application/ld+json">
   {
@@ -136,71 +136,100 @@
     </div>
   </nav>
 
-  <main id="main" class="check-page">
-    <div class="container">
-      <a class="check-back" href="/es/check/">← Todas las pruebas</a>
-      <header class="check-hero">
-        <span class="section-kicker">Prueba de fugas DNS</span>
-        <h1>¿Qué resolvers DNS ven tus consultas?</h1>
-        <p>Antes de que cargue una página, el dispositivo le pide la dirección del sitio a un resolver DNS. Quien responde puede enterarse de los nombres que visitas.</p>
-        <p class="check-lang"><a href="/check/dns" hreflang="en" lang="en">English</a></p>
-      </header>
-      <aside class="check-explain" aria-label="Sobre esta prueba">
-        <div>
-          <h3>Qué mira</h3>
-          <p>Qué resolvers DNS recursivos atienden las consultas de esta sesión del navegador, con nombres de prueba de vida corta. Veritas no guarda esos nombres.</p>
+  <main id="main" class="tool-page" data-tool="dns" data-run="ready">
+    <div class="tool-backdrop" aria-hidden="true"><div class="tool-aurora" data-ambient-loop></div></div>
+    <header class="tool-hero">
+      <div class="container tool-hero-grid">
+        <div class="tool-hero-copy">
+          <div class="tool-hero-top">
+            <a class="tool-back" href="/es/check/">← Todas las pruebas</a>
+            <nav class="tool-lang" aria-label="Idioma">
+              <a href="/check/dns" hreflang="en" lang="en">EN</a>
+              <a href="/es/check/dns" hreflang="es" lang="es" aria-current="true">ES</a>
+            </nav>
+          </div>
+          <p class="tool-kicker"><span class="tool-kicker-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h.01M7 17h.01"/></svg></span>Prueba de fugas DNS</p>
+          <h1 class="tool-title">¿Qué resolvers DNS ven tus consultas?</h1>
+          <p class="tool-sub">Antes de que cargue una página, el dispositivo le pide la dirección del sitio a un resolver DNS. Quien responde puede enterarse de los nombres que visitas.</p>
+          <div class="tool-run">
+            <button type="button" class="btn btn-primary btn-lg tool-run-btn" id="runCheck">Ejecutar la prueba DNS</button>
+          </div>
+          <div class="tool-status" id="status" data-state="">Listo</div>
+          <ol class="tool-steps" id="steps" hidden aria-label="Progreso"></ol>
+          <p class="tool-note">Proveedor de la prueba: edns.ip-api.com. Los detalles están en la <a href="/privacy">política de privacidad</a>.</p>
         </div>
-        <div>
-          <h3>Por qué importa</h3>
-          <p>HTTPS oculta el contenido de la página, no los nombres que resuelves. El DNS del proveedor o de un tercero puede armar un mapa de navegación. Con VeritasVPN, Veritas Shield mantiene la resolución dentro del túnel.</p>
+        <div class="tool-instrument tool-probe">
+          <div class="tool-probe-ring is-empty" id="probeRing">
+            <svg viewBox="-64 -64 128 128" aria-hidden="true">
+              <circle class="tool-probe-track" r="52"/>
+              <circle class="tool-probe-fill" r="52" pathLength="100"/>
+              <circle class="tool-probe-orbit" r="60" data-ambient-loop/>
+            </svg>
+            <div class="tool-probe-read"><strong id="probeCount">—</strong><span>Pruebas respondidas</span></div>
+          </div>
+          <p class="tool-chips-label" id="chipsLabel">Resolvers vistos hasta ahora</p>
+          <ul class="tool-chips" id="resolverChips" aria-labelledby="chipsLabel"><li class="tool-chip-empty">Los resolvers aparecen aquí a medida que vuelven las pruebas.</li></ul>
         </div>
-      </aside>
-      <section class="check-panel">
-        <h2>Resolvers DNS</h2>
-        <p class="check-note">Proveedor de la prueba: edns.ip-api.com. Los detalles están en la política de privacidad.</p>
-        <div class="check-actions">
-          <button type="button" class="btn btn-primary" id="runCheck">Ejecutar la prueba DNS</button>
+      </div>
+    </header>
+
+    <section class="tool-results" aria-label="Resultado">
+      <div class="container">
+        <div class="tool-verdict" id="outcome" hidden></div>
+        <ul class="tool-tiles" id="results"></ul>
+        <p class="tool-meta" id="dnsMeta" hidden></p>
+      </div>
+    </section>
+
+    <section class="tool-explain" aria-labelledby="aboutTitle">
+      <div class="container tool-explain-grid">
+        <div class="tool-acc">
+          <h2 id="aboutTitle">Sobre esta prueba</h2>
+          <details class="tool-acc-item" open>
+            <summary>Qué mira</summary>
+            <div class="tool-acc-body"><p>Qué resolvers DNS recursivos atienden las consultas de esta sesión del navegador, con nombres de prueba de vida corta. Veritas no guarda esos nombres.</p></div>
+          </details>
+          <details class="tool-acc-item">
+            <summary>Por qué importa</summary>
+            <div class="tool-acc-body"><p>HTTPS oculta el contenido de la página, no los nombres que resuelves. El DNS del proveedor o de un tercero puede armar un mapa de navegación. Con VeritasVPN, Veritas Shield mantiene la resolución dentro del túnel.</p></div>
+          </details>
+          <details class="tool-acc-item">
+            <summary>¿Qué es una fuga de DNS?</summary>
+            <p>Las consultas de nombres van a un resolver que no esperabas, a menudo el del proveedor, aunque el resto del tráfico use una VPN.</p>
+          </details>
+          <details class="tool-acc-item">
+            <summary>¿Por qué esta prueba puede no devolver nada?</summary>
+            <p>Un bloqueador de anuncios, un DNS estricto o un host bloqueado pueden detenerla. Si queda vacía, no podemos saberlo. No cuenta como un resultado favorable.</p>
+          </details>
+          <details class="tool-acc-item">
+            <summary>¿HTTPS oculta estas consultas?</summary>
+            <p>HTTPS oculta la página. No oculta el nombre que se le pidió al resolver, salvo que la consulta misma vaya cifrada.</p>
+          </details>
+          <details class="tool-acc-item">
+            <summary>¿Qué debería cambiar con VeritasVPN?</summary>
+            <p>Conéctate y vuelve a ejecutar la prueba. La lista de resolvers debería salir de tu camino habitual del proveedor. Es una señal, no una garantía completa. Un resolver de Cloudflare o de Google no demuestra por sí solo Veritas Shield, porque hay gente que los configura a mano.</p>
+          </details>
         </div>
-        <div class="check-status" id="status" data-state="">Listo</div>
-        <ul class="check-result-list" id="results"></ul>
-        <div class="check-outcome" id="outcome" hidden></div>
-      </section>
-      <section class="check-faq" aria-labelledby="dns-faq">
-        <h2 id="dns-faq">Preguntas</h2>
-        <details>
-          <summary>¿Qué es una fuga de DNS?</summary>
-          <p>Las consultas de nombres van a un resolver que no esperabas, a menudo el del proveedor, aunque el resto del tráfico use una VPN.</p>
-        </details>
-        <details>
-          <summary>¿Por qué esta prueba puede no devolver nada?</summary>
-          <p>Un bloqueador de anuncios, un DNS estricto o un host bloqueado pueden detenerla. Si queda vacía, no podemos saberlo. No cuenta como un resultado favorable.</p>
-        </details>
-        <details>
-          <summary>¿HTTPS oculta estas consultas?</summary>
-          <p>HTTPS oculta la página. No oculta el nombre que se le pidió al resolver, salvo que la consulta misma vaya cifrada.</p>
-        </details>
-        <details>
-          <summary>¿Qué debería cambiar con VeritasVPN?</summary>
-          <p>Conéctate y vuelve a ejecutar la prueba. La lista de resolvers debería salir de tu camino habitual del proveedor. Es una señal, no una garantía completa. Un resolver de Cloudflare o de Google no demuestra por sí solo Veritas Shield, porque hay gente que los configura a mano.</p>
-        </details>
-      </section>
-      <nav class="check-related" aria-label="Sigue leyendo">
-        <h2>Sigue leyendo</h2>
-        <ul>
-          <li><a href="/learn/what-is-dns-leak">Qué es una fuga de DNS</a></li>
-          <li><a href="/learn/what-is-dns">Qué es el DNS</a></li>
-          <li><a href="/es/check/vpn">Prueba de fugas de la VPN</a></li>
-        </ul>
-      </nav>
-      <aside class="check-cta">
-        <h2>Tu proveedor puede ver el DNS. Veritas Shield no deja ese camino abierto de la misma forma.</h2>
-        <p>Mientras estás conectado, los pares de Android y Linux resuelven por nuestra pasarela dentro del túnel, con DNS sobre HTTPS. Veritas Shield puede responder NXDOMAIN a nombres de malware, phishing, estafas, cripto y rastreadores. Los rastreadores tienen su propio interruptor en Premium y empiezan activos. Premium también puede bloquear dominios conocidos de anuncios y de contenido adulto. Se bloquean resolvers DoH públicos muy conocidos. Los endpoints DoH poco comunes o propios siguen siendo un riesgo residual. Esto es bloqueo de DNS, no reescritura de páginas.</p>
-        <div class="cta-row">
-          <a class="btn btn-primary" href="/downloads">Descargar VeritasVPN</a>
-          <a class="btn btn-outline" href="/#dns">Cómo funciona Veritas Shield</a>
-        </div>
-      </aside>
-    </div>
+        <nav class="tool-related" aria-label="Sigue leyendo">
+          <h2>Sigue leyendo</h2>
+          <ul><li><a href="/learn/what-is-dns-leak">Qué es una fuga de DNS</a></li><li><a href="/learn/what-is-dns">Qué es el DNS</a></li><li><a href="/es/check/vpn">Prueba de fugas de la VPN</a></li></ul>
+        </nav>
+      </div>
+    </section>
+
+    <section class="tool-next" aria-label="Proteger esta conexión">
+      <div class="container">
+        <aside class="tool-cta" data-reveal>
+          <div class="tool-cta-border" data-ambient-loop aria-hidden="true"></div>
+          <h2>Tu proveedor puede ver el DNS. Veritas Shield no deja ese camino abierto de la misma forma.</h2>
+          <p>Mientras estás conectado, los pares de Android y Linux resuelven por nuestra pasarela dentro del túnel, con DNS sobre HTTPS. Veritas Shield puede responder NXDOMAIN a nombres de malware, phishing, estafas, cripto y rastreadores. Los rastreadores tienen su propio interruptor en Premium y empiezan activos. Premium también puede bloquear dominios conocidos de anuncios y de contenido adulto. Se bloquean resolvers DoH públicos muy conocidos. Los endpoints DoH poco comunes o propios siguen siendo un riesgo residual. Esto es bloqueo de DNS, no reescritura de páginas.</p>
+          <div class="tool-cta-row">
+            <a class="btn btn-primary" href="/downloads">Descargar VeritasVPN</a>
+            <a class="btn btn-outline" href="/#dns">Cómo funciona Veritas Shield</a>
+          </div>
+        </aside>
+      </div>
+    </section>
   </main>
 
 <footer class="footer">
@@ -258,7 +287,7 @@
     </div>
 </footer>
 
-  <script type="module" src="/js/check-dns.js"></script>
+  <script type="module" src="/js/check-dns.js?v=tool1"></script>
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
 </body>
 </html>
