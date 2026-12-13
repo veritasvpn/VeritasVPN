@@ -53,11 +53,15 @@ function buildLabel({ ip, city, region, country } = {}, fallback = "Approximate 
 /**
  * @param {HTMLElement | null} container
  * @param {{ latitude?: number|null, longitude?: number|null, ip?: string|null, city?: string|null, region?: string|null, country?: string|null }} data
- * @param {{ unavailableEl?: HTMLElement | null }} [opts]
+ * @param {{ unavailableEl?: HTMLElement | null, theme?: "dark" }} [opts]
+ *   theme "dark" (new tool-page template): darkened tiles (the CSS filter hits the
+ *   tile layer only, never the controls or attribution), a pulsing pin and a
+ *   short zoom-in unless reduced motion is on.
  * @returns {Promise<boolean>} whether a map was rendered
  */
 export async function renderIpMap(container, data = {}, opts = {}) {
   const unavailableEl = opts.unavailableEl || null;
+  const dark = opts.theme === "dark";
   const copy = checkCopy();
   const lat = Number(data.latitude);
   const lng = Number(data.longitude);
@@ -100,31 +104,48 @@ export async function renderIpMap(container, data = {}, opts = {}) {
 
   // Prefer L.icon() over Icon.Default — Default prepends imagePath onto
   // absolute URLs and breaks self-hosted marker assets.
-  const markerIcon = window.L.icon({
-    iconUrl: "/assets/leaflet/images/marker-icon.png",
-    iconRetinaUrl: "/assets/leaflet/images/marker-icon-2x.png",
-    shadowUrl: "/assets/leaflet/images/marker-shadow.png",
-    iconSize: [25, 41],
-    iconAnchor: [12, 41],
-    popupAnchor: [1, -34],
-    tooltipAnchor: [16, -28],
-    shadowSize: [41, 41],
-  });
+  const markerIcon = dark
+    ? window.L.divIcon({
+        className: "check-map-pin",
+        html: '<span class="check-map-pin-ring"></span><span class="check-map-pin-core"></span>',
+        iconSize: [24, 24],
+        iconAnchor: [12, 12],
+        popupAnchor: [0, -12],
+      })
+    : window.L.icon({
+        iconUrl: "/assets/leaflet/images/marker-icon.png",
+        iconRetinaUrl: "/assets/leaflet/images/marker-icon-2x.png",
+        shadowUrl: "/assets/leaflet/images/marker-shadow.png",
+        iconSize: [25, 41],
+        iconAnchor: [12, 41],
+        popupAnchor: [1, -34],
+        tooltipAnchor: [16, -28],
+        shadowSize: [41, 41],
+      });
 
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    || document.documentElement.classList.contains("motion-reduced");
+  const animateZoom = dark && !reduced;
   const map = window.L.map(container, {
     zoomControl: true,
     attributionControl: true,
     scrollWheelZoom: false,
-  }).setView([lat, lng], 10);
+  }).setView([lat, lng], animateZoom ? 5 : 10);
 
   window.L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 18,
+    className: dark ? "check-map-tiles" : "",
     attribution:
       '&copy; <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer" target="_blank">OpenStreetMap</a>',
   }).addTo(map);
 
   const label = buildLabel(data, copy.map.fallbackLabel);
-  window.L.marker([lat, lng], { icon: markerIcon }).addTo(map).bindPopup(label);
+  window.L.marker([lat, lng], { icon: markerIcon }).addTo(map).bindPopup(label, dark ? { className: "check-map-popup" } : undefined);
+  if (animateZoom) {
+    window.setTimeout(() => {
+      if (activeMap === map) map.flyTo([lat, lng], 10, { duration: 1.4, easeLinearity: 0.2 });
+    }, 350);
+  }
 
   // Ensure correct sizing after becoming visible.
   window.setTimeout(() => map.invalidateSize(), 0);

@@ -12,7 +12,7 @@
   <link rel="preload" href="/assets/fonts/space-grotesk-700-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/inter-400-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style-typography1.css?v=speed1">
-  <link rel="stylesheet" href="/css/check.css">
+  <link rel="stylesheet" href="/css/check-tool.css?v=tool1">
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="/assets/favicon.png">
@@ -99,52 +99,86 @@
     </div>
   </nav>
 
-  <main id="main" class="check-page">
-    <div class="container">
-      <a class="check-back" href="/check/">← All checks</a>
-      <header class="check-hero">
-        <span class="section-kicker">IP check</span>
-        <h1>Am I leaking my IP?</h1>
-        <p>Every site you visit can see a public IP for this connection. That address is often enough to guess your region and tie sessions together.</p>
-        <p class="check-lang"><a href="/es/check/ip" hreflang="es" lang="es">Español</a></p>
-      </header>
+  <main id="main" class="tool-page" data-tool="ip" data-run="ready">
+    <div class="tool-backdrop" aria-hidden="true"><div class="tool-aurora" data-ambient-loop></div></div>
+    <header class="tool-hero">
+      <div class="container tool-hero-grid">
+        <div class="tool-hero-copy">
+          <div class="tool-hero-top">
+            <a class="tool-back" href="/check/">← All checks</a>
+            <nav class="tool-lang" aria-label="Language">
+              <a href="/check/ip" hreflang="en" lang="en" aria-current="true">EN</a>
+              <a href="/es/check/ip" hreflang="es" lang="es">ES</a>
+            </nav>
+          </div>
+          <p class="tool-kicker"><span class="tool-kicker-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>IP check</p>
+          <h1 class="tool-title">Am I leaking my IP?</h1>
+          <p class="tool-sub">Every site you visit can see a public IP for this connection. That address is often enough to guess your region and tie sessions together.</p>
+          <div class="tool-run">
+            <button type="button" class="btn btn-primary btn-lg tool-run-btn" id="runCheck">Check IP</button>
+            <button type="button" class="tool-switch" id="hideIp" aria-pressed="false"><span class="tool-switch-track" aria-hidden="true"><span class="tool-switch-thumb"></span></span>Hide my IP for screenshots</button>
+          </div>
+          <div class="tool-status" id="status" data-state="">Ready</div>
+          <ol class="tool-steps" id="steps" hidden aria-label="Progress"></ol>
+          <p class="tool-note">No account needed. We do not keep this result as a profile.</p>
+        </div>
+        <div class="tool-instrument tool-meter">
+          <svg class="tool-meter-svg" viewBox="-110 -110 220 130" aria-hidden="true">
+            <path class="tool-meter-track" d="M-90 0A90 90 0 0 1 90 0" pathLength="100"/>
+            <path class="tool-meter-fill" d="M-90 0A90 90 0 0 1 90 0" pathLength="100"/>
+            <path class="tool-meter-ticks" d="M-90 0A90 90 0 0 1 90 0" pathLength="100"/>
+            <g class="tool-meter-sweep" data-ambient-loop><path d="M0 0L0 -96"/></g>
+          </svg>
+          <div class="tool-meter-read">
+            <span class="tool-meter-label">How visible is this address</span>
+            <strong class="tool-meter-value" id="meterValue">Ready</strong>
+          </div>
+          <div class="tool-meter-scale" aria-hidden="true"><span>Hidden</span><span>Visible</span></div>
+        </div>
+      </div>
+    </header>
 
-      <aside class="check-explain" aria-label="About this check">
-        <div>
-          <h3>What this checks</h3>
-          <p>The public IP our edge sees for this browser request, plus coarse network hints (country, ASN, city when available) and an approximate map. It is not a street address.</p>
-        </div>
-        <div>
-          <h3>Why it matters</h3>
-          <p>Without a VPN, that IP is usually one your ISP or carrier assigned to this connection. Sites can use it to place you roughly (city-level) and correlate sessions; only the ISP can map it to a subscriber account. A tunnel makes destinations see the VPN exit instead.</p>
-        </div>
-      </aside>
-
-      <section class="check-panel">
-        <h2>Your public IP</h2>
-        <p class="check-note">No account needed. We do not keep this result as a profile.</p>
-        <div class="check-actions">
-          <button type="button" class="btn btn-primary" id="runCheck">Check IP</button>
-        </div>
-        <div class="check-status" id="status" data-state="">Ready</div>
-        <ul class="check-result-list" id="results"></ul>
-        <div class="check-outcome" id="outcome" hidden></div>
-        <div class="check-map-wrap">
-          <p class="check-map-label">Approximate IP location</p>
-          <div id="ipMap" class="check-map" hidden aria-label="Approximate IP location map"></div>
+    <section class="tool-results" aria-label="Result">
+      <div class="container">
+        <div class="tool-verdict" id="outcome" hidden></div>
+        <ul class="tool-tiles" id="results"></ul>
+        <section class="tool-map-card" id="mapCard" hidden aria-labelledby="mapTitle">
+          <div class="tool-map-head"><h2 id="mapTitle">Approximate location</h2><p>Based on the IP only. Accurate to a city at best.</p></div>
+          <div id="ipMap" class="check-map tool-map" hidden aria-label="Approximate IP location map"></div>
           <p id="ipMapUnavailable" class="check-map-unavailable" role="status"></p>
-        </div>
-      </section>
+        </section>
+      </div>
+    </section>
 
-      <aside class="check-cta">
-        <h2>Hide this address behind VeritasVPN</h2>
-        <p>Linux and Android clients create a WireGuard tunnel to our Paraguay node so destinations see the VPN exit instead of your home or mobile address.</p>
-        <div class="cta-row">
-          <a class="btn btn-primary" href="/downloads">Download</a>
-          <a class="btn btn-outline" href="/check/vpn">Run VPN leak test</a>
+    <section class="tool-explain" aria-labelledby="aboutTitle">
+      <div class="container tool-explain-grid">
+        <div class="tool-acc">
+          <h2 id="aboutTitle">About this check</h2>
+          <details class="tool-acc-item" open>
+            <summary>What this checks</summary>
+            <div class="tool-acc-body"><p>The public IP our edge sees for this browser request, plus coarse network hints (country, ASN, city when available) and an approximate map. It is not a street address.</p></div>
+          </details>
+          <details class="tool-acc-item">
+            <summary>Why it matters</summary>
+            <div class="tool-acc-body"><p>Without a VPN, that IP is usually one your ISP or carrier assigned to this connection. Sites can use it to place you roughly (city-level) and correlate sessions; only the ISP can map it to a subscriber account. A tunnel makes destinations see the VPN exit instead.</p></div>
+          </details>
         </div>
-      </aside>
-    </div>
+      </div>
+    </section>
+
+    <section class="tool-next" aria-label="Protect this connection">
+      <div class="container">
+        <aside class="tool-cta" data-reveal>
+          <div class="tool-cta-border" data-ambient-loop aria-hidden="true"></div>
+          <h2>Hide this address behind VeritasVPN</h2>
+          <p>Linux and Android clients create a WireGuard tunnel to our Paraguay node so destinations see the VPN exit instead of your home or mobile address.</p>
+          <div class="tool-cta-row">
+            <a class="btn btn-primary" href="/downloads">Download</a>
+            <a class="btn btn-outline" href="/check/vpn">Run VPN leak test</a>
+          </div>
+        </aside>
+      </div>
+    </section>
   </main>
 
   <footer class="footer">
@@ -202,7 +236,7 @@
     </div>
 </footer>
 
-  <script type="module" src="/js/check-ip.js?v=lazymap1"></script>
+  <script type="module" src="/js/check-ip.js?v=tool1"></script>
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
 </body>
 </html>
