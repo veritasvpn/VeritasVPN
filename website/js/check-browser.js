@@ -5,7 +5,8 @@ import {
   checkCopy,
 } from "/js/check-common.js";
 import { toolLang, setRunState, showTileSkeletons, renderTiles, setVerdict } from "/js/check-ui.js?v=tool1";
-import { toolCopy } from "/js/check-tool-copy.js?v=tool2";
+import { toolCopy } from "/js/check-tool-copy.js?v=tool3";
+import { toolCopy6 } from "/js/check-tool-copy6.js?v=tool3";
 
 const root = document.querySelector(".tool-page");
 const status = document.getElementById("status");
@@ -31,7 +32,7 @@ function run() {
   const lang = toolLang();
   const copy = checkCopy();
   const t = copy.browser;
-  const tt = toolCopy[lang];
+  const tt = { ...toolCopy[lang], ...toolCopy6[lang] };
   const labels = t.labels;
   setRunState(root, "checking");
   setCheckBusy(btn, true, t.busy);

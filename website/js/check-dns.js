@@ -16,7 +16,7 @@ import {
   renderTiles,
   setVerdict,
 } from "/js/check-ui.js?v=tool1";
-import { toolCopy } from "/js/check-tool-copy.js?v=tool2";
+import { toolCopy } from "/js/check-tool-copy.js?v=tool3";
 
 const root = document.querySelector(".tool-page");
 const status = document.getElementById("status");

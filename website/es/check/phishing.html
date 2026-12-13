@@ -12,7 +12,8 @@
   <link rel="preload" href="/assets/fonts/space-grotesk-700-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/inter-400-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style-typography1.css?v=speed1">
-  <link rel="stylesheet" href="/css/check.css">
+  <link rel="stylesheet" href="/css/check-tool.css?v=tool3">
+  <link rel="stylesheet" href="/css/check-tool7.css?v=tool3">
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
   <script type="application/ld+json">
   {
@@ -99,49 +100,93 @@
     </div>
   </nav>
 
-  <main id="main" class="check-page">
-    <div class="container">
-      <a class="check-back" href="/es/check/">← Todas las pruebas</a>
-      <header class="check-hero">
-        <span class="section-kicker">Revisión de seguridad de enlaces</span>
-        <h1>¿Este enlace parece sospechoso?</h1>
-        <p>Pega una dirección web para buscar patrones comunes de phishing antes de abrirla. Esta herramienta no visita la página, no sigue redirecciones ni ejecuta su código.</p>
-        <p class="check-lang"><a href="/check/phishing" hreflang="en" lang="en">English</a></p>
-      </header>
-
-      <aside class="check-explain" aria-label="Sobre esta prueba">
-        <div>
-          <h3>Qué revisa</h3>
-          <p>HTTPS, nombres de marca engañosos, Punycode, enlaces inusualmente largos, patrones riesgosos en la dirección, la resolución DNS pública y el certificado HTTPS, cuando está disponible.</p>
+  <main id="main" class="tool-page tool-page--form" data-tool="phishing" data-run="ready">
+    <div class="tool-backdrop" aria-hidden="true"><div class="tool-aurora" data-ambient-loop></div></div>
+    <header class="tool-hero">
+      <div class="container tool-hero-grid">
+        <div class="tool-hero-copy">
+          <div class="tool-hero-top">
+            <a class="tool-back" href="/es/check/">← Todas las pruebas</a>
+            <nav class="tool-lang" aria-label="Idioma">
+              <a href="/check/phishing" hreflang="en" lang="en">EN</a>
+              <a href="/es/check/phishing" hreflang="es" lang="es" aria-current="true">ES</a>
+            </nav>
+          </div>
+          <p class="tool-kicker"><span class="tool-kicker-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg></span>Revisión de seguridad de enlaces</p>
+          <h1 class="tool-title">¿Este enlace parece sospechoso?</h1>
+          <p class="tool-sub">Pega una dirección web para buscar patrones comunes de phishing antes de abrirla. Esta herramienta no visita la página, no sigue redirecciones ni ejecuta su código.</p>
+          <form class="tool-form" id="phishingForm" method="post" action="/es/check/phishing">
+            <h2 class="tool-form-title">Revisa un enlace</h2>
+            <input id="url" name="url" type="url" inputmode="url" autocomplete="url" required maxlength="2048" placeholder="https://ejemplo.com/login" aria-label="Dirección web que quieres revisar">
+            <div class="tool-human" id="humanCard" data-state="loading">
+              <p class="tool-human-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6l8-3z"/></svg>Verificación humana rápida</p>
+              <div class="tool-human-slot">
+                <div class="tool-human-shimmer" aria-hidden="true"></div>
+                <div id="phishingTurnstile" class="check-turnstile" hidden></div>
+              </div>
+              <p class="tool-human-note" id="humanNote" aria-live="polite">Cargando la verificación humana…</p>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg tool-run-btn" id="runCheck">Analizar enlace</button>
+          </form>
+          <div class="tool-status" id="status" data-state="">Listo</div>
+          <ol class="tool-steps" id="steps" hidden aria-label="Progreso"></ol>
+          <p class="tool-note">Solo se aceptan direcciones HTTP y HTTPS públicas. No guardamos los enlaces que envías.</p>
         </div>
-        <div>
-          <h3>Qué no hace</h3>
-          <p>Un resultado no puede probar que una página sea segura. Las estafas nuevas y los sitios legítimos vulnerados pueden no mostrar estas señales. Nunca escribas una contraseña ni datos de pago solo porque una revisión salga limpia.</p>
+        <div class="tool-instrument tool-meter tool-risk">
+          <svg class="tool-meter-svg" viewBox="-110 -110 220 130" aria-hidden="true">
+            <path class="tool-meter-track" d="M-90 0A90 90 0 0 1 90 0" pathLength="100"/>
+            <path class="tool-meter-fill" d="M-90 0A90 90 0 0 1 90 0" pathLength="100"/>
+            <path class="tool-meter-ticks" d="M-90 0A90 90 0 0 1 90 0" pathLength="100"/>
+            <g class="tool-meter-sweep" data-ambient-loop><path d="M0 0L0 -96"/></g>
+          </svg>
+          <div class="tool-meter-read">
+            <span class="tool-meter-label">Señales de riesgo</span>
+            <strong class="tool-meter-value" id="meterValue">Lista</strong>
+          </div>
+          <div class="tool-meter-scale" aria-hidden="true"><span>Bajo</span><span>Alto</span></div>
         </div>
-      </aside>
+      </div>
+    </header>
 
-      <section class="check-panel">
-        <h2>Revisa un enlace</h2>
-        <p class="check-note">Solo se aceptan direcciones HTTP y HTTPS públicas. No guardamos los enlaces que envías.</p>
-        <form class="check-breach-form" id="phishingForm">
-          <input id="url" name="url" type="url" inputmode="url" autocomplete="url" required maxlength="2048" placeholder="https://ejemplo.com/login" aria-label="Dirección web que quieres revisar">
-          <div id="phishingTurnstile" class="check-turnstile" hidden></div>
-          <button type="submit" class="btn btn-primary" id="runCheck">Analizar enlace</button>
-        </form>
-        <div class="check-status" id="status" data-state="">Listo</div>
-        <div class="check-outcome" id="outcome" hidden></div>
-        <ul class="check-result-list" id="results"></ul>
-      </section>
+    <section class="tool-results" aria-label="Resultado">
+      <div class="container">
+        <div class="tool-verdict" id="outcome" hidden></div>
+        <h2 class="tool-group-title" id="signalsTitle" hidden>Lo que revisamos</h2>
+        <ul class="tool-signals" id="signals" aria-labelledby="signalsTitle"></ul>
+        <h2 class="tool-group-title" id="detailsTitle" hidden>Detalles</h2>
+        <ul class="tool-tiles" id="results" aria-labelledby="detailsTitle"></ul>
+      </div>
+    </section>
 
-      <aside class="check-cta">
-        <h2>La protección funciona mejor antes del clic.</h2>
-        <p>Mientras estás conectado, el DNS de Veritas Shield bloquea dominios conocidos de phishing y malware. Mantén actualizados el navegador y el dispositivo, usa un gestor de contraseñas y verifica por tu cuenta los mensajes inesperados.</p>
-        <div class="cta-row">
-          <a class="btn btn-primary" href="/downloads">Descargar VeritasVPN</a>
-          <a class="btn btn-outline" href="/#dns">Conoce Veritas Shield</a>
+    <section class="tool-explain" aria-labelledby="aboutTitle">
+      <div class="container tool-explain-grid">
+        <div class="tool-acc">
+          <h2 id="aboutTitle">Sobre esta prueba</h2>
+          <details class="tool-acc-item" open>
+            <summary>Qué revisa</summary>
+            <div class="tool-acc-body"><p>HTTPS, nombres de marca engañosos, Punycode, enlaces inusualmente largos, patrones riesgosos en la dirección, la resolución DNS pública y el certificado HTTPS, cuando está disponible.</p></div>
+          </details>
+          <details class="tool-acc-item">
+            <summary>Qué no hace</summary>
+            <div class="tool-acc-body"><p>Un resultado no puede probar que una página sea segura. Las estafas nuevas y los sitios legítimos vulnerados pueden no mostrar estas señales. Nunca escribas una contraseña ni datos de pago solo porque una revisión salga limpia.</p></div>
+          </details>
         </div>
-      </aside>
-    </div>
+      </div>
+    </section>
+
+    <section class="tool-next" aria-label="Proteger esta conexión">
+      <div class="container">
+        <aside class="tool-cta" data-reveal>
+          <div class="tool-cta-border" data-ambient-loop aria-hidden="true"></div>
+          <h2>La protección funciona mejor antes del clic.</h2>
+          <p>Mientras estás conectado, el DNS de Veritas Shield bloquea dominios conocidos de phishing y malware. Mantén actualizados el navegador y el dispositivo, usa un gestor de contraseñas y verifica por tu cuenta los mensajes inesperados.</p>
+          <div class="tool-cta-row">
+            <a class="btn btn-primary" href="/downloads">Descargar VeritasVPN</a>
+            <a class="btn btn-outline" href="/#dns">Conoce Veritas Shield</a>
+          </div>
+        </aside>
+      </div>
+    </section>
   </main>
 
 <footer class="footer">
@@ -199,7 +244,7 @@
     </div>
 </footer>
 
-  <script type="module" src="/js/check-phishing.js?v=phishi18n1"></script>
+  <script type="module" src="/js/check-phishing.js?v=tool3"></script>
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
 </body>
 </html>

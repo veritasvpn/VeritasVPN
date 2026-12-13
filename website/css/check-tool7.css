@@ -1,0 +1,95 @@
+/* Email breach and Phishing link tools (website rework step 7).
+   Loaded only by those pages, after check-tool.css. */
+
+/* —— Form in the hero —— */
+.tool-form { display: grid; gap: 12px; margin-top: 26px; max-width: 520px; }
+.tool-form-title { margin: 0; font-size: .8rem; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; color: var(--paper-muted); }
+.tool-form input {
+  width: 100%; min-height: 52px; padding: 0 16px; border-radius: 14px; font: inherit; font-size: 1rem; color: var(--paper);
+  background: rgba(8, 12, 20, .8); border: 1px solid rgba(255, 255, 255, .14);
+  transition: border-color var(--dur-small, 160ms) var(--ease-standard), box-shadow var(--dur-small, 160ms) var(--ease-standard);
+}
+.tool-form input::placeholder { color: var(--paper-dim); }
+.tool-form input:focus-visible { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 4px rgba(0, 210, 255, .18); }
+.tool-form .tool-run-btn { justify-self: start; margin-top: 4px; }
+.tool-form .tool-run-btn.is-waiting { opacity: .72; cursor: progress; }
+.tool-page--form .tool-status { margin-top: 14px; }
+
+/* —— Human check card: fixed height so the widget never pushes the page —— */
+.tool-human { padding: 12px 14px 10px; border-radius: 16px; background: rgba(255, 255, 255, .03); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
+.tool-human-title { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: .82rem; font-weight: 700; color: var(--paper); }
+.tool-human-title svg { width: 16px; height: 16px; color: var(--cyan); }
+.tool-human[data-state="ready"] .tool-human-title svg { color: var(--ok); }
+.tool-human-slot { position: relative; height: 65px; border-radius: 10px; overflow: hidden; }
+.tool-human-slot .check-turnstile { position: relative; z-index: 1; width: 100%; height: 65px; }
+.tool-human-shimmer {
+  position: absolute; inset: 0; border-radius: 10px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, .04) 0%, rgba(255, 255, 255, .1) 50%, rgba(255, 255, 255, .04) 100%) 0 0 / 200% 100%;
+  transition: opacity var(--dur-medium, 300ms) var(--ease-standard);
+}
+.tool-human:not([data-state="loading"]) .tool-human-shimmer { opacity: 0; }
+.tool-human-note { margin: 8px 0 0; min-height: 1.3em; font-size: .8rem; color: var(--paper-dim); }
+.tool-human[data-state="ready"] .tool-human-note { color: var(--ok); }
+.tool-human[data-state="failed"] .tool-human-note { color: var(--warn); }
+
+/* —— Breach instrument: envelope with a scan line, count and top names —— */
+.tool-inbox { display: grid; justify-items: center; gap: 14px; text-align: center; }
+.tool-inbox-badge { position: relative; width: 150px; height: 116px; display: grid; place-items: center; color: var(--tone); }
+.tool-inbox-env { width: 128px; height: 96px; filter: drop-shadow(0 0 10px var(--tone-soft)); transition: color var(--dur-large) var(--ease-standard); }
+.tool-inbox-scan { position: absolute; left: 14px; right: 14px; top: 14px; height: 2px; border-radius: 2px; background: var(--cyan); box-shadow: 0 0 10px var(--cyan); opacity: 0; }
+.tool-page[data-run="checking"] .tool-inbox-scan { opacity: 1; }
+.tool-inbox-mark { position: absolute; right: 2px; bottom: 0; width: 40px; height: 40px; padding: 7px; border-radius: 50%; color: #04110c; background: var(--ok); opacity: 0; transform: scale(.6); }
+.tool-page[data-run="ok"] .tool-inbox-mark { opacity: 1; transform: none; }
+.tool-inbox-read { display: grid; gap: 4px; margin: 0; }
+.tool-inbox-read strong { font-family: var(--font-display); font-size: 2.2rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.tool-page:is([data-run="ok"], [data-run="warn"]) .tool-inbox-read strong { color: var(--tone); }
+.tool-inbox-read span { color: var(--paper-muted); font-size: .74rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+.tool-inbox .tool-chips { min-height: 0; }
+
+/* —— Breach cards —— */
+.tool-breaches { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.tool-breaches:empty { display: none; }
+.tool-breach {
+  display: grid; gap: 8px; align-content: start; padding: 14px 16px; border-radius: 14px;
+  background: radial-gradient(100% 120% at 0% 0%, rgba(255, 191, 71, .1), transparent 60%), rgba(12, 18, 30, .85);
+  box-shadow: inset 0 0 0 1px rgba(255, 191, 71, .24);
+}
+.tool-breach strong { font-size: 1rem; overflow-wrap: anywhere; }
+.tool-breach-chip { justify-self: start; padding: 3px 10px; border-radius: 999px; font-size: .74rem; font-weight: 650; color: var(--warn); background: rgba(255, 191, 71, .1); }
+.tool-breach--more { place-content: center; color: var(--paper-muted); font-weight: 650; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); background: transparent; }
+
+/* —— Phishing risk meter and signal rows —— */
+.tool-page[data-risk="low"] .tool-meter-fill { stroke-dasharray: 16 100; }
+.tool-page[data-risk="medium"] .tool-meter-fill { stroke-dasharray: 58 100; }
+.tool-page[data-risk="high"] .tool-meter-fill { stroke-dasharray: 95 100; }
+.tool-signals { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+.tool-signals:empty { display: none; }
+.tool-signal { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: rgba(12, 18, 30, .85); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
+.tool-signal-mark { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-weight: 800; font-size: .9rem; }
+.tool-signal[data-state="ok"] .tool-signal-mark { color: #04110c; background: var(--ok); }
+.tool-signal[data-state="warn"] .tool-signal-mark { color: #1a1204; background: var(--warn); }
+.tool-signal[data-state="unknown"] .tool-signal-mark { color: var(--paper); background: rgba(154, 168, 187, .3); }
+.tool-signal-name { font-weight: 650; }
+.tool-signal-value { font-size: .84rem; color: var(--paper-muted); }
+.tool-signal[data-state="warn"] { box-shadow: inset 0 0 0 1px rgba(255, 191, 71, .3); }
+.tool-signal[data-state="warn"] .tool-signal-value { color: var(--warn); }
+
+@media (max-width: 639px) {
+  .tool-form .tool-run-btn { justify-self: stretch; }
+  .tool-inbox-badge { width: 120px; height: 92px; }
+  .tool-inbox-env { width: 100px; height: 76px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.motion-reduced) .tool-human-slot .tool-human-shimmer { animation: tool-shimmer 1.6s linear infinite; }
+  html:not(.motion-reduced) .tool-page[data-run="checking"] .tool-inbox-scan { animation: tool-inbox-scan 1.4s var(--ease-standard) infinite alternate; }
+  html:not(.motion-reduced) .tool-inbox-mark { transition: opacity 300ms var(--ease-out), transform 420ms var(--ease-out); }
+  html:not(.motion-reduced) .tool-page[data-run="ok"] .tool-inbox-mark path { stroke-dasharray: 1; animation: tool-draw 600ms var(--ease-out) 200ms both; }
+  html:not(.motion-reduced) .tool-breach { animation: tool-rise 450ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 70ms + 200ms); }
+  html:not(.motion-reduced) .tool-signal { animation: tool-rise 420ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 110ms + 150ms); }
+  html:not(.motion-reduced) .tool-signal-mark { animation: tool-pop 360ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 110ms + 330ms); }
+}
+:is(.tool-hero[data-offscreen], html.motion-lite) :is(.tool-human-shimmer, .tool-inbox-scan) { animation-play-state: paused !important; }
+@keyframes tool-inbox-scan { from { transform: translateY(0); } to { transform: translateY(84px); } }
+@media print { .tool-human, .tool-form { display: none !important; } }
+

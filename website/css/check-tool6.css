@@ -1,0 +1,72 @@
+/* VPN leak lanes, Wi-Fi sort columns and Browser flip cards (website rework step 6).
+   Loaded only by those pages, after check-tool.css. */
+.tool-lanes-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.tool-lane { --lane: rgba(154, 168, 187, .35); display: grid; grid-template-columns: auto 6.5rem minmax(0, 1fr); align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: rgba(255, 255, 255, .03); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); }
+.tool-lane-light { width: 12px; height: 12px; border-radius: 50%; background: var(--lane); box-shadow: 0 0 0 4px color-mix(in srgb, var(--lane) 18%, transparent); }
+.tool-lane-name { font-weight: 600; }
+.tool-lane-value { color: var(--slate); font-size: .92rem; min-width: 0; overflow-wrap: anywhere; }
+.tool-lane[data-state="checking"] { --lane: var(--cyan); }
+.tool-lane[data-state="ok"] { --lane: var(--ok); }
+.tool-lane[data-state="warn"] { --lane: var(--warn); }
+.tool-lane[data-state="neutral"] { --lane: var(--slate); }
+.tool-lane:is([data-state="ok"], [data-state="warn"]) .tool-lane-value { color: var(--lane); }
+.tool-lane:is([data-state="ok"], [data-state="warn"]) .tool-lane-light { box-shadow: 0 0 0 4px color-mix(in srgb, var(--lane) 20%, transparent), 0 0 14px var(--lane); }
+
+.tool-sort-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.tool-sort ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; min-height: 2.6rem; }
+.tool-sort-item { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 10px; padding: 10px 12px; border-radius: 10px; font-size: .9rem; background: rgba(255, 255, 255, .035); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07); }
+.tool-sort-item svg { width: 18px; height: 18px; }
+.tool-sort-col--seen .tool-sort-item { box-shadow: inset 0 0 0 1px rgba(255, 191, 71, .28); }
+.tool-sort-col--seen .tool-eye { color: var(--warn); }
+.tool-sort-col--hidden .tool-sort-item { box-shadow: inset 0 0 0 1px rgba(62, 224, 160, .28); }
+.tool-sort-col--hidden .tool-lock { color: var(--ok); }
+.tool-sort-col--seen .tool-lock, .tool-sort-col--hidden .tool-eye, .tool-sort-pending .tool-eye { display: none; }
+.tool-sort-pending .tool-lock { color: var(--slate); }
+.tool-lock-shackle { transform-box: fill-box; transform-origin: 100% 100%; }
+.tool-sort-pending .tool-lock-shackle { transform: translateY(-3px) rotate(18deg); }
+.tool-sort-note { grid-column: 2; font-size: .8rem; color: var(--slate); }
+.tool-sort-note:empty { display: none; }
+.tool-sort-pending-wrap { margin-top: 16px; padding-top: 14px; border-top: 1px dashed rgba(255, 255, 255, .12); }
+.tool-sort-pending-title { margin: 0 0 10px; font-size: .8rem; color: var(--slate); }
+.tool-sort-pending { grid-template-columns: 1fr 1fr; }
+.tool-sort-pending .tool-sort-item { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); background: transparent; }
+.tool-sort-pending-wrap:has(.tool-sort-pending:empty) { display: none; }
+.tool-sort-pending .tool-sort-item.is-unknown { border: 1px dashed rgba(154, 168, 187, .4); box-shadow: none; }
+
+.tool-flip-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.tool-flip-card { min-height: 92px; }
+.tool-flip-inner { position: relative; display: block; height: 100%; min-height: 92px; }
+.tool-flip-back, .tool-flip-front { position: absolute; inset: 0; display: grid; border-radius: 12px; padding: 12px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
+.tool-flip-back { place-items: center; font-size: 1.8rem; font-weight: 700; color: var(--cyan); background: radial-gradient(80% 80% at 50% 30%, rgba(0, 210, 255, .16), transparent 70%), rgba(255, 255, 255, .03); }
+.tool-flip-front { align-content: center; gap: 4px; background: rgba(255, 255, 255, .05); opacity: 0; }
+.tool-flip-label { font-size: .74rem; color: var(--slate); text-transform: uppercase; letter-spacing: .06em; }
+.tool-flip-value { font-weight: 600; font-size: .95rem; overflow-wrap: anywhere; line-height: 1.25; }
+.tool-flip-card.is-flipped .tool-flip-front { opacity: 1; }
+.tool-flip-card.is-flipped .tool-flip-back { opacity: 0; }
+
+@media (max-width: 639px) {
+  .tool-sort-cols, .tool-sort-pending { grid-template-columns: 1fr; }
+  .tool-flip-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tool-lane { grid-template-columns: auto 5rem minmax(0, 1fr); padding: 10px 12px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.motion-reduced) .tool-lane-light,
+  html:not(.motion-reduced) .tool-lane-value { transition: background-color var(--dur-base, 300ms) var(--ease-out), box-shadow var(--dur-base, 300ms) var(--ease-out), color var(--dur-base, 300ms) var(--ease-out); transition-delay: calc(var(--i, 0) * 240ms); }
+  html:not(.motion-reduced) .tool-lane[data-state="checking"] :is(.tool-lane-light, .tool-lane-value) { transition-delay: 0s; }
+  html:not(.motion-reduced) .tool-lane[data-state="checking"] .tool-lane-light { animation: tool-blink 1.1s ease-in-out infinite; }
+  html:not(.motion-reduced) .tool-lane:is([data-state="ok"], [data-state="warn"], [data-state="neutral"]) .tool-lane-light { animation: tool-pop 420ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 240ms); }
+
+  html:not(.motion-reduced) .tool-sort-item.is-sorted { animation: tool-rise 520ms var(--ease-out) both; }
+  html:not(.motion-reduced) .tool-sort-col--hidden .tool-sort-item.is-sorted .tool-lock-shackle { animation: tool-shackle 520ms var(--ease-out) 360ms both; }
+
+  html:not(.motion-reduced) .tool-flip-inner { transform-style: preserve-3d; transition: transform 640ms var(--ease-out); transition-delay: calc(var(--i, 0) * 90ms); }
+  html:not(.motion-reduced) .tool-flip-back,
+  html:not(.motion-reduced) .tool-flip-front { backface-visibility: hidden; opacity: 1; }
+  html:not(.motion-reduced) .tool-flip-front { transform: rotateY(180deg); }
+  html:not(.motion-reduced) .tool-flip-card.is-flipped .tool-flip-inner { transform: rotateY(180deg); }
+  html:not(.motion-reduced) .tool-tiles--flip:not(.is-loading) .tool-tile { animation: tool-flip-in 520ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 45ms + 300ms); transform-origin: 50% 0; }
+}
+:is(.tool-hero[data-offscreen], html.motion-lite) .tool-lane[data-state="checking"] .tool-lane-light { animation-play-state: paused; }
+@keyframes tool-shackle { from { transform: translateY(-3px) rotate(18deg); } to { transform: none; } }
+@keyframes tool-flip-in { from { opacity: 0; transform: perspective(600px) rotateX(-70deg); } }
