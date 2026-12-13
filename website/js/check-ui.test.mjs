@@ -4,6 +4,7 @@ import { fill, formatLocalTime, edgeName, toolLang } from "./check-ui.js";
 import { toolCopy } from "./check-tool-copy.js";
 import { toolCopy6 } from "./check-tool-copy6.js";
 import { toolCopy7 } from "./check-tool-copy7.js";
+import { toolCopy8 } from "./check-tool-copy8.js";
 
 function shape(value, path = "") {
   if (Array.isArray(value)) return [path + "[" + value.length + "]"];
@@ -49,10 +50,11 @@ test("toolLang picks Spanish from the page language and falls back to English", 
 test("per-tool copy files have the same keys in English and Spanish", () => {
   assert.deepEqual(shape(toolCopy6.es), shape(toolCopy6.en));
   assert.deepEqual(shape(toolCopy7.es), shape(toolCopy7.en));
+  assert.deepEqual(shape(toolCopy8.es), shape(toolCopy8.en));
 });
 
 test("per-tool copy files never show raw status codes or error text", () => {
-  for (const copy of [toolCopy6, toolCopy7]) {
+  for (const copy of [toolCopy6, toolCopy7, toolCopy8]) {
     const text = JSON.stringify(copy);
     assert.equal(/\b(4\d\d|5\d\d)\b/.test(text), false);
     assert.equal(/Request failed|err\.message|undefined/.test(text), false);
@@ -61,7 +63,7 @@ test("per-tool copy files never show raw status codes or error text", () => {
 
 test("per-tool copy files don't redefine the shared keys", () => {
   for (const lang of ["en", "es"]) {
-    for (const copy of [toolCopy6, toolCopy7]) {
+    for (const copy of [toolCopy6, toolCopy7, toolCopy8]) {
       for (const key of Object.keys(copy[lang])) assert.equal(key in toolCopy[lang], false, key);
     }
   }

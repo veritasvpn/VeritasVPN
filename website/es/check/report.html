@@ -12,7 +12,8 @@
   <link rel="preload" href="/assets/fonts/space-grotesk-700-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/inter-400-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style-typography1.css?v=speed1">
-  <link rel="stylesheet" href="/css/check.css">
+  <link rel="stylesheet" href="/css/check-tool.css?v=tool3">
+  <link rel="stylesheet" href="/css/check-tool8.css?v=report1">
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
   <script type="application/ld+json">
   {
@@ -128,72 +129,116 @@
     </div>
   </nav>
 
-  <main id="main" class="check-page">
-    <div class="container">
-      <a class="check-back" href="/es/check/">← Todas las pruebas</a>
-      <header class="check-hero">
-        <span class="section-kicker">Informe</span>
-        <h1>¿Qué tan privada es mi conexión?</h1>
-        <p>Una pasada de este navegador: la dirección pública, si coincide con una salida publicada de VeritasVPN, DNS, WebRTC, IPv6 y unas señales locales. No es una garantía completa.</p>
-        <p class="check-lang"><a href="/check/report" hreflang="en" lang="en">English</a></p>
-      </header>
-      <aside class="check-explain" aria-label="Sobre esta prueba">
-        <div>
-          <h3>Qué mira</h3>
-          <p>La IP pública y un lugar aproximado, las salidas publicadas de VeritasVPN, los resolvers DNS, WebRTC (incluido mDNS y las direcciones reflejas del servidor), IPv6 y datos básicos del navegador.</p>
+  <main id="main" class="tool-page" data-tool="report" data-run="ready">
+    <div class="tool-backdrop" aria-hidden="true"><div class="tool-aurora" data-ambient-loop></div></div>
+    <header class="tool-hero">
+      <div class="container tool-hero-grid">
+        <div class="tool-hero-copy">
+          <div class="tool-hero-top">
+            <a class="tool-back" href="/es/check/">← Todas las pruebas</a>
+            <nav class="tool-lang" aria-label="Idioma">
+              <a href="/check/report" hreflang="en" lang="en">EN</a>
+              <a href="/es/check/report" hreflang="es" lang="es" aria-current="true">ES</a>
+            </nav>
+          </div>
+          <p class="tool-kicker"><span class="tool-kicker-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4M8.5 12h7M8.5 15.5h7M8.5 8.5h3"/></svg></span>Informe</p>
+          <h1 class="tool-title">¿Qué tan privada es mi conexión?</h1>
+          <p class="tool-sub">Una pasada de este navegador: la dirección pública, si coincide con una salida publicada de VeritasVPN, DNS, WebRTC, IPv6 y unas señales locales. No es una garantía completa.</p>
+          <div class="tool-run">
+            <button type="button" class="btn btn-primary btn-lg tool-run-btn" id="runCheck">Ejecutar el informe</button>
+            <button type="button" class="tool-switch" id="hideIp" aria-pressed="false"><span class="tool-switch-track" aria-hidden="true"><span class="tool-switch-thumb"></span></span>Ocultar mi IP para capturas</button>
+          </div>
+          <div class="tool-status" id="status" data-state="">Listo</div>
+          <ol class="tool-steps" id="steps" hidden aria-label="Progreso"></ol>
+          <p class="tool-note">Vuelve a ejecutarlo después de conectarte para comparar. La página no lee el estado del túnel en la app.</p>
         </div>
-        <div>
-          <h3>Por qué importa</h3>
-          <p>No detectado significa que esta dirección no es una de esas salidas. Un ajuste solo del navegador o un túnel dividido puede no coincidir con la app. Si la prueba de la salida está vieja o falló, la página dice que ahora no puede saberlo.</p>
+        <div class="tool-instrument tool-report-ring">
+          <p class="tool-instrument-title">Áreas del informe</p>
+          <div class="tool-ring" id="reportRing" role="img" aria-label="Listo">
+            <svg viewBox="-60 -60 120 120" aria-hidden="true"><circle class="tool-ring-track" r="50"/><g class="tool-ring-segs"><circle class="tool-ring-seg" data-area="address" data-state="idle" r="50" pathLength="100" stroke-dasharray="18 82" stroke-dashoffset="-1"/><circle class="tool-ring-seg" data-area="dns" data-state="idle" r="50" pathLength="100" stroke-dasharray="18 82" stroke-dashoffset="-21"/><circle class="tool-ring-seg" data-area="webrtc" data-state="idle" r="50" pathLength="100" stroke-dasharray="18 82" stroke-dashoffset="-41"/><circle class="tool-ring-seg" data-area="ipv6" data-state="idle" r="50" pathLength="100" stroke-dasharray="18 82" stroke-dashoffset="-61"/><circle class="tool-ring-seg" data-area="browser" data-state="idle" r="50" pathLength="100" stroke-dasharray="18 82" stroke-dashoffset="-81"/></g><circle class="tool-ring-orbit" r="40" data-ambient-loop/></svg>
+            <p class="tool-ring-read" aria-hidden="true"><strong id="ringValue">Listo</strong><span id="ringCaption"></span></p>
+          </div>
+          <ul class="tool-ring-legend" id="ringLegend"><li data-area="address" data-state="idle"><span class="tool-legend-dot" aria-hidden="true"></span><span class="tool-legend-name">Dirección</span><span class="tool-legend-state"></span></li><li data-area="dns" data-state="idle"><span class="tool-legend-dot" aria-hidden="true"></span><span class="tool-legend-name">DNS</span><span class="tool-legend-state"></span></li><li data-area="webrtc" data-state="idle"><span class="tool-legend-dot" aria-hidden="true"></span><span class="tool-legend-name">WebRTC</span><span class="tool-legend-state"></span></li><li data-area="ipv6" data-state="idle"><span class="tool-legend-dot" aria-hidden="true"></span><span class="tool-legend-name">IPv6</span><span class="tool-legend-state"></span></li><li data-area="browser" data-state="idle"><span class="tool-legend-dot" aria-hidden="true"></span><span class="tool-legend-name">Navegador</span><span class="tool-legend-state"></span></li></ul>
         </div>
-      </aside>
-      <section class="check-panel">
-        <h2>Informe de la sesión</h2>
-        <p class="check-note">Vuelve a ejecutarlo después de conectarte para comparar. La página no lee el estado del túnel en la app.</p>
-        <div class="check-actions">
-          <button type="button" class="btn btn-primary" id="runCheck">Ejecutar el informe</button>
+      </div>
+    </header>
+
+    <section class="tool-results" aria-label="Resultado">
+      <div class="container">
+        <div class="tool-verdict" id="outcome" hidden></div>
+        <div class="tool-report-actions" id="reportActions" role="group" aria-label="Acciones del informe" hidden>
+          <button type="button" class="btn btn-outline" id="copySummary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h10v10H9z"/><path d="M5 15V5h10"/></svg><span>Copiar resumen</span></button>
+          <button type="button" class="btn btn-outline" id="savePdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg><span>Guardar como PDF</span></button>
         </div>
-        <div class="check-status" id="status" data-state="">Listo</div>
-        <ul class="check-result-list" id="results"></ul>
-        <div class="check-outcome" id="outcome" hidden></div>
-        <div class="check-map-wrap">
-          <p class="check-map-label">Lugar aproximado de la IP</p>
-          <div id="ipMap" class="check-map" hidden aria-label="Mapa del lugar aproximado de la IP"></div>
+        <section class="tool-standout-wrap" id="standOutWrap" hidden aria-labelledby="standOutTitle">
+          <h2 class="tool-group-title" id="standOutTitle">Lo que más llama la atención</h2>
+          <ol class="tool-standouts" id="standOut"></ol>
+        </section>
+        <section class="tool-compare" id="compare" hidden aria-live="polite"></section>
+        <div class="tool-report-sections" id="reportSections" hidden>
+          <details class="tool-section" open>
+            <summary>Red</summary>
+            <ul class="tool-tiles" id="results"></ul>
+          </details>
+          <details class="tool-section" open>
+            <summary>Navegador</summary>
+            <ul class="tool-tiles" id="results2"></ul>
+          </details>
+        </div>
+        <section class="tool-map-card" id="mapCard" hidden aria-labelledby="mapTitle">
+          <div class="tool-map-head"><h2 id="mapTitle">Ubicación aproximada</h2><p>Basada solo en la IP. Como mucho, precisa a nivel de ciudad.</p></div>
+          <div id="ipMap" class="check-map tool-map" hidden aria-label="Ubicación aproximada"></div>
           <p id="ipMapUnavailable" class="check-map-unavailable" role="status"></p>
+        </section>
+      </div>
+    </section>
+
+    <section class="tool-explain" aria-labelledby="aboutTitle">
+      <div class="container tool-explain-grid">
+        <div class="tool-acc">
+          <h2 id="aboutTitle">Sobre esta prueba</h2>
+          <details class="tool-acc-item" open>
+            <summary>Qué mira</summary>
+            <div class="tool-acc-body"><p>La IP pública y un lugar aproximado, las salidas publicadas de VeritasVPN, los resolvers DNS, WebRTC (incluido mDNS y las direcciones reflejas del servidor), IPv6 y datos básicos del navegador.</p></div>
+          </details>
+          <details class="tool-acc-item">
+            <summary>Por qué importa</summary>
+            <div class="tool-acc-body"><p>No detectado significa que esta dirección no es una de esas salidas. Un ajuste solo del navegador o un túnel dividido puede no coincidir con la app. Si la prueba de la salida está vieja o falló, la página dice que ahora no puede saberlo.</p></div>
+          </details>
+          <h2 class="tool-acc-subtitle">Preguntas</h2>
+          <details class="tool-acc-item">
+            <summary>¿Qué significa que no se detectó?</summary>
+            <p>La dirección pública de este navegador no es una de las salidas publicadas de VeritasVPN. Una configuración solo del navegador o un túnel dividido puede no coincidir con la app.</p>
+          </details>
+          <details class="tool-acc-item">
+            <summary>¿Por qué el mapa puede no coincidir con donde estoy?</summary>
+            <p>El punto es un lugar aproximado de la dirección pública, según la red, no según el GPS. Una salida de la VPN está en Paraguay.</p>
+          </details>
+          <details class="tool-acc-item">
+            <summary>¿Esto es una auditoría completa?</summary>
+            <p>No. Es una foto práctica de esta sesión del navegador. No es una garantía completa.</p>
+          </details>
         </div>
-      </section>
-      <section class="check-faq" aria-labelledby="report-faq">
-        <h2 id="report-faq">Preguntas</h2>
-        <details>
-          <summary>¿Qué significa que no se detectó?</summary>
-          <p>La dirección pública de este navegador no es una de las salidas publicadas de VeritasVPN. Una configuración solo del navegador o un túnel dividido puede no coincidir con la app.</p>
-        </details>
-        <details>
-          <summary>¿Por qué el mapa puede no coincidir con donde estoy?</summary>
-          <p>El punto es un lugar aproximado de la dirección pública, según la red, no según el GPS. Una salida de la VPN está en Paraguay.</p>
-        </details>
-        <details>
-          <summary>¿Esto es una auditoría completa?</summary>
-          <p>No. Es una foto práctica de esta sesión del navegador. No es una garantía completa.</p>
-        </details>
-      </section>
-      <nav class="check-related" aria-label="Sigue leyendo">
-        <h2>Sigue leyendo</h2>
-        <ul>
-          <li><a href="/learn/what-is-dns-leak">Qué es una fuga de DNS</a></li>
-          <li><a href="/learn/what-is-webrtc-leak">Qué es una fuga de WebRTC</a></li>
-          <li><a href="/es/check/wifi">¿Qué puede saber esta red Wi-Fi?</a></li>
-        </ul>
-      </nav>
-      <aside class="check-cta">
-        <h2>Pasa el siguiente salto al túnel</h2>
-        <p>Instala VeritasVPN, conéctate y vuelve a ejecutar este informe. En Android y Linux deberías ver la IP de salida de Paraguay, y puedes revisar el DNS otra vez con Veritas Shield activo.</p>
-        <div class="cta-row">
-          <a class="btn btn-primary" href="/downloads">Descargar VeritasVPN</a>
-          <a class="btn btn-outline" href="/#pricing">Premium</a>
-        </div>
-      </aside>
-    </div>
+        <nav class="tool-related" aria-label="Sigue leyendo">
+          <h2>Sigue leyendo</h2>
+          <ul><li><a href="/learn/what-is-dns-leak">Qué es una fuga de DNS</a></li><li><a href="/learn/what-is-webrtc-leak">Qué es una fuga de WebRTC</a></li><li><a href="/es/check/wifi">¿Qué puede saber esta red Wi-Fi?</a></li></ul>
+        </nav>
+      </div>
+    </section>
+
+    <section class="tool-next" aria-label="Proteger esta conexión">
+      <div class="container">
+        <aside class="tool-cta" data-reveal>
+          <div class="tool-cta-border" data-ambient-loop aria-hidden="true"></div>
+          <h2>Pasa el siguiente salto al túnel</h2>
+          <p>Instala VeritasVPN, conéctate y vuelve a ejecutar este informe. En Android y Linux deberías ver la IP de salida de Paraguay, y puedes revisar el DNS otra vez con Veritas Shield activo.</p>
+          <div class="tool-cta-row">
+            <a class="btn btn-primary" href="/downloads">Descargar VeritasVPN</a>
+            <a class="btn btn-outline" href="/#pricing">Premium</a>
+          </div>
+        </aside>
+      </div>
+    </section>
   </main>
 
 <footer class="footer">
@@ -251,7 +296,7 @@
     </div>
 </footer>
 
-  <script type="module" src="/js/check-report.js?v=lazymap1"></script>
+  <script type="module" src="/js/check-report.js?v=report1"></script>
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
 </body>
 </html>

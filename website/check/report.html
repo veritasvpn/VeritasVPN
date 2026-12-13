@@ -12,7 +12,8 @@
   <link rel="preload" href="/assets/fonts/space-grotesk-700-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/inter-400-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style-typography1.css?v=speed1">
-  <link rel="stylesheet" href="/css/check.css">
+  <link rel="stylesheet" href="/css/check-tool.css?v=tool3">
+  <link rel="stylesheet" href="/css/check-tool8.css?v=report1">
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="/assets/favicon.png">
@@ -101,77 +102,116 @@
     </div>
   </nav>
 
-  <main id="main" class="check-page">
-    <div class="container">
-      <a class="check-back" href="/check/">← All checks</a>
-      <header class="check-hero">
-        <span class="section-kicker">Full report</span>
-        <h1>How private is my connection?</h1>
-        <p>One run for this browser: the public address, whether it matches a published VeritasVPN exit, DNS, WebRTC, IPv6, and a few local signals. Not a full guarantee.</p>
-        <p class="check-lang"><a href="/es/check/report" hreflang="es" lang="es">Español</a></p>
-      </header>
+  <main id="main" class="tool-page" data-tool="report" data-run="ready">
+    <div class="tool-backdrop" aria-hidden="true"><div class="tool-aurora" data-ambient-loop></div></div>
+    <header class="tool-hero">
+      <div class="container tool-hero-grid">
+        <div class="tool-hero-copy">
+          <div class="tool-hero-top">
+            <a class="tool-back" href="/check/">← All checks</a>
+            <nav class="tool-lang" aria-label="Language">
+              <a href="/check/report" hreflang="en" lang="en" aria-current="true">EN</a>
+              <a href="/es/check/report" hreflang="es" lang="es">ES</a>
+            </nav>
+          </div>
+          <p class="tool-kicker"><span class="tool-kicker-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4M8.5 12h7M8.5 15.5h7M8.5 8.5h3"/></svg></span>Full report</p>
+          <h1 class="tool-title">How private is my connection?</h1>
+          <p class="tool-sub">One run for this browser: the public address, whether it matches a published VeritasVPN exit, DNS, WebRTC, IPv6, and a few local signals. Not a full guarantee.</p>
+          <div class="tool-run">
+            <button type="button" class="btn btn-primary btn-lg tool-run-btn" id="runCheck">Run full report</button>
+            <button type="button" class="tool-switch" id="hideIp" aria-pressed="false"><span class="tool-switch-track" aria-hidden="true"><span class="tool-switch-thumb"></span></span>Hide my IP for screenshots</button>
+          </div>
+          <div class="tool-status" id="status" data-state="">Ready</div>
+          <ol class="tool-steps" id="steps" hidden aria-label="Progress"></ol>
+          <p class="tool-note">Run it again after you connect to compare. The page does not read the app's tunnel state.</p>
+        </div>
+        <div class="tool-instrument tool-report-ring">
+          <p class="tool-instrument-title">Report areas</p>
+          <div class="tool-ring" id="reportRing" role="img" aria-label="Ready">
+            <svg viewBox="-60 -60 120 120" aria-hidden="true"><circle class="tool-ring-track" r="50"/><g class="tool-ring-segs"><circle class="tool-ring-seg" data-area="address" data-state="idle" r="50" pathLength="100" stroke-dasharray="18 82" stroke-dashoffset="-1"/><circle class="tool-ring-seg" data-area="dns" data-state="idle" r="50" pathLength="100" stroke-dasharray="18 82" stroke-dashoffset="-21"/><circle class="tool-ring-seg" data-area="webrtc" data-state="idle" r="50" pathLength="100" stroke-dasharray="18 82" stroke-dashoffset="-41"/><circle class="tool-ring-seg" data-area="ipv6" data-state="idle" r="50" pathLength="100" stroke-dasharray="18 82" stroke-dashoffset="-61"/><circle class="tool-ring-seg" data-area="browser" data-state="idle" r="50" pathLength="100" stroke-dasharray="18 82" stroke-dashoffset="-81"/></g><circle class="tool-ring-orbit" r="40" data-ambient-loop/></svg>
+            <p class="tool-ring-read" aria-hidden="true"><strong id="ringValue">Ready</strong><span id="ringCaption"></span></p>
+          </div>
+          <ul class="tool-ring-legend" id="ringLegend"><li data-area="address" data-state="idle"><span class="tool-legend-dot" aria-hidden="true"></span><span class="tool-legend-name">Address</span><span class="tool-legend-state"></span></li><li data-area="dns" data-state="idle"><span class="tool-legend-dot" aria-hidden="true"></span><span class="tool-legend-name">DNS</span><span class="tool-legend-state"></span></li><li data-area="webrtc" data-state="idle"><span class="tool-legend-dot" aria-hidden="true"></span><span class="tool-legend-name">WebRTC</span><span class="tool-legend-state"></span></li><li data-area="ipv6" data-state="idle"><span class="tool-legend-dot" aria-hidden="true"></span><span class="tool-legend-name">IPv6</span><span class="tool-legend-state"></span></li><li data-area="browser" data-state="idle"><span class="tool-legend-dot" aria-hidden="true"></span><span class="tool-legend-name">Browser</span><span class="tool-legend-state"></span></li></ul>
+        </div>
+      </div>
+    </header>
 
-      <aside class="check-explain" aria-label="About this check">
-        <div>
-          <h3>What this checks</h3>
-          <p>Public IP and approximate location, the published VeritasVPN exits, DNS resolvers, WebRTC (including mDNS and server-reflexive addresses), IPv6, and basic browser facts.</p>
+    <section class="tool-results" aria-label="Result">
+      <div class="container">
+        <div class="tool-verdict" id="outcome" hidden></div>
+        <div class="tool-report-actions" id="reportActions" role="group" aria-label="Report actions" hidden>
+          <button type="button" class="btn btn-outline" id="copySummary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h10v10H9z"/><path d="M5 15V5h10"/></svg><span>Copy summary</span></button>
+          <button type="button" class="btn btn-outline" id="savePdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg><span>Save as PDF</span></button>
         </div>
-        <div>
-          <h3>Why it matters</h3>
-          <p>Not detected means this address is not one of those exits. A browser-only setup or a split tunnel can disagree with the app. If the exit check is stale or it failed, the page says it can't tell.</p>
+        <section class="tool-standout-wrap" id="standOutWrap" hidden aria-labelledby="standOutTitle">
+          <h2 class="tool-group-title" id="standOutTitle">What stands out</h2>
+          <ol class="tool-standouts" id="standOut"></ol>
+        </section>
+        <section class="tool-compare" id="compare" hidden aria-live="polite"></section>
+        <div class="tool-report-sections" id="reportSections" hidden>
+          <details class="tool-section" open>
+            <summary>Network</summary>
+            <ul class="tool-tiles" id="results"></ul>
+          </details>
+          <details class="tool-section" open>
+            <summary>Browser</summary>
+            <ul class="tool-tiles" id="results2"></ul>
+          </details>
         </div>
-      </aside>
-
-      <section class="check-panel">
-        <h2>Session report</h2>
-        <p class="check-note">Run it again after you connect to compare. The page does not read the app's tunnel state.</p>
-        <div class="check-actions">
-          <button type="button" class="btn btn-primary" id="runCheck">Run full report</button>
-        </div>
-        <div class="check-status" id="status" data-state="">Ready</div>
-        <ul class="check-result-list" id="results"></ul>
-        <div class="check-outcome" id="outcome" hidden></div>
-        <div class="check-map-wrap">
-          <p class="check-map-label">Approximate IP location</p>
-          <div id="ipMap" class="check-map" hidden aria-label="Approximate IP location map"></div>
+        <section class="tool-map-card" id="mapCard" hidden aria-labelledby="mapTitle">
+          <div class="tool-map-head"><h2 id="mapTitle">Approximate location</h2><p>Based on the IP only. Accurate to a city at best.</p></div>
+          <div id="ipMap" class="check-map tool-map" hidden aria-label="Approximate location"></div>
           <p id="ipMapUnavailable" class="check-map-unavailable" role="status"></p>
+        </section>
+      </div>
+    </section>
+
+    <section class="tool-explain" aria-labelledby="aboutTitle">
+      <div class="container tool-explain-grid">
+        <div class="tool-acc">
+          <h2 id="aboutTitle">About this check</h2>
+          <details class="tool-acc-item" open>
+            <summary>What this checks</summary>
+            <div class="tool-acc-body"><p>Public IP and approximate location, the published VeritasVPN exits, DNS resolvers, WebRTC (including mDNS and server-reflexive addresses), IPv6, and basic browser facts.</p></div>
+          </details>
+          <details class="tool-acc-item">
+            <summary>Why it matters</summary>
+            <div class="tool-acc-body"><p>Not detected means this address is not one of those exits. A browser-only setup or a split tunnel can disagree with the app. If the exit check is stale or it failed, the page says it can't tell.</p></div>
+          </details>
+          <h2 class="tool-acc-subtitle">Questions</h2>
+          <details class="tool-acc-item">
+            <summary>What does not detected mean?</summary>
+            <p>This browser's public address is not one of the published VeritasVPN exits. A browser-only setup or a split tunnel can disagree with the app.</p>
+          </details>
+          <details class="tool-acc-item">
+            <summary>Why might the map disagree with where I am?</summary>
+            <p>The pin is an approximate place for the public address, from the network, not from GPS. A VPN exit is in Paraguay.</p>
+          </details>
+          <details class="tool-acc-item">
+            <summary>Is this a full audit?</summary>
+            <p>No. It is a practical snapshot of this browser session. It is not a full guarantee.</p>
+          </details>
         </div>
-      </section>
+        <nav class="tool-related" aria-label="Related guides">
+          <h2>Read more</h2>
+          <ul><li><a href="/learn/what-is-dns-leak">What is a DNS leak</a></li><li><a href="/learn/what-is-webrtc-leak">What is a WebRTC leak</a></li><li><a href="/check/wifi">What does this Wi-Fi know?</a></li></ul>
+        </nav>
+      </div>
+    </section>
 
-      <section class="check-faq" aria-labelledby="report-faq">
-        <h2 id="report-faq">Questions</h2>
-        <details>
-          <summary>What does not detected mean?</summary>
-          <p>This browser's public address is not one of the published VeritasVPN exits. A browser-only setup or a split tunnel can disagree with the app.</p>
-        </details>
-        <details>
-          <summary>Why might the map disagree with where I am?</summary>
-          <p>The pin is an approximate place for the public address, from the network, not from GPS. A VPN exit is in Paraguay.</p>
-        </details>
-        <details>
-          <summary>Is this a full audit?</summary>
-          <p>No. It is a practical snapshot of this browser session. It is not a full guarantee.</p>
-        </details>
-      </section>
-
-      <nav class="check-related" aria-label="Related guides">
-        <h2>Read more</h2>
-        <ul>
-          <li><a href="/learn/what-is-dns-leak">What is a DNS leak</a></li>
-          <li><a href="/learn/what-is-webrtc-leak">What is a WebRTC leak</a></li>
-          <li><a href="/check/wifi">What does this Wi-Fi know?</a></li>
-        </ul>
-      </nav>
-
-      <aside class="check-cta">
-        <h2>Turn this into a protected path</h2>
-        <p>Install VeritasVPN, connect, then re-run this report. On Android and Linux you should see the Paraguay exit IP and can re-check DNS after Veritas Shield is active.</p>
-        <div class="cta-row">
-          <a class="btn btn-primary" href="/downloads">Download VeritasVPN</a>
-          <a class="btn btn-outline" href="/#pricing">Premium</a>
-        </div>
-      </aside>
-    </div>
+    <section class="tool-next" aria-label="Protect this connection">
+      <div class="container">
+        <aside class="tool-cta" data-reveal>
+          <div class="tool-cta-border" data-ambient-loop aria-hidden="true"></div>
+          <h2>Turn this into a protected path</h2>
+          <p>Install VeritasVPN, connect, then re-run this report. On Android and Linux you should see the Paraguay exit IP and can re-check DNS after Veritas Shield is active.</p>
+          <div class="tool-cta-row">
+            <a class="btn btn-primary" href="/downloads">Download VeritasVPN</a>
+            <a class="btn btn-outline" href="/#pricing">Premium</a>
+          </div>
+        </aside>
+      </div>
+    </section>
   </main>
 
   <footer class="footer">
@@ -229,7 +269,7 @@
     </div>
 </footer>
 
-  <script type="module" src="/js/check-report.js?v=lazymap1"></script>
+  <script type="module" src="/js/check-report.js?v=report1"></script>
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
 </body>
 </html>
