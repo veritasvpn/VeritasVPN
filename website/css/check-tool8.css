@@ -13,6 +13,7 @@
 .tool-page[data-run="checking"] .tool-ring-orbit { opacity: .8; }
 .tool-ring-read { position: absolute; inset: 0; display: grid; place-content: center; gap: 4px; margin: 0; text-align: center; }
 .tool-ring-read strong { font-family: var(--font-display); font-size: 2.1rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.tool-page:is([data-run="ready"], [data-run="checking"], [data-run="bad"]) .tool-ring-read strong { font-size: 1.35rem; }
 .tool-ring-read span { max-width: 11ch; margin: 0 auto; color: var(--paper-muted); font-size: .7rem; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
 .tool-page[data-run="ok"] .tool-ring-read strong, .tool-page[data-run="warn"] .tool-ring-read strong { color: var(--tone); }
 .tool-ring-legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; width: 100%; }
@@ -102,5 +103,16 @@ html.motion-lite .tool-page[data-run="checking"] .tool-ring-seg { animation: non
   .tool-ring-legend li, .tool-standout, .tool-section { background: #fff !important; border: 1px solid #bbb; }
   .tool-report-actions, .tool-compare-forget, .tool-switch, .tool-steps, .tool-explain, .tool-ring-orbit { display: none !important; }
   .tool-section > summary::after { display: none; }
+}
+
+
+@media print {
+  body:has(.tool-page[data-tool="report"]) { background: #fff !important; }
+  body:has(.tool-page[data-tool="report"]) :is(.navbar, .footer, .skip-link) { display: none !important; }
+  .tool-page[data-tool="report"] :is(.tool-sub, .tool-note, .tool-status, .tool-verdict-body, .tool-tile-label, .tool-tile-hint, .tool-legend-state, .tool-instrument-title, .tool-ring-read span, .tool-compare-head p) { color: #333 !important; }
+  .tool-page[data-tool="report"] :is(.tool-kicker, .tool-back, .tool-verdict-actions) { display: none !important; }
+  .tool-compare[data-mode="hint"] { display: none !important; }
+  .tool-compare { border-color: #bbb; background: #fff; color: #000; }
+  .tool-compare-pill { border: 1px solid #bbb; color: #000 !important; background: #fff !important; }
 }
 
