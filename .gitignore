@@ -120,3 +120,6 @@ deploy/k8s/overlays/site/
 /services/bitcoin-readiness/bitcoin-readiness
 /services/browser-proxy/browser-proxy
 /services/telegram-notifier/telegram-notifier
+
+# Website rework snapshots (local only, see docs/website-rework)
+site-snapshots/
