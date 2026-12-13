@@ -9,7 +9,7 @@ import {
   checkCopy,
   describeCheckError,
 } from "/js/check-common.js";
-import { renderIpMap } from "/js/check-map.js";
+import { renderIpMap } from "/js/check-map.js?v=lazymap1";
 import {
   connectionLine,
   formatResolvers,
@@ -24,22 +24,6 @@ const outcome = document.getElementById("outcome");
 const btn = document.getElementById("runCheck");
 const mapEl = document.getElementById("ipMap");
 const mapUnavailable = document.getElementById("ipMapUnavailable");
-
-function waitForLeaflet(timeoutMs = 4000) {
-  if (typeof window.L !== "undefined") return Promise.resolve();
-  return new Promise((resolve, reject) => {
-    const started = Date.now();
-    const timer = window.setInterval(() => {
-      if (typeof window.L !== "undefined") {
-        window.clearInterval(timer);
-        resolve();
-      } else if (Date.now() - started > timeoutMs) {
-        window.clearInterval(timer);
-        reject(new Error("map"));
-      }
-    }, 50);
-  });
-}
 
 async function run() {
   if (!btn) return;
@@ -69,8 +53,7 @@ async function run() {
 
     try {
       setStatus(status, "running", copy.report.mapping);
-      await waitForLeaflet();
-      renderIpMap(mapEl, signals.ipInfo, { unavailableEl: mapUnavailable });
+      await renderIpMap(mapEl, signals.ipInfo, { unavailableEl: mapUnavailable });
     } catch {
       renderIpMap(mapEl, {}, { unavailableEl: mapUnavailable });
       if (mapUnavailable) {

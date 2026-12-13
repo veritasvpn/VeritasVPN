@@ -10,7 +10,7 @@ import {
   describeCheckError,
   fillCopy,
 } from "/js/check-common.js";
-import { renderIpMap } from "/js/check-map.js";
+import { renderIpMap } from "/js/check-map.js?v=lazymap1";
 
 const status = document.getElementById("status");
 const results = document.getElementById("results");
@@ -18,22 +18,6 @@ const outcome = document.getElementById("outcome");
 const btn = document.getElementById("runCheck");
 const mapEl = document.getElementById("ipMap");
 const mapUnavailable = document.getElementById("ipMapUnavailable");
-
-function waitForLeaflet(timeoutMs = 4000) {
-  if (typeof window.L !== "undefined") return Promise.resolve();
-  return new Promise((resolve, reject) => {
-    const started = Date.now();
-    const timer = window.setInterval(() => {
-      if (typeof window.L !== "undefined") {
-        window.clearInterval(timer);
-        resolve();
-      } else if (Date.now() - started > timeoutMs) {
-        window.clearInterval(timer);
-        reject(new Error("map-library"));
-      }
-    }, 50);
-  });
-}
 
 async function run() {
   if (!btn) return;
@@ -63,8 +47,7 @@ async function run() {
 
     try {
       setStatus(status, "running", t.mapLoading);
-      await waitForLeaflet();
-      renderIpMap(mapEl, data, { unavailableEl: mapUnavailable });
+      await renderIpMap(mapEl, data, { unavailableEl: mapUnavailable });
       setStatus(status, "ok", t.done);
     } catch {
       renderIpMap(mapEl, {}, { unavailableEl: mapUnavailable });

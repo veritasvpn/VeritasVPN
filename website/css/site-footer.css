@@ -6,7 +6,7 @@
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   padding: 56px 0 32px;
   background: #0b1018;
-  color: #6b7a90;
+  color: #7a899f;
   font-family: Inter, system-ui, sans-serif;
   text-align: left;
 }
@@ -21,7 +21,7 @@
   margin-bottom: 40px;
 }
 .footer .footer-brand p {
-  color: #6b7a90;
+  color: #7a899f;
   font-size: 0.9rem;
   margin: 14px 0 18px;
   max-width: 28ch;
@@ -45,7 +45,7 @@
   border-radius: 8px;
   color: #aeb9c9;
 }
-.footer .footer-links h4 {
+.footer .footer-links h2 {
   font-family: "Space Grotesk", Inter, sans-serif;
   font-size: 0.8rem;
   letter-spacing: 0.04em;
@@ -62,7 +62,7 @@
 }
 .footer .footer-links a {
   font-size: 0.9rem;
-  color: #6b7a90;
+  color: #7a899f;
   text-decoration: none;
 }
 .footer .footer-links a:hover { color: #00d2ff; }
@@ -74,7 +74,7 @@
   gap: 12px;
   flex-wrap: wrap;
   font-size: 0.85rem;
-  color: #6b7a90;
+  color: #7a899f;
 }
 .footer .footer-bottom p { margin: 0; }
 @media (max-width: 960px) {
