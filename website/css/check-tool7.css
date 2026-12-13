@@ -62,7 +62,7 @@
 .tool-page[data-risk="low"] .tool-meter-fill { stroke-dasharray: 16 100; }
 .tool-page[data-risk="medium"] .tool-meter-fill { stroke-dasharray: 58 100; }
 .tool-page[data-risk="high"] .tool-meter-fill { stroke-dasharray: 95 100; }
-.tool-signals { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.tool-signals { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
 .tool-signals:empty { display: none; }
 .tool-signal { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: rgba(12, 18, 30, .85); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
 .tool-signal-mark { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-weight: 800; font-size: .9rem; }
