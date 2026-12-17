@@ -133,11 +133,11 @@ form?.addEventListener("submit", async (event) => {
     if (data.breached) {
       setRunState(root, "warn");
       setStatus(status, "warn", t.warnStatus);
-      setVerdict(verdictCard, { state: "warn", title: count === 1 ? tb.warnTitleOne : fill(tb.warnTitleMany, { n: count }), body: t.warnBody });
+      setVerdict(verdictCard, { state: "warn", title: count === 1 ? tb.warnTitleOne : fill(tb.warnTitleMany, { n: count }), body: t.warnBody, history: { tool: "breach", results: { breach: "warn" }, vpnMatch: null } });
     } else {
       setRunState(root, "ok");
       setStatus(status, "ok", t.okStatus);
-      setVerdict(verdictCard, { state: "ok", title: tb.okTitle, body: t.okBody });
+      setVerdict(verdictCard, { state: "ok", title: tb.okTitle, body: t.okBody, history: { tool: "breach", results: { breach: "pass" }, vpnMatch: null } });
     }
   } catch (err) {
     const message = describeCheckError(err, copy);

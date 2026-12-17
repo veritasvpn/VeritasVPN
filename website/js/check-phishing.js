@@ -20,6 +20,7 @@ import {
 import { toolCopy } from "/js/check-tool-copy.js?v=tool3";
 import { toolCopy7 } from "/js/check-tool-copy7.js?v=tool3";
 import { createHumanCheck } from "/js/check-human.js?v=tool3";
+import { toResultState } from "/js/check-history.js";
 
 const root = document.querySelector(".tool-page");
 const form = document.getElementById("phishingForm");
@@ -160,7 +161,7 @@ form?.addEventListener("submit", async (event) => {
     renderTiles(results, tiles, T);
     setRunState(root, runState);
     setStatus(status, verdict.state, verdict.label);
-    setVerdict(verdictCard, { state: runState, title: verdict.label, body: verdict.body });
+    setVerdict(verdictCard, { state: runState, title: verdict.label, body: verdict.body, history: { tool: "phishing", results: { phishing: toResultState(runState) }, vpnMatch: null } });
   } catch (error) {
     const message = describeCheckError(error, copy);
     clearOutput();

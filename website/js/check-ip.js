@@ -21,6 +21,7 @@ import {
   edgeName,
 } from "/js/check-ui.js?v=tool1";
 import { toolCopy } from "/js/check-tool-copy.js?v=tool3";
+import { toResultState } from "/js/check-history.js";
 
 const root = document.querySelector(".tool-page");
 const status = document.getElementById("status");
@@ -104,6 +105,11 @@ async function run() {
       { label: ti.tiles.edge, value: edgeName(data.colo), hint: ti.hints.edge },
       { label: ti.tiles.checkedAt, value: formatLocalTime(data.checkedAt, lang), hint: ti.hints.checkedAt },
     ], t);
+    verdict.history = {
+      tool: "ip",
+      results: { address: toResultState(runState) },
+      vpnMatch: connection === "connected" ? true : connection === "not_detected" ? false : null,
+    };
     setRunState(root, runState);
     setVerdict(verdictCard, verdict);
     setStatus(status, runState === "warn" ? "warn" : "ok", copy.ip.done);

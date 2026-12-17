@@ -1,0 +1,47 @@
+/* Privacy score history (plan v2, A2): the opt-in save button under a result
+   and the /check/history page. Classes only; no animation. */
+
+.tool-history-save { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: -6px 0 18px; }
+.tool-history-save .btn[hidden] { display: none; }
+.tool-history-status { margin: 0; color: var(--paper-muted); line-height: 1.5; }
+.tool-history-status:empty { display: none; }
+.tool-history-status a { color: var(--cyan); text-decoration: underline; }
+
+.history-hero { padding-bottom: 8px; }
+.history-notes {
+  padding: 18px 20px; margin-bottom: 20px; border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, .08); background: rgba(12, 18, 30, .7);
+}
+.history-notes p { margin: 0 0 10px; color: var(--paper-muted); line-height: 1.6; max-width: 75ch; }
+.history-notes h2 { margin: 14px 0 6px; font-size: 1rem; color: var(--paper); }
+.history-notes p:last-child { margin-bottom: 0; }
+.history-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.history-count { margin: 0; color: var(--slate); font-weight: 600; }
+.history-actions, .history-confirm-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.history-actions[hidden], .history-confirm[hidden] { display: none; }
+.history-confirm { padding: 16px 18px; margin-bottom: 14px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent); background: rgba(12, 18, 30, .85); }
+.history-confirm p { margin: 0 0 12px; }
+.history-status { margin: 0 0 12px; color: var(--paper-muted); }
+.history-status:empty { display: none; }
+.history-empty { padding: 26px 20px; border-radius: 16px; text-align: center; border: 1px dashed rgba(255, 255, 255, .16); }
+.history-empty[hidden] { display: none; }
+.history-empty p { margin: 0 auto 16px; max-width: 60ch; color: var(--paper-muted); line-height: 1.6; }
+.history-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.history-item { padding: 16px 18px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, .08); background: rgba(12, 18, 30, .85); }
+.history-item-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.history-date { color: var(--paper); font-weight: 600; }
+.history-tool { color: var(--slate); }
+.history-vpn { padding: 2px 10px; border-radius: 999px; font-size: .82rem; font-weight: 600; color: var(--ok); border: 1px solid color-mix(in srgb, var(--ok) 45%, transparent); }
+.history-score { margin: 8px 0 10px; font-family: var(--font-display); font-size: 1.15rem; }
+.history-unknown { color: var(--slate); font-size: .95rem; }
+.history-checks { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.history-check { display: inline-flex; gap: 6px; align-items: center; padding: 4px 10px; border-radius: 999px; font-size: .86rem; border: 1px solid rgba(255, 255, 255, .1); }
+.history-check-state { font-weight: 600; }
+.history-check[data-state="pass"] .history-check-state { color: var(--ok); }
+.history-check[data-state="warn"] .history-check-state { color: var(--warn); }
+.history-check[data-state="unknown"] .history-check-state { color: var(--slate); }
+@media (max-width: 639px) {
+  .tool-history-save .btn, .history-actions .btn, .history-confirm-row .btn { flex: 1 1 100%; justify-content: center; }
+  .history-actions, .history-confirm-row { width: 100%; }
+}
+@media print { .tool-history-save { display: none !important; } }

@@ -196,6 +196,7 @@ export function setVerdict(card, verdict) {
     card.dataset.state = "";
     card.replaceChildren();
     void updateRetest(card, null);
+    void offerHistorySave(card, null);
     return;
   }
   const state = verdict.state || "neutral";
@@ -234,7 +235,8 @@ export function setVerdict(card, verdict) {
   card.classList.remove("is-in");
   void card.offsetWidth;
   card.classList.add("is-in");
-  void updateRetest(card, state === "bad" ? null : verdict.exit);
+  const history = state === "bad" ? null : verdict.history || null;
+  void updateRetest(card, state === "bad" ? null : verdict.exit).then(() => offerHistorySave(card, history && !card.hidden ? history : null));
 }
 
 /** "Hide my IP for screenshots": a pressed-state button that blurs sensitive values. */
@@ -339,4 +341,15 @@ export async function updateRetest(card, exit) {
   if (retestSeq.get(card) !== seq || card.hidden) return;
   if (!t) { removeRetest(card); return; }
   paintRetest(card, retestMode(state), t, lang);
+}
+
+/* Opt-in "Save this result on this device" (plan v2, A2). The history module is
+   loaded only when a tool passes verdict.history, and only in the browser. */
+async function offerHistorySave(card, input) {
+  try {
+    const mod = await import("/js/check-history.js");
+    mod.offerSave(card, input);
+  } catch {
+    // Saving is optional; the result itself stays on screen.
+  }
 }

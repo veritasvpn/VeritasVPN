@@ -337,5 +337,21 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/learn/what-can-wifi-owner-see"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/learn/what-can-wifi-owner-see"/>
   </url>
+  <url>
+    <loc>https://veritasvpn.cloud/check/history</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/history"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/history"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/history"/>
+  </url>
+  <url>
+    <loc>https://veritasvpn.cloud/es/check/history</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/history"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/history"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/history"/>
+  </url>
   <!-- LEARN_SITEMAP_END -->
 </urlset>

@@ -68,7 +68,7 @@ function run() {
       ], tt);
       setRunState(root, "neutral");
       setStatus(status, "ok", t.done);
-      setVerdict(verdictCard, { state: "neutral", title: tt.browser.doneTitle, body: t.body });
+      setVerdict(verdictCard, { state: "neutral", title: tt.browser.doneTitle, body: t.body, history: { tool: "browser", results: { browser: "unknown" }, vpnMatch: null } });
       setCheckBusy(btn, false);
     }, 180);
   });

@@ -29,6 +29,9 @@ export const LIGHTHOUSE_PAGES = [
   { id: "check-index", path: "/check/" },
   { id: "check-ip", path: "/check/ip" },
   { id: "check-breach", path: "/check/breach" },
+  // Plan v2 A2: the new history pages (EN and ES).
+  { id: "check-history", path: "/check/history" },
+  { id: "es-check-history", path: "/es/check/history" },
 ];
 
 /** Viewport widths used for snapshots: phone, tablet, desktop. */
