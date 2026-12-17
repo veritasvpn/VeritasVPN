@@ -214,7 +214,7 @@ jobs:
           mkdir -p build
           go build -o build/veritas-${{ matrix.os }}-${{ matrix.arch }} ./clients/cli/cmd/
 
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: veritas-${{ matrix.os }}-${{ matrix.arch }}
           path: build/veritas-${{ matrix.os }}-${{ matrix.arch }}
@@ -420,7 +420,7 @@ jobs:
             $k = Start-Process -FilePath taskkill -ArgumentList @("/F", "/IM", $image) -WindowStyle Hidden -PassThru
             if (-not $k.WaitForExit(8000)) { taskkill /F /PID $k.Id | Out-Null }
           }
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: veritasvpn-windows-nsis
           path: clients/desktop/src-tauri/target/release/bundle/nsis/*.exe
