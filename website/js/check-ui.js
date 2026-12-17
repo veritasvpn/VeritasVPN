@@ -195,6 +195,7 @@ export function setVerdict(card, verdict) {
     card.hidden = true;
     card.dataset.state = "";
     card.replaceChildren();
+    void updateRetest(card, null);
     return;
   }
   const state = verdict.state || "neutral";
@@ -233,6 +234,7 @@ export function setVerdict(card, verdict) {
   card.classList.remove("is-in");
   void card.offsetWidth;
   card.classList.add("is-in");
+  void updateRetest(card, state === "bad" ? null : verdict.exit);
 }
 
 /** "Hide my IP for screenshots": a pressed-state button that blurs sensitive values. */
@@ -243,4 +245,98 @@ export function bindHideSwitch(button, root) {
     button.setAttribute("aria-pressed", on ? "true" : "false");
     root.classList.toggle("is-ip-hidden", on);
   });
+}
+
+/* "Re-test with VeritasVPN" block under every check result (plan v2, A1).
+   When the visitor's address is a VeritasVPN exit it says so, with no links.
+   Otherwise it invites the visitor to run the check again with VeritasVPN on,
+   with links to the existing downloads page and the existing Google Play
+   listing. Exit states: "connected" (match), "not_detected", "unknown".
+   A verdict may pass its own exit as verdict.exit; otherwise the block asks
+   the same public endpoints the tools use. Strings come from the page's
+   check-copy file. No inline styles; the block has no animation. */
+
+export const RETEST_DOWNLOADS_HREF = "/downloads";
+export const RETEST_PLAY_HREF = "https://play.google.com/store/apps/details?id=cloud.veritasvpn";
+
+/** "match" when the exit is VeritasVPN, otherwise "retest" (not a match, or unknown). */
+export function retestMode(exit) {
+  return exit === "connected" || exit === "match" ? "match" : "retest";
+}
+
+/** Only a finished result gets the block; a cleared card or a failed check does not. */
+export function retestApplies(verdict) {
+  return Boolean(verdict) && verdict.state !== "bad";
+}
+
+const retestSeq = new WeakMap();
+
+function retestBlock(card) {
+  const next = card.nextElementSibling;
+  return next && next.classList.contains("tool-retest") ? next : null;
+}
+
+function removeRetest(card) {
+  const block = retestBlock(card);
+  if (block) block.remove();
+}
+
+async function loadRetestCopy(lang) {
+  const mod = lang === "es" ? await import("/js/check-copy.es.js") : await import("/js/check-copy.en.js");
+  return mod.copy && mod.copy.retest;
+}
+
+async function detectExit() {
+  try {
+    const [common, verdicts] = await Promise.all([import("/js/check-common.js"), import("/js/check-verdict.js")]);
+    const [ip, egress] = await Promise.all([common.getPublicIp().catch(() => null), common.fetchEgress()]);
+    return verdicts.connectionVerdict(ip && ip.ip, egress).state;
+  } catch {
+    return "unknown";
+  }
+}
+
+function paintRetest(card, mode, t, lang) {
+  if (!t) return;
+  let block = retestBlock(card);
+  if (!block) {
+    block = el("aside", "tool-retest");
+    card.after(block);
+  }
+  block.dataset.mode = mode;
+  block.replaceChildren();
+  if (mode === "match") {
+    block.append(el("p", "tool-retest-text", t.onVpn));
+    return;
+  }
+  block.append(el("p", "tool-retest-text", t.again));
+  const row = el("div", "tool-retest-links");
+  const downloads = el("a", "btn btn-primary", t.downloads);
+  downloads.href = RETEST_DOWNLOADS_HREF;
+  const play = el("a", "btn btn-outline", t.play);
+  play.href = RETEST_PLAY_HREF;
+  play.rel = "noopener";
+  row.append(downloads, play);
+  block.append(row);
+}
+
+/**
+ * Show, refresh or remove the block under a verdict card.
+ * exit: undefined to detect it, a connection state, or null to remove the block.
+ */
+export async function updateRetest(card, exit) {
+  if (!card) return;
+  const seq = (retestSeq.get(card) || 0) + 1;
+  retestSeq.set(card, seq);
+  if (exit === null) {
+    removeRetest(card);
+    return;
+  }
+  const lang = toolLang();
+  let t;
+  try { t = await loadRetestCopy(lang); } catch { t = null; }
+  const state = exit === undefined ? await detectExit() : exit;
+  if (retestSeq.get(card) !== seq || card.hidden) return;
+  if (!t) { removeRetest(card); return; }
+  paintRetest(card, retestMode(state), t, lang);
 }
