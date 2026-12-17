@@ -143,13 +143,14 @@ async function run() {
     if (dnsVisibility(resolvers) === "maybe_encrypted") {
       setRunState(root, "neutral");
       setStatus(status, "ok", page.foundStatus);
-      setVerdict(verdictCard, { state: "neutral", title: t.dns.publicTitle, body: t.dns.publicBody });
+      setVerdict(verdictCard, { state: "neutral", title: t.dns.publicTitle, body: t.dns.publicBody, history: { tool: "dns", results: { dns: "unknown" }, vpnMatch: null } });
     } else {
       setRunState(root, "warn");
       setStatus(status, "warn", page.foundStatus);
       setVerdict(verdictCard, {
         state: "warn",
         title: t.dns.leakTitle,
+        history: { tool: "dns", results: { dns: "warn" }, vpnMatch: null },
         body: page.foundBody,
         actions: [{ label: t.getVeritas, href: "/downloads", primary: true }],
       });

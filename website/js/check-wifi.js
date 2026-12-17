@@ -21,6 +21,7 @@ import {
 } from "/js/check-ui.js?v=tool1";
 import { toolCopy } from "/js/check-tool-copy.js?v=tool3";
 import { toolCopy6 } from "/js/check-tool-copy6.js?v=tool3";
+import { toResultState } from "/js/check-history.js";
 
 const root = document.querySelector(".tool-page");
 const status = document.getElementById("status");
@@ -122,7 +123,19 @@ async function run() {
     ], t);
     setRunState(root, "neutral");
     setStatus(status, "", copy.wifi.doneStatus);
-    setVerdict(verdictCard, { state: "neutral", title: tw.doneTitle, body: copy.wifi.doneBody });
+    setVerdict(verdictCard, {
+      state: "neutral",
+      title: tw.doneTitle,
+      body: copy.wifi.doneBody,
+      history: {
+        tool: "wifi",
+        results: {
+          dns: kind === "maybe_encrypted" ? "pass" : kind === "likely_plain" ? "warn" : "unknown",
+          sni: sni === "encrypted" ? "pass" : sni === "plaintext" ? "warn" : "unknown",
+        },
+        vpnMatch: null,
+      },
+    });
   } catch (err) {
     const message = describeCheckError(err, copy);
     [results, results2].forEach((l) => { l.classList.remove("is-loading"); l.replaceChildren(); });

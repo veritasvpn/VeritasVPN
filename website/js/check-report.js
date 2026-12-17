@@ -18,6 +18,7 @@ import {
   reportCompare,
 } from "/js/check-verdict.js";
 import { collectLeakSignals } from "/js/check-leak.js";
+import { toResultState } from "/js/check-history.js";
 import {
   fill,
   toolLang,
@@ -318,6 +319,11 @@ async function run() {
       title: text.status,
       body: text.body,
       actions: (text.links || []).map((l) => ({ label: l.label, href: l.href })),
+      history: {
+        tool: "report",
+        results: Object.fromEntries(areas.map((a) => [a.key, toResultState(a.state)])),
+        vpnMatch: signals.connection.state === "connected" ? true : signals.connection.state === "not_detected" ? false : null,
+      },
     });
   } catch (err) {
     const message = describeCheckError(err, copy);

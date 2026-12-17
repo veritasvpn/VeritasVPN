@@ -17,6 +17,7 @@ import {
 } from "/js/check-ui.js?v=tool1";
 import { toolCopy } from "/js/check-tool-copy.js?v=tool3";
 import { toolCopy6 } from "/js/check-tool-copy6.js?v=tool3";
+import { toResultState } from "/js/check-history.js";
 
 const root = document.querySelector(".tool-page");
 const status = document.getElementById("status");
@@ -82,11 +83,17 @@ async function run() {
     ], t);
     setRunState(root, state);
     setStatus(status, text.state, text.status);
+    const laneRows = laneResults(signals, tv);
     setVerdict(verdictCard, {
       state,
       title: text.status,
       body: text.body,
       actions: (text.links || []).map((l) => ({ label: l.label, href: l.href })),
+      history: {
+        tool: "vpn",
+        results: Object.fromEntries(laneRows.map(([k, s]) => [k, toResultState(s)])),
+        vpnMatch: signals.connection.state === "connected" ? true : signals.connection.state === "not_detected" ? false : null,
+      },
     });
   } catch (err) {
     const message = describeCheckError(err, copy);
