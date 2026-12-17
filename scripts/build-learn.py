@@ -129,7 +129,7 @@ def page_shell(title: str, description: str, canonical: str, body: str, active: 
   <title>{html.escape(title)} — {brand}</title>
   <meta name="description" content="{html.escape(description)}">
   <link rel="canonical" href="{html.escape(canonical)}">{head_extra}
-  <link rel="stylesheet" href="/css/style-typography1.css?v=speed1">
+  <link rel="stylesheet" href="/css/style-typography1.css?v=speed9">
   <link rel="stylesheet" href="/css/learn.css">
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
   {ICON_LINKS}

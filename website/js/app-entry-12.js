@@ -1,6 +1,5 @@
 import { initAuthUI } from './auth-release-12.js?v=cookieBootstrap1';
 import { initBillingUI } from './billing.js?v=7';
-import { mountNetworkMap } from './network-map.js?v=hero5';
 
 document.addEventListener('DOMContentLoaded', () => {
     initAuthUI();
@@ -8,8 +7,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const heroMap = document.getElementById('heroMap');
     const panelMap = document.getElementById('panelMap');
-    if (heroMap) mountNetworkMap(heroMap, { variant: 'hero' });
-    if (panelMap) mountNetworkMap(panelMap, { variant: 'panel' });
+    if (heroMap || panelMap) {
+        // The world outline behind the maps is about 34 KB, so it loads right after the first paint
+        // instead of competing with the headline, fonts and styles.
+        requestAnimationFrame(() => setTimeout(() => {
+            import('./network-map.js?v=hero5').then(({ mountNetworkMap }) => {
+                if (heroMap) mountNetworkMap(heroMap, { variant: 'hero' });
+                if (panelMap) mountNetworkMap(panelMap, { variant: 'panel' });
+            }).catch(() => {});
+        }, 0));
+    }
 
     document.querySelectorAll('.faq-question').forEach((button, index, buttons) => {
         button.addEventListener('click', () => {

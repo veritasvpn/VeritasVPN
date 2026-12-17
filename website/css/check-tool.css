@@ -124,6 +124,15 @@
 .tool-step.is-done .tool-step-dot::after { content: ""; position: absolute; left: 5px; top: 3px; width: 4px; height: 7px; border: solid var(--cyan); border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .tool-note { margin: 18px 0 0; color: var(--paper-dim); font-size: .84rem; }
 .tool-note a { color: #9fdcff; }
+/* Progress slot: the steps list and the note share one grid cell, and the cell keeps room for every step
+   from the start. Showing or hiding the steps then never moves the button, the meter or the results. */
+.tool-slot { --steps: 3; display: grid; margin-top: 14px; }
+.tool-slot--4 { --steps: 4; }
+.tool-slot > * { grid-area: 1 / 1; align-self: start; }
+.tool-slot > .tool-steps { margin: 0; min-height: calc(var(--steps) * 1.485rem + (var(--steps) - 1) * 8px); }
+.tool-slot > .tool-note { margin-top: 4px; }
+.tool-page .tool-slot > .tool-steps[hidden] { display: grid !important; visibility: hidden; }
+.tool-slot > .tool-steps:not([hidden]) ~ .tool-note { visibility: hidden; }
 
 /* —— Instruments —— */
 .tool-instrument {

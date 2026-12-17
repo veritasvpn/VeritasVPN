@@ -10,9 +10,9 @@
   <link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/report">
   <link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/report">
   <link rel="preload" href="/assets/fonts/space-grotesk-700-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/assets/fonts/inter-400-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/css/style-typography1.css?v=speed1">
-  <link rel="stylesheet" href="/css/check-tool.css?v=tool3">
+  <link rel="preload" href="/assets/fonts/inter-var-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/check-shell1.css?v=speed9">
+  <link rel="stylesheet" href="/css/check-tool.css?v=speed9">
   <link rel="stylesheet" href="/css/check-tool8.css?v=report1">
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -69,7 +69,7 @@
   <nav class="navbar" id="navbar">
     <div class="container">
       <a href="/" class="logo">
-        <img src="/assets/logo-mark.png" alt="" class="logo-mark" width="36" height="36">
+        <img src="/assets/logo-mark-v2.webp" alt="" class="logo-mark" width="36" height="36">
         <span class="logo-text">Veritas<span class="logo-highlight">VPN</span></span>
       </a>
       <ul class="nav-links">
@@ -122,8 +122,10 @@
             <button type="button" class="tool-switch" id="hideIp" aria-pressed="false"><span class="tool-switch-track" aria-hidden="true"><span class="tool-switch-thumb"></span></span>Hide my IP for screenshots</button>
           </div>
           <div class="tool-status" id="status" data-state="">Ready</div>
-          <ol class="tool-steps" id="steps" hidden aria-label="Progress"></ol>
-          <p class="tool-note">Run it again after you connect to compare. The page does not read the app's tunnel state.</p>
+          <div class="tool-slot tool-slot--4">
+            <ol class="tool-steps" id="steps" hidden aria-label="Progress"></ol>
+            <p class="tool-note">Run it again after you connect to compare. The page does not read the app's tunnel state.</p>
+          </div>
         </div>
         <div class="tool-instrument tool-report-ring">
           <p class="tool-instrument-title">Report areas</p>
@@ -219,7 +221,7 @@
         <div class="footer-grid">
             <div class="footer-brand">
                 <a href="/" class="logo">
-                    <img src="/assets/logo-mark.png" alt="" class="logo-mark" width="40" height="40">
+                    <img src="/assets/logo-mark-v2.webp" alt="" class="logo-mark" width="40" height="40">
                     <span class="logo-text">Veritas<span class="logo-highlight">VPN</span></span>
                 </a>
                 <p>The truth about online privacy. WireGuard from Paraguay plus Veritas Shield. Source-available under BSL.</p>
@@ -269,7 +271,7 @@
     </div>
 </footer>
 
-  <script type="module" src="/js/check-report.js?v=report1"></script>
+  <script type="module" src="/js/check-report.js?v=speed9"></script>
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
 </body>
 </html>

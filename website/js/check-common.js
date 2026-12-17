@@ -1,8 +1,6 @@
 /* Shared helpers for /check tools */
 
 import { EGRESS_URL } from "/js/egress-probe.js";
-import { copy as copyEn } from "/js/check-copy.en.js";
-import { copy as copyEs } from "/js/check-copy.es.js";
 import {
   classifyIceCandidate,
   isPrivateIP,
@@ -11,16 +9,19 @@ import {
 
 export { isPrivateIP };
 
-const COPY = { en: copyEn, es: copyEs };
-
 export function pageLang() {
   if (typeof document === "undefined") return "en";
   const lang = String(document.documentElement.lang || "en").toLowerCase();
   return lang.startsWith("es") ? "es" : "en";
 }
 
+// Only the page's own language is downloaded (the other copy file is never needed on that page).
+const { copy: PAGE_COPY } = pageLang() === "es"
+  ? await import("/js/check-copy.es.js")
+  : await import("/js/check-copy.en.js");
+
 export function checkCopy() {
-  return COPY[pageLang()] || copyEn;
+  return PAGE_COPY;
 }
 
 // Fixed messages that our own check endpoints send. Each maps to a key in the
