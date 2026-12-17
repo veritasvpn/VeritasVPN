@@ -29,7 +29,7 @@ def nav_html(active: str = "", lang: str = "en") -> str:
     return f"""  <nav class="navbar" id="navbar">
     <div class="container">
       <a href="/" class="logo">
-        <img src="/assets/logo-mark.png" alt="" class="logo-mark" width="36" height="36">
+        <img src="/assets/logo-mark-v2.webp" alt="" class="logo-mark" width="36" height="36">
         <span class="logo-text">Veritas<span class="logo-highlight">VPN</span></span>
       </a>
       <ul class="nav-links">
@@ -77,7 +77,7 @@ def _nav_html_es(active: str) -> str:
     return f"""  <nav class="navbar" id="navbar">
     <div class="container">
       <a href="/" class="logo">
-        <img src="/assets/logo-mark.png" alt="" class="logo-mark" width="36" height="36">
+        <img src="/assets/logo-mark-v2.webp" alt="" class="logo-mark" width="36" height="36">
         <span class="logo-text">Veritas<span class="logo-highlight">VPN</span></span>
       </a>
       <ul class="nav-links">
@@ -235,7 +235,7 @@ def footer_html(lang: str = "en") -> str:
         <div class="footer-grid">
             <div class="footer-brand">
                 <a href="/" class="logo">
-                    <img src="/assets/logo-mark.png" alt="" class="logo-mark" width="40" height="40">
+                    <img src="/assets/logo-mark-v2.webp" alt="" class="logo-mark" width="40" height="40">
                     <span class="logo-text">Veritas<span class="logo-highlight">VPN</span></span>
                 </a>
                 <p>The truth about online privacy. WireGuard from Paraguay plus Veritas Shield. Source-available under BSL.</p>
@@ -293,7 +293,7 @@ def _footer_html_es() -> str:
         <div class="footer-grid">
             <div class="footer-brand">
                 <a href="/" class="logo">
-                    <img src="/assets/logo-mark.png" alt="" class="logo-mark" width="40" height="40">
+                    <img src="/assets/logo-mark-v2.webp" alt="" class="logo-mark" width="40" height="40">
                     <span class="logo-text">Veritas<span class="logo-highlight">VPN</span></span>
                 </a>
                 <p>La verdad sobre la privacidad en línea. WireGuard desde Paraguay, más Veritas Shield. Código disponible bajo BSL.</p>
