@@ -301,3 +301,75 @@ export function verdictText(result, copy) {
     links,
   };
 }
+
+
+/* ---- Full report (website rework step 8): areas, what stands out, before/after ---- */
+
+export const REPORT_AREAS = ["address", "dns", "webrtc", "ipv6", "browser"];
+
+/** Current UTC offset in minutes for an IANA zone, or null when unknown. */
+export function zoneOffset(timeZone, date = new Date()) {
+  if (!timeZone) return null;
+  try {
+    const parts = new Intl.DateTimeFormat("en-US", { timeZone, timeZoneName: "longOffset" }).formatToParts(date);
+    const name = (parts.find((p) => p.type === "timeZoneName") || {}).value || "";
+    if (name === "GMT") return 0;
+    const m = /^GMT([+-])(\d{1,2})(?::?(\d{2}))?$/.exec(name);
+    if (!m) return null;
+    return (m[1] === "-" ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3] || 0));
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The five report areas from the existing verdict logic. States: ok, warn, neutral.
+ * No invented score: the ring only counts areas that look private.
+ */
+export function reportAreas(input = {}, date = new Date()) {
+  const v = input.verdict || {};
+  const connection = input.connection || v.connection || "unknown";
+  const netOff = zoneOffset(input.networkTz, date);
+  const browserOff = zoneOffset(input.browserTz, date);
+  const states = {
+    address: connection === "connected" ? "ok" : connection === "not_detected" ? "warn" : "neutral",
+    dns: v.dns === "cf_google" ? "ok" : v.dns === "other" ? "warn" : "neutral",
+    webrtc: v.publicWebRtc ? "warn" : "ok",
+    ipv6: v.ipv6Mismatch ? "warn" : "ok",
+    browser: netOff == null || browserOff == null ? "neutral" : netOff === browserOff ? "ok" : "warn",
+  };
+  return REPORT_AREAS.map((key) => ({ key, state: states[key] }));
+}
+
+/** How many areas look private, out of how many. */
+export function reportCount(areas) {
+  return { ok: areas.filter((a) => a.state === "ok").length, total: areas.length };
+}
+
+/** "What stands out": things worth a look first (in order of importance), then unknowns, then the good news. */
+export function reportStandOut(areas) {
+  const rank = { warn: 0, neutral: 1, ok: 2 };
+  return areas
+    .map((a) => ({ ...a, order: REPORT_AREAS.indexOf(a.key) }))
+    .sort((x, y) => rank[x.state] - rank[y.state] || x.order - y.order)
+    .map(({ key, state }) => ({ key, state }));
+}
+
+/** Compact, IP-free record of a run, for the optional before/after compare in this tab. */
+export function reportSnapshot(areas, at = Date.now()) {
+  const out = { at, areas: {} };
+  for (const a of areas) out.areas[a.key] = a.state;
+  return out;
+}
+
+/** Before/after per area. Returns null when the earlier record is missing or malformed. */
+export function reportCompare(previous, areas) {
+  if (!previous || typeof previous !== "object" || !previous.areas || typeof previous.areas !== "object") return null;
+  const valid = new Set(["ok", "warn", "neutral"]);
+  const rows = areas.map((a) => {
+    const from = valid.has(previous.areas[a.key]) ? previous.areas[a.key] : null;
+    return { key: a.key, from, to: a.state, changed: from !== null && from !== a.state };
+  });
+  return rows.some((r) => r.from !== null) ? rows : null;
+}
+

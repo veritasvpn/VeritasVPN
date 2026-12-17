@@ -277,3 +277,52 @@ test("every phishing finding code and server message has an English and a Spanis
     assert.ok(common.includes(`"${message}"`), `check-common maps "${message}"`);
   }
 });
+
+
+test("report areas come from the existing verdict, in a fixed order", async () => {
+  const { reportAreas, reportCount } = await import("./check-verdict.js");
+  const on = reportAreas({ connection: "connected", verdict: { dns: "cf_google", publicWebRtc: false, ipv6Mismatch: false }, networkTz: "America/Asuncion", browserTz: "America/Asuncion" });
+  assert.deepEqual(on.map((a) => a.key), ["address", "dns", "webrtc", "ipv6", "browser"]);
+  assert.deepEqual(reportCount(on), { ok: 5, total: 5 });
+  const off = reportAreas({ connection: "not_detected", verdict: { dns: "other", publicWebRtc: true, ipv6Mismatch: true }, networkTz: "Europe/Rome", browserTz: "America/Asuncion" }, new Date("2026-12-13T12:00:00Z"));
+  assert.deepEqual(off.map((a) => a.state), ["warn", "warn", "warn", "warn", "warn"]);
+  assert.deepEqual(reportCount(off), { ok: 0, total: 5 });
+  const unknown = reportAreas({ connection: "unknown", verdict: { dns: "none" } });
+  assert.deepEqual(unknown.map((a) => a.state), ["neutral", "neutral", "ok", "ok", "neutral"]);
+  assert.equal(reportAreas({ verdict: { dns: "public" } })[1].state, "neutral");
+});
+
+test("browser area compares UTC offsets, so zone aliases still match", async () => {
+  const { reportAreas, zoneOffset } = await import("./check-verdict.js");
+  const d = new Date("2026-12-13T12:00:00Z");
+  assert.equal(zoneOffset("America/Asuncion", d), -180);
+  assert.equal(zoneOffset("UTC", d), 0);
+  assert.equal(zoneOffset("Not/AZone", d), null);
+  assert.equal(zoneOffset("", d), null);
+  const alias = reportAreas({ connection: "connected", verdict: {}, networkTz: "America/Buenos_Aires", browserTz: "America/Argentina/Buenos_Aires" }, d);
+  assert.equal(alias[4].state, "ok");
+});
+
+test("what stands out lists warnings first by importance, then unknowns, then good news", async () => {
+  const { reportStandOut } = await import("./check-verdict.js");
+  const order = reportStandOut([
+    { key: "address", state: "ok" }, { key: "dns", state: "neutral" }, { key: "webrtc", state: "warn" },
+    { key: "ipv6", state: "ok" }, { key: "browser", state: "warn" },
+  ]).map((a) => a.key);
+  assert.deepEqual(order, ["webrtc", "browser", "dns", "address", "ipv6"]);
+});
+
+test("report before/after keeps no IP and ignores bad stored data", async () => {
+  const { reportAreas, reportSnapshot, reportCompare } = await import("./check-verdict.js");
+  const before = reportAreas({ connection: "not_detected", verdict: { dns: "other" } });
+  const after = reportAreas({ connection: "connected", verdict: { dns: "cf_google" } });
+  const snap = reportSnapshot(before, 1000);
+  assert.deepEqual(Object.keys(snap), ["at", "areas"]);
+  assert.equal(JSON.stringify(snap).includes("."), false);
+  const rows = reportCompare(snap, after);
+  assert.deepEqual(rows.filter((r) => r.changed).map((r) => r.key), ["address", "dns"]);
+  assert.equal(reportCompare(null, after), null);
+  assert.equal(reportCompare({ areas: "x" }, after), null);
+  assert.equal(reportCompare({ areas: { address: "maybe" } }, after), null);
+});
+
