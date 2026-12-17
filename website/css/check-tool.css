@@ -104,6 +104,9 @@
 .tool-status[data-state="ok"] { color: #7dffc4; }
 .tool-status[data-state="warn"] { color: #ffd27a; }
 .tool-status[data-state="bad"] { color: #c9d3df; }
+/* Phones: keep room for a two-line status from the start, so a long message that wraps (for example the
+   Spanish rate-limit message) does not push the steps, note and instrument down. */
+@media (max-width: 639px) { .tool-status { min-height: 3.2em; } }
 .tool-page .check-loading { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; width: min(100%, 440px); }
 .tool-page .check-loading-copy { display: flex; flex-wrap: wrap; gap: 2px 10px; min-width: 0; }
 .tool-page .check-loading-text { color: var(--cyan); font-weight: 650; }
