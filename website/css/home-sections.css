@@ -1,0 +1,194 @@
+/* Homepage section motion (website rework step 10). First-party, no library.
+   Everything that moves sits behind html.motion-ok (set by /js/motion.js only when
+   motion is allowed), so reduced motion and no-JavaScript show the finished state.
+   Only transform, opacity and stroke offsets are animated. */
+
+/* —— Network: route line draws itself as the map scrolls in —— */
+.panel-route-layer { pointer-events: none; }
+.panel-route-base { fill: none; stroke: rgba(0, 210, 255, .16); stroke-width: 1.6; stroke-dasharray: 3 6; }
+.panel-route { fill: none; stroke: #3fe0ff; stroke-width: 2.2; stroke-linecap: round; filter: drop-shadow(0 0 4px rgba(0, 210, 255, .55)); }
+.panel-route-start { fill: #05070a; stroke: #3fe0ff; stroke-width: 1.6; }
+@keyframes hs-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes hs-pop { from { opacity: 0; transform: scale(.2); } to { opacity: 1; transform: scale(1); } }
+.panel-route-start { transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: no-preference) {
+  html.motion-ok .panel-route { stroke-dasharray: 1; }
+  @supports (animation-timeline: view()) {
+    html.motion-ok .network-map-wrap.has-route { view-timeline-name: --hs-route; view-timeline-axis: block; }
+    html.motion-ok .panel-route {
+      animation: hs-draw linear both;
+      animation-timeline: --hs-route;
+      animation-range: entry 15% cover 60%;
+    }
+  }
+  @supports not (animation-timeline: view()) {
+    html.motion-ok .network-map-wrap.has-route:not(.is-drawn) .panel-route { stroke-dashoffset: 1; }
+    html.motion-ok .panel-route { transition: stroke-dashoffset 1.6s var(--ease-out, ease-out); }
+  }
+}
+
+/* —— Veritas Shield: example domain pills —— */
+.shield-demo {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px 18px;
+  margin: 0 0 22px;
+  padding: 16px 18px;
+  border: 1px solid rgba(0, 210, 255, .18);
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(0, 210, 255, .06), rgba(0, 71, 255, .04));
+  overflow: hidden;
+}
+.shield-lane { position: relative; display: flex; flex-wrap: wrap; gap: 8px; min-height: 34px; align-items: center; }
+.shield-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 11px; border-radius: 999px;
+  font-size: .82rem; font-weight: 600; letter-spacing: .01em;
+  border: 1px solid rgba(255, 255, 255, .1);
+  background: rgba(11, 16, 24, .8);
+  color: #c9d6e6;
+  white-space: nowrap;
+}
+.shield-pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #7dffc4; }
+.shield-pill--block { color: #ffb3b3; border-color: rgba(255, 120, 120, .28); }
+.shield-pill--block::before { background: #ff8a8a; }
+.shield-demo-mark {
+  display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px;
+  color: #3fe0ff; background: rgba(0, 210, 255, .08); border: 1px solid rgba(0, 210, 255, .3);
+}
+.shield-demo-mark svg { width: 30px; height: 30px; }
+.shield-demo-caption { grid-column: 1 / -1; color: var(--paper-dim, #9fb0c4); font-size: .82rem; }
+@keyframes hs-pill-pass {
+  0% { transform: translateX(-26px); opacity: 0; }
+  12% { opacity: 1; }
+  70% { transform: translateX(10px); opacity: 1; }
+  100% { transform: translateX(22px); opacity: .8; }
+}
+@keyframes hs-pill-block {
+  0% { transform: translateX(-26px); opacity: 0; }
+  12% { opacity: 1; }
+  55% { transform: translateX(8px); opacity: 1; }
+  68% { transform: translateX(-6px); opacity: .9; }
+  100% { transform: translateX(-18px); opacity: .7; }
+}
+@keyframes hs-shield-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+@media (prefers-reduced-motion: no-preference) {
+  html.motion-ok .shield-pill { animation-duration: 6s; animation-timing-function: ease-in-out; animation-iteration-count: infinite; animation-delay: calc(var(--n, 0) * -1s); }
+  html.motion-ok .shield-pill--pass { animation-name: hs-pill-pass; }
+  html.motion-ok .shield-pill--block { animation-name: hs-pill-block; }
+  html.motion-ok .shield-demo-mark { animation: hs-shield-pulse 3s ease-in-out infinite; }
+}
+:is([data-offscreen], html.motion-lite) .shield-pill,
+:is([data-offscreen], html.motion-lite) .shield-demo-mark { animation-play-state: paused; }
+html.motion-lite .shield-pill, html.motion-lite .shield-demo-mark { animation: none; }
+
+/* —— How it works: progress line fills and numbers light up ——
+   Each step draws a short line from its left edge toward its number; together they read
+   as one line filling from step 1 to step 3. Transform only (scaleX). */
+#how-it-works .steps--progress .step::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 72px;
+  width: 22px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(0, 210, 255, .35), #00d2ff);
+  transform-origin: left center;
+  pointer-events: none;
+}
+#how-it-works .steps--progress .step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 76px;
+  right: 0;
+  top: 72px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #00d2ff, #5f8dff);
+  transform-origin: left center;
+  pointer-events: none;
+}
+#how-it-works .steps--progress .step:first-child::before { display: none; }
+#how-it-works .steps--progress .step-number { transition: color .4s ease, text-shadow .4s ease; }
+@keyframes hs-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes hs-light { from { color: rgba(0, 210, 255, .35); text-shadow: none; } to { color: #5fffe0; text-shadow: 0 0 14px rgba(0, 210, 255, .7); } }
+@media (prefers-reduced-motion: no-preference) {
+  html.motion-ok #how-it-works .steps--progress:not(.is-in) .step::before,
+  html.motion-ok #how-it-works .steps--progress:not(.is-in) .step::after { transform: scaleX(0); }
+  html.motion-ok #how-it-works .steps--progress.is-in .step:nth-child(2)::before { animation: hs-fill .25s ease-out .3s both; }
+  html.motion-ok #how-it-works .steps--progress.is-in .step:nth-child(1)::after { animation: hs-fill .45s ease-out 0s both; }
+  html.motion-ok #how-it-works .steps--progress.is-in .step:nth-child(3)::before { animation: hs-fill .25s ease-out .95s both; }
+  html.motion-ok #how-it-works .steps--progress.is-in .step:nth-child(2)::after { animation: hs-fill .45s ease-out .5s both; }
+  html.motion-ok #how-it-works .steps--progress.is-in .step-number { animation: hs-light .5s ease both; }
+  html.motion-ok #how-it-works .steps--progress.is-in .step:nth-child(2) .step-number { animation-delay: .45s; }
+  html.motion-ok #how-it-works .steps--progress.is-in .step:nth-child(3) .step-number { animation-delay: .9s; }
+}
+@media (max-width: 960px) {
+  #how-it-works .steps--progress .step::before,
+  #how-it-works .steps--progress .step:not(:last-child)::after { display: none; }
+}
+
+/* —— Pricing: spotlight and turning gradient border —— */
+.pricing-card--glow { position: relative; isolation: isolate; }
+.pricing-card--glow::after {
+  content: "";
+  position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2;
+  padding: 1.5px;
+  background: conic-gradient(from var(--hs-angle, 0deg), rgba(0, 210, 255, 0) 0deg, #00d2ff 60deg, #5f8dff 120deg, rgba(0, 210, 255, 0) 200deg, rgba(0, 210, 255, 0) 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: .85;
+}
+@property --hs-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes hs-turn { to { --hs-angle: 360deg; } }
+@media (prefers-reduced-motion: no-preference) {
+  html.motion-ok .pricing-card--glow::after { animation: hs-turn 7s linear infinite; }
+}
+:is([data-offscreen], html.motion-lite) .pricing-card--glow::after { animation-play-state: paused; }
+html.motion-lite .pricing-card--glow::after { animation: none; }
+.pricing-card--glow > * { position: relative; z-index: 1; }
+@media (pointer: fine) {
+  html.motion-ok .pricing-card--glow[data-spotlight]::before {
+    content: "";
+    position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 0;
+    background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(0, 210, 255, .14), transparent 65%);
+    opacity: 0; transition: opacity .3s ease;
+  }
+  html.motion-ok .pricing-card--glow[data-spotlight]:hover::before { opacity: 1; }
+}
+
+/* —— FAQ: smoother open/close (chevron already turns) —— */
+@media (prefers-reduced-motion: no-preference) {
+  html.motion-ok .faq-shell .faq-answer { transition: max-height .45s cubic-bezier(.22, 1, .36, 1), padding .35s ease, opacity .3s ease, transform .35s ease; }
+  html.motion-ok .faq-shell .faq-icon { transition: transform .35s cubic-bezier(.22, 1, .36, 1); }
+}
+
+/* —— Final call to action: aurora and magnetic button —— */
+.cta-section--aurora::after {
+  content: "";
+  position: absolute; z-index: -1; inset: -30% -10%;
+  background:
+    radial-gradient(40% 55% at 20% 40%, rgba(0, 210, 255, .22), transparent 70%),
+    radial-gradient(45% 60% at 80% 60%, rgba(0, 71, 255, .26), transparent 70%),
+    radial-gradient(35% 45% at 55% 20%, rgba(95, 255, 224, .12), transparent 70%);
+  pointer-events: none;
+}
+@keyframes hs-aurora {
+  0%, 100% { transform: translate3d(-3%, 0, 0) scale(1); }
+  50% { transform: translate3d(3%, -4%, 0) scale(1.08); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.motion-ok .cta-section--aurora::after { animation: hs-aurora 16s ease-in-out infinite; }
+}
+:is([data-offscreen], html.motion-lite) .cta-section--aurora::after { animation-play-state: paused; }
+html.motion-lite .cta-section--aurora::after { animation: none; opacity: .6; }
+.btn--magnetic { transition: transform .25s var(--ease-out, ease-out), box-shadow .2s ease, background .2s ease; }
+@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html.motion-ok:not(.motion-lite) .btn--magnetic { transform: translate(var(--mag-x, 0px), var(--mag-y, 0px)); }
+  html.motion-ok:not(.motion-lite) .btn--magnetic:active { transform: translate(var(--mag-x, 0px), var(--mag-y, 0px)) scale(.97); }
+}
