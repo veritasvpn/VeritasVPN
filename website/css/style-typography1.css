@@ -1,22 +1,24 @@
+/* Inter: one variable file (weights 400 to 800) serves every weight below. Each face keeps a single weight,
+   so text renders at exactly 400, 500, 600, 700 or 800, the same as the old one-file-per-weight setup. */
 @font-face {
   font-family: "Inter"; font-style: normal; font-weight: 400; font-display: swap;
-  src: url("../assets/fonts/inter-400-latin-v1.woff2") format("woff2");
+  src: url("../assets/fonts/inter-var-latin-v1.woff2") format("woff2");
 }
 @font-face {
   font-family: "Inter"; font-style: normal; font-weight: 500; font-display: swap;
-  src: url("../assets/fonts/inter-500-latin-v1.woff2") format("woff2");
+  src: url("../assets/fonts/inter-var-latin-v1.woff2") format("woff2");
 }
 @font-face {
   font-family: "Inter"; font-style: normal; font-weight: 600; font-display: swap;
-  src: url("../assets/fonts/inter-600-latin-v1.woff2") format("woff2");
+  src: url("../assets/fonts/inter-var-latin-v1.woff2") format("woff2");
 }
 @font-face {
   font-family: "Inter"; font-style: normal; font-weight: 700; font-display: swap;
-  src: url("../assets/fonts/inter-700-latin-v1.woff2") format("woff2");
+  src: url("../assets/fonts/inter-var-latin-v1.woff2") format("woff2");
 }
 @font-face {
   font-family: "Inter"; font-style: normal; font-weight: 800; font-display: swap;
-  src: url("../assets/fonts/inter-800-latin-v1.woff2") format("woff2");
+  src: url("../assets/fonts/inter-var-latin-v1.woff2") format("woff2");
 }
 @font-face {
   font-family: "Space Grotesk"; font-style: normal; font-weight: 500; font-display: swap;

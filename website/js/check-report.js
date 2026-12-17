@@ -5,7 +5,7 @@ import {
   checkCopy,
   describeCheckError,
 } from "/js/check-common.js";
-import { renderIpMap } from "/js/check-map.js?v=darkmap1";
+import { renderIpMap } from "/js/check-map.js?v=speed9";
 import {
   connectionLine,
   formatResolvers,
@@ -16,7 +16,7 @@ import {
   reportStandOut,
   reportSnapshot,
   reportCompare,
-} from "/js/check-verdict.js?v=report1";
+} from "/js/check-verdict.js";
 import { collectLeakSignals } from "/js/check-leak.js";
 import {
   fill,

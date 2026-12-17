@@ -10,9 +10,9 @@
   <link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/dns">
   <link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/dns">
   <link rel="preload" href="/assets/fonts/space-grotesk-700-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/assets/fonts/inter-400-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/css/style-typography1.css?v=speed1">
-  <link rel="stylesheet" href="/css/check-tool.css?v=tool3">
+  <link rel="preload" href="/assets/fonts/inter-var-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/check-shell1.css?v=speed9">
+  <link rel="stylesheet" href="/css/check-tool.css?v=speed9">
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="/assets/favicon.png">
@@ -73,7 +73,7 @@
   <nav class="navbar" id="navbar">
     <div class="container">
       <a href="/" class="logo">
-        <img src="/assets/logo-mark.png" alt="" class="logo-mark" width="36" height="36">
+        <img src="/assets/logo-mark-v2.webp" alt="" class="logo-mark" width="36" height="36">
         <span class="logo-text">Veritas<span class="logo-highlight">VPN</span></span>
       </a>
       <ul class="nav-links">
@@ -125,8 +125,10 @@
             <button type="button" class="btn btn-primary btn-lg tool-run-btn" id="runCheck">Run DNS leak test</button>
           </div>
           <div class="tool-status" id="status" data-state="">Ready</div>
-          <ol class="tool-steps" id="steps" hidden aria-label="Progress"></ol>
-          <p class="tool-note">Probe provider: edns.ip-api.com. See the <a href="/privacy">Privacy Policy</a> for details.</p>
+          <div class="tool-slot">
+            <ol class="tool-steps" id="steps" hidden aria-label="Progress"></ol>
+            <p class="tool-note">Probe provider: edns.ip-api.com. See the <a href="/privacy">Privacy Policy</a> for details.</p>
+          </div>
         </div>
         <div class="tool-instrument tool-probe">
           <div class="tool-probe-ring is-empty" id="probeRing">
@@ -207,7 +209,7 @@
         <div class="footer-grid">
             <div class="footer-brand">
                 <a href="/" class="logo">
-                    <img src="/assets/logo-mark.png" alt="" class="logo-mark" width="40" height="40">
+                    <img src="/assets/logo-mark-v2.webp" alt="" class="logo-mark" width="40" height="40">
                     <span class="logo-text">Veritas<span class="logo-highlight">VPN</span></span>
                 </a>
                 <p>The truth about online privacy. WireGuard from Paraguay plus Veritas Shield. Source-available under BSL.</p>

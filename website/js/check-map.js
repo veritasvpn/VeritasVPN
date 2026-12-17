@@ -140,7 +140,7 @@ export async function renderIpMap(container, data = {}, opts = {}) {
   }).addTo(map);
 
   const label = buildLabel(data, copy.map.fallbackLabel);
-  window.L.marker([lat, lng], { icon: markerIcon }).addTo(map).bindPopup(label, dark ? { className: "check-map-popup" } : undefined);
+  window.L.marker([lat, lng], { icon: markerIcon, title: buildLabel({ ...data, ip: null }, copy.map.fallbackLabel) }).addTo(map).bindPopup(label, dark ? { className: "check-map-popup" } : undefined);
   if (animateZoom) {
     window.setTimeout(() => {
       if (activeMap === map) map.flyTo([lat, lng], 10, { duration: 1.4, easeLinearity: 0.2 });
