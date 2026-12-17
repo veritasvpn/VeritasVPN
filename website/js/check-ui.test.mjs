@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { fill, formatLocalTime, edgeName, toolLang } from "./check-ui.js";
+import { fill, formatLocalTime, edgeName, toolLang, retestMode, retestApplies, RETEST_DOWNLOADS_HREF, RETEST_PLAY_HREF } from "./check-ui.js";
 import { toolCopy } from "./check-tool-copy.js";
 import { toolCopy6 } from "./check-tool-copy6.js";
 import { toolCopy7 } from "./check-tool-copy7.js";
@@ -67,4 +67,40 @@ test("per-tool copy files don't redefine the shared keys", () => {
       for (const key of Object.keys(copy[lang])) assert.equal(key in toolCopy[lang], false, key);
     }
   }
+});
+
+test("retest block: a VeritasVPN exit is a match; anything else or unknown invites a re-test", () => {
+  assert.equal(retestMode("connected"), "match");
+  assert.equal(retestMode("match"), "match");
+  assert.equal(retestMode("not_detected"), "retest");
+  assert.equal(retestMode("unknown"), "retest");
+  assert.equal(retestMode(undefined), "retest");
+  assert.equal(retestMode(null), "retest");
+  assert.equal(retestMode(""), "retest");
+});
+
+test("retest block: only finished results get it, not a cleared card or a failed check", () => {
+  assert.equal(retestApplies(null), false);
+  assert.equal(retestApplies(undefined), false);
+  assert.equal(retestApplies({ state: "bad" }), false);
+  for (const state of ["ok", "warn", "neutral", undefined]) assert.equal(retestApplies({ state }), true);
+});
+
+test("retest block links only to the existing downloads page and the existing Google Play listing", () => {
+  assert.equal(RETEST_DOWNLOADS_HREF, "/downloads");
+  assert.equal(RETEST_PLAY_HREF, "https://play.google.com/store/apps/details?id=cloud.veritasvpn");
+});
+
+test("retest copy exists in English and Spanish with the same keys and plain sentences", async () => {
+  const en = (await import("./check-copy.en.js")).copy;
+  const es = (await import("./check-copy.es.js")).copy;
+  assert.deepEqual(shape(en), shape(es));
+  for (const c of [en.retest, es.retest]) {
+    assert.deepEqual(Object.keys(c).sort(), ["again", "downloads", "onVpn", "play"]);
+    for (const v of Object.values(c)) assert.ok(typeof v === "string" && v.trim().length > 0);
+  }
+  assert.equal(en.retest.again, "Run this check again with VeritasVPN on");
+  assert.equal(en.retest.onVpn, "You are on VeritasVPN");
+  const text = JSON.stringify([en.retest, es.retest]);
+  assert.equal(/\b(4\d\d|5\d\d)\b|unprotected|Request failed|undefined/i.test(text), false);
 });

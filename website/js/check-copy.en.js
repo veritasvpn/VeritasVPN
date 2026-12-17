@@ -298,4 +298,11 @@ export const copy = {
       tls_expiring: "The HTTPS certificate expires within 30 days.",
     },
   },
+  // "Re-test with VeritasVPN" block under every check result (plan v2, A1).
+  retest: {
+    again: "Run this check again with VeritasVPN on",
+    downloads: "Download VeritasVPN",
+    play: "Get it on Google Play",
+    onVpn: "You are on VeritasVPN",
+  },
 };
