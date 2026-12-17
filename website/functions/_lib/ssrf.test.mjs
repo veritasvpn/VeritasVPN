@@ -287,7 +287,11 @@ test("safeFetchHtml cuts oversized HTML body at maxBytes, checks headers, and ha
       fetchImpl: async (url, init) => {
         if (url.startsWith("https://cloudflare-dns.com/")) return mockDoh(doh)(url);
         return new Promise((_, reject) => {
-          init.signal.addEventListener("abort", () => reject(init.signal.reason || new DOMException("Aborted", "AbortError")));
+          const timer = setTimeout(() => reject(new Error("expected abort")), 5000);
+          init.signal.addEventListener("abort", () => {
+            clearTimeout(timer);
+            reject(init.signal.reason || new DOMException("Aborted", "AbortError"));
+          }, { once: true });
         });
       },
     }),
