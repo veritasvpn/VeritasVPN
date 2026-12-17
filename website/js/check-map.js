@@ -135,6 +135,10 @@ export async function renderIpMap(container, data = {}, opts = {}) {
   window.L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 18,
     className: dark ? "check-map-tiles" : "",
+    // The site sends Referrer-Policy: no-referrer. OpenStreetMap's tile policy
+    // needs a Referer, otherwise it answers with an "Access blocked" image.
+    // This sends only the site origin (https://veritasvpn.cloud/) for map tiles.
+    referrerPolicy: "strict-origin-when-cross-origin",
     attribution:
       '&copy; <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer" target="_blank">OpenStreetMap</a>',
   }).addTo(map);

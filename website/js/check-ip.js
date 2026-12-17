@@ -7,7 +7,7 @@ import {
   describeCheckError,
 } from "/js/check-common.js";
 import { connectionVerdict } from "/js/check-verdict.js";
-import { renderIpMap } from "/js/check-map.js?v=speed9";
+import { renderIpMap } from "/js/check-map.js?v=reportfix1";
 import {
   toolLang,
   setRunState,
