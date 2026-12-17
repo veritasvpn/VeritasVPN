@@ -167,7 +167,7 @@
 .hub-section-head p { margin: 0; color: var(--paper-muted); font-size: var(--text-body); }
 
 .hub-bento { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-.hub-trio { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.hub-trio, .hub-quad { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 @media (min-width: 720px) {
   .hub-trio { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
@@ -175,11 +175,11 @@
   .hub-scanner { width: 220px; height: 220px; }
 }
 @media (min-width: 640px) {
-  .hub-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hub-bento, .hub-quad { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hub-card-featured { grid-column: 1 / -1; }
 }
 @media (min-width: 960px) {
-  .hub-bento { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .hub-bento, .hub-quad { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .hub-card-featured { grid-column: 1 / span 2; grid-row: 1 / span 2; }
   .hub-trio { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .hub-report-preview { flex: 1; gap: 32px; }

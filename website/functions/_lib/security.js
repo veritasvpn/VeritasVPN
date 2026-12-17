@@ -70,7 +70,7 @@ export async function rateLimit(request, env, { bucket } = {}) {
   const ip = clientIP(request);
   const secret = env?.TOOLS_RATE_LIMIT_SECRET || "";
   const unavailable = () => jsonResponse({ error: "Rate limit unavailable. Try again shortly." }, 503, { "Retry-After": "60" });
-  if (secret.length < 32 || !ip || !["check-ip", "check-dns-session", "check-breach"].includes(bucket)) return unavailable();
+  if (secret.length < 32 || !ip || !["check-ip", "check-dns-session", "check-breach", "check-site", "check-apps"].includes(bucket)) return unavailable();
   try {
     const timestamp = String(Math.floor(Date.now() / 1000));
     const encoder = new TextEncoder();

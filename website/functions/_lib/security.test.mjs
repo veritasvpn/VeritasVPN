@@ -38,3 +38,26 @@ test('bounded JSON rejects oversized bodies',async()=>{
  await assert.rejects(boundedJSON(new Response('x'.repeat(4097))));
  assert.deepEqual(await boundedJSON(new Response('{"ok":true}')),{ok:true});
 });
+
+test("rateLimit allowlists check-site and check-apps buckets", async () => {
+  const origFetch = globalThis.fetch;
+  const seen = [];
+  globalThis.fetch = async (_url, init) => {
+    seen.push(JSON.parse(init.body).bucket);
+    return new Response(null, { status: 204 });
+  };
+  try {
+    const env = { TOOLS_RATE_LIMIT_SECRET: "s".repeat(64) };
+    for (const bucket of ["check-site", "check-apps"]) {
+      const req = new Request("https://veritasvpn.cloud/api/check/site", {
+        method: "POST",
+        headers: { "cf-connecting-ip": "198.51.100.23" },
+      });
+      const res = await rateLimit(req, env, { bucket });
+      assert.equal(res, null, bucket + " should be allowed");
+    }
+    assert.deepEqual(seen, ["check-site", "check-apps"]);
+  } finally {
+    globalThis.fetch = origFetch;
+  }
+});

@@ -101,3 +101,11 @@ test("history pages exist in English and Spanish and load no third party", () =>
     assert.equal(/unprotected/i.test(html), false);
   }
 });
+
+test("buildRecord accepts site tracker check and rejects any URL field", () => {
+  const rec = buildRecord({ tool: "site", results: { site: "pass" }, vpnMatch: null }, 1700000000000);
+  assert.equal(rec.tool, "site");
+  assert.equal(rec.score, 1);
+  assert.equal(rec.unknownCount, 0);
+  assert.throws(() => buildRecord({ tool: "site", results: { site: "pass" }, vpnMatch: null, url: "https://example.com" }));
+});

@@ -134,6 +134,20 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/phishing"/>
   </url>
   <url>
+    <loc>https://veritasvpn.cloud/check/site</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/site"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/site"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/site"/>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://veritasvpn.cloud/es/check/site</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/site"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/site"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/site"/>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
     <loc>https://veritasvpn.cloud/check/wifi</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>

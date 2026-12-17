@@ -290,7 +290,7 @@ test("check tools add no third party, no limiter bucket, and no raw status text"
   assert.equal(headers.includes("movieofthenight"), false);
   assert.equal(headers.includes("leak.veritasvpn"), false);
   const security = read("website/functions/_lib/security.js");
-  assert.match(security, /\["check-ip", "check-dns-session", "check-breach"\]/);
+  assert.match(security, /\["check-ip", "check-dns-session", "check-breach", "check-site", "check-apps"\]/);
   assert.equal(security.includes("check-streaming"), false);
   const privacy = read("website/privacy.html");
   assert.match(privacy, /Asunción, Paraguay/);

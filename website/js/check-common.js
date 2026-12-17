@@ -50,6 +50,12 @@ const SERVER_ERROR_IDS = {
   "Private, local, and reserved network addresses cannot be checked.": "phishPrivateIp",
   "The hostname could not be resolved.": "phishUnresolved",
   "The hostname resolves to a private, local, or reserved address and cannot be checked.": "phishResolvesPrivate",
+  "VeritasVPN addresses cannot be checked with this tool.": "siteOwnDomain",
+  "The site took too long to respond.": "siteTimeout",
+  "Could not reach that site right now.": "siteUnreachable",
+  "Could not read that site right now.": "siteUnreachable",
+  "Could not follow the site's redirect.": "siteRedirect",
+  "The site redirected too many times.": "siteTooManyRedirects",
 };
 
 /** An error that carries a copy key, so the page shows its own sentence. */
