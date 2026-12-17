@@ -89,7 +89,17 @@ export function parseSetCookies(headers) {
 export function analyzeHtml(html, finalUrl) {
   if (!html || typeof html !== "string") return [];
   const finalHost = finalUrl.hostname.toLowerCase();
-  const cleaned = html.replace(/<!--[\s\S]*?-->/g, "");
+  // Strip HTML comments without a regex replacement (keeps linear time and avoids nested-comment leftovers).
+  let cleaned = "";
+  let pos = 0;
+  while (pos < html.length) {
+    const start = html.indexOf("<!--", pos);
+    if (start === -1) { cleaned += html.slice(pos); break; }
+    cleaned += html.slice(pos, start);
+    const end = html.indexOf("-->", start + 4);
+    if (end === -1) break;
+    pos = end + 3;
+  }
   const tagRe = /<(script|iframe|img)\b([^>]*)>/gi;
   const srcRe = /\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>\x60]+))/i;
 
@@ -101,9 +111,7 @@ export function analyzeHtml(html, finalUrl) {
     const srcMatch = srcRe.exec(attrs);
     if (!srcMatch) continue;
     const rawSrc = (srcMatch[1] ?? srcMatch[2] ?? srcMatch[3] ?? "").trim();
-    if (!rawSrc || rawSrc.startsWith("data:") || rawSrc.startsWith("javascript:") || rawSrc.startsWith("blob:") || rawSrc.startsWith("about:")) {
-      continue;
-    }
+    if (!rawSrc) continue;
     let resolved;
     try {
       resolved = new URL(rawSrc, finalUrl.href);
