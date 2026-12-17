@@ -14,7 +14,10 @@ import {
   formatWebRtc,
   isPrivateIP,
   isPublicWebRtc,
+  knownPublicAddresses,
+  isLeakingWebRtc,
   normalizeIp,
+  reportAreas,
   parseSni,
   sessionVerdict,
   verdictText,
@@ -326,3 +329,93 @@ test("report before/after keeps no IP and ignores bad stored data", async () => 
   assert.equal(reportCompare({ areas: { address: "maybe" } }, after), null);
 });
 
+
+test("WebRTC server-reflexive address equal to the public IP is not a leak; a different one is", () => {
+  const mdns = classifyIceCandidate(
+    "candidate:3 1 udp 2122260223 8f1c0a2e-1b2c-4d3e-9f00-aabbccddeeff.local 54321 typ host generation 0"
+  );
+  const srflxSame = classifyIceCandidate(
+    "candidate:2 1 udp 1686052607 203.0.113.10 54321 typ srflx raddr 0.0.0.0 rport 0 generation 0"
+  );
+  const srflxOther = classifyIceCandidate(
+    "candidate:2 1 udp 1686052607 198.51.100.77 54321 typ srflx raddr 0.0.0.0 rport 0 generation 0"
+  );
+  const base = { connection: "connected", resolvers: [{ ip: "1.1.1.1", geo: "Cloudflare" }], ipv6: "" };
+
+  const same = sessionVerdict({ ...base, webRtc: [mdns, srflxSame], httpsIp: "203.0.113.10" });
+  assert.equal(same.publicWebRtc, false);
+  assert.equal(same.webRtcSameAsPublic, true);
+  assert.equal(same.code, "consistent");
+  assert.equal(/Possible leak/.test(verdictText(same, en).status + verdictText(same, en).body), false);
+
+  const diff = sessionVerdict({ ...base, webRtc: [mdns, srflxOther], httpsIp: "203.0.113.10" });
+  assert.equal(diff.publicWebRtc, true);
+  assert.equal(diff.webRtcSameAsPublic, false);
+  assert.equal(diff.code, "possible_leak");
+  assert.match(verdictText(diff, en).body, /WebRTC showed a public or server-reflexive address/);
+
+  // Mixed: one candidate matches, another differs -> still a possible leak.
+  const mixed = sessionVerdict({ ...base, webRtc: [srflxSame, srflxOther], httpsIp: "203.0.113.10" });
+  assert.equal(mixed.publicWebRtc, true);
+
+  // No public address known to compare against: keep the cautious result.
+  const unknown = sessionVerdict({ ...base, webRtc: [srflxSame], httpsIp: "" });
+  assert.equal(unknown.publicWebRtc, true);
+
+  // Report area follows the same rule and marks the same-address case.
+  const areasSame = reportAreas({ connection: "connected", verdict: same });
+  const rtcSame = areasSame.find((a) => a.key === "webrtc");
+  assert.equal(rtcSame.state, "ok");
+  assert.equal(rtcSame.sameAsPublic, true);
+  const rtcDiff = reportAreas({ connection: "connected", verdict: diff }).find((a) => a.key === "webrtc");
+  assert.equal(rtcDiff.state, "warn");
+  assert.equal(rtcDiff.sameAsPublic, undefined);
+});
+
+test("WebRTC comparison handles IPv6 forms, mapped IPv4 and the separate IPv6 lookup", () => {
+  const srflx6 = classifyIceCandidate({ candidate: "", address: "2001:DB8:0:0:0:0:0:10", type: "srflx" });
+  const known = knownPublicAddresses("2001:db8::10", "");
+  assert.deepEqual(known, ["2001:db8:0:0:0:0:0:10"]);
+  assert.equal(isLeakingWebRtc(srflx6, known), false);
+
+  const same6 = sessionVerdict({
+    connection: "connected",
+    resolvers: [{ ip: "1.1.1.1", geo: "Cloudflare" }],
+    webRtc: [srflx6],
+    ipv6: "",
+    httpsIp: "2001:db8::10",
+  });
+  assert.equal(same6.publicWebRtc, false);
+  assert.equal(same6.webRtcSameAsPublic, true);
+
+  const diff6 = sessionVerdict({
+    connection: "connected",
+    resolvers: [{ ip: "1.1.1.1", geo: "Cloudflare" }],
+    webRtc: [classifyIceCandidate({ candidate: "", address: "2001:db8::99", type: "srflx" })],
+    ipv6: "",
+    httpsIp: "2001:db8::10",
+  });
+  assert.equal(diff6.publicWebRtc, true);
+  assert.equal(diff6.code, "possible_leak");
+
+  // srflx IPv4 that matches the separate IPv6-endpoint lookup? Different families: differs.
+  // But an IPv4 srflx equal to an IPv4 public IP written as IPv4-mapped IPv6 matches.
+  const mapped = sessionVerdict({
+    connection: "connected",
+    resolvers: [{ ip: "1.1.1.1", geo: "Cloudflare" }],
+    webRtc: [classifyIceCandidate({ candidate: "", address: "203.0.113.10", type: "srflx" })],
+    ipv6: "",
+    httpsIp: "::ffff:203.0.113.10",
+  });
+  assert.equal(mapped.publicWebRtc, false);
+
+  // Public HTTPS address is IPv4, IPv6 lookup found the IPv6 address WebRTC shows.
+  const viaV6 = sessionVerdict({
+    connection: "connected",
+    resolvers: [{ ip: "1.1.1.1", geo: "Cloudflare" }],
+    webRtc: [srflx6],
+    ipv6: "2001:db8::10",
+    httpsIp: "203.0.113.10",
+  });
+  assert.equal(viaV6.publicWebRtc, false);
+});

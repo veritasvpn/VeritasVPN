@@ -103,6 +103,26 @@ export function renderSteps(listEl, labels, activeIndex, t) {
   });
 }
 
+/**
+ * Show "done of total" next to one step's label (the report's DNS step).
+ * Updates the existing item in place, so the list is not rebuilt on each probe.
+ */
+export function setStepProgress(listEl, index, done, total) {
+  if (!listEl) return;
+  const li = listEl.children[index];
+  const label = li && li.querySelector(".tool-step-label");
+  const t = Number(total);
+  const d = Number(done);
+  if (!label || !Number.isFinite(t) || t <= 0 || !Number.isFinite(d)) return;
+  const lang = toolLang();
+  let count = li.querySelector(".tool-step-count");
+  if (!count) {
+    count = el("span", "tool-step-count");
+    li.append(count);
+  }
+  count.textContent = Math.max(0, Math.min(d, t)) + (lang === "es" ? " de " : " of ") + t;
+}
+
 export function hideSteps(listEl) {
   if (listEl) listEl.hidden = true;
 }

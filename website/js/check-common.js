@@ -112,7 +112,8 @@ export function setStatus(el, state, text, opts = {}) {
       const clamped = Math.max(0, Math.min(progress, total));
       const meta = document.createElement("span");
       meta.className = "check-loading-meta";
-      meta.textContent = `${clamped} of ${total}`;
+      const ofWord = String(document.documentElement.lang || "").toLowerCase().startsWith("es") ? "de" : "of";
+      meta.textContent = `${clamped} ${ofWord} ${total}`;
       copy.append(meta);
 
       const bar = document.createElement("div");

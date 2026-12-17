@@ -26,6 +26,7 @@ export const toolCopy8 = {
         },
         webrtc: {
           ok: "WebRTC shows no public address.",
+          same: "WebRTC only shows the same address sites already see.",
           warn: "WebRTC shows a public address that sites can read.",
           neutral: "WebRTC couldn't be checked.",
         },
@@ -80,6 +81,7 @@ export const toolCopy8 = {
         },
         webrtc: {
           ok: "WebRTC no muestra ninguna dirección pública.",
+          same: "WebRTC solo muestra la misma dirección que los sitios ya ven.",
           warn: "WebRTC muestra una dirección pública que los sitios pueden leer.",
           neutral: "No se pudo revisar WebRTC.",
         },

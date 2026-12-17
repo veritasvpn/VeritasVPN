@@ -5,7 +5,7 @@ import {
   checkCopy,
   describeCheckError,
 } from "/js/check-common.js";
-import { renderIpMap } from "/js/check-map.js?v=speed9";
+import { renderIpMap } from "/js/check-map.js?v=reportfix1";
 import {
   connectionLine,
   formatResolvers,
@@ -24,12 +24,13 @@ import {
   formatLocalTime,
   setRunState,
   renderSteps,
+  setStepProgress,
   hideSteps,
   showTileSkeletons,
   renderTiles,
   setVerdict,
   bindHideSwitch,
-} from "/js/check-ui.js?v=tool1";
+} from "/js/check-ui.js?v=reportfix1";
 import { toolCopy } from "/js/check-tool-copy.js?v=tool3";
 import { toolCopy8 } from "/js/check-tool-copy8.js?v=report1";
 
@@ -100,6 +101,11 @@ function paintRing(areas) {
   }
 }
 
+function standOutText(a) {
+  if (a.key === "webrtc" && a.state === "ok" && a.sameAsPublic) return tr.standOut.webrtc.same;
+  return tr.standOut[a.key][a.state];
+}
+
 function renderStandOut(areas) {
   if (!standOut) return;
   standOut.replaceChildren();
@@ -115,7 +121,7 @@ function renderStandOut(areas) {
     const name = document.createElement("strong");
     name.textContent = tr.areas[a.key];
     const text = document.createElement("span");
-    text.textContent = tr.standOut[a.key][a.state];
+    text.textContent = standOutText(a);
     li.append(mark, name, text);
     standOut.append(li);
   });
@@ -192,7 +198,7 @@ function buildSummary(areas, text, at) {
     fill(tr.ringLabel, { ok, total }),
     text.status,
     "",
-    ...reportStandOut(areas).map((a) => "- " + tr.areas[a.key] + ": " + tr.standOut[a.key][a.state]),
+    ...reportStandOut(areas).map((a) => "- " + tr.areas[a.key] + ": " + standOutText(a)),
     "",
     tr.summaryNoIp,
     location.origin + location.pathname,
@@ -235,10 +241,23 @@ async function run() {
   renderSteps(steps, tr.steps, 0, T);
   setStatus(status, "running", copy.report.starting);
   try {
+    // The status line keeps a general message; the DNS step itself carries the
+    // counter, so "Probing DNS resolvers" appears once and counts up.
     let dnsStarted = false;
+    let dnsDone = 0;
     const signals = await collectLeakSignals((done, total) => {
-      if (!dnsStarted) { dnsStarted = true; renderSteps(steps, tr.steps, 1, T); }
-      setStatus(status, "running", copy.vpn.dns, { progress: done, total });
+      const finished = Number(done) || 0;
+      if (!dnsStarted) {
+        dnsStarted = true;
+        renderSteps(steps, tr.steps, 1, T);
+        setStatus(status, "running", copy.report.starting);
+      }
+      // Each probe reports when it starts (i) and when it comes back (i + 1).
+      // Only finished probes move the counter, and it never goes backwards.
+      if (finished > dnsDone) {
+        dnsDone = finished;
+        setStepProgress(steps, 1, finished, total);
+      }
     });
     renderSteps(steps, tr.steps, 2, T);
     setStatus(status, "running", copy.report.assembling);

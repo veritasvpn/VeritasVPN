@@ -177,6 +177,38 @@ export function isPublicWebRtc(info) {
   return true;
 }
 
+/**
+ * Public addresses this browser is known to show to sites: the HTTPS public IP
+ * and, when found, the IPv6 lookup. Canonical forms, no duplicates.
+ */
+export function knownPublicAddresses(httpsIp, ipv6) {
+  const out = [];
+  for (const value of [httpsIp, ipv6]) {
+    const norm = normalizeIp(typeof value === "string" ? value : "");
+    if (norm && !out.includes(norm)) out.push(norm);
+  }
+  return out;
+}
+
+/** True when a public WebRTC candidate is one of the addresses sites already see. */
+export function isSameAsPublicWebRtc(info, known) {
+  if (!isPublicWebRtc(info)) return false;
+  const addr = normalizeIp(info.address || "");
+  return Boolean(addr && Array.isArray(known) && known.includes(addr));
+}
+
+/**
+ * A WebRTC candidate only counts as a possible leak when it is public and
+ * differs from every public address sites already see. A server-reflexive
+ * address equal to the public IP is what a working VPN exit looks like.
+ * With no known public address to compare, a public candidate still counts.
+ */
+export function isLeakingWebRtc(info, known) {
+  if (!isPublicWebRtc(info)) return false;
+  if (!Array.isArray(known) || !known.length) return true;
+  return !isSameAsPublicWebRtc(info, known);
+}
+
 export function formatWebRtc(list, copy) {
   if (!list || !list.length) return copy.webrtcNone;
   return list
@@ -250,9 +282,12 @@ export function sessionVerdict(input) {
   const connection = (input && input.connection) || "unknown";
   const resolvers = Array.isArray(input && input.resolvers) ? input.resolvers : [];
   const ops = resolvers.map(classifyResolver);
-  const publicWebRtc = Array.isArray(input && input.webRtc) && input.webRtc.some(isPublicWebRtc);
   const httpsIp = normalizeIp((input && input.httpsIp) || "");
   const ipv6 = normalizeIp((input && input.ipv6) || "");
+  const known = knownPublicAddresses(httpsIp, ipv6);
+  const rtcList = Array.isArray(input && input.webRtc) ? input.webRtc : [];
+  const publicWebRtc = rtcList.some((item) => isLeakingWebRtc(item, known));
+  const webRtcSameAsPublic = !publicWebRtc && rtcList.some((item) => isSameAsPublicWebRtc(item, known));
   const ipv6Mismatch = Boolean(ipv6 && httpsIp && ipv6 !== httpsIp);
   let dns = "none";
   if (ops.length && ops.every((op) => op === "cloudflare" || op === "google")) dns = "cf_google";
@@ -274,7 +309,7 @@ export function sessionVerdict(input) {
     code = "not_detected";
   }
 
-  return { code, connection, dns, publicWebRtc, ipv6Mismatch };
+  return { code, connection, dns, publicWebRtc, webRtcSameAsPublic, ipv6Mismatch };
 }
 
 export function verdictText(result, copy) {
@@ -338,7 +373,11 @@ export function reportAreas(input = {}, date = new Date()) {
     ipv6: v.ipv6Mismatch ? "warn" : "ok",
     browser: netOff == null || browserOff == null ? "neutral" : netOff === browserOff ? "ok" : "warn",
   };
-  return REPORT_AREAS.map((key) => ({ key, state: states[key] }));
+  return REPORT_AREAS.map((key) => {
+    const area = { key, state: states[key] };
+    if (key === "webrtc" && area.state === "ok" && v.webRtcSameAsPublic) area.sameAsPublic = true;
+    return area;
+  });
 }
 
 /** How many areas look private, out of how many. */
@@ -352,7 +391,7 @@ export function reportStandOut(areas) {
   return areas
     .map((a) => ({ ...a, order: REPORT_AREAS.indexOf(a.key) }))
     .sort((x, y) => rank[x.state] - rank[y.state] || x.order - y.order)
-    .map(({ key, state }) => ({ key, state }));
+    .map(({ order, ...a }) => a);
 }
 
 /** Compact, IP-free record of a run, for the optional before/after compare in this tab. */

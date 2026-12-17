@@ -400,3 +400,5 @@ html.motion-lite .check-map-pin-ring {
 .tool-group-title { margin: 28px 0 12px; font-size: 1rem; font-weight: 600; color: var(--slate); letter-spacing: .02em; }
 .tool-results .tool-group-title:first-of-type { margin-top: 8px; }
 @media print { .tool-group-title { color: #000; } }
+.tool-step-count { color: var(--paper-muted); font-variant-numeric: tabular-nums; }
+.tool-step-count::before { content: "· "; }
