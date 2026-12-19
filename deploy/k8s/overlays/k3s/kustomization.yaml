@@ -9,16 +9,16 @@ resources:
 images:
   - name: localhost:31500/auth-svc
     newName: localhost:31500/auth-svc
-    # anonymous tool-count endpoint (A4a) from 8d88950 (#391), running on the Dell.
-    digest: sha256:298929804ecdec4d481589d4f4ec60c29cf8f82d2d45f7e7fe34d9863b75cbd2
+    # B1 waitlist: removes the waitlist row on account delete, from 9b07cc8 (#395), running on the Dell.
+    digest: sha256:248dbfffe55eca060324ed97e1e3a68e5c25c4e8720fb1683cfd7255102fe3cd
   - name: localhost:31500/wg-manager
     newName: localhost:31500/wg-manager
     # pgx 5.13.0 from e169ab48.
     digest: sha256:ea3a8a77343627f67905891ebaa4f25ad3c0e89c72580c6f2d713f220b019495
   - name: localhost:31500/billing-svc
     newName: localhost:31500/billing-svc
-    # migration 011 (site_counters, crypto_waitlist) from b694ee9 (#390), running on the Dell.
-    digest: sha256:3ca9acc42e38c9fd497042e571efb2ba0f52fbb2f04fce77a1b442be7ec9ab8a
+    # B1 waitlist API /api/v1/billing/waitlist from 9b07cc8 (#395), running on the Dell.
+    digest: sha256:36530b7c4536d043c4446fed068f9771e53d8bc5a56584e6c82c38a7e7bab0d0
   - name: localhost:31500/veritas-agent
     newName: localhost:31500/veritas-agent
     # Shield malware feed with disk-backed per-feed cache under 512Mi (5486bb8).
