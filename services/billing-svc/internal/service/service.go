@@ -34,6 +34,8 @@ type BillingService struct {
 	cfg      BillingConfig
 	http     *http.Client
 	play     *PlayBilling
+
+	stablecoinLaunchedAt *time.Time // STABLECOIN_LAUNCHED_AT, nil when unset (plan B1)
 }
 
 func New(
