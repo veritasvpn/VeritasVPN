@@ -6,6 +6,7 @@ import {
   rejectForeignOrigin,
   boundedJSON,
 } from "../../_lib/security.js";
+import { countRun } from "../../_lib/refs.js";
 
 function flattenBreaches(data) {
   if (!data) return [];
@@ -99,6 +100,7 @@ export async function onRequestPost(context) {
   const data = await boundedJSON(xo, 262144).catch(() => null);
   if (!data) return jsonResponse({ error: "Breach check is temporarily unavailable." }, 502);
   const breaches = flattenBreaches(data).slice(0, 50);
+  countRun(context, "breach");
   return jsonResponse({
     breached: breaches.length > 0,
     breachCount: breaches.length,

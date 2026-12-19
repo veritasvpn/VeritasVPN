@@ -6,6 +6,7 @@ import {
   rejectForeignOrigin,
   boundedJSON,
 } from "../../_lib/security.js";
+import { countRun } from "../../_lib/refs.js";
 import {
   SsrfError,
   validatePublicUrl,
@@ -186,6 +187,7 @@ export async function handleSiteCheck(context, deps = {}) {
       const hit = await cache.match(cacheReq);
       if (hit) {
         const cachedPayload = await hit.json();
+        countRun(context, "site");
         return jsonResponse({ ...cachedPayload, cached: true });
       }
     } catch {
@@ -242,6 +244,7 @@ export async function handleSiteCheck(context, deps = {}) {
     else await putPromise;
   }
 
+  countRun(context, "site");
   return jsonResponse(payload);
 }
 
