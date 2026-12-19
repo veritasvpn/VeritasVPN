@@ -275,6 +275,8 @@ func (p *Postgres) DeleteAccount(ctx context.Context, accountID string) error {
 		`DELETE FROM subscriptions WHERE account_id = $1`,
 		`DELETE FROM peers WHERE account_id = $1`,
 		`DELETE FROM refresh_tokens WHERE account_id = $1`,
+		// Stablecoin waitlist (plan B1): Account ID only.
+		`DELETE FROM crypto_waitlist WHERE account_id = $1`,
 	} {
 		if _, err := tx.Exec(ctx, query, accountID); err != nil {
 			return fmt.Errorf("delete account data: %w", err)

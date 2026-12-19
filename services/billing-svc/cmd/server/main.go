@@ -135,6 +135,11 @@ func main() {
 		PremiumPeriodDays:    cfg.PremiumPeriodDays,
 		BitcoinReadinessURL:  cfg.BitcoinReadinessURL,
 	})
+	if launchedAt, err := service.StablecoinLaunchedAtFromEnv(); err != nil {
+		log.Warn("ignoring invalid STABLECOIN_LAUNCHED_AT; waitlist purge stays off", zap.Error(err))
+	} else {
+		svc.SetStablecoinLaunchedAt(launchedAt)
+	}
 	if cfg.GooglePlayEnabled() {
 		playClient, err := provider.NewGooglePlayClient(cfg.GooglePlayPackageName, cfg.GooglePlayServiceAccountFile, cfg.PlayTrialDays)
 		if err != nil {
@@ -170,10 +175,18 @@ func main() {
 	billingHandler.RegisterRoutes(mux)
 
 	// Background expiry worker
+	purgeWaitlist := func() {
+		if purged, err := svc.PurgeWaitlistIfDue(context.Background(), time.Now().UTC()); err != nil {
+			log.Error("waitlist purge failed", zap.Error(err))
+		} else if purged > 0 {
+			log.Info("waitlist purged after stablecoin launch", zap.Int64("count", purged))
+		}
+	}
 	go func() {
 		ticker := time.NewTicker(1 * time.Hour)
 		defer ticker.Stop()
 		for {
+			purgeWaitlist()
 			n, err := svc.ExpireDueSubscriptions(context.Background())
 			if err != nil {
 				log.Error("expiry worker failed", zap.Error(err))
