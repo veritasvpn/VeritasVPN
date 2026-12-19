@@ -4,6 +4,7 @@ import {
   clientIP,
   rejectForeignOrigin,
 } from "../../_lib/security.js";
+import { countRun } from "../../_lib/refs.js";
 
 export async function onRequestGet(context) {
   const foreign = rejectForeignOrigin(context.request);
@@ -23,6 +24,7 @@ export async function onRequestGet(context) {
   const latitude = Number.parseFloat(cf.latitude);
   const longitude = Number.parseFloat(cf.longitude);
 
+  if (req.method === "GET") countRun(context, "ip");
   return jsonResponse({
     ip: ip || null,
     country: cf.country || null,

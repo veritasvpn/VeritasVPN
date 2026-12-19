@@ -1,4 +1,5 @@
 import { jsonResponse, rateLimit, rejectForeignOrigin } from "../../../_lib/security.js";
+import { countRun } from "../../../_lib/refs.js";
 
 function randomToken(bytes = 8) {
   const arr = new Uint8Array(bytes);
@@ -23,6 +24,7 @@ export async function onRequestPost(context) {
 
   const id = randomToken(8);
   const probes = 6;
+  countRun(context, "dns");
   return jsonResponse({
     sessionId: id,
     probes,
