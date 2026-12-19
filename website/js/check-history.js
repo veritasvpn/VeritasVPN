@@ -12,8 +12,8 @@ export const DB_NAME = "veritas-check-history";
 export const STORE_NAME = "records";
 export const LS_KEY = "veritas-check-history";
 
-export const TOOLS = ["report", "ip", "dns", "vpn", "wifi", "browser", "breach", "phishing"];
-export const CHECK_IDS = ["address", "dns", "webrtc", "ipv6", "browser", "sni", "breach", "phishing"];
+export const TOOLS = ["report", "ip", "dns", "vpn", "wifi", "browser", "breach", "phishing", "site"];
+export const CHECK_IDS = ["address", "dns", "webrtc", "ipv6", "browser", "sni", "breach", "phishing", "site"];
 export const RESULT_STATES = ["pass", "warn", "unknown"];
 const INPUT_KEYS = ["tool", "results", "vpnMatch"];
 const RECORD_KEYS = ["v", "ts", "tool", "results", "score", "unknownCount", "vpnMatch"];
@@ -242,8 +242,8 @@ export const historyCopy = {
     unknown: "{n} unknown",
     vpnOn: "VeritasVPN on",
     colDate: "Date",
-    tools: { report: "Full report", ip: "IP check", dns: "DNS leak test", vpn: "VPN leak test", wifi: "Wi-Fi check", browser: "Browser check", breach: "Email breach check", phishing: "Phishing link check" },
-    checks: { address: "Address", dns: "DNS", webrtc: "WebRTC", ipv6: "IPv6", browser: "Browser", sni: "Site names (SNI)", breach: "Email breach", phishing: "Phishing link" },
+    tools: { report: "Full report", ip: "IP check", dns: "DNS leak test", vpn: "VPN leak test", wifi: "Wi-Fi check", browser: "Browser check", breach: "Email breach check", phishing: "Phishing link check", site: "Site tracker check" },
+    checks: { address: "Address", dns: "DNS", webrtc: "WebRTC", ipv6: "IPv6", browser: "Browser", sni: "Site names (SNI)", breach: "Email breach", phishing: "Phishing link", site: "Site trackers" },
     states: { pass: "Looks private", warn: "Worth a look", unknown: "Unknown" },
     count: "{n} saved",
     countOne: "1 saved",
@@ -271,8 +271,8 @@ export const historyCopy = {
     unknown: "{n} sin determinar",
     vpnOn: "VeritasVPN activado",
     colDate: "Fecha",
-    tools: { report: "Informe completo", ip: "Prueba de IP", dns: "Prueba de fugas de DNS", vpn: "Prueba de fugas de la VPN", wifi: "Prueba de Wi-Fi", browser: "Prueba del navegador", breach: "Prueba de filtraciones de correo", phishing: "Prueba de enlaces de phishing" },
-    checks: { address: "Dirección", dns: "DNS", webrtc: "WebRTC", ipv6: "IPv6", browser: "Navegador", sni: "Nombres de sitios (SNI)", breach: "Filtración de correo", phishing: "Enlace de phishing" },
+    tools: { report: "Informe completo", ip: "Prueba de IP", dns: "Prueba de fugas de DNS", vpn: "Prueba de fugas de la VPN", wifi: "Prueba de Wi-Fi", browser: "Prueba del navegador", breach: "Prueba de filtraciones de correo", phishing: "Prueba de enlaces de phishing", site: "Prueba de rastreadores de sitios" },
+    checks: { address: "Dirección", dns: "DNS", webrtc: "WebRTC", ipv6: "IPv6", browser: "Navegador", sni: "Nombres de sitios (SNI)", breach: "Filtración de correo", phishing: "Enlace de phishing", site: "Rastreadores del sitio" },
     states: { pass: "Parece privado", warn: "Vale la pena revisarlo", unknown: "Sin determinar" },
     count: "{n} guardados",
     countOne: "1 guardado",

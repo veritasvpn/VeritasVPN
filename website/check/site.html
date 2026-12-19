@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>What Does This Site Know About Me? — VeritasVPN</title>
+  <meta name="description" content="Inspect a website's first-load cookies, security headers, HTTPS/HSTS, and known third-party trackers without exposing your IP or cookies.">
+  <link rel="canonical" href="https://veritasvpn.cloud/check/site">
+  <link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/site">
+  <link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/site">
+  <link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/site">
+  <link rel="preload" href="/assets/fonts/space-grotesk-700-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/inter-var-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/check-shell1.css?v=speed9">
+  <link rel="stylesheet" href="/css/check-tool.css?v=retest1">
+  <link rel="stylesheet" href="/css/check-tool7.css?v=tool3">
+  <link rel="stylesheet" href="/css/motion.css?v=motion1">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "What Does This Site Know About Me?",
+        "applicationCategory": "SecurityApplication",
+        "operatingSystem": "Any",
+        "isAccessibleForFree": true,
+        "url": "https://veritasvpn.cloud/check/site",
+        "inLanguage": "en",
+        "description": "Inspect a website's first-load cookies, security headers, HTTPS/HSTS, and known third-party trackers without exposing your IP or cookies.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "provider": {
+          "@type": "Organization",
+          "name": "VeritasVPN",
+          "url": "https://veritasvpn.cloud/"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Check",
+            "item": "https://veritasvpn.cloud/check/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Site tracker check",
+            "item": "https://veritasvpn.cloud/check/site"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <nav class="navbar" id="navbar">
+    <div class="container">
+      <a href="/" class="logo">
+        <img src="/assets/logo-mark-v2.webp" alt="" class="logo-mark" width="36" height="36">
+        <span class="logo-text">Veritas<span class="logo-highlight">VPN</span></span>
+      </a>
+      <ul class="nav-links">
+                <li><a href="/learn/">Learn</a></li>
+                <li><a href="/check/" aria-current="page">Check</a></li>
+                <li><a href="/#pricing">Pricing</a></li>
+                <li><a href="/downloads">Download</a></li>
+                <li><a href="/#faq">FAQ</a></li>
+      </ul>
+      <div class="nav-auth">
+        <div id="navAuthLoggedOut" class="nav-auth-logged-out">
+          <a href="/?signin=1" class="btn btn-primary nav-login">Log in</a>
+        </div>
+        <div id="navAuthLoggedIn" class="nav-auth-logged-in is-hidden">
+          <span id="navPlanBadge" class="nav-plan-badge" hidden>Inactive</span>
+          <button type="button" class="nav-user-btn" id="navUserMenuBtn" aria-haspopup="true" aria-expanded="false">
+            <span class="nav-user-avatar" aria-hidden="true"></span>
+            <span id="navUserEmail" class="nav-user-email"></span>
+          </button>
+          <div class="nav-user-menu" id="navUserMenu" role="menu">
+            <a href="/account/" class="nav-user-menu-item" role="menuitem">Open dashboard</a>
+            <button type="button" class="nav-user-menu-item nav-user-menu-item--signout" id="authSignOutAll" role="menuitem">Sign out from all devices</button>
+            <button type="button" class="nav-user-menu-item nav-user-menu-item--signout" id="authSignOut" role="menuitem">Sign out from this device</button>
+          </div>
+        </div>
+      </div>
+      <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <main id="main" class="tool-page tool-page--form" data-tool="site" data-run="ready">
+    <div class="tool-backdrop" aria-hidden="true"><div class="tool-aurora" data-ambient-loop></div></div>
+    <header class="tool-hero">
+      <div class="container tool-hero-grid">
+        <div class="tool-hero-copy">
+          <div class="tool-hero-top">
+            <a class="tool-back" href="/check/">← All checks</a>
+            <nav class="tool-lang" aria-label="Language">
+              <a href="/check/site" hreflang="en" lang="en" aria-current="true">EN</a>
+              <a href="/es/check/site" hreflang="es" lang="es">ES</a>
+            </nav>
+          </div>
+          <p class="tool-kicker"><span class="tool-kicker-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span>Site tracker check</p>
+          <h1 class="tool-title">What does this site know about me?</h1>
+          <p class="tool-sub">Check a public website's HTTPS, security headers, first-load cookies, and third-party trackers before you visit it. This looks at the first page load only and runs no scripts.</p>
+          <form class="tool-form" id="siteForm" method="post" action="/check/site">
+            <h2 class="tool-form-title">Inspect a website</h2>
+            <input id="url" name="url" type="url" inputmode="url" autocomplete="url" required maxlength="2048" placeholder="https://example.com" aria-label="Website address to inspect">
+            <div class="tool-human" id="humanCard" data-state="loading">
+              <p class="tool-human-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6l8-3z"/></svg>Quick human check</p>
+              <div class="tool-human-slot">
+                <div class="tool-human-shimmer" aria-hidden="true"></div>
+                <div id="siteTurnstile" class="check-turnstile" hidden></div>
+              </div>
+              <p class="tool-human-note" id="humanNote" aria-live="polite">Loading the human check…</p>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg tool-run-btn" id="runCheck">Scan website</button>
+          </form>
+          <div class="tool-status" id="status" data-state="">Ready</div>
+          <div class="tool-slot">
+            <ol class="tool-steps" id="steps" hidden aria-label="Progress"></ol>
+            <p class="tool-note">Only public HTTP and HTTPS websites are accepted. Your IP and cookies are never sent to the target site, and the URL is not stored.</p>
+          </div>
+        </div>
+        <div class="tool-instrument tool-meter tool-risk">
+          <svg class="tool-meter-svg" viewBox="-110 -110 220 130" aria-hidden="true">
+            <path class="tool-meter-track" d="M-90 0A90 90 0 0 1 90 0" pathLength="100"/>
+            <path class="tool-meter-fill" d="M-90 0A90 90 0 0 1 90 0" pathLength="100"/>
+            <path class="tool-meter-ticks" d="M-90 0A90 90 0 0 1 90 0" pathLength="100"/>
+            <g class="tool-meter-sweep" data-ambient-loop><path d="M0 0L0 -96"/></g>
+          </svg>
+          <div class="tool-meter-read">
+            <span class="tool-meter-label">First-load footprint</span>
+            <strong class="tool-meter-value" id="meterValue">Ready</strong>
+          </div>
+          <div class="tool-meter-scale" aria-hidden="true"><span>Light</span><span>Heavy</span></div>
+        </div>
+      </div>
+    </header>
+
+    <section class="tool-results" aria-label="Result">
+      <div class="container">
+        <div class="tool-verdict" id="outcome" hidden></div>
+        <p class="tool-note" id="scopeNotice" hidden></p>
+        <h2 class="tool-group-title" id="signalsTitle" hidden>What we found on first load</h2>
+        <ul class="tool-signals" id="signals" aria-labelledby="signalsTitle"></ul>
+        <h2 class="tool-group-title" id="detailsTitle" hidden>Details</h2>
+        <ul class="tool-tiles" id="results" aria-labelledby="detailsTitle"></ul>
+      </div>
+    </section>
+
+    <section class="tool-explain" aria-labelledby="aboutTitle">
+      <div class="container tool-explain-grid">
+        <div class="tool-acc">
+          <h2 id="aboutTitle">About this check</h2>
+          <details class="tool-acc-item" open>
+            <summary>What it checks</summary>
+            <div class="tool-acc-body"><p>Final host after redirects, HTTPS and HSTS, Content-Security-Policy, Referrer-Policy, Permissions-Policy, cookie names and security flags set on the first response (never values), and third-party hosts referenced in script, iframe, and img tags matched against VeritasVPN's tracker list.</p></div>
+          </details>
+          <details class="tool-acc-item">
+            <summary>What it does not do</summary>
+            <div class="tool-acc-body"><p>This looks at the first page load only. Many sites load more trackers after their scripts run. Because no JavaScript is executed, dynamically injected scripts, consent banners, and post-click trackers are not visible here.</p></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="tool-next" aria-label="Protect this connection">
+      <div class="container">
+        <aside class="tool-cta" data-reveal>
+          <div class="tool-cta-border" data-ambient-loop aria-hidden="true"></div>
+          <h2>Block trackers before they load.</h2>
+          <p>While connected, Veritas Shield DNS blocks known tracker, malware, and phishing domains across every app on your device, alongside WireGuard encryption from Paraguay.</p>
+          <div class="tool-cta-row">
+            <a class="btn btn-primary" href="/downloads">Download VeritasVPN</a>
+            <a class="btn btn-outline" href="/#dns">Learn about Veritas Shield</a>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a href="/" class="logo">
+                    <img src="/assets/logo-mark-v2.webp" alt="" class="logo-mark" width="40" height="40">
+                    <span class="logo-text">Veritas<span class="logo-highlight">VPN</span></span>
+                </a>
+                <p>The truth about online privacy. WireGuard from Paraguay plus Veritas Shield. Source-available under BSL.</p>
+                <div class="footer-social">
+                    <a href="https://github.com/veritasvpn/VeritasVPN" target="_blank" rel="noopener" aria-label="GitHub">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+                    </a>
+                </div>
+            </div>
+            <div class="footer-links">
+                <h2 class="footer-heading">Product</h2>
+                <ul>
+                    <li><a href="/learn/">Learn</a></li>
+                    <li><a href="/check/">Privacy check</a></li>
+                    <li><a href="/#network">Network</a></li>
+                    <li><a href="/#dns">Veritas Shield</a></li>
+                    <li><a href="/#pricing">Pricing</a></li>
+                    <li><a href="/downloads">Download</a></li>
+                    <li><a href="/downloads">Install guides</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h2 class="footer-heading">Trust</h2>
+                <ul>
+                    <li><a href="/transparency">Transparency</a></li>
+                    <li><a href="/canary.txt">Warrant Canary</a></li>
+                    <li><a href="https://github.com/veritasvpn/VeritasVPN" target="_blank" rel="noopener">Source (BSL)</a></li>
+                    <li><a href="/contact">Contact</a></li>
+                    <li><a href="/support">Support</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h2 class="footer-heading">Legal</h2>
+                <ul>
+                    <li><a href="/privacy">Privacy</a></li>
+                    <li><a href="/terms">Terms</a></li>
+                    <li><a href="/transparency">Transparency</a></li>
+                    <li><a href="/cookies">Cookies</a></li>
+                    <li><a href="/contact">Contact</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 VeritasVPN. All rights reserved.</p>
+            <p class="footer-tagline">Paraguay · WireGuard · BSL on GitHub</p>
+        </div>
+    </div>
+</footer>
+  <script type="module" src="/js/check-site.js?v=site1"></script>
+  <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+</body>
+</html>
