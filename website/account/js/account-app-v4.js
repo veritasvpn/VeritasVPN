@@ -13,7 +13,10 @@ import {
   fetchWaitlist,
   joinWaitlist,
   leaveWaitlist,
-} from '/js/billing.js?v=8';
+  billingErrorSentence,
+  isBillingSessionExpired,
+} from '/js/billing.js?v=9';
+import { paymentStateSentence } from '/js/billing-copy.js';
 import { TURNSTILE_SITE_KEY } from '/js/config.js';
 
 const content = document.getElementById('accountContent');
@@ -193,7 +196,7 @@ function planName(status) {
 
 function renderPaymentPending(status) {
   if (!hasPendingBitcoinConfirmation(status)) return '';
-  return `<p class="plan-card-meta"><strong>Payment status:</strong> ${escapeHtml(status.payment_message || 'Checking your Bitcoin payment confirmation…')}</p>`;
+  return `<p class="plan-card-meta"><strong>Payment status:</strong> ${escapeHtml(paymentStateSentence(status.payment_state))}</p>`;
 }
 
 function paymentPendingTitle(status) {
@@ -360,7 +363,7 @@ async function refreshWaitlist() {
     waitlistState = await fetchWaitlist();
     waitlistError = "";
   } catch (err) {
-    if (String(err.message || "").includes("session expired")) throw err;
+    if (isBillingSessionExpired(err)) throw err;
     waitlistState = null;
     waitlistError = "The waitlist could not be loaded right now. Please try again later.";
   }
@@ -715,7 +718,7 @@ async function onAction(action, btn) {
         }
         waitlistError = "";
       } catch (err) {
-        if (String(err.message || '').includes('session expired')) throw err;
+        if (isBillingSessionExpired(err)) throw err;
         showFlash(action === 'waitlist-join'
           ? 'We could not add you to the waitlist right now. Please try again later.'
           : 'We could not remove you from the waitlist right now. Please try again later.', 'error');
@@ -788,7 +791,12 @@ async function onAction(action, btn) {
       window.location.href = '/';
     }
   } catch (err) {
-    showFlash(err.message || 'Something went wrong', 'error');
+    const billingAction = action === 'checkout' || action === 'cancel';
+    showFlash(billingAction
+      ? billingErrorSentence(err, action === 'cancel'
+        ? 'We could not cancel your subscription. Please try again in a few minutes.'
+        : 'We could not start the Bitcoin checkout. Please try again in a few minutes.')
+      : (err.message || 'Something went wrong'), 'error');
     render();
   }
 }
@@ -852,7 +860,7 @@ onAuthStateChanged(async (user) => {
   try {
     await refreshBilling();
   } catch (err) {
-    purchaseHistoryError = err.message || 'Could not load subscription status';
+    purchaseHistoryError = billingErrorSentence(err, 'Could not load subscription status');
     showFlash(purchaseHistoryError, 'error');
     billingStatus = { is_premium: false, tier: 'inactive', status: 'unknown' };
   }

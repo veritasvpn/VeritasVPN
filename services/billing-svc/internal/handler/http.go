@@ -64,14 +64,18 @@ func (h *BillingHandler) handleHealth(w http.ResponseWriter, r *http.Request) {
 
 func (h *BillingHandler) handleReady(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
-		writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+		writeBillingError(w, http.StatusMethodNotAllowed, reasonInvalidRequest)
 		return
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
 	defer cancel()
 	if err := h.service.Ready(ctx); err != nil {
 		if errors.Is(err, service.ErrBitcoinNotReady) || errors.Is(err, service.ErrBitcoinWalletNotConfigured) {
-			writeError(w, http.StatusServiceUnavailable, err.Error())
+			if errors.Is(err, service.ErrBitcoinWalletNotConfigured) {
+				writeBillingError(w, http.StatusServiceUnavailable, reasonWalletNotReady)
+				return
+			}
+			writeBillingError(w, http.StatusServiceUnavailable, reasonBitcoinSyncing)
 			return
 		}
 		return
@@ -101,14 +105,14 @@ func (h *BillingHandler) withCORS(next http.HandlerFunc) http.HandlerFunc {
 func (h *BillingHandler) requireUID(w http.ResponseWriter, r *http.Request) (string, bool) {
 	auth := r.Header.Get("Authorization")
 	if !strings.HasPrefix(auth, "Bearer ") {
-		writeError(w, http.StatusUnauthorized, "missing bearer token")
+		writeBillingError(w, http.StatusUnauthorized, reasonSessionExpired)
 		return "", false
 	}
 	token := strings.TrimSpace(strings.TrimPrefix(auth, "Bearer "))
 	uid, _, err := h.tokenAuth.Verify(r.Context(), token)
 	if err != nil {
 		h.log.Warn("token auth failed", zap.Error(err))
-		writeError(w, http.StatusUnauthorized, "invalid token")
+		writeBillingError(w, http.StatusUnauthorized, reasonSessionExpired)
 		return "", false
 	}
 	return uid, true
@@ -116,7 +120,7 @@ func (h *BillingHandler) requireUID(w http.ResponseWriter, r *http.Request) (str
 
 func (h *BillingHandler) handlePlans(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
-		writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+		writeBillingError(w, http.StatusMethodNotAllowed, reasonInvalidRequest)
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]interface{}{"plans": model.Plans()})
@@ -124,7 +128,7 @@ func (h *BillingHandler) handlePlans(w http.ResponseWriter, r *http.Request) {
 
 func (h *BillingHandler) handleSubscribe(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
-		writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+		writeBillingError(w, http.StatusMethodNotAllowed, reasonInvalidRequest)
 		return
 	}
 
@@ -140,38 +144,47 @@ func (h *BillingHandler) handleSubscribe(w http.ResponseWriter, r *http.Request)
 		ReturnTarget  string `json:"return_target"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil && err != io.EOF {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+		writeBillingError(w, http.StatusBadRequest, reasonInvalidRequest)
 		return
 	}
 	if req.Tier == "" {
 		req.Tier = "premium"
 	}
 	if req.Tier != "premium" {
-		writeError(w, http.StatusBadRequest, "only premium tier is supported for checkout")
+		writeBillingError(w, http.StatusBadRequest, reasonInvalidRequest)
 		return
 	}
 	if req.PaymentMethod == "" {
 		req.PaymentMethod = "btcpay"
 	}
 	if req.PaymentMethod != "btcpay" {
-		writeError(w, http.StatusBadRequest, "only bitcoin (btcpay) payments are supported")
+		// Stablecoin checkout stays off until launch.
+		switch req.PaymentMethod {
+		case "moonpay", "stablecoin", "usdc", "usdt":
+			writeBillingError(w, http.StatusBadRequest, reasonStablecoinOff)
+		default:
+			writeBillingError(w, http.StatusBadRequest, reasonInvalidRequest)
+		}
 		return
 	}
 
 	redirectURL, err := h.checkoutSuccessURL(req.ReturnTarget)
 	if err != nil {
-		writeError(w, http.StatusBadRequest, err.Error())
+		writeBillingError(w, http.StatusBadRequest, reasonInvalidRequest)
 		return
 	}
 
 	checkoutURL, err := h.service.CreatePremiumCheckout(r.Context(), uid, req.PaymentMethod, req.PlanID, redirectURL)
 	if err != nil {
 		h.log.Error("failed to create checkout", zap.Error(err))
-		if errors.Is(err, service.ErrBitcoinNotReady) {
-			writeError(w, http.StatusServiceUnavailable, err.Error())
-			return
+		switch {
+		case errors.Is(err, service.ErrBitcoinNotReady):
+			writeBillingError(w, http.StatusServiceUnavailable, reasonBitcoinSyncing)
+		case errors.Is(err, service.ErrBitcoinWalletNotConfigured):
+			writeBillingError(w, http.StatusServiceUnavailable, reasonWalletNotReady)
+		default:
+			writeBillingError(w, http.StatusBadRequest, reasonCheckoutFailed)
 		}
-		writeError(w, http.StatusBadRequest, "failed to create checkout")
 		return
 	}
 
@@ -212,7 +225,7 @@ func (h *BillingHandler) checkoutSuccessURL(target string) (string, error) {
 
 func (h *BillingHandler) handleCancel(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
-		writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+		writeBillingError(w, http.StatusMethodNotAllowed, reasonInvalidRequest)
 		return
 	}
 	uid, ok := h.requireUID(w, r)
@@ -221,7 +234,7 @@ func (h *BillingHandler) handleCancel(w http.ResponseWriter, r *http.Request) {
 	}
 	if err := h.service.CancelSubscription(r.Context(), uid); err != nil {
 		h.log.Error("cancel subscription failed", zap.Error(err))
-		writeError(w, http.StatusBadRequest, "failed to cancel subscription")
+		writeBillingError(w, http.StatusBadRequest, reasonCancelFailed)
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]bool{"success": true})
@@ -229,7 +242,7 @@ func (h *BillingHandler) handleCancel(w http.ResponseWriter, r *http.Request) {
 
 func (h *BillingHandler) handleStatus(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
-		writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+		writeBillingError(w, http.StatusMethodNotAllowed, reasonInvalidRequest)
 		return
 	}
 	uid, ok := h.requireUID(w, r)
@@ -239,7 +252,7 @@ func (h *BillingHandler) handleStatus(w http.ResponseWriter, r *http.Request) {
 	status, err := h.service.GetStatus(r.Context(), uid)
 	if err != nil {
 		h.log.Error("failed to get status", zap.Error(err))
-		writeError(w, http.StatusInternalServerError, "failed to load subscription")
+		writeBillingError(w, http.StatusInternalServerError, reasonStatusFailed)
 		return
 	}
 	writeJSON(w, http.StatusOK, status)
@@ -247,18 +260,18 @@ func (h *BillingHandler) handleStatus(w http.ResponseWriter, r *http.Request) {
 
 func (h *BillingHandler) handleBTCPayWebhook(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
-		writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+		writeBillingError(w, http.StatusMethodNotAllowed, reasonInvalidRequest)
 		return
 	}
 	payload, err := io.ReadAll(r.Body)
 	if err != nil {
-		writeError(w, http.StatusBadRequest, "failed to read body")
+		writeBillingError(w, http.StatusBadRequest, reasonInvalidRequest)
 		return
 	}
 	signature := r.Header.Get("BTCPay-Sig")
 	if err := h.service.ProcessBTCPayWebhook(r.Context(), payload, signature); err != nil {
 		h.log.Error("btcpay webhook failed", zap.Error(err))
-		writeError(w, http.StatusBadRequest, "webhook rejected")
+		writeBillingError(w, http.StatusBadRequest, reasonInvalidRequest)
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
@@ -266,7 +279,7 @@ func (h *BillingHandler) handleBTCPayWebhook(w http.ResponseWriter, r *http.Requ
 
 func (h *BillingHandler) handleGooglePlayVerify(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
-		writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+		writeBillingError(w, http.StatusMethodNotAllowed, reasonInvalidRequest)
 		return
 	}
 	uid, ok := h.requireUID(w, r)
@@ -278,7 +291,7 @@ func (h *BillingHandler) handleGooglePlayVerify(w http.ResponseWriter, r *http.R
 		PurchaseToken string `json:"purchase_token"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil && err != io.EOF {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+		writeBillingError(w, http.StatusBadRequest, reasonInvalidRequest)
 		return
 	}
 	result, err := h.service.VerifyGooglePlayPurchase(r.Context(), uid, req.ProductID, req.PurchaseToken)
@@ -291,12 +304,12 @@ func (h *BillingHandler) handleGooglePlayVerify(w http.ResponseWriter, r *http.R
 
 func (h *BillingHandler) handleGooglePlayNotification(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
-		writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+		writeBillingError(w, http.StatusMethodNotAllowed, reasonInvalidRequest)
 		return
 	}
 	payload, err := io.ReadAll(r.Body)
 	if err != nil {
-		writeError(w, http.StatusBadRequest, "failed to read body")
+		writeBillingError(w, http.StatusBadRequest, reasonInvalidRequest)
 		return
 	}
 	if err := h.service.ProcessGooglePlayNotification(r.Context(), payload, r.Header.Get("Authorization")); err != nil {
@@ -311,29 +324,29 @@ func (h *BillingHandler) handleGooglePlayNotification(w http.ResponseWriter, r *
 func (h *BillingHandler) writePlayError(w http.ResponseWriter, err error) {
 	switch {
 	case errors.Is(err, service.ErrPlayNotConfigured):
-		writeError(w, http.StatusServiceUnavailable, err.Error())
+		writeBillingErrorText(w, http.StatusServiceUnavailable, reasonStatusFailed, "Google Play billing is not available right now. Please try again later.")
 	case errors.Is(err, service.ErrPlayRTDNNotConfigured):
-		writeError(w, http.StatusServiceUnavailable, err.Error())
+		writeBillingErrorText(w, http.StatusServiceUnavailable, reasonStatusFailed, "Google Play billing is not available right now. Please try again later.")
 	case errors.Is(err, service.ErrPlayAccountUnbound):
 		// Not 2xx: Pub/Sub retries instead of acknowledging a purchase that
 		// is not linked to an account yet. The message must not match the
 		// 400 keywords below.
-		writeError(w, http.StatusServiceUnavailable, err.Error())
+		writeBillingErrorText(w, http.StatusServiceUnavailable, reasonStatusFailed, "Google Play billing is not available right now. Please try again later.")
 	case errors.Is(err, service.ErrPlayAccountMismatch):
-		writeError(w, http.StatusForbidden, err.Error())
+		writeBillingErrorText(w, http.StatusForbidden, reasonInvalidRequest, "This Google Play purchase is linked to a different account.")
 	case errors.Is(err, service.ErrPlayUnknownProduct), errors.Is(err, service.ErrPlayPurchaseNotFound), errors.Is(err, service.ErrPlayRejected):
-		writeError(w, http.StatusBadRequest, err.Error())
+		writeBillingErrorText(w, http.StatusBadRequest, reasonInvalidRequest, "Google Play could not confirm this purchase.")
 	default:
 		message := err.Error()
 		if strings.HasPrefix(message, "rtdn auth:") || strings.Contains(message, "push token") || strings.Contains(message, "missing push authorization") {
-			writeError(w, http.StatusUnauthorized, "google play notification was not authorized")
+			writeBillingErrorText(w, http.StatusUnauthorized, reasonSessionExpired, "This Google Play notification was not authorized.")
 			return
 		}
 		if strings.Contains(message, "package mismatch") || strings.Contains(message, "invalid") || strings.Contains(message, "required") || strings.Contains(message, "too long") {
-			writeError(w, http.StatusBadRequest, message)
+			writeBillingError(w, http.StatusBadRequest, reasonInvalidRequest)
 			return
 		}
-		writeError(w, http.StatusBadGateway, "Google Play could not be reached")
+		writeBillingErrorText(w, http.StatusBadGateway, reasonStatusFailed, "Google Play could not be reached. Please try again in a few minutes.")
 	}
 }
 
@@ -391,22 +404,22 @@ func (h *BillingHandler) handleMockCheckout(w http.ResponseWriter, r *http.Reque
 
 func (h *BillingHandler) handleMockSettle(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost && r.Method != http.MethodGet {
-		writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+		writeBillingError(w, http.StatusMethodNotAllowed, reasonInvalidRequest)
 		return
 	}
 	invoiceID := r.URL.Query().Get("invoice_id")
 	if invoiceID == "" {
-		writeError(w, http.StatusBadRequest, "invoice_id required")
+		writeBillingError(w, http.StatusBadRequest, reasonInvalidRequest)
 		return
 	}
 	inv, ok := h.service.GetMockInvoice(invoiceID)
 	if !ok {
-		writeError(w, http.StatusNotFound, "invoice not found")
+		writeBillingError(w, http.StatusNotFound, reasonInvalidRequest)
 		return
 	}
 	if err := h.service.SettleMockInvoice(r.Context(), invoiceID); err != nil {
 		h.log.Error("mock settle failed", zap.Error(err))
-		writeError(w, http.StatusBadRequest, "failed to settle invoice")
+		writeBillingError(w, http.StatusBadRequest, reasonCheckoutFailed)
 		return
 	}
 	redirectURL := inv.RedirectURL
@@ -420,10 +433,6 @@ func writeJSON(w http.ResponseWriter, status int, data interface{}) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(data)
-}
-
-func writeError(w http.ResponseWriter, status int, message string) {
-	writeJSON(w, status, map[string]string{"error": message})
 }
 
 const mockCheckoutHTML = `<!DOCTYPE html>

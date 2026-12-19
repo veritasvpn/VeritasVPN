@@ -92,4 +92,37 @@ class UserFacingErrorTest {
             assert(rawMessage!!.isNotBlank())
         }
     }
+
+    // Plan B2: billing failures that are not already a plain BillingRepository
+    // message map to a string resource, never to raw exception text.
+    @Test
+    fun billingFailures_mapToStringResources() {
+        val billingFailures = listOf(
+            SocketTimeoutException("timeout while calling /api/v1/billing/status"),
+            UnknownHostException("api.veritasvpn.cloud"),
+            ConnectException("Connection refused"),
+            SSLException("SSL handshake failed"),
+            java.io.IOException("unexpected end of stream"),
+            RuntimeException("only bitcoin (btcpay) payments are supported"),
+            IllegalStateException("HTTP 503")
+        )
+        val resources = setOf(
+            R.string.error_server_timeout,
+            R.string.error_cannot_reach_server,
+            R.string.error_secure_connection_failed,
+            R.string.error_generic
+        )
+        for (error in billingFailures) {
+            assert(error !is UserVisibleError)
+            assert(UserFacingError.messageRes(error) in resources) { "${error::class.java.simpleName} did not map to a string resource" }
+        }
+        assertEquals(R.string.error_generic, UserFacingError.messageRes(RuntimeException("only bitcoin (btcpay) payments are supported")))
+    }
+
+    @Test
+    fun billingRepositoryError_showsItsPlainSentence() {
+        val error = cloud.veritasvpn.billing.BillingRepository.Error("Could not load your plan.")
+        assert(error is UserVisibleError)
+        assertEquals("Could not load your plan.", error.userMessage)
+    }
 }

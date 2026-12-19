@@ -58,6 +58,7 @@ import {
 } from "./connectionMap";
 import { statusAfterDisconnectFailure } from "./disconnectStatus";
 import { readApiJson, safeErrorText, toUserMessage } from "./errorMapper";
+import { billingErrorMessage, paymentStateSentence, readBillingJson } from "./billingErrors";
 import { formatConnectError } from "./connectError";
 import {
   ADOPT_POLL_MS,
@@ -602,7 +603,7 @@ function AccountScreen({
       {paymentPending && (
         <div className="billing-cancellation-scheduled" role="status">
           <strong>{billingStatus?.payment_state === "awaiting_confirmation" ? "Payment received" : billingStatus?.payment_state === "awaiting_payment" ? "Waiting for payment" : "Checking payment"}</strong>
-          <span>{billingStatus?.payment_message || "Premium activates automatically after Bitcoin confirms."}</span>
+          <span>{paymentStateSentence(billingStatus?.payment_state)}</span>
         </div>
       )}
 
@@ -1195,8 +1196,7 @@ function App() {
     setBillingLoading(true);
     try {
       const response = await fetchWithAuth(`${AUTH_API}/api/v1/billing/status`);
-      const status = await readApiJson<BillingStatus>(response);
-      if (!response.ok) throw new Error(status.error || "Could not load your subscription.");
+      const status = await readBillingJson<BillingStatus>(response, "status");
       setBillingStatus(status);
       setSubscriptionActive(status.is_premium === true);
       setSubscriptionChecked(true);
@@ -1212,7 +1212,7 @@ function App() {
       if (!hadCached) {
         setBillingStatus(null);
         setSubscriptionActive(false);
-        setBillingError(toUserMessage(err));
+        setBillingError(billingErrorMessage(err, "status"));
       }
       setSubscriptionChecked(true);
       return billingStatus;
@@ -1502,7 +1502,7 @@ function App() {
     setShowShieldSettings(false);
     setShowCancelConfirmation(false);
     setBillingError("");
-    refreshBillingStatus().catch((err) => setBillingError(toUserMessage(err)));
+    refreshBillingStatus().catch((err) => setBillingError(billingErrorMessage(err, "status")));
   }, [refreshBillingStatus]);
 
   const startCheckout = useCallback(async () => {
@@ -1521,9 +1521,9 @@ function App() {
           return_target: "desktop",
         }),
       });
-      const data = await readApiJson<{ checkout_url?: string; error?: string }>(response);
-      if (!response.ok || !isAllowedBtcpayCheckoutUrl(data.checkout_url)) {
-        throw new Error(data.error || "The billing server returned an invalid checkout.");
+      const data = await readBillingJson<{ checkout_url?: string }>(response, "checkout");
+      if (!isAllowedBtcpayCheckoutUrl(data.checkout_url)) {
+        throw new Error("The billing server returned an invalid checkout.");
       }
       setCheckoutUrl(data.checkout_url!);
     } catch (err) {
@@ -1531,7 +1531,7 @@ function App() {
         expireAndReturnToSignIn();
         return;
       }
-      setBillingError(toUserMessage(err));
+      setBillingError(billingErrorMessage(err, "checkout"));
     } finally {
       setBillingBusy(false);
       setCheckoutMethod(null);
@@ -1548,8 +1548,7 @@ function App() {
         headers: { "Content-Type": "application/json" },
         body: "{}",
       });
-      const data = await readApiJson<{ error?: string }>(response);
-      if (!response.ok) throw new Error(data.error || "Could not cancel your subscription.");
+      await readBillingJson<unknown>(response, "cancel");
       await refreshBillingStatus();
       setShowCancelConfirmation(false);
     } catch (err) {
@@ -1557,7 +1556,7 @@ function App() {
         expireAndReturnToSignIn();
         return;
       }
-      setBillingError(toUserMessage(err));
+      setBillingError(billingErrorMessage(err, "cancel"));
     } finally {
       setBillingBusy(false);
     }
@@ -1696,7 +1695,7 @@ function App() {
 
       if (recover && (!recoveryOwned() || budgetLeft() < 1000)) return false;
       const billingResponse = await (recover ? fetchRecovery(`${AUTH_API}/api/v1/billing/status`, {}, budgetLeft()) : fetchWithAuth(`${AUTH_API}/api/v1/billing/status`));
-      const billing = await readApiJson<BillingStatus>(billingResponse);
+      const billing = await readBillingJson<BillingStatus>(billingResponse, "status");
       if (!billingResponse.ok || !billing.is_premium) {
         setSubscriptionActive(false);
         setSubscriptionChecked(true);
@@ -3022,7 +3021,7 @@ function App() {
             selectedPlan={selectedPlan}
             showCancelConfirmation={showCancelConfirmation}
             onBack={() => setShowPlans(false)}
-            onRefresh={() => refreshBillingStatus().catch((err) => setBillingError(toUserMessage(err)))}
+            onRefresh={() => refreshBillingStatus().catch((err) => setBillingError(billingErrorMessage(err, "status")))}
             onSelectPlan={setSelectedPlan}
             onCheckout={() => startCheckout()}
             onCancelClick={() => setShowCancelConfirmation(true)}
