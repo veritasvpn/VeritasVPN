@@ -9,8 +9,8 @@ resources:
 images:
   - name: localhost:31500/auth-svc
     newName: localhost:31500/auth-svc
-    # check-site and check-apps rate-limit buckets from 1b39887 (#387), running on the Dell.
-    digest: sha256:1adff340161304fd6ad428cb62b81a4d86bcbab2e5d6d8860568da9b35ab3092
+    # anonymous tool-count endpoint (A4a) from 8d88950 (#391), running on the Dell.
+    digest: sha256:298929804ecdec4d481589d4f4ec60c29cf8f82d2d45f7e7fe34d9863b75cbd2
   - name: localhost:31500/wg-manager
     newName: localhost:31500/wg-manager
     # pgx 5.13.0 from e169ab48.
