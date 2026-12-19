@@ -133,3 +133,16 @@ export function initBillingUI() {
   initPricingPlanSelector();
   refreshStatus();
 }
+
+// Stablecoin checkout waitlist (plan B1). Account ID only; nothing is sent in the body.
+export async function fetchWaitlist() {
+  return api('/api/v1/billing/waitlist');
+}
+
+export async function joinWaitlist() {
+  return api('/api/v1/billing/waitlist', { method: 'POST', body: '{}' });
+}
+
+export async function leaveWaitlist() {
+  return api('/api/v1/billing/waitlist', { method: 'DELETE' });
+}
