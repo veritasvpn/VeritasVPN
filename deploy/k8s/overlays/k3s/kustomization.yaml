@@ -17,8 +17,8 @@ images:
     digest: sha256:ea3a8a77343627f67905891ebaa4f25ad3c0e89c72580c6f2d713f220b019495
   - name: localhost:31500/billing-svc
     newName: localhost:31500/billing-svc
-    # pgx 5.13.0 from e169ab48.
-    digest: sha256:939a9d6173a0acca527610011eac0c3e24c489ab829c0e61c6296c44c38cfdd5
+    # migration 011 (site_counters, crypto_waitlist) from b694ee9 (#390), running on the Dell.
+    digest: sha256:3ca9acc42e38c9fd497042e571efb2ba0f52fbb2f04fce77a1b442be7ec9ab8a
   - name: localhost:31500/veritas-agent
     newName: localhost:31500/veritas-agent
     # Shield malware feed with disk-backed per-feed cache under 512Mi (5486bb8).
