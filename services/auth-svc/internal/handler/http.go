@@ -109,6 +109,7 @@ func (h *HTTPHandler) requireTurnstileForSignIn(w http.ResponseWriter, r *http.R
 func (h *HTTPHandler) RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("/healthz", h.handleHealth)
 	mux.HandleFunc("/api/v1/auth/tool-limit", h.handleToolLimit)
+	mux.HandleFunc("/api/v1/auth/tool-count", h.handleToolCount)
 	mux.HandleFunc("/api/v1/auth/register", h.withCORS(h.handleRegister))
 	mux.HandleFunc("/api/v1/auth/signin", h.withCORS(h.handleSignIn))
 	mux.HandleFunc("/api/v1/auth/verify-email", h.withCORS(h.handleVerifyEmail))
