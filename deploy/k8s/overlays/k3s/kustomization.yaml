@@ -9,8 +9,8 @@ resources:
 images:
   - name: localhost:31500/auth-svc
     newName: localhost:31500/auth-svc
-    # pgx 5.13.0 and lib/crypto x/crypto 0.59.0 from e169ab48.
-    digest: sha256:a3197393bdccf13054330a5ac47c3ec26cc55665942891967de1129094a955b5
+    # check-site and check-apps rate-limit buckets from 1b39887 (#387), running on the Dell.
+    digest: sha256:1adff340161304fd6ad428cb62b81a4d86bcbab2e5d6d8860568da9b35ab3092
   - name: localhost:31500/wg-manager
     newName: localhost:31500/wg-manager
     # pgx 5.13.0 from e169ab48.
