@@ -10,7 +10,10 @@ import {
   hasPendingBitcoinConfirmation,
   startPremiumCheckout,
   cancelSubscription,
-} from '/js/billing.js?v=7';
+  fetchWaitlist,
+  joinWaitlist,
+  leaveWaitlist,
+} from '/js/billing.js?v=8';
 import { TURNSTILE_SITE_KEY } from '/js/config.js';
 
 const content = document.getElementById('accountContent');
@@ -24,6 +27,9 @@ const mobileNavBtn = document.getElementById('accountMobileNav');
 const sidebar = document.querySelector('.account-sidebar');
 
 let billingStatus = null;
+let waitlistState = null; // { joined, launch_banner } or null when unavailable
+let waitlistLoaded = false;
+let waitlistError = "";
 let purchaseHistoryError = null;
 let flash = null;
 
@@ -348,6 +354,48 @@ function renderPurchaseHistory(status) {
   return `<ul class="purchase-history-list">${rows}</ul>`;
 }
 
+// Stablecoin checkout waitlist (plan B1): Account ID and join time only.
+async function refreshWaitlist() {
+  try {
+    waitlistState = await fetchWaitlist();
+    waitlistError = "";
+  } catch (err) {
+    if (String(err.message || "").includes("session expired")) throw err;
+    waitlistState = null;
+    waitlistError = "The waitlist could not be loaded right now. Please try again later.";
+  }
+}
+
+function renderWaitlist() {
+  let body;
+  if (waitlistError) {
+    body = `<p class="plan-card-meta" role="status">${escapeHtml(waitlistError)}</p>`;
+  } else if (waitlistState?.joined) {
+    body = `<p class="plan-card-meta">You are on the waitlist. We will show it here when USDC and USDT checkout opens.</p>
+        <div class="account-actions"><button type="button" class="btn btn-outline" data-action="waitlist-leave">Leave the waitlist</button></div>`;
+  } else {
+    body = `<p class="plan-card-meta">USDC and USDT checkout is not open yet. Join the waitlist to see it here when it opens.</p>
+        <div class="account-actions"><button type="button" class="btn btn-outline" data-action="waitlist-join">Tell me when USDC and USDT checkout opens</button></div>`;
+  }
+  const banner = waitlistState?.joined && waitlistState?.launch_banner
+    ? '<p class="plan-card-meta" role="status"><strong>USDC and USDT checkout is now open.</strong></p>'
+    : "";
+  return `
+    <section class="account-section" id="waitlist">
+      <div class="account-section-header">
+        <div>
+          <h2>USDC and USDT checkout</h2>
+          <p>The waitlist stores only your Account ID and the time you joined. <a href="/pay-stablecoin">Learn more</a></p>
+        </div>
+      </div>
+      <div class="account-card">
+        ${banner}
+        ${body}
+      </div>
+    </section>
+  `;
+}
+
 function renderSubscription() {
   const premium = Boolean(billingStatus?.is_premium);
   const paymentPending = hasPendingBitcoinConfirmation(billingStatus);
@@ -390,6 +438,7 @@ function renderSubscription() {
         ${renderPurchaseHistory(billingStatus)}
       </div>
     </section>
+    ${renderWaitlist()}
   `;
 }
 
@@ -584,6 +633,12 @@ function render() {
   switch (path) {
     case '/subscription':
       html = renderSubscription();
+      if (!waitlistLoaded) {
+        waitlistLoaded = true;
+        refreshWaitlist().catch(() => {}).then(() => {
+          if (route() === '/subscription') render();
+        });
+      }
       break;
     case '/downloads':
       html = renderDownloads();
@@ -644,6 +699,27 @@ async function onAction(action, btn) {
       await cancelSubscription();
       showFlash('Premium will cancel at period end.', 'ok');
       await refreshBilling();
+      render();
+      return;
+    }
+    if (action === 'waitlist-join' || action === 'waitlist-leave') {
+      btn.disabled = true;
+      try {
+        if (action === 'waitlist-join') {
+          waitlistState = await joinWaitlist();
+          showFlash('You are on the waitlist for USDC and USDT checkout.', 'ok');
+        } else {
+          await leaveWaitlist();
+          waitlistState = { joined: false };
+          showFlash('You left the waitlist.', 'ok');
+        }
+        waitlistError = "";
+      } catch (err) {
+        if (String(err.message || '').includes('session expired')) throw err;
+        showFlash(action === 'waitlist-join'
+          ? 'We could not add you to the waitlist right now. Please try again later.'
+          : 'We could not remove you from the waitlist right now. Please try again later.', 'error');
+      }
       render();
       return;
     }
