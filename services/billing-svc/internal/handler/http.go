@@ -48,6 +48,7 @@ func (h *BillingHandler) RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("/api/v1/billing/subscribe", h.withCORS(h.handleSubscribe))
 	mux.HandleFunc("/api/v1/billing/cancel", h.withCORS(h.handleCancel))
 	mux.HandleFunc("/api/v1/billing/status", h.withCORS(h.handleStatus))
+	mux.HandleFunc("/api/v1/billing/waitlist", h.withCORS(h.handleWaitlist))
 	mux.HandleFunc("/api/v1/billing/webhook/btcpay", h.handleBTCPayWebhook)
 	mux.HandleFunc("/api/v1/billing/google-play/verify", h.withCORS(h.handleGooglePlayVerify))
 	mux.HandleFunc("/api/v1/billing/webhook/google-play", h.handleGooglePlayNotification)
@@ -86,7 +87,7 @@ func (h *BillingHandler) withCORS(next http.HandlerFunc) http.HandlerFunc {
 				w.Header().Set("Access-Control-Allow-Origin", origin)
 				w.Header().Set("Vary", "Origin")
 				w.Header().Set("Access-Control-Allow-Headers", "Authorization, Content-Type")
-				w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+				w.Header().Set("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS")
 			}
 		}
 		if r.Method == http.MethodOptions {
