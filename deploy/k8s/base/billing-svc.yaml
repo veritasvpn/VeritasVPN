@@ -175,6 +175,88 @@ spec:
                 configMapKeyRef:
                   name: veritas-config
                   key: ALLOW_MOCK_BTCPAY
+            # MoonPay Commerce stablecoin checkout (plan B7/B8). Every reference
+            # is optional so the pod starts unchanged before the ConfigMap keys
+            # or the MoonPay secrets exist. Checkout stays off unless
+            # STABLECOIN_CHECKOUT_ENABLED is "true".
+            - name: STABLECOIN_CHECKOUT_ENABLED
+              valueFrom:
+                configMapKeyRef:
+                  name: veritas-config
+                  key: STABLECOIN_CHECKOUT_ENABLED
+                  optional: true
+            - name: STABLECOIN_ALLOWED_ACCOUNT_HASHES
+              valueFrom:
+                configMapKeyRef:
+                  name: veritas-config
+                  key: STABLECOIN_ALLOWED_ACCOUNT_HASHES
+                  optional: true
+            - name: STABLECOIN_LAUNCHED_AT
+              valueFrom:
+                configMapKeyRef:
+                  name: veritas-config
+                  key: STABLECOIN_LAUNCHED_AT
+                  optional: true
+            - name: MOONPAY_API_BASE
+              valueFrom:
+                configMapKeyRef:
+                  name: veritas-config
+                  key: MOONPAY_API_BASE
+                  optional: true
+            - name: MOONPAY_CHECKOUT_PREFIX
+              valueFrom:
+                configMapKeyRef:
+                  name: veritas-config
+                  key: MOONPAY_CHECKOUT_PREFIX
+                  optional: true
+            - name: MOONPAY_PAYLINK_USDC_MONTHLY
+              valueFrom:
+                configMapKeyRef:
+                  name: veritas-config
+                  key: MOONPAY_PAYLINK_USDC_MONTHLY
+                  optional: true
+            - name: MOONPAY_PAYLINK_USDC_ANNUAL
+              valueFrom:
+                configMapKeyRef:
+                  name: veritas-config
+                  key: MOONPAY_PAYLINK_USDC_ANNUAL
+                  optional: true
+            - name: MOONPAY_PAYLINK_USDT_MONTHLY
+              valueFrom:
+                configMapKeyRef:
+                  name: veritas-config
+                  key: MOONPAY_PAYLINK_USDT_MONTHLY
+                  optional: true
+            - name: MOONPAY_PAYLINK_USDT_ANNUAL
+              valueFrom:
+                configMapKeyRef:
+                  name: veritas-config
+                  key: MOONPAY_PAYLINK_USDT_ANNUAL
+                  optional: true
+            - name: MOONPAY_CHARGE_TTL_MINUTES
+              valueFrom:
+                configMapKeyRef:
+                  name: veritas-config
+                  key: MOONPAY_CHARGE_TTL_MINUTES
+                  optional: true
+            - name: MOONPAY_PUBLIC_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: veritas-secrets
+                  key: MOONPAY_PUBLIC_API_KEY
+                  optional: true
+            - name: MOONPAY_SECRET_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: veritas-secrets
+                  key: MOONPAY_SECRET_API_KEY
+                  optional: true
+            - name: MOONPAY_WEBHOOK_SHARED_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: veritas-secrets
+                  key: MOONPAY_WEBHOOK_SHARED_TOKEN
+                  optional: true
           readinessProbe:
             httpGet:
               path: /healthz
