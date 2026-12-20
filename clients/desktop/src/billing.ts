@@ -21,6 +21,7 @@ export interface BillingStatus {
   extend_block_reason?: string;
   extend_available_from?: string | null;
   pending_extension?: boolean;
+  last_payment_review?: "none" | "overpaid" | "unmatched" | string;
   error?: string;
 }
 

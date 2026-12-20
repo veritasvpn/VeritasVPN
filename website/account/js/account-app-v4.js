@@ -14,7 +14,15 @@ import {
   joinWaitlist,
   leaveWaitlist,
   isBillingSessionExpired,
+  fetchBillingMethods,
 } from '/js/billing.js?v=9';
+import {
+  paymentChoicesFromMethods,
+  hasStablecoinChoice,
+  resolvePaymentChoice,
+  paymentReviewCopyKey,
+  statusPollDelayMs,
+} from '/js/stablecoin-checkout.js';
 import { t, dateLocale, billingReasonText, paymentStateText, onLangChange, applyStaticCopy } from '/js/account-lang.js';
 import { earlyRenewalState, formatExtendBlockMessage } from '/js/early-renewal.js';
 import { TURNSTILE_SITE_KEY } from '/js/config.js';
@@ -35,6 +43,33 @@ let waitlistLoaded = false;
 let waitlistError = "";
 let purchaseHistoryError = null;
 let flash = null;
+// B9 payment choice. /methods decides which options exist; while the
+// stablecoin switch is off only Bitcoin is offered and nothing new is shown.
+let paymentMethods = null;
+let methodsLoaded = false;
+let paymentChoice = 'bitcoin';
+// Set after a checkout tab was opened, so /status keeps being polled with the
+// server's poll_after_seconds until the payment settles or the checkout ends.
+let checkoutOpenedAt = 0;
+const CHECKOUT_POLL_WINDOW_MS = 65 * 60 * 1000;
+
+function currentPaymentChoices() {
+  return paymentChoicesFromMethods(paymentMethods);
+}
+
+async function refreshPaymentMethods() {
+  try {
+    paymentMethods = await fetchBillingMethods();
+  } catch (err) {
+    if (isBillingSessionExpired(err)) throw err;
+    paymentMethods = null;
+  }
+}
+
+function checkoutInProgress() {
+  if (hasPendingBitcoinConfirmation(billingStatus)) return true;
+  return checkoutOpenedAt > 0 && Date.now() - checkoutOpenedAt < CHECKOUT_POLL_WINDOW_MS;
+}
 
 async function authApiFetch(url, options = {}) {
   const response = await apiFetch(url, options);
@@ -207,6 +242,31 @@ function planName(status) {
   return status?.is_premium ? t('plan_premium_name') : t('plan_none_name');
 }
 
+// Payment choice Bitcoin / USDC (Solana) / USDT (Solana). Rendered only when
+// /methods offers at least one stablecoin; hidden while the switch is off.
+function renderPaymentChoice() {
+  const choices = currentPaymentChoices();
+  if (!hasStablecoinChoice(choices)) return '';
+  const selected = resolvePaymentChoice(paymentChoice, choices);
+  const buttons = choices.map((choice) => {
+    const on = choice === selected;
+    return '<button type="button" class="btn ' + (on ? 'btn-primary' : 'btn-outline') + '" data-action="pay-choice" data-pay-choice="' + choice + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + escapeHtml(t('pay_choice_' + choice)) + '</button>';
+  }).join('');
+  const stable = selected === 'usdc' || selected === 'usdt';
+  return '<div class="account-pay-choice" role="group" aria-label="' + escapeHtml(t('pay_choice_label')) + '">'
+    + '<p class="plan-card-meta"><strong>' + escapeHtml(t('pay_choice_label')) + '</strong></p>'
+    + '<div class="account-plan-options">' + buttons + '</div>'
+    + (stable ? '<p class="plan-card-meta" role="note">' + escapeHtml(t('pay_choice_stablecoin_note')) + '</p>' : '')
+    + '</div>';
+}
+
+// Plain sentence for /status last_payment_review, in the page language.
+function renderPaymentReview(status) {
+  const key = paymentReviewCopyKey(status?.last_payment_review);
+  if (!key) return '';
+  return '<p class="plan-card-meta" role="status" data-payment-review>' + escapeHtml(t(key)) + '</p>';
+}
+
 function renderPaymentPending(status) {
   if (!hasPendingBitcoinConfirmation(status)) return '';
   return `<p class="plan-card-meta"><strong>${escapeHtml(t('payment_status_label'))}</strong> ${escapeHtml(paymentStateText(status.payment_state))}</p>`;
@@ -280,6 +340,7 @@ function renderHome() {
         <div>
           <div class="plan-card-title">${planName(billingStatus)}</div>
           ${premium ? renderPlanExpiry(billingStatus) : paymentPending ? renderPaymentPending(billingStatus) : `<div class="plan-card-meta">${escapeHtml(t('home_no_plan'))}</div>`}
+          ${renderPaymentReview(billingStatus)}
         </div>
         <div class="plan-limits">
           ${
@@ -315,6 +376,7 @@ function renderHome() {
           <div class="upgrade-price">$3 <span>${escapeHtml(t('per_month'))}</span></div>
           <p class="plan-card-meta upgrade-price-meta">${escapeHtml(t('upgrade_price_meta'))}</p>
           ${renderRenewalExtensionBlock(billingStatus)}
+          ${showCheckout ? renderPaymentChoice() : ''}
           ${showCheckout ? `<div class="account-plan-options"><button type="button" class="btn btn-outline" data-action="checkout" data-payment-method="btcpay" data-plan-id="premium_monthly">${escapeHtml(t('monthly_price'))}</button><button type="button" class="btn btn-primary" data-action="checkout" data-payment-method="btcpay" data-plan-id="premium_annual">${t('annual_save', null, { html: true })}</button></div>` : ''}
         </div>
         <ul class="upgrade-features">
@@ -458,7 +520,9 @@ function renderSubscription() {
         </p>
         ${premium ? renderPlanExpiry(billingStatus) : ''}
         ${!premium ? renderPaymentPending(billingStatus) : ''}
+        ${renderPaymentReview(billingStatus)}
         ${renderRenewalExtensionBlock(billingStatus)}
+        ${showCheckout ? renderPaymentChoice() : ''}
         <div class="account-actions">
           ${showCheckout ? `<div class="account-plan-actions"><button type="button" class="btn btn-outline" data-action="checkout" data-payment-method="btcpay" data-plan-id="premium_monthly">${escapeHtml(t('monthly_price'))}</button><button type="button" class="btn btn-primary" data-action="checkout" data-payment-method="btcpay" data-plan-id="premium_annual">${escapeHtml(t('annual_save_dot'))}</button></div>` : ""}
           ${
@@ -712,11 +776,17 @@ function render() {
   }
   content.innerHTML = html;
   flash = null;
-  if (hasPendingBitcoinConfirmation(billingStatus)) {
-    const seconds = Number(billingStatus?.poll_after_seconds) || 10;
-    const delay = Math.min(Math.max(seconds, 3), 30) * 1000;
+  if (!methodsLoaded && (path === '/' || path === '' || path === '/subscription')) {
+    methodsLoaded = true;
+    refreshPaymentMethods().catch(() => {}).then(() => {
+      const now = route();
+      if (hasStablecoinChoice(currentPaymentChoices()) && (now === '/' || now === '' || now === '/subscription')) render();
+    });
+  }
+  if (checkoutInProgress()) {
+    const delay = statusPollDelayMs(billingStatus?.poll_after_seconds);
     billingPollTimer = window.setTimeout(async () => {
-      if (!auth.currentUser || !hasPendingBitcoinConfirmation(billingStatus)) return;
+      if (!auth.currentUser || !checkoutInProgress()) return;
       try {
         await refreshBilling();
       } catch {
@@ -732,7 +802,17 @@ async function onAction(action, btn) {
     if (action === 'checkout') {
       btn.disabled = true;
       btn.textContent = t('starting_checkout');
-      await startPremiumCheckout(btn.dataset.paymentMethod || 'btcpay', btn.dataset.planId || 'premium_monthly');
+      const choice = resolvePaymentChoice(paymentChoice, currentPaymentChoices());
+      await startPremiumCheckout(choice, btn.dataset.planId || 'premium_monthly');
+      checkoutOpenedAt = Date.now();
+      btn.disabled = false;
+      await refreshBilling().catch(() => {});
+      render();
+      return;
+    }
+    if (action === 'pay-choice') {
+      paymentChoice = resolvePaymentChoice(btn.dataset.payChoice, currentPaymentChoices());
+      render();
       return;
     }
     if (action === 'cancel') {
@@ -829,8 +909,9 @@ async function onAction(action, btn) {
     }
   } catch (err) {
     const billingAction = action === 'checkout' || action === 'cancel';
+    const stable = resolvePaymentChoice(paymentChoice, currentPaymentChoices()) !== 'bitcoin';
     showFlash(billingAction
-      ? accountBillingErrorText(err, action === 'cancel' ? 'billing_cancel_failed' : 'billing_checkout_failed')
+      ? accountBillingErrorText(err, action === 'cancel' ? 'billing_cancel_failed' : stable ? 'stablecoin_checkout_failed' : 'billing_checkout_failed')
       : (err.message || t('generic_error')), 'error');
     render();
   }
@@ -876,6 +957,10 @@ window.addEventListener('hashchange', () => render());
 
 onAuthStateChanged(async (user) => {
   if (!user) {
+    methodsLoaded = false;
+    paymentMethods = null;
+    paymentChoice = 'bitcoin';
+    checkoutOpenedAt = 0;
     if (billingPollTimer !== null) {
       window.clearTimeout(billingPollTimer);
       billingPollTimer = null;

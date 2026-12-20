@@ -2,6 +2,11 @@ import { getIdToken, requireAuthOrOpenModal, auth, forceSignOutOnExpiry } from '
 import { BILLING_API } from './config.js';
 import { BillingError, billingErrorSentence, billingReasonSentence, isBillingSessionExpired } from './billing-copy.js';
 import { earlyRenewalState, formatExtendBlockMessage } from './early-renewal.js';
+import {
+  isAllowedBitcoinCheckoutUrl,
+  isAllowedStablecoinCheckoutUrl,
+  subscribeFieldsForChoice,
+} from './stablecoin-checkout.js';
 
 export { billingErrorSentence, isBillingSessionExpired };
 
@@ -54,19 +59,50 @@ export function hasPendingBitcoinConfirmation(status) {
   return ['awaiting_payment', 'awaiting_confirmation', 'checking'].includes(status?.payment_state);
 }
 
-export async function startPremiumCheckout(paymentMethod = 'btcpay', planId = 'premium_monthly') {
+// Opens a checkout page in a new tab by top-level navigation. No frame and no
+// third-party script are used. The new tab gets no handle back to this page.
+function openCheckoutTab(url) {
+  const link = document.createElement('a');
+  link.href = url;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.hidden = true;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+}
+
+/**
+ * Starts a Premium checkout and opens it in a new tab.
+ * choice: 'bitcoin' (default), 'usdc' or 'usdt'. Stablecoin choices ask
+ * billing-svc for a MoonPay checkout. Only allowlisted URLs are opened;
+ * anything else throws and nothing is opened.
+ */
+export async function startPremiumCheckout(choice = 'bitcoin', planId = 'premium_monthly') {
+  const stablecoin = choice === 'usdc' || choice === 'usdt';
+  const fields = subscribeFieldsForChoice(choice);
   const data = await api('/api/v1/billing/subscribe', {
     method: 'POST',
-    body: JSON.stringify({ tier: 'premium', payment_method: paymentMethod, plan_id: planId, return_target: 'web' }),
-  }, 'We could not start the Bitcoin checkout. Please try again in a few minutes.');
+    body: JSON.stringify({ tier: 'premium', ...fields, plan_id: planId, return_target: 'web' }),
+  }, stablecoin
+    ? 'We could not start the USDC or USDT checkout. Please try again in a few minutes.'
+    : 'We could not start the Bitcoin checkout. Please try again in a few minutes.');
   const checkoutUrl = typeof data.checkout_url === 'string' ? data.checkout_url : '';
-  const allowed =
-    checkoutUrl.startsWith('https://btcpay-mainnet.veritasvpn.cloud/') ||
-    checkoutUrl.startsWith('https://btcpay.veritasvpn.cloud/');
+  const allowed = stablecoin
+    ? isAllowedStablecoinCheckoutUrl(checkoutUrl)
+    : isAllowedBitcoinCheckoutUrl(checkoutUrl);
   if (!allowed) {
-    throw new BillingError('checkout_failed');
+    // Plain sentence chosen here; nothing is opened.
+    throw new BillingError('checkout_not_opened');
   }
-  window.open(checkoutUrl, '_blank', 'noopener,noreferrer');
+  openCheckoutTab(checkoutUrl);
+  return { stablecoin };
+}
+
+// Payment options for the signed-in account (plan B7/B9). A failure means
+// "Bitcoin only", which is how the page behaved before.
+export async function fetchBillingMethods() {
+  return api('/api/v1/billing/methods', {}, 'We could not load your subscription. Please try again in a few minutes.');
 }
 
 export async function cancelSubscription() {
