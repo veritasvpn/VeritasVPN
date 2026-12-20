@@ -1,0 +1,53 @@
+package handler
+
+import "net/http"
+
+// Billing error reasons (plan B2). Every billing error body is
+// {"error": "<plain English sentence>", "reason": "<key>"}. Clients map the
+// reason to their own sentence and never show server text.
+const (
+	reasonBitcoinSyncing    = "bitcoin_syncing"
+	reasonWalletNotReady    = "wallet_not_ready"
+	reasonStablecoinOff     = "stablecoin_off"
+	reasonPlayAutoRenewing  = "play_auto_renewing"
+	reasonPlayOnHold        = "play_on_hold"
+	reasonRenewTooFar       = "renew_too_far"
+	reasonPaymentConfirming = "payment_confirming"
+	reasonInvalidRequest    = "invalid_request"
+	reasonSessionExpired    = "session_expired"
+	reasonCheckoutFailed    = "checkout_failed"
+	reasonStatusFailed      = "status_failed"
+	reasonCancelFailed      = "cancel_failed"
+)
+
+// billingErrorSentences holds the plain sentence for every reason.
+var billingErrorSentences = map[string]string{
+	reasonBitcoinSyncing:    "Bitcoin payments are paused for a few minutes while the Bitcoin network syncs. Please try again shortly.",
+	reasonWalletNotReady:    "Bitcoin payments are not available right now. Please try again in a few minutes.",
+	reasonStablecoinOff:     "USDC and USDT checkout is not open yet.",
+	reasonPlayAutoRenewing:  "Your Google Play subscription renews automatically. Cancel it in Google Play before paying another way.",
+	reasonPlayOnHold:        "Your Google Play subscription is on hold. Fix the payment in Google Play first.",
+	reasonRenewTooFar:       "You already have as much Premium time as you can hold ahead. You can add more closer to your end date.",
+	reasonPaymentConfirming: "Your last payment is still being confirmed. Please wait for it to finish.",
+	reasonInvalidRequest:    "That request could not be processed. Please refresh the page and try again.",
+	reasonSessionExpired:    "Your session has ended. Please sign in again.",
+	reasonCheckoutFailed:    "We could not start the Bitcoin checkout. Please try again in a few minutes.",
+	reasonStatusFailed:      "We could not load your subscription. Please try again in a few minutes.",
+	reasonCancelFailed:      "We could not cancel your subscription. Please try again in a few minutes.",
+}
+
+// writeBillingError writes a plain sentence plus its reason key.
+func writeBillingError(w http.ResponseWriter, status int, reason string) {
+	sentence, ok := billingErrorSentences[reason]
+	if !ok {
+		reason = reasonInvalidRequest
+		sentence = billingErrorSentences[reason]
+	}
+	writeJSON(w, status, map[string]string{"error": sentence, "reason": reason})
+}
+
+// writeBillingErrorText is for errors whose plain sentence is specific to one
+// endpoint (for example the waitlist) but still carries a reason key.
+func writeBillingErrorText(w http.ResponseWriter, status int, reason, sentence string) {
+	writeJSON(w, status, map[string]string{"error": sentence, "reason": reason})
+}

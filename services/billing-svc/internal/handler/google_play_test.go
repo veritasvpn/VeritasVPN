@@ -24,7 +24,7 @@ func TestGooglePlayEndpointsAreDisabledUntilConfigured(t *testing.T) {
 	rtdn := httptest.NewRequest(http.MethodPost, "/api/v1/billing/webhook/google-play", strings.NewReader(`{}`))
 	rec := httptest.NewRecorder()
 	mux.ServeHTTP(rec, rtdn)
-	if rec.Code != http.StatusServiceUnavailable || !strings.Contains(rec.Body.String(), "not configured") {
+	if rec.Code != http.StatusServiceUnavailable || !strings.Contains(rec.Body.String(), `"reason":"status_failed"`) {
 		t.Fatalf("rtdn status=%d body=%s", rec.Code, rec.Body.String())
 	}
 

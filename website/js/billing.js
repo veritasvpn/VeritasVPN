@@ -1,11 +1,19 @@
 import { getIdToken, requireAuthOrOpenModal, auth, forceSignOutOnExpiry } from './auth.js?v=cookieBootstrap1';
 import { BILLING_API } from './config.js';
+import { BillingError, billingErrorSentence, isBillingSessionExpired } from './billing-copy.js';
 
-async function api(path, options = {}) {
-  const token = await getIdToken();
+export { billingErrorSentence, isBillingSessionExpired };
+
+async function api(path, options = {}, fallback) {
+  let token;
+  try {
+    token = await getIdToken();
+  } catch {
+    token = null;
+  }
   if (!token) {
     forceSignOutOnExpiry();
-    throw new Error('Your session expired. Please sign in again.');
+    throw new BillingError('session_expired');
   }
   const method = options.method || 'GET';
   const headers = {
@@ -15,24 +23,30 @@ async function api(path, options = {}) {
   if (method !== 'GET' && method !== 'HEAD') {
     headers['Content-Type'] = 'application/json';
   }
-  const res = await fetch(`${BILLING_API}${path}`, {
-    ...options,
-    method,
-    headers,
-  });
+  let res;
+  try {
+    res = await fetch(`${BILLING_API}${path}`, {
+      ...options,
+      method,
+      headers,
+    });
+  } catch {
+    // Network failure: no server text, just the plain fallback sentence.
+    throw new BillingError('', fallback);
+  }
   if (res.status === 401) {
     forceSignOutOnExpiry();
-    throw new Error('Your session expired. Please sign in again.');
+    throw new BillingError('session_expired');
   }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new Error(data.error || `Request failed (${res.status})`);
+    throw new BillingError(data && data.reason, fallback);
   }
   return data;
 }
 
 export async function fetchBillingStatus() {
-  return api('/api/v1/billing/status');
+  return api('/api/v1/billing/status', {}, 'We could not load your subscription. Please try again in a few minutes.');
 }
 
 export function hasPendingBitcoinConfirmation(status) {
@@ -43,19 +57,19 @@ export async function startPremiumCheckout(paymentMethod = 'btcpay', planId = 'p
   const data = await api('/api/v1/billing/subscribe', {
     method: 'POST',
     body: JSON.stringify({ tier: 'premium', payment_method: paymentMethod, plan_id: planId, return_target: 'web' }),
-  });
+  }, 'We could not start the Bitcoin checkout. Please try again in a few minutes.');
   const checkoutUrl = typeof data.checkout_url === 'string' ? data.checkout_url : '';
   const allowed =
     checkoutUrl.startsWith('https://btcpay-mainnet.veritasvpn.cloud/') ||
     checkoutUrl.startsWith('https://btcpay.veritasvpn.cloud/');
   if (!allowed) {
-    throw new Error('No checkout URL returned');
+    throw new BillingError('checkout_failed');
   }
   window.open(checkoutUrl, '_blank', 'noopener,noreferrer');
 }
 
 export async function cancelSubscription() {
-  return api('/api/v1/billing/cancel', { method: 'POST', body: '{}' });
+  return api('/api/v1/billing/cancel', { method: 'POST', body: '{}' }, 'We could not cancel your subscription. Please try again in a few minutes.');
 }
 
 function setPlanBadge(status) {
@@ -87,7 +101,7 @@ async function refreshStatus() {
     setPlanBadge(status);
     setUpgradeButtonsVisible(!status.is_premium && !hasPendingBitcoinConfirmation(status));
   } catch (err) {
-    if (String(err.message || '').includes('session expired')) return;
+    if (isBillingSessionExpired(err)) return;
     console.warn('billing status:', err);
     setPlanBadge({ is_premium: false });
     setUpgradeButtonsVisible(true);
@@ -108,6 +122,27 @@ function initPricingPlanSelector() {
   }));
 }
 
+// Checkout errors are shown in a notice under the payment buttons (the same
+// style as the sign-in form's error line) instead of a browser pop-up.
+function showCheckoutNotice(btn, message) {
+  const actions = btn.closest('.pricing-payment-actions') || btn.parentElement;
+  if (!actions || !actions.parentElement) return;
+  let notice = actions.parentElement.querySelector('[data-billing-notice]');
+  if (!message) {
+    if (notice) notice.hidden = true;
+    return;
+  }
+  if (!notice) {
+    notice = document.createElement('p');
+    notice.className = 'auth-error pricing-fineprint';
+    notice.setAttribute('data-billing-notice', '');
+    notice.setAttribute('role', 'alert');
+    actions.insertAdjacentElement('afterend', notice);
+  }
+  notice.textContent = message;
+  notice.hidden = false;
+}
+
 export function initBillingUI() {
   document.querySelectorAll('[data-billing-checkout]').forEach((btn) => {
     btn.addEventListener('click', async (e) => {
@@ -116,10 +151,11 @@ export function initBillingUI() {
       const original = btn.textContent;
       btn.disabled = true;
       btn.textContent = 'Starting checkout…';
+      showCheckoutNotice(btn, '');
       try {
         await startPremiumCheckout(btn.dataset.paymentMethod || 'btcpay', btn.dataset.planId || 'premium_monthly');
       } catch (err) {
-        alert(err.message || 'Checkout failed');
+        showCheckoutNotice(btn, billingErrorSentence(err, 'We could not start the Bitcoin checkout. Please try again in a few minutes.'));
         btn.disabled = false;
         btn.textContent = original;
       }
@@ -136,13 +172,13 @@ export function initBillingUI() {
 
 // Stablecoin checkout waitlist (plan B1). Account ID only; nothing is sent in the body.
 export async function fetchWaitlist() {
-  return api('/api/v1/billing/waitlist');
+  return api('/api/v1/billing/waitlist', {}, 'The waitlist could not be loaded right now. Please try again later.');
 }
 
 export async function joinWaitlist() {
-  return api('/api/v1/billing/waitlist', { method: 'POST', body: '{}' });
+  return api('/api/v1/billing/waitlist', { method: 'POST', body: '{}' }, 'We could not add you to the waitlist right now. Please try again later.');
 }
 
 export async function leaveWaitlist() {
-  return api('/api/v1/billing/waitlist', { method: 'DELETE' });
+  return api('/api/v1/billing/waitlist', { method: 'DELETE' }, 'We could not remove you from the waitlist right now. Please try again later.');
 }

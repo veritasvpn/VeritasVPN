@@ -13,7 +13,7 @@ func (h *BillingHandler) handleWaitlist(w http.ResponseWriter, r *http.Request) 
 	switch r.Method {
 	case http.MethodGet, http.MethodPost, http.MethodDelete:
 	default:
-		writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+		writeBillingError(w, http.StatusMethodNotAllowed, reasonInvalidRequest)
 		return
 	}
 	uid, ok := h.requireUID(w, r)
@@ -25,20 +25,20 @@ func (h *BillingHandler) handleWaitlist(w http.ResponseWriter, r *http.Request) 
 	case http.MethodGet:
 		view, err := h.service.WaitlistStatus(r.Context(), uid, now)
 		if err != nil {
-			writeError(w, http.StatusServiceUnavailable, "The waitlist is unavailable right now. Please try again later.")
+			writeBillingErrorText(w, http.StatusServiceUnavailable, reasonStatusFailed, "The waitlist is unavailable right now. Please try again later.")
 			return
 		}
 		writeJSON(w, http.StatusOK, view)
 	case http.MethodPost:
 		view, err := h.service.WaitlistJoin(r.Context(), uid, now)
 		if err != nil {
-			writeError(w, http.StatusServiceUnavailable, "We could not add you to the waitlist right now. Please try again later.")
+			writeBillingErrorText(w, http.StatusServiceUnavailable, reasonStatusFailed, "We could not add you to the waitlist right now. Please try again later.")
 			return
 		}
 		writeJSON(w, http.StatusOK, view)
 	case http.MethodDelete:
 		if err := h.service.WaitlistLeave(r.Context(), uid); err != nil {
-			writeError(w, http.StatusServiceUnavailable, "We could not remove you from the waitlist right now. Please try again later.")
+			writeBillingErrorText(w, http.StatusServiceUnavailable, reasonStatusFailed, "We could not remove you from the waitlist right now. Please try again later.")
 			return
 		}
 		writeJSON(w, http.StatusOK, map[string]bool{"joined": false})
