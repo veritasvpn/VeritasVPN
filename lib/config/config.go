@@ -37,6 +37,7 @@ type Config struct {
 
 	PremiumPriceUSDCents int64
 	PremiumPeriodDays    int
+	RenewalMaxAheadDays  int
 	CheckoutSuccessURL   string
 	CheckoutCancelURL    string
 	CORSOrigins          string
@@ -94,6 +95,7 @@ func Load() *Config {
 
 		PremiumPriceUSDCents: int64EnvOrDefault("PREMIUM_PRICE_USD_CENTS", 300),
 		PremiumPeriodDays:    intEnvOrDefault("PREMIUM_PERIOD_DAYS", 30),
+		RenewalMaxAheadDays:  intEnvOrDefault("RENEWAL_MAX_AHEAD_DAYS", 730),
 		CheckoutSuccessURL:   envOrDefault("CHECKOUT_SUCCESS_URL", "http://localhost:8000/billing/success.html"),
 		CheckoutCancelURL:    envOrDefault("CHECKOUT_CANCEL_URL", "http://localhost:8000/billing/cancel.html"),
 		CORSOrigins:          envOrDefault("CORS_ORIGINS", "http://localhost:8000,http://127.0.0.1:8000"),

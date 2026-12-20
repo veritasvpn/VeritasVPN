@@ -1,6 +1,9 @@
 package handler
 
-import "net/http"
+import (
+	"net/http"
+	"time"
+)
 
 // Billing error reasons (plan B2). Every billing error body is
 // {"error": "<plain English sentence>", "reason": "<key>"}. Clients map the
@@ -50,4 +53,17 @@ func writeBillingError(w http.ResponseWriter, status int, reason string) {
 // endpoint (for example the waitlist) but still carries a reason key.
 func writeBillingErrorText(w http.ResponseWriter, status int, reason, sentence string) {
 	writeJSON(w, status, map[string]string{"error": sentence, "reason": reason})
+}
+
+// writeRenewTooFarError returns the renew_too_far error with extend_available_from
+// (current end - RENEWAL_MAX_AHEAD_DAYS) so clients can show the exact date.
+func writeRenewTooFarError(w http.ResponseWriter, availableFrom time.Time) {
+	body := map[string]interface{}{
+		"error":  billingErrorSentences[reasonRenewTooFar],
+		"reason": reasonRenewTooFar,
+	}
+	if !availableFrom.IsZero() {
+		body["extend_available_from"] = availableFrom.UTC().Format(time.RFC3339)
+	}
+	writeJSON(w, http.StatusConflict, body)
 }

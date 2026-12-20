@@ -177,11 +177,22 @@ func (h *BillingHandler) handleSubscribe(w http.ResponseWriter, r *http.Request)
 	checkoutURL, err := h.service.CreatePremiumCheckout(r.Context(), uid, req.PaymentMethod, req.PlanID, redirectURL)
 	if err != nil {
 		h.log.Error("failed to create checkout", zap.Error(err))
+		var tooFar *service.RenewTooFarAheadError
 		switch {
 		case errors.Is(err, service.ErrBitcoinNotReady):
 			writeBillingError(w, http.StatusServiceUnavailable, reasonBitcoinSyncing)
 		case errors.Is(err, service.ErrBitcoinWalletNotConfigured):
 			writeBillingError(w, http.StatusServiceUnavailable, reasonWalletNotReady)
+		case errors.Is(err, service.ErrPlayAutoRenewing):
+			writeBillingError(w, http.StatusConflict, reasonPlayAutoRenewing)
+		case errors.Is(err, service.ErrPlayOnHold):
+			writeBillingError(w, http.StatusConflict, reasonPlayOnHold)
+		case errors.As(err, &tooFar):
+			writeRenewTooFarError(w, tooFar.AvailableFrom)
+		case errors.Is(err, service.ErrRenewTooFarAhead):
+			writeBillingError(w, http.StatusConflict, reasonRenewTooFar)
+		case errors.Is(err, service.ErrPaymentAwaitingConfirmation):
+			writeBillingError(w, http.StatusConflict, reasonPaymentConfirming)
 		default:
 			writeBillingError(w, http.StatusBadRequest, reasonCheckoutFailed)
 		}
