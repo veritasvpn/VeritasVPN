@@ -60,6 +60,6 @@ test("billing UI never renders server error text, status codes or alert()", () =
   }
   assert.doesNotMatch(billing, /err\.message/);
   // Account page: checkout, cancel and status failures use the mapped sentence.
-  assert.match(account, /billingErrorSentence\(err, action === 'cancel'/);
-  assert.match(account, /purchaseHistoryError = billingErrorSentence\(err/);
+  assert.match(account, /accountBillingErrorText\(err, action === 'cancel'/);
+  assert.match(account, /purchaseHistoryError = accountBillingErrorText\(err/);
 });

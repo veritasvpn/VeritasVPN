@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode, type RefObject, type TransitionEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject, type TransitionEvent } from "react";
+import { bt, getBillingLang, setBillingLang, subscribeBillingLang, type BillingLang } from "./billingCopy";
 import type { ShieldFlags, ShieldNoticePrefs } from "./shield";
 import type { ShieldCategoryRow } from "./shieldNotices";
 
@@ -149,6 +150,7 @@ export function SettingsDrawer({
   onSignOutEverywhere,
   onRequestSignOut,
 }: SettingsDrawerProps) {
+  const billingLang = useSyncExternalStore(subscribeBillingLang, getBillingLang, getBillingLang);
   const [present, setPresent] = useState(open);
   const [animOpen, setAnimOpen] = useState(false);
   const drawerRef = useRef<HTMLElement>(null);
@@ -292,6 +294,29 @@ export function SettingsDrawer({
                   </span>
                 </button>
               )}
+            </div>
+          </section>
+
+          <section className="settings-drawer-section" aria-label="Billing language">
+            <p className="settings-drawer-label">{bt("settings_language")}</p>
+            <div className="settings-group">
+              <div className="settings-language" role="group" aria-label={bt("settings_language")}>
+                <span className="settings-language-note">{bt("settings_language_note")}</span>
+                <div className="settings-language-switch">
+                  {(["en", "es"] as BillingLang[]).map((lang) => (
+                    <button
+                      key={lang}
+                      type="button"
+                      lang={lang}
+                      aria-pressed={billingLang === lang}
+                      className={billingLang === lang ? "is-active" : ""}
+                      onClick={() => setBillingLang(lang)}
+                    >
+                      {lang === "en" ? "EN" : "ES"}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
           </section>
 
