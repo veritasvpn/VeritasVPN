@@ -15,6 +15,7 @@ import (
 	"github.com/veritasvpn/lib/config"
 	"github.com/veritasvpn/lib/logging"
 	"github.com/veritasvpn/services/billing-svc/internal/handler"
+	"github.com/veritasvpn/services/billing-svc/internal/metrics"
 	"github.com/veritasvpn/services/billing-svc/internal/migrate"
 	"github.com/veritasvpn/services/billing-svc/internal/provider"
 	"github.com/veritasvpn/services/billing-svc/internal/repository"
@@ -170,7 +171,10 @@ func main() {
 	if err != nil {
 		log.Fatal("invalid JWT verifier configuration", zap.Error(err))
 	}
+	billingMetrics := metrics.New()
+	svc.SetMetrics(billingMetrics)
 	billingHandler := handler.NewBillingHandler(log, svc, tokenVerifier, cfg.AllowedCORSOrigins(), cfg.CheckoutSuccessURL, useMock)
+	billingHandler.SetMetrics(billingMetrics)
 
 	mux := http.NewServeMux()
 	billingHandler.RegisterRoutes(mux)
@@ -188,6 +192,18 @@ func main() {
 		defer ticker.Stop()
 		for {
 			purgeWaitlist()
+			if summary, err := svc.RunHourlyReconcile(context.Background()); err != nil {
+				log.Error("payment reconciliation failed", zap.Error(err))
+			} else if summary.Settled > 0 || summary.PaidNotCredited > 0 || summary.ProviderErrors > 0 {
+				log.Info("payment reconciliation completed",
+					zap.Int("pending_checked", summary.PendingChecked),
+					zap.Int("failed_checked", summary.FailedChecked),
+					zap.Int("settled", summary.Settled),
+					zap.Int("late_settled", summary.LateSettled),
+					zap.Int("paid_not_credited", summary.PaidNotCredited),
+					zap.Int("provider_errors", summary.ProviderErrors),
+				)
+			}
 			n, err := svc.ExpireDueSubscriptions(context.Background())
 			if err != nil {
 				log.Error("expiry worker failed", zap.Error(err))

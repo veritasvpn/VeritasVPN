@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/veritasvpn/lib/logging"
+	"github.com/veritasvpn/services/billing-svc/internal/metrics"
 	"github.com/veritasvpn/services/billing-svc/internal/model"
 	"github.com/veritasvpn/services/billing-svc/internal/service"
 	"github.com/veritasvpn/services/billing-svc/internal/tokenauth"
@@ -27,6 +28,7 @@ type BillingHandler struct {
 	corsAllow  map[string]struct{}
 	successURL string
 	enableMock bool
+	metrics    *metrics.Metrics
 }
 
 func NewBillingHandler(log *logging.Logger, svc *service.BillingService, verifier *tokenauth.Verifier, corsOrigins []string, successURL string, enableMock bool) *BillingHandler {
@@ -37,11 +39,21 @@ func NewBillingHandler(log *logging.Logger, svc *service.BillingService, verifie
 	if successURL == "" {
 		successURL = "https://veritasvpn.cloud/account/#/subscription"
 	}
-	return &BillingHandler{log: log, service: svc, tokenAuth: verifier, corsAllow: allow, successURL: successURL, enableMock: enableMock}
+	return &BillingHandler{log: log, service: svc, tokenAuth: verifier, corsAllow: allow, successURL: successURL, enableMock: enableMock, metrics: metrics.New()}
+}
+
+// SetMetrics attaches shared Prometheus collectors to the HTTP handler.
+func (h *BillingHandler) SetMetrics(m *metrics.Metrics) {
+	if m != nil {
+		h.metrics = m
+	}
 }
 
 func (h *BillingHandler) RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("/healthz", h.handleHealth)
+	if h.metrics != nil {
+		mux.Handle("/metrics", h.metrics.Handler())
+	}
 	mux.HandleFunc("/readyz", h.handleReady)
 	mux.HandleFunc("/api/v1/billing/readyz", h.handleReady)
 	mux.HandleFunc("/api/v1/billing/plans", h.withCORS(h.handlePlans))
@@ -161,8 +173,10 @@ func (h *BillingHandler) handleSubscribe(w http.ResponseWriter, r *http.Request)
 		// Stablecoin checkout stays off until launch.
 		switch req.PaymentMethod {
 		case "moonpay", "stablecoin", "usdc", "usdt":
+			h.metrics.RecordCheckoutError("moonpay", reasonStablecoinOff)
 			writeBillingError(w, http.StatusBadRequest, reasonStablecoinOff)
 		default:
+			h.metrics.RecordCheckoutError("unknown", reasonInvalidRequest)
 			writeBillingError(w, http.StatusBadRequest, reasonInvalidRequest)
 		}
 		return
@@ -180,20 +194,28 @@ func (h *BillingHandler) handleSubscribe(w http.ResponseWriter, r *http.Request)
 		var tooFar *service.RenewTooFarAheadError
 		switch {
 		case errors.Is(err, service.ErrBitcoinNotReady):
+			h.metrics.RecordCheckoutError(req.PaymentMethod, reasonBitcoinSyncing)
 			writeBillingError(w, http.StatusServiceUnavailable, reasonBitcoinSyncing)
 		case errors.Is(err, service.ErrBitcoinWalletNotConfigured):
+			h.metrics.RecordCheckoutError(req.PaymentMethod, reasonWalletNotReady)
 			writeBillingError(w, http.StatusServiceUnavailable, reasonWalletNotReady)
 		case errors.Is(err, service.ErrPlayAutoRenewing):
+			h.metrics.RecordCheckoutError(req.PaymentMethod, reasonPlayAutoRenewing)
 			writeBillingError(w, http.StatusConflict, reasonPlayAutoRenewing)
 		case errors.Is(err, service.ErrPlayOnHold):
+			h.metrics.RecordCheckoutError(req.PaymentMethod, reasonPlayOnHold)
 			writeBillingError(w, http.StatusConflict, reasonPlayOnHold)
 		case errors.As(err, &tooFar):
+			h.metrics.RecordCheckoutError(req.PaymentMethod, reasonRenewTooFar)
 			writeRenewTooFarError(w, tooFar.AvailableFrom)
 		case errors.Is(err, service.ErrRenewTooFarAhead):
+			h.metrics.RecordCheckoutError(req.PaymentMethod, reasonRenewTooFar)
 			writeBillingError(w, http.StatusConflict, reasonRenewTooFar)
 		case errors.Is(err, service.ErrPaymentAwaitingConfirmation):
+			h.metrics.RecordCheckoutError(req.PaymentMethod, reasonPaymentConfirming)
 			writeBillingError(w, http.StatusConflict, reasonPaymentConfirming)
 		default:
+			h.metrics.RecordCheckoutError(req.PaymentMethod, reasonCheckoutFailed)
 			writeBillingError(w, http.StatusBadRequest, reasonCheckoutFailed)
 		}
 		return
@@ -326,9 +348,15 @@ func (h *BillingHandler) handleGooglePlayNotification(w http.ResponseWriter, r *
 	if err := h.service.ProcessGooglePlayNotification(r.Context(), payload, r.Header.Get("Authorization")); err != nil {
 		// Lookup failures include the request URL, which contains the purchase token.
 		h.log.Warn("google play notification rejected", "error", redactPlayNotificationError(err))
+		if errors.Is(err, service.ErrPlayNotConfigured) || errors.Is(err, service.ErrPlayRTDNNotConfigured) || errors.Is(err, service.ErrPlayAccountUnbound) {
+			h.metrics.RecordWebhook(model.PaymentGooglePlay, "error")
+		} else {
+			h.metrics.RecordWebhook(model.PaymentGooglePlay, "rejected")
+		}
 		h.writePlayError(w, err)
 		return
 	}
+	h.metrics.RecordWebhook(model.PaymentGooglePlay, "accepted")
 	writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
 }
 

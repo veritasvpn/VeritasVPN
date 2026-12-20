@@ -26,6 +26,10 @@ scrape_configs:
     static_configs:
       - targets: ["wg-manager.veritas.svc.cluster.local:8080"]
 
+  - job_name: billing-svc
+    static_configs:
+      - targets: ["billing-svc.veritas.svc.cluster.local:8080"]
+
   - job_name: bitcoin-readiness-mainnet
     static_configs:
       - targets: ["bitcoin-readiness-mainnet.btcpay-mainnet.svc.cluster.local:8080"]

@@ -7,11 +7,13 @@ import (
 	"fmt"
 	"net/http"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/nats-io/nats.go"
 	"github.com/veritasvpn/lib/logging"
+	"github.com/veritasvpn/services/billing-svc/internal/metrics"
 	"github.com/veritasvpn/services/billing-svc/internal/model"
 	"github.com/veritasvpn/services/billing-svc/internal/provider"
 	"github.com/veritasvpn/services/billing-svc/internal/repository"
@@ -44,6 +46,8 @@ type billingStore interface {
 	CreatePaymentRecord(ctx context.Context, pr *model.PaymentRecord) error
 	GetLatestPendingPayment(ctx context.Context, accountID string) (*model.PaymentRecord, error)
 	ListAccountPayments(ctx context.Context, accountID string) ([]model.PaymentRecord, error)
+	ListPendingPaymentsSince(ctx context.Context, since time.Time, limit int) ([]model.PaymentRecord, error)
+	ListFailedPaymentsSince(ctx context.Context, since time.Time, limit int) ([]model.PaymentRecord, error)
 	FailStalePendingPayments(ctx context.Context, cutoff time.Time) (int64, error)
 	FailStalePendingPaymentsForAccount(ctx context.Context, accountID string, cutoff time.Time) (int64, error)
 	SettlePaymentTx(ctx context.Context, invoiceID string, apply func(pr *model.PaymentRecord, sub *model.Subscription) error) (bool, error)
@@ -70,6 +74,10 @@ type BillingService struct {
 	http          *http.Client
 	play          *PlayBilling
 	now           func() time.Time
+	metrics       *metrics.Metrics
+
+	reconcileMu         sync.Mutex
+	lastFailedReconcile time.Time
 
 	stablecoinLaunchedAt *time.Time // STABLECOIN_LAUNCHED_AT, nil when unset (plan B1)
 }
@@ -103,6 +111,11 @@ func New(
 		http:          &http.Client{Timeout: 3 * time.Second},
 		now:           func() time.Time { return time.Now().UTC() },
 	}
+}
+
+// SetMetrics attaches Prometheus collectors to the billing service.
+func (s *BillingService) SetMetrics(m *metrics.Metrics) {
+	s.metrics = m
 }
 
 var (
@@ -371,16 +384,36 @@ func isTrialEligible(payments []model.PaymentRecord) bool {
 	return true
 }
 
-func (s *BillingService) reconcilePendingPayment(ctx context.Context, accountID string) (string, error) {
-	if s.statusChecker == nil {
-		return model.PaymentStateNone, nil
+func normalizePaymentProvider(p string) string {
+	p = strings.ToLower(strings.TrimSpace(p))
+	if p == "" {
+		return model.PaymentBTCPay
 	}
+	return p
+}
+
+func (s *BillingService) reconcilePendingPayment(ctx context.Context, accountID string) (string, error) {
 	payment, err := s.db.GetLatestPendingPayment(ctx, accountID)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return model.PaymentStateNone, nil
 	}
 	if err != nil {
 		return model.PaymentStateChecking, err
+	}
+	switch normalizePaymentProvider(payment.Provider) {
+	case model.PaymentBTCPay:
+		return s.reconcileBTCPayPayment(ctx, payment, accountID)
+	case "moonpay":
+		// MoonPay charge status check is wired in plan B7.
+		return model.PaymentStateChecking, nil
+	default:
+		return model.PaymentStateNone, nil
+	}
+}
+
+func (s *BillingService) reconcileBTCPayPayment(ctx context.Context, payment *model.PaymentRecord, accountID string) (string, error) {
+	if s.statusChecker == nil {
+		return model.PaymentStateNone, nil
 	}
 	status, err := s.statusChecker.GetInvoiceStatus(ctx, payment.ProviderTransactionID)
 	if err != nil {
@@ -559,10 +592,12 @@ func (s *BillingService) CancelSubscription(ctx context.Context, accountID strin
 
 func (s *BillingService) ProcessBTCPayWebhook(ctx context.Context, payload []byte, signature string) error {
 	if s.btcpay == nil {
+		s.metrics.RecordWebhook(model.PaymentBTCPay, "error")
 		return fmt.Errorf("btcpay provider not configured")
 	}
 	event, err := s.btcpay.ParseWebhook(payload, signature)
 	if err != nil {
+		s.metrics.RecordWebhook(model.PaymentBTCPay, "rejected")
 		return err
 	}
 
@@ -575,8 +610,14 @@ func (s *BillingService) ProcessBTCPayWebhook(ctx context.Context, payload []byt
 	case "InvoiceSettled":
 		// Activate only after final settlement. Do not use InvoiceReceivedPayment
 		// (unconfirmed / partial) — that can grant Premium before funds are final.
-		return s.SettleInvoice(ctx, event.InvoiceID, event.AccountID)
+		if err := s.SettleInvoice(ctx, event.InvoiceID, event.AccountID); err != nil {
+			s.metrics.RecordWebhook(model.PaymentBTCPay, "error")
+			return err
+		}
+		s.metrics.RecordWebhook(model.PaymentBTCPay, "accepted")
+		return nil
 	default:
+		s.metrics.RecordWebhook(model.PaymentBTCPay, "ignored")
 		return nil
 	}
 }
@@ -588,14 +629,16 @@ func (s *BillingService) SettleInvoice(ctx context.Context, invoiceID, accountID
 	}
 
 	var (
-		accountID     string
-		paymentMethod string
-		planID        string
-		periodDays    int
-		periodEnd     time.Time
+		accountID         string
+		paymentMethod     string
+		planID            string
+		periodDays        int
+		periodEnd         time.Time
+		wasLateSettlement bool
 	)
 
 	alreadyCompleted, err := s.db.SettlePaymentTx(ctx, invoiceID, func(pr *model.PaymentRecord, sub *model.Subscription) error {
+		wasLateSettlement = pr.Status == model.PaymentFailed
 		accountID = pr.AccountID
 		if accountID == "" {
 			accountID = accountIDHint
@@ -659,6 +702,18 @@ func (s *BillingService) SettleInvoice(ctx context.Context, invoiceID, accountID
 		periodEnd,
 	))
 
+	if wasLateSettlement {
+		// Before migration M2 adds payment_records.needs_review, log a warning
+		// and increment the late-settlement counter so operators can audit it.
+		s.metrics.RecordLateSettlement(paymentMethod)
+		s.log.Warn("late settlement completed from failed payment; needs review",
+			zap.String("provider", paymentMethod),
+			zap.String("account_hash", logging.HashIdentifier(accountID)),
+			zap.String("invoice_hash", logging.HashIdentifier(invoiceID)),
+			zap.Time("period_end", periodEnd),
+		)
+	}
+
 	s.log.Info("premium activated",
 		zap.String("account_hash", logging.HashIdentifier(accountID)),
 		zap.String("invoice_hash", logging.HashIdentifier(invoiceID)),
@@ -684,6 +739,119 @@ func (s *BillingService) GetMockInvoice(invoiceID string) (provider.MockInvoice,
 		return provider.MockInvoice{}, false
 	}
 	return s.mock.Get(invoiceID)
+}
+
+const (
+	reconcilePendingWindow  = 7 * 24 * time.Hour
+	reconcileFailedWindow   = 30 * 24 * time.Hour
+	reconcileFailedInterval = 24 * time.Hour
+	reconcileBatchLimit     = 200
+)
+
+// ReconcileSummary reports what one reconciliation sweep checked and credited.
+type ReconcileSummary struct {
+	PendingChecked  int
+	FailedChecked   int
+	Settled         int
+	LateSettled     int
+	PaidNotCredited int
+	ProviderErrors  int
+}
+
+// RunHourlyReconcile runs the hourly payment reconciliation sweep:
+//  1. Every pending payment younger than 7 days is checked with its provider.
+//  2. Once every 24 hours, every failed payment from the last 30 days is
+//     checked to catch late settlements.
+func (s *BillingService) RunHourlyReconcile(ctx context.Context) (ReconcileSummary, error) {
+	now := s.nowUTC()
+	s.reconcileMu.Lock()
+	includeFailed := s.lastFailedReconcile.IsZero() || now.Sub(s.lastFailedReconcile) >= reconcileFailedInterval
+	s.reconcileMu.Unlock()
+
+	summary, err := s.ReconcilePayments(ctx, includeFailed)
+	if err == nil && includeFailed {
+		s.reconcileMu.Lock()
+		s.lastFailedReconcile = now
+		s.reconcileMu.Unlock()
+	}
+	return summary, err
+}
+
+// ReconcilePayments queries each payment's provider for pending payments
+// younger than 7 days and, when includeFailed is true, failed payments from the
+// last 30 days. Paid-but-uncredited invoices are credited idempotently via
+// SettleInvoice.
+func (s *BillingService) ReconcilePayments(ctx context.Context, includeFailed bool) (ReconcileSummary, error) {
+	var summary ReconcileSummary
+	now := s.nowUTC()
+
+	pending, err := s.db.ListPendingPaymentsSince(ctx, now.Add(-reconcilePendingWindow), reconcileBatchLimit)
+	if err != nil {
+		return summary, err
+	}
+	for i := range pending {
+		summary.PendingChecked++
+		s.reconcileOneRecord(ctx, &pending[i], false, &summary)
+	}
+
+	if includeFailed {
+		failed, err := s.db.ListFailedPaymentsSince(ctx, now.Add(-reconcileFailedWindow), reconcileBatchLimit)
+		if err != nil {
+			return summary, err
+		}
+		for i := range failed {
+			summary.FailedChecked++
+			s.reconcileOneRecord(ctx, &failed[i], true, &summary)
+		}
+	}
+
+	// Hook for plan B7 (MoonPay): scan each configured pay link's transactions
+	// over the last 48 hours and compare with completed payment_records rows.
+
+	if s.metrics != nil {
+		s.metrics.PaidNotCredited.Set(float64(summary.PaidNotCredited))
+		if summary.ProviderErrors == 0 {
+			s.metrics.ReconcileLastSuccessTimestamp.Set(float64(now.Unix()))
+		}
+	}
+	return summary, nil
+}
+
+func (s *BillingService) reconcileOneRecord(ctx context.Context, pr *model.PaymentRecord, fromFailed bool, summary *ReconcileSummary) {
+	switch normalizePaymentProvider(pr.Provider) {
+	case model.PaymentBTCPay:
+		if s.statusChecker == nil {
+			return
+		}
+		status, err := s.statusChecker.GetInvoiceStatus(ctx, pr.ProviderTransactionID)
+		if err != nil {
+			summary.ProviderErrors++
+			s.log.Warn("reconcile provider status check failed",
+				zap.String("provider", model.PaymentBTCPay),
+				zap.String("invoice_hash", logging.HashIdentifier(pr.ProviderTransactionID)),
+				zap.Error(err),
+			)
+			return
+		}
+		if strings.ToLower(strings.TrimSpace(status)) != "settled" {
+			return
+		}
+		if err := s.SettleInvoice(ctx, pr.ProviderTransactionID, pr.AccountID); err != nil {
+			summary.PaidNotCredited++
+			s.log.Error("reconcile failed to credit settled payment",
+				zap.String("provider", model.PaymentBTCPay),
+				zap.String("invoice_hash", logging.HashIdentifier(pr.ProviderTransactionID)),
+				zap.Error(err),
+			)
+			return
+		}
+		summary.Settled++
+		if fromFailed {
+			summary.LateSettled++
+		}
+	case "moonpay":
+		// MoonPay charge status reconciliation is wired in plan B7.
+	}
 }
 
 func (s *BillingService) ExpireDueSubscriptions(ctx context.Context) (int, error) {
@@ -757,6 +925,9 @@ func (s *BillingService) paymentAwaitingConfirmation(ctx context.Context, accoun
 	}
 	payment, err := s.db.GetLatestPendingPayment(ctx, accountID)
 	if err != nil {
+		return false
+	}
+	if normalizePaymentProvider(payment.Provider) != model.PaymentBTCPay {
 		return false
 	}
 	status, err := s.statusChecker.GetInvoiceStatus(ctx, payment.ProviderTransactionID)
