@@ -197,6 +197,17 @@
     <loc>https://veritasvpn.cloud/terms</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/terms"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/terms"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/terms"/>
+  </url>
+  <url>
+    <loc>https://veritasvpn.cloud/es/terms</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/terms"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/terms"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/terms"/>
   </url>
   <url>
     <loc>https://veritasvpn.cloud/cookies</loc>
