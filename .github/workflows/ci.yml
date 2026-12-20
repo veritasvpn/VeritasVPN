@@ -72,7 +72,13 @@ jobs:
         run: |
           go test -race ./lib/netpolicy/... ./services/phishing-checker/... ./services/browser-proxy/... ./services/auth-svc/internal/repository/...
           go vet ./lib/netpolicy/... ./services/phishing-checker/...
-          go test ./api/... ./lib/config/... ./lib/logging/... ./lib/crypto/... ./lib/jwt/... ./services/auth-svc/... ./services/wg-manager/... ./services/billing-svc/... ./services/veritas-agent/... ./services/browser-proxy/... ./services/bitcoin-readiness/... ./clients/cli/... -v -count=1 && go test ./services/telegram-notifier/... -v -count=1
+          # Keep each go test on its own line. GitHub runs this script with
+          # `bash -e`, and errexit does NOT fire when a non-final command in
+          # an `&&` list fails, so `go test A && go test B` let a failing
+          # go test fall through to the final `go vet`, whose exit 0 turned
+          # the step green (seen on PR #408).
+          go test ./api/... ./lib/config/... ./lib/logging/... ./lib/crypto/... ./lib/jwt/... ./services/auth-svc/... ./services/wg-manager/... ./services/billing-svc/... ./services/veritas-agent/... ./services/browser-proxy/... ./services/bitcoin-readiness/... ./clients/cli/... -v -count=1
+          go test ./services/telegram-notifier/... -v -count=1
           go vet ./api/... ./lib/config/... ./lib/logging/... ./lib/crypto/... ./lib/jwt/... ./services/auth-svc/... ./services/wg-manager/... ./services/billing-svc/... ./services/veritas-agent/... ./services/browser-proxy/... ./services/bitcoin-readiness/... ./clients/cli/...
 
   dependency-scan:
