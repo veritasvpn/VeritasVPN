@@ -17,7 +17,20 @@ export interface BillingStatus {
   payment_message?: string;
   poll_after_seconds?: number;
   payments?: PurchaseHistoryItem[];
+  can_extend?: boolean;
+  extend_block_reason?: string;
+  extend_available_from?: string | null;
+  pending_extension?: boolean;
   error?: string;
+}
+
+export interface EarlyRenewalState {
+  isPremium: boolean;
+  canExtend: boolean;
+  showCheckout: boolean;
+  blockReason: string;
+  availableFrom: string | null;
+  pendingExtension: boolean;
 }
 
 export function hasPendingBitcoinConfirmation(status: BillingStatus | null): boolean {
@@ -43,4 +56,41 @@ export function writeCachedBillingStatus(accountId: string, status: BillingStatu
 export function clearCachedBillingStatus(accountId: string): void {
   if (!accountId) return;
   billingCache.delete(accountId);
+}
+
+/**
+ * Derive early-renewal UI flags from GET /api/v1/billing/status (plan B4a).
+ * Degrades gracefully when talking to a pre-B3 server where can_extend is absent.
+ */
+export function getEarlyRenewalState(status: BillingStatus | null): EarlyRenewalState {
+  const isPremium = status?.is_premium === true;
+  const blockReason = typeof status?.extend_block_reason === "string" ? status.extend_block_reason : "";
+  const availableFrom = typeof status?.extend_available_from === "string" && status.extend_available_from
+    ? status.extend_available_from
+    : null;
+  const pending = hasPendingBitcoinConfirmation(status);
+  const pendingExtension = isPremium && (status?.pending_extension === true || pending);
+
+  if (!isPremium) {
+    return {
+      isPremium: false,
+      canExtend: false,
+      showCheckout: !pending && !blockReason,
+      blockReason,
+      availableFrom,
+      pendingExtension: false,
+    };
+  }
+
+  const hasB3Field = typeof status?.can_extend === "boolean";
+  const canExtend = hasB3Field ? status.can_extend === true : status?.cancel_at_period_end === true;
+
+  return {
+    isPremium: true,
+    canExtend,
+    showCheckout: canExtend && !blockReason,
+    blockReason,
+    availableFrom,
+    pendingExtension,
+  };
 }
