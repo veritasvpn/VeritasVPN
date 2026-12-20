@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -42,8 +43,19 @@ func moonPayTestPG(t *testing.T) (*Postgres, *pgxpool.Pool) {
 		_, _ = admin.Exec(ctx, "DROP SCHEMA "+schema+" CASCADE")
 		admin.Close()
 	})
-	if err := migrate.Up(ctx, pool); err != nil {
-		t.Fatalf("migrate: %v", err)
+	// CREATE EXTENSION IF NOT EXISTS is not safe against concurrent sessions
+	// creating the same extension (other packages run migrations in parallel
+	// on the shared CI database), so retry that transient duplicate.
+	var err2 error
+	for attempt := 0; attempt < 10; attempt++ {
+		err2 = migrate.Up(ctx, pool)
+		if err2 == nil || !strings.Contains(err2.Error(), "pg_extension_name_index") {
+			break
+		}
+		time.Sleep(200 * time.Millisecond)
+	}
+	if err2 != nil {
+		t.Fatalf("migrate: %v", err2)
 	}
 	return NewPostgres(pool), pool
 }
