@@ -16,6 +16,7 @@ import {
   isBillingSessionExpired,
 } from '/js/billing.js?v=9';
 import { t, dateLocale, billingReasonText, paymentStateText, onLangChange, applyStaticCopy } from '/js/account-lang.js';
+import { earlyRenewalState, formatExtendBlockMessage } from '/js/early-renewal.js';
 import { TURNSTILE_SITE_KEY } from '/js/config.js';
 
 const content = document.getElementById('accountContent');
@@ -229,19 +230,43 @@ function renderPlanExpiry(status) {
     </div>`;
 }
 
+function renderRenewalExtensionBlock(status) {
+  const state = earlyRenewalState(status);
+  const parts = [];
+  if (state.pendingExtension) {
+    parts.push(`<p class="plan-card-meta" role="status"><strong>${escapeHtml(t('pending_extension_title'))}</strong> — ${escapeHtml(paymentStateText(status?.payment_state))}</p>`);
+  }
+  if (state.blockReason) {
+    const msg = formatExtendBlockMessage(status, t, formatDate);
+    if (msg) {
+      parts.push(`<p class="plan-card-meta" role="status">${escapeHtml(msg)}</p>`);
+    }
+  } else if (state.isPremium && state.canExtend) {
+    const end = formatDate(status?.current_period_end);
+    parts.push(`<p class="plan-card-meta"><strong>${escapeHtml(t('add_more_time'))}</strong>${end ? ' · ' + escapeHtml(t('extend_starts_on', { date: end })) : ''}</p>`);
+  }
+  return parts.join('');
+}
+
 async function refreshBilling() {
   billingStatus = await fetchBillingStatus();
   purchaseHistoryError = null;
   if (upgradeBtn) {
-    upgradeBtn.hidden = Boolean(billingStatus?.is_premium) || hasPendingBitcoinConfirmation(billingStatus);
+    const state = earlyRenewalState(billingStatus);
+    upgradeBtn.hidden = !state.showCheckout;
+    if (state.isPremium && state.canExtend) {
+      upgradeBtn.textContent = t('add_more_time');
+    } else {
+      upgradeBtn.textContent = t('header_upgrade');
+    }
   }
 }
 
 function renderHome() {
-  const premium = Boolean(billingStatus?.is_premium);
+  const renewal = earlyRenewalState(billingStatus);
+  const premium = renewal.isPremium;
   const paymentPending = hasPendingBitcoinConfirmation(billingStatus);
-  const cancelAtEnd = Boolean(billingStatus?.cancel_at_period_end);
-  const showCheckout = (!premium && !paymentPending) || cancelAtEnd;
+  const showCheckout = renewal.showCheckout;
   return `
     ${renderFlash()}
     <section class="account-section">
@@ -289,7 +314,8 @@ function renderHome() {
         <div>
           <div class="upgrade-price">$3 <span>${escapeHtml(t('per_month'))}</span></div>
           <p class="plan-card-meta upgrade-price-meta">${escapeHtml(t('upgrade_price_meta'))}</p>
-          <div class="account-plan-options"><button type="button" class="btn btn-outline" data-action="checkout" data-payment-method="btcpay" data-plan-id="premium_monthly">${escapeHtml(t('monthly_price'))}</button><button type="button" class="btn btn-primary" data-action="checkout" data-payment-method="btcpay" data-plan-id="premium_annual">${t('annual_save', null, { html: true })}</button></div>
+          ${renderRenewalExtensionBlock(billingStatus)}
+          ${showCheckout ? `<div class="account-plan-options"><button type="button" class="btn btn-outline" data-action="checkout" data-payment-method="btcpay" data-plan-id="premium_monthly">${escapeHtml(t('monthly_price'))}</button><button type="button" class="btn btn-primary" data-action="checkout" data-payment-method="btcpay" data-plan-id="premium_annual">${t('annual_save', null, { html: true })}</button></div>` : ''}
         </div>
         <ul class="upgrade-features">
           <li>${escapeHtml(t('feature_network'))}</li>
@@ -412,10 +438,10 @@ function renderWaitlist() {
 }
 
 function renderSubscription() {
-  const premium = Boolean(billingStatus?.is_premium);
-  const paymentPending = hasPendingBitcoinConfirmation(billingStatus);
+  const renewal = earlyRenewalState(billingStatus);
+  const premium = renewal.isPremium;
   const cancelAtEnd = Boolean(billingStatus?.cancel_at_period_end);
-  const showCheckout = (!premium && !paymentPending) || cancelAtEnd;
+  const showCheckout = renewal.showCheckout;
   return `
     ${renderFlash()}
     <section class="account-section">
@@ -431,7 +457,8 @@ function renderSubscription() {
           ${escapeHtml(t('status_label'))} <strong>${escapeHtml(statusLabel(billingStatus?.status))}</strong>
         </p>
         ${premium ? renderPlanExpiry(billingStatus) : ''}
-        ${renderPaymentPending(billingStatus)}
+        ${!premium ? renderPaymentPending(billingStatus) : ''}
+        ${renderRenewalExtensionBlock(billingStatus)}
         <div class="account-actions">
           ${showCheckout ? `<div class="account-plan-actions"><button type="button" class="btn btn-outline" data-action="checkout" data-payment-method="btcpay" data-plan-id="premium_monthly">${escapeHtml(t('monthly_price'))}</button><button type="button" class="btn btn-primary" data-action="checkout" data-payment-method="btcpay" data-plan-id="premium_annual">${escapeHtml(t('annual_save_dot'))}</button></div>` : ""}
           ${
