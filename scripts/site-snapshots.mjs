@@ -77,6 +77,12 @@ async function shoot(opts) {
         try {
           await tab.goto(new URL(page.path, base).href, { waitUntil: "load", timeout: 30000 });
           await tab.waitForTimeout(opts.settle);
+          if (page.lang) {
+            // Save the language choice, then reload so the page renders in it.
+            await tab.evaluate((lang) => localStorage.setItem("veritas-lang", lang), page.lang);
+            await tab.reload({ waitUntil: "load", timeout: 30000 });
+            await tab.waitForTimeout(opts.settle);
+          }
           await tab.screenshot({ path: join(dir, file), fullPage: true });
         } catch (err) {
           note = String(err && err.message ? err.message : err).split("\n")[0];

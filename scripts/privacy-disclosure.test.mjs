@@ -90,5 +90,7 @@ test("account page shows deletion steps before sign-in", () => {
   assert.match(account, /BTCPay invoices/);
   assert.match(account, /play\.google\.com\/store\/account\/subscriptions\?package=cloud\.veritasvpn/);
   assert.equal(accountJs.includes("window.location.replace(`/?signin=1"), false);
-  assert.match(accountJs, /does not cancel your Google Play subscription/);
+  // B2c: account strings live in the language copy files.
+  const accountCopyEn = readFileSync(new URL("../website/js/account-copy.en.js", import.meta.url), "utf8");
+  assert.match(accountCopyEn, /does not cancel your Google Play subscription/);
 });

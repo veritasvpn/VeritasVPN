@@ -31,6 +31,8 @@ test("Spanish explainer navigation and footer are in Spanish", () => {
 test("account waitlist uses the billing waitlist API and plain sentences", () => {
   assert.match(billing, /\/api\/v1\/billing\/waitlist/);
   assert.match(billing, /method: 'DELETE'/);
-  assert.match(account, /Tell me when USDC and USDT checkout opens/);
-  assert.match(account, /USDC and USDT checkout is now open\./);
+  // B2c: account strings live in the language copy files.
+  const accountCopyEn = readFileSync(new URL("./account-copy.en.js", import.meta.url), "utf8");
+  assert.match(accountCopyEn, /Tell me when USDC and USDT checkout opens/);
+  assert.match(accountCopyEn, /USDC and USDT checkout is now open\./);
 });

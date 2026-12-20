@@ -14,10 +14,14 @@ function checkPages(dir, prefix) {
     });
 }
 
-/** Pages covered by visual snapshots: the homepage plus every English and Spanish check page. */
+/** Pages covered by visual snapshots: the homepage plus every English and Spanish check page,
+ *  and (plan v2 B2c) the signed-out account page in English and in Spanish. */
 export function snapshotPages() {
   return [
     { id: "home", path: "/" },
+    // The saved language choice (localStorage veritas-lang) picks the account language.
+    { id: "account-en", path: "/account/", lang: "en" },
+    { id: "account-es", path: "/account/", lang: "es" },
     ...checkPages("check/", "check/"),
     ...checkPages("es/check/", "es/check/"),
   ];

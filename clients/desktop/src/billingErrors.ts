@@ -1,4 +1,7 @@
-import { ApiError, SERVER_UNREACHABLE_MESSAGE, isServerUnavailableStatus, looksLikeEdgeResponse, toUserMessage } from "./errorMapper";
+import { ApiError, GENERIC_ERROR_MESSAGE, SERVER_TIMEOUT_MESSAGE, SERVER_UNREACHABLE_MESSAGE, isServerUnavailableStatus, looksLikeEdgeResponse, toUserMessage } from "./errorMapper";
+import { bt, getBillingLang } from "./billingCopy";
+
+const NO_INTERNET = "No internet connection. Check your network and try again.";
 
 // Plain-language billing errors (plan B2). billing-svc answers errors with
 // { error, reason }. Billing screens show the fixed sentence for the reason
@@ -48,7 +51,8 @@ export class BillingResponseError extends Error {
 
 export function billingReasonSentence(reason: unknown): string | null {
   if (typeof reason !== "string") return null;
-  return Object.prototype.hasOwnProperty.call(REASON_SENTENCES, reason) ? REASON_SENTENCES[reason] : null;
+  if (!Object.prototype.hasOwnProperty.call(REASON_SENTENCES, reason)) return null;
+  return bt(reason as Parameters<typeof bt>[0]);
 }
 
 /**
@@ -82,15 +86,22 @@ export async function readBillingJson<T>(response: Response, action: BillingActi
 /** Sentence to show for any failure of a billing call. */
 export function billingErrorMessage(error: unknown, action: BillingAction): string {
   if (error instanceof BillingResponseError) {
-    if (error.httpCode === 401) return REASON_SENTENCES.session_expired;
+    if (error.httpCode === 401) return bt("session_expired");
     const mapped = billingReasonSentence(error.reason);
     if (mapped) return mapped;
     if (isServerUnavailableStatus(error.httpCode)) return SERVER_UNREACHABLE_MESSAGE;
-    return ACTION_FALLBACK[action];
+    return bt(`${action}_fallback` as Parameters<typeof bt>[0]);
   }
   const message = toUserMessage(error);
-  // toUserMessage never returns raw text; keep only its own fixed sentences.
-  return message || BILLING_GENERIC_ERROR;
+  // toUserMessage never returns raw text; keep only its own fixed sentences,
+  // translated for the billing language.
+  if (getBillingLang() === "es") {
+    if (message === SERVER_UNREACHABLE_MESSAGE) return bt("unreachable");
+    if (message === SERVER_TIMEOUT_MESSAGE) return bt("timeout");
+    if (message === NO_INTERNET) return bt("offline");
+    if (message === GENERIC_ERROR_MESSAGE) return bt("generic");
+  }
+  return message || bt("generic");
 }
 
 // Payment states from /status. The server also sends payment_message (English
@@ -98,10 +109,10 @@ export function billingErrorMessage(error: unknown, action: BillingAction): stri
 export function paymentStateSentence(state: string | undefined): string {
   switch (state) {
     case "awaiting_payment":
-      return "Waiting for your Bitcoin payment.";
+      return bt("payment_state_awaiting_payment");
     case "awaiting_confirmation":
-      return "Payment received. Premium activates after the required Bitcoin confirmation.";
+      return bt("payment_state_awaiting_confirmation");
     default:
-      return "Premium activates automatically after Bitcoin confirms.";
+      return bt("payment_state_checking");
   }
 }

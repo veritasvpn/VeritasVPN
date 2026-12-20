@@ -1,4 +1,4 @@
-import { useState, useEffect, FormEvent, useCallback, useRef } from "react";
+import { useState, useEffect, FormEvent, useCallback, useRef, useSyncExternalStore } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { fetch as nativeFetch } from "./apiFetch";
 import {
@@ -59,6 +59,7 @@ import {
 import { statusAfterDisconnectFailure } from "./disconnectStatus";
 import { readApiJson, safeErrorText, toUserMessage } from "./errorMapper";
 import { billingErrorMessage, paymentStateSentence, readBillingJson } from "./billingErrors";
+import { billingDateLocale, bt, getBillingLang, subscribeBillingLang } from "./billingCopy";
 import { formatConnectError } from "./connectError";
 import {
   ADOPT_POLL_MS,
@@ -361,11 +362,11 @@ function formatHandshakeAge(lastHandshakeSec: number): string {
 }
 
 function formatBillingDate(value?: string) {
-  if (!value) return "the end of your current billing period";
+  if (!value) return bt("period_end_fallback");
   const date = new Date(value);
   return Number.isNaN(date.getTime())
     ? value.slice(0, 10)
-    : new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(date);
+    : new Intl.DateTimeFormat(billingDateLocale(), { dateStyle: "medium" }).format(date);
 }
 
 function formatPurchaseDate(value?: string) {
@@ -373,7 +374,7 @@ function formatPurchaseDate(value?: string) {
   const date = new Date(value);
   return Number.isNaN(date.getTime())
     ? value.slice(0, 10)
-    : new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(date);
+    : new Intl.DateTimeFormat(billingDateLocale(), { dateStyle: "medium" }).format(date);
 }
 
 function formatPurchaseAmount(cents?: number, currency?: string) {
@@ -388,18 +389,18 @@ function formatPurchaseAmount(cents?: number, currency?: string) {
 }
 
 function purchasePlanLabel(plan?: string) {
-  if (plan === "annual") return "Annual";
-  if (plan === "monthly") return "Monthly";
+  if (plan === "annual") return bt("plan_annual");
+  if (plan === "monthly") return bt("plan_monthly");
   return "—";
 }
 
 function purchaseStatusLabel(status?: string) {
   switch (status) {
-    case "completed": return "Confirmed";
-    case "pending": return "Pending";
-    case "failed": return "Failed";
-    case "refunded": return "Refunded";
-    default: return "Pending";
+    case "completed": return bt("purchase_confirmed");
+    case "pending": return bt("purchase_pending");
+    case "failed": return bt("purchase_failed");
+    case "refunded": return bt("purchase_refunded");
+    default: return bt("purchase_pending");
   }
 }
 
@@ -416,7 +417,7 @@ function PurchaseHistory({ status, loading, error }: { status: BillingStatus | n
   const payments = status?.payments;
   let body;
   if (Array.isArray(payments) && payments.length === 0) {
-    body = <p className="purchase-empty">No past payments yet.</p>;
+    body = <p className="purchase-empty">{bt("history_empty")}</p>;
   } else if (Array.isArray(payments)) {
     body = (
       <ul className="purchase-history">
@@ -432,16 +433,16 @@ function PurchaseHistory({ status, loading, error }: { status: BillingStatus | n
       </ul>
     );
   } else if (loading && !error) {
-    body = <p className="purchase-empty">Loading purchase history…</p>;
+    body = <p className="purchase-empty">{bt("history_loading")}</p>;
   } else if (error || !status) {
-    body = <p className="purchase-empty">Purchase history could not be loaded.</p>;
+    body = <p className="purchase-empty">{bt("history_failed")}</p>;
   } else {
-    body = <p className="purchase-empty">This billing service has not sent purchase history yet.</p>;
+    body = <p className="purchase-empty">{bt("history_not_sent")}</p>;
   }
   return (
     <div className="purchase-history-block">
-      <h4>Purchase history</h4>
-      <p>Bitcoin payments recorded for this account.</p>
+      <h4>{bt("history_title")}</h4>
+      <p>{bt("history_sub")}</p>
       {body}
     </div>
   );
@@ -545,7 +546,8 @@ function AccountScreen({
   const premium = billingStatus?.is_premium === true;
   const paymentPending = hasPendingBitcoinConfirmation(billingStatus);
   const price = selectedPlan === "premium_annual" ? "$30" : "$3";
-  const suffix = selectedPlan === "premium_annual" ? "/year" : "/month";
+  useSyncExternalStore(subscribeBillingLang, getBillingLang, getBillingLang);
+  const suffix = selectedPlan === "premium_annual" ? bt("per_year") : bt("per_month");
   const shownEmail = email?.trim() || "";
   const shownAccountId = accountId.trim();
   const requiresPassword = shownEmail.length > 0;
@@ -583,53 +585,53 @@ function AccountScreen({
 
       <div className="billing-current">
         <div>
-          <span>CURRENT PLAN</span>
+          <span>{bt("current_plan")}</span>
           <strong className={premium ? "premium" : ""}>
-            {billingLoading && !billingStatus ? "Checking subscription…" : premium ? "Premium" : paymentPending ? "Payment pending" : "No active subscription"}
+            {billingLoading && !billingStatus ? bt("checking_subscription") : premium ? bt("premium") : paymentPending ? bt("payment_pending") : bt("no_active_subscription")}
           </strong>
           {!billingLoading && premium && billingStatus?.current_period_end && (
             <small className="billing-period-end">
-              <span>PREMIUM ACCESS EXPIRES</span>
-              <time dateTime={billingStatus.current_period_end}>Expires on {formatBillingDate(billingStatus.current_period_end)}</time>
+              <span>{bt("expires_label")}</span>
+              <time dateTime={billingStatus.current_period_end}>{bt("expires_on", { date: formatBillingDate(billingStatus.current_period_end) })}</time>
             </small>
           )}
         </div>
         <button type="button" disabled={billingLoading} onClick={onRefresh}>
-          {billingLoading ? <i className="button-spinner" /> : "Refresh"}
+          {billingLoading ? <i className="button-spinner" /> : bt("refresh")}
         </button>
       </div>
 
       {billingError && <div className="billing-error">{billingError}</div>}
       {paymentPending && (
         <div className="billing-cancellation-scheduled" role="status">
-          <strong>{billingStatus?.payment_state === "awaiting_confirmation" ? "Payment received" : billingStatus?.payment_state === "awaiting_payment" ? "Waiting for payment" : "Checking payment"}</strong>
+          <strong>{billingStatus?.payment_state === "awaiting_confirmation" ? bt("pending_received") : billingStatus?.payment_state === "awaiting_payment" ? bt("pending_waiting") : bt("pending_checking")}</strong>
           <span>{paymentStateSentence(billingStatus?.payment_state)}</span>
         </div>
       )}
 
       <div className="plan-card">
         <div className="plan-card-top">
-          <h3>Premium</h3>
-          {premium && <span className="plan-current-pill">CURRENT</span>}
+          <h3>{bt("plan_title")}</h3>
+          {premium && <span className="plan-current-pill">{bt("current_pill")}</span>}
         </div>
         <div className="plan-price">{price}<small>{suffix}</small></div>
         <ul className="plan-features">
-          <li>Paraguay WireGuard egress</li>
-          <li>Up to 5 VPN devices</li>
-          <li>Private Bitcoin checkout</li>
-          <li>Chrome, Android, and Linux access</li>
+          <li>{bt("feature_egress")}</li>
+          <li>{bt("feature_devices")}</li>
+          <li>{bt("feature_checkout")}</li>
+          <li>{bt("feature_access")}</li>
         </ul>
       </div>
 
       {!premium && !paymentPending && (
         <div className="billing-plan-options">
           <button type="button" className={selectedPlan === "premium_monthly" ? "selected" : ""} onClick={() => onSelectPlan("premium_monthly")}>
-            <strong>Monthly</strong>
-            <span>$3 / 30 days</span>
+            <strong>{bt("monthly")}</strong>
+            <span>{bt("monthly_detail")}</span>
           </button>
           <button type="button" className={selectedPlan === "premium_annual" ? "selected" : ""} onClick={() => onSelectPlan("premium_annual")}>
-            <strong>Annual</strong>
-            <span>$30 / 365 days</span>
+            <strong>{bt("annual")}</strong>
+            <span>{bt("annual_detail")}</span>
           </button>
         </div>
       )}
@@ -637,37 +639,37 @@ function AccountScreen({
       {!premium && !paymentPending ? (
         <>
           <div className="billing-pay-copy">
-            <h4>Pay privately</h4>
-            <p>Complete checkout securely inside VeritasVPN. Premium activates automatically after confirmation.</p>
+            <h4>{bt("pay_privately")}</h4>
+            <p>{bt("pay_copy")}</p>
           </div>
           <div className="billing-actions">
             <button type="button" disabled={billingBusy || checkoutMethod !== null} onClick={onCheckout}>
-              {checkoutMethod === "btcpay" ? "Opening Bitcoin checkout…" : "Pay with Bitcoin"}
+              {checkoutMethod === "btcpay" ? bt("opening_checkout") : bt("pay_with_bitcoin")}
             </button>
           </div>
         </>
       ) : premium ? (
         <>
-          <div className="billing-active">Premium is active</div>
+          <div className="billing-active">{bt("premium_active")}</div>
           {billingStatus?.cancel_at_period_end ? (
             <div className="billing-cancellation-scheduled" role="status">
-              <strong>Cancellation scheduled</strong>
+              <strong>{bt("cancellation_scheduled")}</strong>
               <span>
-                Your VPN remains active until {formatBillingDate(billingStatus.current_period_end)}. After that, Premium ends automatically. You can purchase another period whenever you want.
+                {bt("cancellation_scheduled_detail", { date: formatBillingDate(billingStatus.current_period_end) })}
               </span>
             </div>
           ) : (
             <button type="button" className="billing-cancel" disabled={billingBusy} onClick={onCancelClick}>
-              Cancel at period end
+              {bt("cancel_at_end")}
             </button>
           )}
           {showCancelConfirmation && (
             <div className="billing-cancel-confirm" role="alertdialog" aria-modal="true">
-              <strong>Schedule cancellation?</strong>
-              <p>Your VPN will stay active until {formatBillingDate(billingStatus?.current_period_end)}. After that date, Premium will end and you will not be charged again.</p>
+              <strong>{bt("schedule_cancellation")}</strong>
+              <p>{bt("schedule_cancellation_detail", { date: formatBillingDate(billingStatus?.current_period_end) })}</p>
               <div>
-                <button type="button" disabled={billingBusy} onClick={onCancelDismiss}>Keep Premium</button>
-                <button type="button" disabled={billingBusy} onClick={onCancelConfirm}>{billingBusy ? "Scheduling…" : "Confirm cancellation"}</button>
+                <button type="button" disabled={billingBusy} onClick={onCancelDismiss}>{bt("keep_premium")}</button>
+                <button type="button" disabled={billingBusy} onClick={onCancelConfirm}>{billingBusy ? bt("scheduling") : bt("confirm_cancellation")}</button>
               </div>
             </div>
           )}
