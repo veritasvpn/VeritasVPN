@@ -17,8 +17,8 @@ images:
     digest: sha256:ea3a8a77343627f67905891ebaa4f25ad3c0e89c72580c6f2d713f220b019495
   - name: localhost:31500/billing-svc
     newName: localhost:31500/billing-svc
-    # B5 reliability + M2 MoonPay migration 012 from 8a78d18 (#406), running on the Dell.
-    digest: sha256:149659494c3126bdc4ddeae8a51c349f6b81e2f7433d9ab1866c0b920f9cb3e9
+    # B7 MoonPay backend (inert until keys are set) from e3ec53a (#408) + B8 webhook infra (#409), running on the Dell.
+    digest: sha256:38f91171ff897e7656f7ae5cdb69dd3be7a162624a83844f2bcd7a989cc3c2df
   - name: localhost:31500/veritas-agent
     newName: localhost:31500/veritas-agent
     # Shield malware feed with disk-backed per-feed cache under 512Mi (5486bb8).
