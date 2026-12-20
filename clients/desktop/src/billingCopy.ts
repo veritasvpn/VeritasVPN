@@ -84,6 +84,19 @@ const en = {
   cancel_failed: "We could not cancel your subscription. Please try again in a few minutes.",
   settings_language: "Billing language",
   settings_language_note: "Language of the Account and billing screens",
+  // Stablecoin checkout (B9). Shown only when /methods offers USDC or USDT.
+  pay_choice_label: "Choose how to pay",
+  pay_choice_bitcoin: "Bitcoin",
+  pay_choice_usdc: "USDC (Solana)",
+  pay_choice_usdt: "USDT (Solana)",
+  pay_choice_stablecoin_note: "Pay from a Solana wallet. No email needed.",
+  opening_stablecoin_checkout: "Opening USDC or USDT checkout…",
+  pay_with_stablecoin: "Pay with {asset} (Solana)",
+  stablecoin_checkout_open: "The payment page is open in your browser. Premium activates automatically after the payment is confirmed.",
+  stablecoin_checkout_failed: "We could not start the USDC or USDT checkout. Please try again in a few minutes.",
+  checkout_not_opened: "We could not open the payment page. Please try again in a few minutes.",
+  review_overpaid: "We received more than the price. Your Premium time was added once. Overpayments are not refunded automatically. If you have a question, contact us at contact@veritasvpn.cloud.",
+  review_unmatched: "We received a payment we could not match to your order. Please contact us at contact@veritasvpn.cloud.",
 } as const;
 
 export type BillingCopyKey = keyof typeof en;
@@ -166,6 +179,18 @@ const es: Record<BillingCopyKey, string> = {
   cancel_failed: "No pudimos cancelar tu suscripción. Inténtalo de nuevo en unos minutos.",
   settings_language: "Idioma de facturación",
   settings_language_note: "Idioma de las pantallas de Cuenta y facturación",
+  pay_choice_label: "Elige cómo pagar",
+  pay_choice_bitcoin: "Bitcoin",
+  pay_choice_usdc: "USDC (Solana)",
+  pay_choice_usdt: "USDT (Solana)",
+  pay_choice_stablecoin_note: "Paga desde una billetera de Solana. No necesitas correo electrónico.",
+  opening_stablecoin_checkout: "Abriendo el pago con USDC o USDT…",
+  pay_with_stablecoin: "Pagar con {asset} (Solana)",
+  stablecoin_checkout_open: "La página de pago está abierta en tu navegador. Premium se activa automáticamente cuando se confirma el pago.",
+  stablecoin_checkout_failed: "No pudimos iniciar el pago con USDC o USDT. Inténtalo de nuevo en unos minutos.",
+  checkout_not_opened: "No pudimos abrir la página de pago. Inténtalo de nuevo en unos minutos.",
+  review_overpaid: "Recibimos más del precio. Tu tiempo Premium se añadió una sola vez. Los pagos en exceso no se reembolsan automáticamente. Si tienes alguna pregunta, escríbenos a contact@veritasvpn.cloud.",
+  review_unmatched: "Recibimos un pago que no pudimos asociar a tu pedido. Escríbenos a contact@veritasvpn.cloud.",
 };
 
 export const BILLING_COPY: Record<BillingLang, Record<BillingCopyKey, string>> = { en, es };

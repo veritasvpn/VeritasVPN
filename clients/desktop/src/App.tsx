@@ -61,6 +61,17 @@ import { statusAfterDisconnectFailure } from "./disconnectStatus";
 import { readApiJson, safeErrorText, toUserMessage } from "./errorMapper";
 import { billingErrorMessage, paymentStateSentence, readBillingJson } from "./billingErrors";
 import { billingDateLocale, bt, formatExtendBlockReason, getBillingLang, subscribeBillingLang } from "./billingCopy";
+import {
+  hasStablecoinChoice,
+  isAllowedStablecoinCheckoutUrl,
+  paymentChoicesFromMethods,
+  paymentReviewCopyKey,
+  resolvePaymentChoice,
+  statusPollDelayMs,
+  subscribeFieldsForChoice,
+  type PaymentChoice,
+  type PaymentMethods,
+} from "./stablecoinCheckout";
 import { formatConnectError } from "./connectError";
 import {
   ADOPT_POLL_MS,
@@ -515,6 +526,10 @@ function AccountScreen({
   onRefresh,
   onSelectPlan,
   onCheckout,
+  paymentChoices,
+  paymentChoice,
+  onSelectPaymentChoice,
+  stablecoinCheckoutOpen,
   onCancelClick,
   onCancelConfirm,
   onCancelDismiss,
@@ -535,6 +550,10 @@ function AccountScreen({
   onRefresh: () => void;
   onSelectPlan: (plan: "premium_monthly" | "premium_annual") => void;
   onCheckout: () => void;
+  paymentChoices: PaymentChoice[];
+  paymentChoice: PaymentChoice;
+  onSelectPaymentChoice: (choice: PaymentChoice) => void;
+  stablecoinCheckoutOpen: boolean;
   onCancelClick: () => void;
   onCancelConfirm: () => void;
   onCancelDismiss: () => void;
@@ -639,6 +658,12 @@ function AccountScreen({
 
       {premium && <div className="billing-active">{bt("premium_active")}</div>}
 
+      {paymentReviewCopyKey(billingStatus?.last_payment_review) && (
+        <div className="billing-cancellation-scheduled" role="status" data-payment-review>
+          <span>{bt(paymentReviewCopyKey(billingStatus?.last_payment_review)!)}</span>
+        </div>
+      )}
+
       {extendBlockSentence && (
         <div className="billing-cancellation-scheduled" role="status">
           <span>{extendBlockSentence}</span>
@@ -661,11 +686,41 @@ function AccountScreen({
             <h4>{premium ? bt("add_more_time") : bt("pay_privately")}</h4>
             <p>{premium && formatOptionalDate(billingStatus?.current_period_end) ? bt("extend_starts_on", { date: formatOptionalDate(billingStatus?.current_period_end) }) : bt("pay_copy")}</p>
           </div>
+          {hasStablecoinChoice(paymentChoices) && (
+            <div className="billing-plan-options billing-pay-choice" role="group" aria-label={bt("pay_choice_label")}>
+              {paymentChoices.map((choice) => (
+                <button
+                  type="button"
+                  key={choice}
+                  className={paymentChoice === choice ? "selected" : ""}
+                  aria-pressed={paymentChoice === choice}
+                  disabled={billingBusy || checkoutMethod !== null}
+                  onClick={() => onSelectPaymentChoice(choice)}
+                >
+                  <strong>{bt(choice === "bitcoin" ? "pay_choice_bitcoin" : choice === "usdc" ? "pay_choice_usdc" : "pay_choice_usdt")}</strong>
+                </button>
+              ))}
+            </div>
+          )}
+          {hasStablecoinChoice(paymentChoices) && (paymentChoice === "usdc" || paymentChoice === "usdt") && (
+            <p className="billing-pay-choice-note">{bt("pay_choice_stablecoin_note")}</p>
+          )}
           <div className="billing-actions">
             <button type="button" disabled={billingBusy || checkoutMethod !== null} onClick={onCheckout}>
-              {checkoutMethod === "btcpay" ? bt("opening_checkout") : bt("pay_with_bitcoin")}
+              {checkoutMethod === "moonpay"
+                ? bt("opening_stablecoin_checkout")
+                : checkoutMethod === "btcpay"
+                  ? bt("opening_checkout")
+                  : paymentChoice === "usdc" || paymentChoice === "usdt"
+                    ? bt("pay_with_stablecoin", { asset: paymentChoice.toUpperCase() })
+                    : bt("pay_with_bitcoin")}
             </button>
           </div>
+          {stablecoinCheckoutOpen && (
+            <div className="billing-cancellation-scheduled" role="status">
+              <span>{bt("stablecoin_checkout_open")}</span>
+            </div>
+          )}
         </>
       )}
 
@@ -1012,6 +1067,10 @@ function App() {
   const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null);
   const [checkoutSettlementPending, setCheckoutSettlementPending] = useState(false);
   const [checkoutMethod, setCheckoutMethod] = useState<string | null>(null);
+  // B9: payment options from /methods and the stablecoin checkout opened in the system browser.
+  const [paymentMethods, setPaymentMethods] = useState<PaymentMethods | null>(null);
+  const [paymentChoice, setPaymentChoice] = useState<PaymentChoice>("bitcoin");
+  const [stablecoinCheckoutOpen, setStablecoinCheckoutOpen] = useState(false);
   const [showCancelConfirmation, setShowCancelConfirmation] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [showNetworkMap, setShowNetworkMap] = useState(false);
@@ -1345,24 +1404,55 @@ function App() {
   }, [connecting, transport, capabilities.killSwitch]);
 
   useEffect(() => {
-    if ((!checkoutUrl && !checkoutSettlementPending) || !user) return;
+    if ((!checkoutUrl && !checkoutSettlementPending && !stablecoinCheckoutOpen) || !user) return;
     let billingInFlight = false;
-    const timer = window.setInterval(() => {
-      if (billingInFlight) return;
+    let timer = 0;
+    let stopped = false;
+    const tick = () => {
+      if (stopped) return;
+      if (billingInFlight) {
+        timer = window.setTimeout(tick, 3000);
+        return;
+      }
       billingInFlight = true;
+      let delay = 3000;
       refreshBillingStatus().finally(() => {
         billingInFlight = false;
       }).then((status) => {
-        if (status?.is_premium) {
+        if (stablecoinCheckoutOpen) delay = statusPollDelayMs(status?.poll_after_seconds);
+        if (status?.is_premium && (!stablecoinCheckoutOpen || !hasPendingBitcoinConfirmation(status))) {
           setCheckoutUrl(null);
           setCheckoutSettlementPending(false);
+          setStablecoinCheckoutOpen(false);
           setShowPlans(checkoutSettlementPending);
           setBillingError("");
         }
-      }).catch(() => undefined);
-    }, 3000);
-    return () => window.clearInterval(timer);
-  }, [checkoutUrl, checkoutSettlementPending, user, refreshBillingStatus]);
+      }).catch(() => undefined).finally(() => {
+        if (!stopped) timer = window.setTimeout(tick, delay);
+      });
+    };
+    timer = window.setTimeout(tick, 3000);
+    return () => {
+      stopped = true;
+      window.clearTimeout(timer);
+    };
+  }, [checkoutUrl, checkoutSettlementPending, stablecoinCheckoutOpen, user, refreshBillingStatus]);
+
+  useEffect(() => {
+    if (!showPlans || !user) return;
+    let cancelled = false;
+    fetchWithAuth(AUTH_API + "/api/v1/billing/methods")
+      .then(async (response) => (response.ok ? ((await response.json()) as PaymentMethods) : null))
+      .then((methods) => {
+        if (!cancelled) setPaymentMethods(methods && typeof methods === "object" ? methods : null);
+      })
+      .catch(() => {
+        if (!cancelled) setPaymentMethods(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [showPlans, user]);
 
   useEffect(() => {
     if (!user) prewarmTurnstile();
@@ -1527,8 +1617,56 @@ function App() {
     refreshBillingStatus().catch((err) => setBillingError(billingErrorMessage(err, "status")));
   }, [refreshBillingStatus]);
 
+  // B9: MoonPay checkout opens in the system browser through the Tauri opener
+  // plugin. The in-app frame stays BTCPay-only. Only the exact prefix
+  // https://app.hel.io/charge/ is opened; anything else shows a plain sentence.
+  const startStablecoinCheckout = useCallback(async (choice: PaymentChoice) => {
+    setCheckoutMethod("moonpay");
+    setBillingBusy(true);
+    setBillingError("");
+    try {
+      const response = await fetchWithAuth(AUTH_API + "/api/v1/billing/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          tier: "premium",
+          ...subscribeFieldsForChoice(choice),
+          plan_id: selectedPlan,
+          return_target: "desktop",
+        }),
+      });
+      const data = await readBillingJson<{ checkout_url?: string }>(response, "checkout");
+      if (!isAllowedStablecoinCheckoutUrl(data.checkout_url)) {
+        setBillingError(bt("checkout_not_opened"));
+        return;
+      }
+      try {
+        await invoke("plugin:opener|open_url", { url: data.checkout_url });
+      } catch {
+        setBillingError(bt("checkout_not_opened"));
+        return;
+      }
+      setStablecoinCheckoutOpen(true);
+    } catch (err) {
+      if (err instanceof SessionExpiredError) {
+        expireAndReturnToSignIn();
+        return;
+      }
+      const message = billingErrorMessage(err, "checkout");
+      setBillingError(message === bt("checkout_fallback") ? bt("stablecoin_checkout_failed") : message);
+    } finally {
+      setBillingBusy(false);
+      setCheckoutMethod(null);
+    }
+  }, [selectedPlan, expireAndReturnToSignIn]);
+
   const startCheckout = useCallback(async () => {
     if (billingBusy || checkoutMethod) return;
+    const choice = resolvePaymentChoice(paymentChoice, paymentChoicesFromMethods(paymentMethods));
+    if (choice === "usdc" || choice === "usdt") {
+      await startStablecoinCheckout(choice);
+      return;
+    }
     setCheckoutMethod("btcpay");
     setBillingBusy(true);
     setBillingError("");
@@ -1558,7 +1696,7 @@ function App() {
       setBillingBusy(false);
       setCheckoutMethod(null);
     }
-  }, [billingBusy, checkoutMethod, selectedPlan, expireAndReturnToSignIn]);
+  }, [billingBusy, checkoutMethod, selectedPlan, expireAndReturnToSignIn, paymentChoice, paymentMethods]);
 
   const cancelSubscription = useCallback(async () => {
     if (billingBusy) return;
@@ -3046,6 +3184,10 @@ function App() {
             onRefresh={() => refreshBillingStatus().catch((err) => setBillingError(billingErrorMessage(err, "status")))}
             onSelectPlan={setSelectedPlan}
             onCheckout={() => startCheckout()}
+            paymentChoices={paymentChoicesFromMethods(paymentMethods)}
+            paymentChoice={resolvePaymentChoice(paymentChoice, paymentChoicesFromMethods(paymentMethods))}
+            onSelectPaymentChoice={setPaymentChoice}
+            stablecoinCheckoutOpen={stablecoinCheckoutOpen}
             onCancelClick={() => setShowCancelConfirmation(true)}
             deletingAccount={deletingAccount}
             deleteError={deleteAccountError}

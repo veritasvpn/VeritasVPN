@@ -136,6 +136,16 @@ export default {
   billing_status_failed: 'No pudimos cargar tu suscripción. Inténtalo de nuevo en unos minutos.',
   billing_cancel_failed: 'No pudimos cancelar tu suscripción. Inténtalo de nuevo en unos minutos.',
 
+  billing_checkout_not_opened: 'No pudimos abrir la página de pago. Inténtalo de nuevo en unos minutos.',
+  pay_choice_label: 'Elige cómo pagar',
+  pay_choice_bitcoin: 'Bitcoin',
+  pay_choice_usdc: 'USDC (Solana)',
+  pay_choice_usdt: 'USDT (Solana)',
+  pay_choice_stablecoin_note: 'Paga desde una billetera de Solana. No necesitas correo electrónico.',
+  stablecoin_checkout_failed: 'No pudimos iniciar el pago con USDC o USDT. Inténtalo de nuevo en unos minutos.',
+  review_overpaid: 'Recibimos más del precio. Tu tiempo Premium se añadió una sola vez. Los pagos en exceso no se reembolsan automáticamente. Si tienes alguna pregunta, escríbenos a contact@veritasvpn.cloud.',
+  review_unmatched: 'Recibimos un pago que no pudimos asociar a tu pedido. Escríbenos a contact@veritasvpn.cloud.',
+
   downloads_title: 'Descargas',
   downloads_sub: 'Instala VeritasVPN en tus dispositivos.',
   downloads_linux_body: 'Protección de todo el dispositivo con la versión .deb o AppImage.',

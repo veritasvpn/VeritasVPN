@@ -10,7 +10,7 @@ import {
 import { BillingResponseError, billingErrorMessage } from './billingErrors';
 
 const placeholders = (s: string) => (s.match(/\{[a-z_]+\}/g) || []).sort().join(',');
-const BRAND_OR_TOKEN = new Set(['premium', 'plan_title']);
+const BRAND_OR_TOKEN = new Set(['premium', 'plan_title', 'pay_choice_bitcoin', 'pay_choice_usdc', 'pay_choice_usdt']);
 
 describe('billing copy parity (B2c)', () => {
   it('EN and ES have exactly the same keys', () => {

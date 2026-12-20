@@ -142,6 +142,17 @@ export default {
   billing_status_failed: 'We could not load your subscription. Please try again in a few minutes.',
   billing_cancel_failed: 'We could not cancel your subscription. Please try again in a few minutes.',
 
+  // Stablecoin checkout (B9). Shown only when /methods offers USDC or USDT.
+  billing_checkout_not_opened: 'We could not open the payment page. Please try again in a few minutes.',
+  pay_choice_label: 'Choose how to pay',
+  pay_choice_bitcoin: 'Bitcoin',
+  pay_choice_usdc: 'USDC (Solana)',
+  pay_choice_usdt: 'USDT (Solana)',
+  pay_choice_stablecoin_note: 'Pay from a Solana wallet. No email needed.',
+  stablecoin_checkout_failed: 'We could not start the USDC or USDT checkout. Please try again in a few minutes.',
+  review_overpaid: 'We received more than the price. Your Premium time was added once. Overpayments are not refunded automatically. If you have a question, contact us at contact@veritasvpn.cloud.',
+  review_unmatched: 'We received a payment we could not match to your order. Please contact us at contact@veritasvpn.cloud.',
+
   // Downloads
   downloads_title: 'Downloads',
   downloads_sub: 'Install VeritasVPN on your devices.',
