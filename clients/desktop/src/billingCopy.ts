@@ -40,8 +40,12 @@ const en = {
   pay_with_bitcoin: "Pay with Bitcoin",
   premium_active: "Premium is active",
   cancellation_scheduled: "Cancellation scheduled",
-  cancellation_scheduled_detail: "Your VPN remains active until {date}. After that, Premium ends automatically. You can purchase another period whenever you want.",
+  cancellation_scheduled_detail: "Your VPN remains active until {date}. After that, Premium ends automatically. You can add more time now or after it ends.",
   cancel_at_end: "Cancel at period end",
+  add_more_time: "Add more time",
+  extend_starts_on: "New time starts on {date}.",
+  extend_cap_reached: "You already have Premium until {date}. You can add more time from {available_from}.",
+  pending_extension_title: "Extra time payment pending",
   schedule_cancellation: "Schedule cancellation?",
   schedule_cancellation_detail: "Your VPN will stay active until {date}. After that date, Premium will end and you will not be charged again.",
   keep_premium: "Keep Premium",
@@ -118,8 +122,12 @@ const es: Record<BillingCopyKey, string> = {
   pay_with_bitcoin: "Pagar con Bitcoin",
   premium_active: "Premium está activo",
   cancellation_scheduled: "Cancelación programada",
-  cancellation_scheduled_detail: "Tu VPN sigue activa hasta el {date}. Después, Premium termina automáticamente. Puedes comprar otro periodo cuando quieras.",
+  cancellation_scheduled_detail: "Tu VPN sigue activa hasta el {date}. Después, Premium termina automáticamente. Puedes añadir más tiempo ahora o después de que termine.",
   cancel_at_end: "Cancelar al final del periodo",
+  add_more_time: "Añadir más tiempo",
+  extend_starts_on: "El tiempo nuevo empieza el {date}.",
+  extend_cap_reached: "Ya tienes Premium hasta el {date}. Podrás añadir más tiempo a partir del {available_from}.",
+  pending_extension_title: "Pago de tiempo adicional pendiente",
   schedule_cancellation: "¿Programar la cancelación?",
   schedule_cancellation_detail: "Tu VPN seguirá activa hasta el {date}. Después de esa fecha, Premium terminará y no se te volverá a cobrar.",
   keep_premium: "Mantener Premium",
@@ -226,4 +234,32 @@ export function bt(key: BillingCopyKey, vars?: Record<string, string>): string {
     for (const [name, value] of Object.entries(vars)) text = text.split(`{${name}}`).join(value);
   }
   return text;
+}
+
+/** Format the plain sentence for extend_block_reason in the current billing language (plan B4a). */
+export function formatExtendBlockReason(
+  reason: string | undefined,
+  currentPeriodEnd: string | undefined,
+  availableFrom: string | null | undefined,
+  formatDate: (iso?: string | null) => string,
+): string {
+  if (!reason) return "";
+  if (reason === "renew_too_far") {
+    const endDate = formatDate(currentPeriodEnd);
+    const availDate = formatDate(availableFrom);
+    if (endDate && availDate) {
+      return bt("extend_cap_reached", { date: endDate, available_from: availDate });
+    }
+    return bt("renew_too_far");
+  }
+  switch (reason) {
+    case "play_auto_renewing":
+      return bt("play_auto_renewing");
+    case "play_on_hold":
+      return bt("play_on_hold");
+    case "payment_confirming":
+      return bt("payment_confirming");
+    default:
+      return bt("generic");
+  }
 }
