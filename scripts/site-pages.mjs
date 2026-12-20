@@ -22,6 +22,8 @@ export function snapshotPages() {
     // The saved language choice (localStorage veritas-lang) picks the account language.
     { id: "account-en", path: "/account/", lang: "en" },
     { id: "account-es", path: "/account/", lang: "es" },
+    { id: "terms-en", path: "/terms" },
+    { id: "terms-es", path: "/es/terms" },
     ...checkPages("check/", "check/"),
     ...checkPages("es/check/", "es/check/"),
   ];
