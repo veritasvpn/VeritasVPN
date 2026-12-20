@@ -1,6 +1,7 @@
 import { getIdToken, requireAuthOrOpenModal, auth, forceSignOutOnExpiry } from './auth.js?v=cookieBootstrap1';
 import { BILLING_API } from './config.js';
-import { BillingError, billingErrorSentence, isBillingSessionExpired } from './billing-copy.js';
+import { BillingError, billingErrorSentence, billingReasonSentence, isBillingSessionExpired } from './billing-copy.js';
+import { earlyRenewalState, formatExtendBlockMessage } from './early-renewal.js';
 
 export { billingErrorSentence, isBillingSessionExpired };
 
@@ -84,27 +85,77 @@ function setPlanBadge(status) {
   badge.classList.toggle('is-premium', Boolean(status.is_premium));
 }
 
-function setUpgradeButtonsVisible(visible) {
-  document.querySelectorAll('[data-billing-checkout]').forEach((btn) => {
-    btn.hidden = !visible;
+function formatHomeDate(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleDateString('en', { year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+function translateHomeRenewal(key, vars) {
+  const copy = {
+    extend_cap_reached: 'You already have Premium until {date}. You can add more time from {available_from}.',
+    billing_renew_too_far: billingReasonSentence('renew_too_far'),
+    billing_play_auto_renewing: billingReasonSentence('play_auto_renewing'),
+    billing_play_on_hold: billingReasonSentence('play_on_hold'),
+    billing_payment_confirming: billingReasonSentence('payment_confirming'),
+    billing_generic: billingReasonSentence(''),
+  };
+  let text = copy[key] || copy.billing_generic;
+  if (vars) {
+    for (const [k, v] of Object.entries(vars)) text = text.split('{' + k + '}').join(String(v));
+  }
+  return text;
+}
+
+function setPricingRenewalUI(status) {
+  const buttons = document.querySelectorAll('[data-billing-checkout]');
+  if (!status) {
+    buttons.forEach((btn) => {
+      if (btn.dataset.defaultLabel) btn.textContent = btn.dataset.defaultLabel;
+      btn.hidden = false;
+      showCheckoutNotice(btn, '');
+    });
+    return;
+  }
+  const state = earlyRenewalState(status);
+  let note = '';
+  if (state.blockReason) {
+    note = formatExtendBlockMessage(status, translateHomeRenewal, formatHomeDate);
+  } else if (state.isPremium && state.canExtend) {
+    const endDate = formatHomeDate(status.current_period_end);
+    const parts = [];
+    if (state.pendingExtension) parts.push('Extra time payment pending.');
+    if (endDate) parts.push('New time starts on ' + endDate + '.');
+    note = parts.join(' ');
+  }
+  buttons.forEach((btn) => {
+    if (!btn.dataset.defaultLabel) btn.dataset.defaultLabel = btn.textContent;
+    btn.hidden = !state.showCheckout;
+    if (state.isPremium && state.canExtend) {
+      btn.textContent = 'Add more time';
+    } else if (btn.dataset.defaultLabel) {
+      btn.textContent = btn.dataset.defaultLabel;
+    }
+    showCheckoutNotice(btn, note, !state.blockReason);
   });
 }
 
 async function refreshStatus() {
   if (!auth.currentUser) {
     setPlanBadge(null);
-    setUpgradeButtonsVisible(true);
+    setPricingRenewalUI(null);
     return;
   }
   try {
     const status = await fetchBillingStatus();
     setPlanBadge(status);
-    setUpgradeButtonsVisible(!status.is_premium && !hasPendingBitcoinConfirmation(status));
+    setPricingRenewalUI(status);
   } catch (err) {
     if (isBillingSessionExpired(err)) return;
     console.warn('billing status:', err);
     setPlanBadge({ is_premium: false });
-    setUpgradeButtonsVisible(true);
+    setPricingRenewalUI(null);
   }
 }
 
@@ -124,7 +175,7 @@ function initPricingPlanSelector() {
 
 // Checkout errors are shown in a notice under the payment buttons (the same
 // style as the sign-in form's error line) instead of a browser pop-up.
-function showCheckoutNotice(btn, message) {
+function showCheckoutNotice(btn, message, info = false) {
   const actions = btn.closest('.pricing-payment-actions') || btn.parentElement;
   if (!actions || !actions.parentElement) return;
   let notice = actions.parentElement.querySelector('[data-billing-notice]');
@@ -134,11 +185,11 @@ function showCheckoutNotice(btn, message) {
   }
   if (!notice) {
     notice = document.createElement('p');
-    notice.className = 'auth-error pricing-fineprint';
     notice.setAttribute('data-billing-notice', '');
-    notice.setAttribute('role', 'alert');
     actions.insertAdjacentElement('afterend', notice);
   }
+  notice.className = info ? 'pricing-fineprint' : 'auth-error pricing-fineprint';
+  notice.setAttribute('role', info ? 'status' : 'alert');
   notice.textContent = message;
   notice.hidden = false;
 }

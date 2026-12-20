@@ -26,6 +26,7 @@ import {
   readCachedBillingStatus,
   writeCachedBillingStatus,
   clearCachedBillingStatus,
+  getEarlyRenewalState,
   hasPendingBitcoinConfirmation,
   BillingStatus,
   type PurchaseHistoryItem,
@@ -59,7 +60,7 @@ import {
 import { statusAfterDisconnectFailure } from "./disconnectStatus";
 import { readApiJson, safeErrorText, toUserMessage } from "./errorMapper";
 import { billingErrorMessage, paymentStateSentence, readBillingJson } from "./billingErrors";
-import { billingDateLocale, bt, getBillingLang, subscribeBillingLang } from "./billingCopy";
+import { billingDateLocale, bt, formatExtendBlockReason, getBillingLang, subscribeBillingLang } from "./billingCopy";
 import { formatConnectError } from "./connectError";
 import {
   ADOPT_POLL_MS,
@@ -543,9 +544,22 @@ function AccountScreen({
 }) {
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
   const [deletePassword, setDeletePassword] = useState("");
-  const premium = billingStatus?.is_premium === true;
+  const renewal = getEarlyRenewalState(billingStatus);
+  const premium = renewal.isPremium;
   const paymentPending = hasPendingBitcoinConfirmation(billingStatus);
   const price = selectedPlan === "premium_annual" ? "$30" : "$3";
+  const formatOptionalDate = (iso?: string | null) => {
+    if (!iso) return "";
+    const parsed = new Date(iso);
+    if (Number.isNaN(parsed.getTime())) return "";
+    return parsed.toLocaleDateString(billingDateLocale(), { year: "numeric", month: "long", day: "numeric" });
+  };
+  const extendBlockSentence = formatExtendBlockReason(
+    renewal.blockReason,
+    billingStatus?.current_period_end,
+    renewal.availableFrom,
+    formatOptionalDate,
+  );
   useSyncExternalStore(subscribeBillingLang, getBillingLang, getBillingLang);
   const suffix = selectedPlan === "premium_annual" ? bt("per_year") : bt("per_month");
   const shownEmail = email?.trim() || "";
@@ -602,9 +616,9 @@ function AccountScreen({
       </div>
 
       {billingError && <div className="billing-error">{billingError}</div>}
-      {paymentPending && (
+      {(paymentPending || renewal.pendingExtension) && (
         <div className="billing-cancellation-scheduled" role="status">
-          <strong>{billingStatus?.payment_state === "awaiting_confirmation" ? bt("pending_received") : billingStatus?.payment_state === "awaiting_payment" ? bt("pending_waiting") : bt("pending_checking")}</strong>
+          <strong>{renewal.pendingExtension ? bt("pending_extension_title") : billingStatus?.payment_state === "awaiting_confirmation" ? bt("pending_received") : billingStatus?.payment_state === "awaiting_payment" ? bt("pending_waiting") : bt("pending_checking")}</strong>
           <span>{paymentStateSentence(billingStatus?.payment_state)}</span>
         </div>
       )}
@@ -623,24 +637,29 @@ function AccountScreen({
         </ul>
       </div>
 
-      {!premium && !paymentPending && (
-        <div className="billing-plan-options">
-          <button type="button" className={selectedPlan === "premium_monthly" ? "selected" : ""} onClick={() => onSelectPlan("premium_monthly")}>
-            <strong>{bt("monthly")}</strong>
-            <span>{bt("monthly_detail")}</span>
-          </button>
-          <button type="button" className={selectedPlan === "premium_annual" ? "selected" : ""} onClick={() => onSelectPlan("premium_annual")}>
-            <strong>{bt("annual")}</strong>
-            <span>{bt("annual_detail")}</span>
-          </button>
+      {premium && <div className="billing-active">{bt("premium_active")}</div>}
+
+      {extendBlockSentence && (
+        <div className="billing-cancellation-scheduled" role="status">
+          <span>{extendBlockSentence}</span>
         </div>
       )}
 
-      {!premium && !paymentPending ? (
+      {renewal.showCheckout && (
         <>
+          <div className="billing-plan-options">
+            <button type="button" className={selectedPlan === "premium_monthly" ? "selected" : ""} onClick={() => onSelectPlan("premium_monthly")}>
+              <strong>{bt("monthly")}</strong>
+              <span>{bt("monthly_detail")}</span>
+            </button>
+            <button type="button" className={selectedPlan === "premium_annual" ? "selected" : ""} onClick={() => onSelectPlan("premium_annual")}>
+              <strong>{bt("annual")}</strong>
+              <span>{bt("annual_detail")}</span>
+            </button>
+          </div>
           <div className="billing-pay-copy">
-            <h4>{bt("pay_privately")}</h4>
-            <p>{bt("pay_copy")}</p>
+            <h4>{premium ? bt("add_more_time") : bt("pay_privately")}</h4>
+            <p>{premium && formatOptionalDate(billingStatus?.current_period_end) ? bt("extend_starts_on", { date: formatOptionalDate(billingStatus?.current_period_end) }) : bt("pay_copy")}</p>
           </div>
           <div className="billing-actions">
             <button type="button" disabled={billingBusy || checkoutMethod !== null} onClick={onCheckout}>
@@ -648,9 +667,10 @@ function AccountScreen({
             </button>
           </div>
         </>
-      ) : premium ? (
+      )}
+
+      {premium ? (
         <>
-          <div className="billing-active">{bt("premium_active")}</div>
           {billingStatus?.cancel_at_period_end ? (
             <div className="billing-cancellation-scheduled" role="status">
               <strong>{bt("cancellation_scheduled")}</strong>
