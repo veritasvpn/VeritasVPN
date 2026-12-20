@@ -24,24 +24,43 @@ const finePointer = window.matchMedia("(pointer: fine)").matches;
 const supportsViewTimeline = typeof CSS !== "undefined" && CSS.supports && CSS.supports("animation-timeline: view()");
 
 /* —— Network: route line on the panel map —— */
-const ROUTE_D = "M118 372 C 200 268, 286 246, 340 320";
+// Decorative route from Southern California (Los Angeles area, on land) to the live
+// Paraguay marker. Both ends use the map's equirectangular projection on the
+// 1000x500 viewBox (see project() in network-map.js), and the end is read from the
+// rendered marker so the line always meets the centre of the egress pin.
+const ROUTE_START = { lat: 34.05, lng: -118.24 };
+function project(lat, lng) {
+  return { x: ((lng + 180) / 360) * 1000, y: ((90 - lat) / 180) * 500 };
+}
+function routePath(svg) {
+  const s = project(ROUTE_START.lat, ROUTE_START.lng);
+  const core = svg.querySelector(".marker.live .marker-core");
+  const e = core
+    ? { x: Number(core.getAttribute("cx")), y: Number(core.getAttribute("cy")) }
+    : project(-25.3, -57.6);
+  const f = (n) => n.toFixed(1);
+  // Control points bow the line west over the Pacific, echoing the old curve.
+  const d = `M${f(s.x)} ${f(s.y)} C ${f(s.x - 22)} ${f(s.y + 95)}, ${f(e.x - 100)} ${f(e.y)}, ${f(e.x)} ${f(e.y)}`;
+  return { d, s };
+}
 function addPanelRoute(wrap) {
   const svg = wrap.querySelector("svg.network-map");
   if (!svg || svg.querySelector(".panel-route-layer")) return;
+  const route = routePath(svg);
   const layer = document.createElementNS(SVG_NS, "g");
   layer.setAttribute("class", "panel-route-layer");
   layer.setAttribute("aria-hidden", "true");
   const base = document.createElementNS(SVG_NS, "path");
   base.setAttribute("class", "panel-route-base");
-  base.setAttribute("d", ROUTE_D);
+  base.setAttribute("d", route.d);
   const line = document.createElementNS(SVG_NS, "path");
   line.setAttribute("class", "panel-route");
-  line.setAttribute("d", ROUTE_D);
+  line.setAttribute("d", route.d);
   line.setAttribute("pathLength", "1");
   const start = document.createElementNS(SVG_NS, "circle");
   start.setAttribute("class", "panel-route-start");
-  start.setAttribute("cx", "120");
-  start.setAttribute("cy", "372");
+  start.setAttribute("cx", route.s.x.toFixed(1));
+  start.setAttribute("cy", route.s.y.toFixed(1));
   start.setAttribute("r", "4");
   layer.append(base, line, start);
   const markers = svg.querySelector(".markers");
