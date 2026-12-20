@@ -17,8 +17,8 @@ images:
     digest: sha256:ea3a8a77343627f67905891ebaa4f25ad3c0e89c72580c6f2d713f220b019495
   - name: localhost:31500/billing-svc
     newName: localhost:31500/billing-svc
-    # B2 plain-language billing errors with reason keys from 38584bf (#398), running on the Dell.
-    digest: sha256:ce95f48365afe66abcef2ffd1cf969160b53ce1698cc1559dc98d45d94b04705
+    # B3 server-side early renewal from 497ff7d (#401), running on the Dell.
+    digest: sha256:e17359fecdf0545eb24c1ec21d7eb12e45d2a3db3eedf30e474e1c145c683c3f
   - name: localhost:31500/veritas-agent
     newName: localhost:31500/veritas-agent
     # Shield malware feed with disk-backed per-feed cache under 512Mi (5486bb8).
