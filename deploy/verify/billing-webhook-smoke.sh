@@ -9,6 +9,9 @@
 #   4) POST signed InvoiceSettled webhook
 #   5) assert is_premium
 #
+# MoonPay checks run first (see moonpay_webhook_smoke). MOONPAY_WEBHOOK_SMOKE=only
+# runs just those checks and needs no account or BTCPay secret.
+#
 # Optional: SMOKE_INVOICE_ID=... skips subscribe and settles that pending invoice.
 set -euo pipefail
 
@@ -38,6 +41,41 @@ cleanup() {
   exit "$status"
 }
 trap cleanup EXIT INT TERM
+
+# MoonPay Commerce webhook checks (plan B8). No payment and no signature are
+# involved: an unsigned POST must be rejected with 401, and a body over 64 KB
+# must be rejected with 413 (by nginx client_max_body_size or by billing-svc).
+# Set MOONPAY_WEBHOOK_SMOKE=skip to run only the BTCPay flow.
+moonpay_webhook_smoke() {
+  local unsigned_code oversized_code
+  printf '[moonpay 1/2] unsigned POST to the MoonPay webhook (expect 401)\n'
+  unsigned_code="$(curl --silent --show-error --max-time 20 \
+    -o "$WORKDIR/moonpay-unsigned.json" -w '%{http_code}' -X POST \
+    -H 'Content-Type: application/json' \
+    --data '{"event":"SMOKE_UNSIGNED"}' \
+    "$API_BASE/api/v1/billing/webhook/moonpay")"
+  [[ "$unsigned_code" == "401" ]] \
+    || { printf 'MoonPay unsigned webhook: expected 401, got HTTP %s\n' "$unsigned_code" >&2; exit 1; }
+
+  printf '[moonpay 2/2] oversized POST (>64 KB) to the MoonPay webhook (expect 413)\n'
+  head -c 70000 /dev/zero | tr '\0' 'x' >"$WORKDIR/moonpay-big.txt"
+  oversized_code="$(curl --silent --show-error --max-time 30 \
+    -o "$WORKDIR/moonpay-big.json" -w '%{http_code}' -X POST \
+    -H 'Content-Type: application/json' \
+    --data-binary @"$WORKDIR/moonpay-big.txt" \
+    "$API_BASE/api/v1/billing/webhook/moonpay")"
+  [[ "$oversized_code" == "413" ]] \
+    || { printf 'MoonPay oversized webhook: expected 413, got HTTP %s\n' "$oversized_code" >&2; exit 1; }
+  printf 'MoonPay webhook smoke: PASS (unsigned=401, oversized=413)\n'
+}
+
+if [[ "${MOONPAY_WEBHOOK_SMOKE:-run}" != "skip" ]]; then
+  command -v curl >/dev/null || { printf 'missing command: curl\n' >&2; exit 2; }
+  moonpay_webhook_smoke
+fi
+if [[ "${MOONPAY_WEBHOOK_SMOKE:-run}" == "only" ]]; then
+  exit 0
+fi
 
 if [[ -z "$ACCOUNT_ID" ]]; then
   printf 'VERITAS_E2E_ACCOUNT_ID is required\n' >&2
