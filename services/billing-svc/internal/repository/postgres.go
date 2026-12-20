@@ -385,7 +385,10 @@ func (p *Postgres) SettlePaymentTx(
 		return false, fmt.Errorf("update subscription: %w", err)
 	}
 
-	completeQuery := `UPDATE payment_records SET status = $2
+	// A payment settled after it was marked failed is a late settlement and is
+	// flagged for operator review (plans B5/B7; column from migration M2).
+	completeQuery := `UPDATE payment_records SET status = $2,
+	                      needs_review = needs_review OR status = $4
 	                  WHERE provider_transaction_id = $1 AND status IN ($3, $4)`
 	ct, err := tx.Exec(ctx, completeQuery, invoiceID, model.PaymentCompleted, model.PaymentPending, model.PaymentFailed)
 	if err != nil {

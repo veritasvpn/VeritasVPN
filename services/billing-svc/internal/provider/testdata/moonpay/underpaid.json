@@ -1,0 +1,11 @@
+{
+  "event": "PAYLINK_DEPOSIT_UNDERPAID",
+  "chargeToken": "CHARGE_TOKEN",
+  "paylinkId": "PAYLINK_ID",
+  "expectedAmountMinimalUnit": "3000000",
+  "receivedAmountMinimalUnit": "RECEIVED",
+  "shortfallMinimalUnit": "600000",
+  "currencySymbol": "CURRENCY_SYMBOL",
+  "currencyDecimals": 6,
+  "blockchainSymbol": "CHAIN_SYMBOL"
+}

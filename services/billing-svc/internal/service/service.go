@@ -80,6 +80,9 @@ type BillingService struct {
 	lastFailedReconcile time.Time
 
 	stablecoinLaunchedAt *time.Time // STABLECOIN_LAUNCHED_AT, nil when unset (plan B1)
+
+	moonpay    MoonPayClient // nil when MoonPay is not configured (plan B7)
+	stablecoin StablecoinConfig
 }
 
 func New(
@@ -348,29 +351,30 @@ func (s *BillingService) GetStatus(ctx context.Context, accountID string) (*mode
 	}
 
 	return &model.StatusResponse{
-		AccountID:          sub.AccountID,
-		Tier:               sub.Tier,
-		Status:             sub.Status,
-		PaymentMethod:      sub.PaymentMethod,
-		CurrentPeriodStart: &start,
-		CurrentPeriodEnd:   &end,
-		CancelAtPeriodEnd:  sub.CancelAtPeriodEnd,
-		IsPremium:          isPremium,
-		PlanID:             sub.PlanID,
-		BillingPeriod:      sub.BillingPeriod,
-		PriceCents:         sub.PriceCents,
-		PeriodDays:         sub.PeriodDays,
-		PaymentState:       paymentState,
-		PaymentMessage:     paymentStateMessage(paymentState),
-		PollAfterSeconds:   paymentStatePollAfter(paymentState),
-		Payments:           model.PurchaseHistoryFrom(recorded),
-		TrialEligible:      trialEligible,
+		AccountID:           sub.AccountID,
+		Tier:                sub.Tier,
+		Status:              sub.Status,
+		PaymentMethod:       sub.PaymentMethod,
+		CurrentPeriodStart:  &start,
+		CurrentPeriodEnd:    &end,
+		CancelAtPeriodEnd:   sub.CancelAtPeriodEnd,
+		IsPremium:           isPremium,
+		PlanID:              sub.PlanID,
+		BillingPeriod:       sub.BillingPeriod,
+		PriceCents:          sub.PriceCents,
+		PeriodDays:          sub.PeriodDays,
+		PaymentState:        paymentState,
+		PaymentMessage:      paymentStateMessage(paymentState),
+		PollAfterSeconds:    paymentStatePollAfter(paymentState),
+		Payments:            model.PurchaseHistoryFrom(recorded),
+		TrialEligible:       trialEligible,
 		AccessState:         accessState,
 		ResumesAt:           resumesAt,
 		CanExtend:           canExtend,
 		ExtendBlockReason:   extendBlockReason,
 		ExtendAvailableFrom: extendAvailableFrom,
 		PendingExtension:    pendingExtension,
+		LastPaymentReview:   s.lastPaymentReview(ctx, accountID),
 	}, nil
 }
 
@@ -403,9 +407,8 @@ func (s *BillingService) reconcilePendingPayment(ctx context.Context, accountID 
 	switch normalizePaymentProvider(payment.Provider) {
 	case model.PaymentBTCPay:
 		return s.reconcileBTCPayPayment(ctx, payment, accountID)
-	case "moonpay":
-		// MoonPay charge status check is wired in plan B7.
-		return model.PaymentStateChecking, nil
+	case model.PaymentMoonPay:
+		return s.reconcileMoonPayPayment(ctx, payment)
 	default:
 		return model.PaymentStateNone, nil
 	}
@@ -805,8 +808,9 @@ func (s *BillingService) ReconcilePayments(ctx context.Context, includeFailed bo
 		}
 	}
 
-	// Hook for plan B7 (MoonPay): scan each configured pay link's transactions
-	// over the last 48 hours and compare with completed payment_records rows.
+	// Plan B7 (MoonPay): scan each configured pay link's transactions over the
+	// last 48 hours and compare with completed payment_records rows.
+	s.reconcileMoonPayPaylinks(ctx, &summary)
 
 	if s.metrics != nil {
 		s.metrics.PaidNotCredited.Set(float64(summary.PaidNotCredited))
@@ -849,12 +853,48 @@ func (s *BillingService) reconcileOneRecord(ctx context.Context, pr *model.Payme
 		if fromFailed {
 			summary.LateSettled++
 		}
-	case "moonpay":
-		// MoonPay charge status reconciliation is wired in plan B7.
+	case model.PaymentMoonPay:
+		if !s.moonPayProcessingReady() || !s.moonpay.APIConfigured() {
+			return
+		}
+		full := pr
+		if store, ok := s.mpStore(); ok {
+			if f, err := store.GetMoonPayPaymentByChargeToken(ctx, pr.ProviderTransactionID); err == nil {
+				full = f
+			}
+		}
+		before := full.Status
+		state, err := s.reconcileMoonPayPayment(ctx, full)
+		if err != nil {
+			summary.ProviderErrors++
+			s.log.Warn("reconcile provider status check failed",
+				zap.String("provider", model.PaymentMoonPay),
+				zap.String("invoice_hash", logging.HashIdentifier(pr.ProviderTransactionID)),
+				zap.Error(err),
+			)
+			return
+		}
+		if state == model.PaymentStateSettled && before != model.PaymentCompleted {
+			summary.Settled++
+			if fromFailed {
+				summary.LateSettled++
+			}
+		} else if state != model.PaymentStateSettled {
+			if store, ok := s.mpStore(); ok && full.OrderRef != "" {
+				if after, err := store.GetMoonPayPaymentByOrderRef(ctx, full.OrderRef); err == nil && after.NeedsReview && after.Status != model.PaymentCompleted {
+					summary.PaidNotCredited++
+				}
+			}
+		}
 	}
 }
 
 func (s *BillingService) ExpireDueSubscriptions(ctx context.Context) (int, error) {
+	if n, err := s.ExpireMoonPayCheckouts(ctx); err != nil {
+		s.log.Error("moonpay checkout expiry failed", zap.Error(err))
+	} else if n > 0 {
+		s.log.Info("expired unpaid moonpay checkouts", zap.Int64("count", n))
+	}
 	staleErr := s.failStalePendingPayments(ctx, "")
 	if staleErr != nil {
 		s.log.Error("stale pending payment update failed", zap.Error(staleErr))
