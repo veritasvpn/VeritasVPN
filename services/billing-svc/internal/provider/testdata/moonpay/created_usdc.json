@@ -1,0 +1,30 @@
+{
+  "event": "CREATED",
+  "chargeToken": "CHARGE_TOKEN",
+  "transaction": "...",
+  "transactionObject": {
+    "id": "65e1df4d0ce08148bc333b62",
+    "paylinkId": "PAYLINK_ID",
+    "fee": "1000",
+    "quantity": 1,
+    "createdAt": "2024-03-01T13:59:41.303Z",
+    "paymentType": "PAYLINK",
+    "meta": {
+      "id": "65e1df4d0ce08148bc333b60",
+      "amount": "AMOUNT",
+      "senderPK": "Er3RwfYqCETBTf5RktezXaNDT3zYgwBMftxBYbX8Zk1G",
+      "recipientPK": "RECIPIENT_PK",
+      "customerDetails": {
+        "additionalJSON": "ADDITIONAL_JSON"
+      },
+      "transactionSignature": "5AYzruixQiGX8rm279cPLo7bdqaUPYMD8Z3QnBNVz2omZHaUsUKFZRmaV8W7sAHPEyExeHkjquy8mg6LHcNktg5c",
+      "transactionStatus": "TX_STATUS",
+      "totalAmount": "AMOUNT",
+      "currency": {
+        "id": "CURRENCY_ID",
+        "blockchain": { "id": "6340313846e4f91b8abc515c", "name": "CHAIN_NAME", "symbol": "CHAIN_SYMBOL" }
+      }
+    }
+  },
+  "discountCodes": []
+}

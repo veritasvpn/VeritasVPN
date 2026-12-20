@@ -171,6 +171,32 @@ func main() {
 	if err != nil {
 		log.Fatal("invalid JWT verifier configuration", zap.Error(err))
 	}
+	// MoonPay Commerce (plan B7). Wired only when a MoonPay secret is set;
+	// otherwise MoonPay stays completely off and nothing else changes.
+	if cfg.MoonPayConfigured() {
+		svc.ConfigureMoonPay(provider.NewMoonPayProvider(provider.MoonPayConfig{
+			APIBase:      cfg.MoonPayAPIBase,
+			PublicAPIKey: cfg.MoonPayPublicAPIKey,
+			SecretAPIKey: cfg.MoonPaySecretAPIKey,
+			SharedToken:  cfg.MoonPayWebhookSharedToken,
+		}), service.StablecoinConfig{
+			CheckoutEnabled:      cfg.StablecoinCheckoutEnabled,
+			AllowedAccountHashes: cfg.MoonPayAllowedAccountHashes(),
+			CheckoutPrefix:       cfg.MoonPayCheckoutPrefix,
+			PaylinkUSDCMonthly:   cfg.MoonPayPaylinkUSDCMonthly,
+			PaylinkUSDCAnnual:    cfg.MoonPayPaylinkUSDCAnnual,
+			PaylinkUSDTMonthly:   cfg.MoonPayPaylinkUSDTMonthly,
+			PaylinkUSDTAnnual:    cfg.MoonPayPaylinkUSDTAnnual,
+			ChargeTTL:            time.Duration(cfg.MoonPayChargeTTLMinutes) * time.Minute,
+		})
+		log.Info("MoonPay stablecoin provider configured",
+			zap.Bool("checkout_enabled", cfg.StablecoinCheckoutEnabled),
+			zap.Bool("api_keys_set", cfg.MoonPayPublicAPIKey != "" && cfg.MoonPaySecretAPIKey != ""),
+			zap.Bool("webhook_token_set", cfg.MoonPayWebhookSharedToken != ""))
+	} else {
+		log.Info("MoonPay stablecoin provider is not configured")
+	}
+
 	billingMetrics := metrics.New()
 	svc.SetMetrics(billingMetrics)
 	billingHandler := handler.NewBillingHandler(log, svc, tokenVerifier, cfg.AllowedCORSOrigins(), cfg.CheckoutSuccessURL, useMock)

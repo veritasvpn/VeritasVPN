@@ -58,6 +58,22 @@ type Config struct {
 
 	AccessTokenTTL  time.Duration
 	RefreshTokenTTL time.Duration
+
+	// MoonPay Commerce stablecoin checkout (plan B7). Non-secret settings come
+	// from the ConfigMap; the three keys come from the k8s Secret and are
+	// optional, so billing-svc starts unchanged when they are not set.
+	StablecoinCheckoutEnabled      bool
+	StablecoinAllowedAccountHashes string
+	MoonPayAPIBase                 string
+	MoonPayCheckoutPrefix          string
+	MoonPayPaylinkUSDCMonthly      string
+	MoonPayPaylinkUSDCAnnual       string
+	MoonPayPaylinkUSDTMonthly      string
+	MoonPayPaylinkUSDTAnnual       string
+	MoonPayChargeTTLMinutes        int
+	MoonPayPublicAPIKey            string
+	MoonPaySecretAPIKey            string
+	MoonPayWebhookSharedToken      string
 }
 
 func Load() *Config {
@@ -115,9 +131,44 @@ func Load() *Config {
 		E2EAuthAccountID:     strings.TrimSpace(os.Getenv("VERITAS_E2E_ACCOUNT_ID")),
 		PublicBaseURL:        envOrDefault("PUBLIC_BASE_URL", "https://veritasvpn.cloud"),
 
+		StablecoinCheckoutEnabled:      boolEnvTrue("STABLECOIN_CHECKOUT_ENABLED"),
+		StablecoinAllowedAccountHashes: strings.TrimSpace(os.Getenv("STABLECOIN_ALLOWED_ACCOUNT_HASHES")),
+		MoonPayAPIBase:                 envOrDefault("MOONPAY_API_BASE", "https://api.hel.io"),
+		MoonPayCheckoutPrefix:          envOrDefault("MOONPAY_CHECKOUT_PREFIX", "https://app.hel.io/charge/"),
+		MoonPayPaylinkUSDCMonthly:      strings.TrimSpace(os.Getenv("MOONPAY_PAYLINK_USDC_MONTHLY")),
+		MoonPayPaylinkUSDCAnnual:       strings.TrimSpace(os.Getenv("MOONPAY_PAYLINK_USDC_ANNUAL")),
+		MoonPayPaylinkUSDTMonthly:      strings.TrimSpace(os.Getenv("MOONPAY_PAYLINK_USDT_MONTHLY")),
+		MoonPayPaylinkUSDTAnnual:       strings.TrimSpace(os.Getenv("MOONPAY_PAYLINK_USDT_ANNUAL")),
+		MoonPayChargeTTLMinutes:        intEnvOrDefault("MOONPAY_CHARGE_TTL_MINUTES", 60),
+		MoonPayPublicAPIKey:            strings.TrimSpace(os.Getenv("MOONPAY_PUBLIC_API_KEY")),
+		MoonPaySecretAPIKey:            strings.TrimSpace(os.Getenv("MOONPAY_SECRET_API_KEY")),
+		MoonPayWebhookSharedToken:      strings.TrimSpace(os.Getenv("MOONPAY_WEBHOOK_SHARED_TOKEN")),
+
 		AccessTokenTTL:  durationEnvOrDefault("ACCESS_TOKEN_TTL", 1*time.Hour),
 		RefreshTokenTTL: durationEnvOrDefault("REFRESH_TOKEN_TTL", 7*24*time.Hour),
 	}
+}
+
+// boolEnvTrue is true only when the variable is exactly "true" (any case).
+func boolEnvTrue(key string) bool {
+	return strings.EqualFold(strings.TrimSpace(os.Getenv(key)), "true")
+}
+
+// MoonPayConfigured reports whether any MoonPay secret is present. When no
+// MoonPay secret is set, MoonPay stays completely off.
+func (c *Config) MoonPayConfigured() bool {
+	return c.MoonPayPublicAPIKey != "" || c.MoonPaySecretAPIKey != "" || c.MoonPayWebhookSharedToken != ""
+}
+
+// MoonPayAllowedAccountHashes splits STABLECOIN_ALLOWED_ACCOUNT_HASHES.
+func (c *Config) MoonPayAllowedAccountHashes() []string {
+	var out []string
+	for _, p := range strings.Split(c.StablecoinAllowedAccountHashes, ",") {
+		if p = strings.TrimSpace(p); p != "" {
+			out = append(out, p)
+		}
+	}
+	return out
 }
 
 func envOrDefault(key, defaultVal string) string {

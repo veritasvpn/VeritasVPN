@@ -20,6 +20,8 @@ const (
 	PaymentGooglePlay = "google_play"
 	// PaymentStripe labels legacy payment_records rows only. There is no Stripe integration.
 	PaymentStripe = "stripe"
+	// PaymentMoonPay is the MoonPay Commerce stablecoin provider (plan B7).
+	PaymentMoonPay = "moonpay"
 
 	PaymentPending   = "pending"
 	PaymentCompleted = "completed"
@@ -77,6 +79,20 @@ type PaymentRecord struct {
 	// PurchaseToken links every order for one Play subscription. It is the
 	// lookup key for RTDN. It is never returned to clients.
 	PurchaseToken string `json:"-"`
+
+	// MoonPay / stablecoin columns added by migration M2 (plan B6). Never
+	// returned to clients.
+	OrderRef            string     `json:"-"`
+	Asset               string     `json:"-"`
+	Chain               string     `json:"-"`
+	ExpectedMinor       int64      `json:"-"`
+	ReceivedMinor       int64      `json:"-"`
+	ProviderPaymentID   string     `json:"-"`
+	ProviderState       string     `json:"-"`
+	CheckoutExpiresAt   *time.Time `json:"-"`
+	CreditedPeriodStart *time.Time `json:"-"`
+	CreditedPeriodEnd   *time.Time `json:"-"`
+	NeedsReview         bool       `json:"-"`
 }
 
 // PlayOrderRef is a completed Google Play order that may have been refunded
@@ -117,7 +133,26 @@ type StatusResponse struct {
 	ExtendBlockReason   string     `json:"extend_block_reason,omitempty"`
 	ExtendAvailableFrom *time.Time `json:"extend_available_from"`
 	PendingExtension    bool       `json:"pending_extension"`
+	// LastPaymentReview is "none", "overpaid" or "unmatched" (plan B7). Clients
+	// show their own sentence for it.
+	LastPaymentReview string `json:"last_payment_review"`
 }
+
+// Stablecoin assets and review states (plan B7).
+const (
+	AssetUSDC   = "usdc"
+	AssetUSDT   = "usdt"
+	ChainSolana = "solana"
+
+	ReviewNone      = "none"
+	ReviewOverpaid  = "overpaid"
+	ReviewUnmatched = "unmatched"
+
+	// Provider states stored in payment_records.provider_state.
+	ProviderStateUnderpaid = "underpaid"
+	ProviderStateOverpaid  = "overpaid"
+	ProviderStateUnmatched = "unmatched"
+)
 
 // PurchaseHistoryItem is one Bitcoin payment already stored for an account.
 type PurchaseHistoryItem struct {

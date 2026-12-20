@@ -67,3 +67,7 @@ func writeRenewTooFarError(w http.ResponseWriter, availableFrom time.Time) {
 	}
 	writeJSON(w, http.StatusConflict, body)
 }
+
+// stablecoinCheckoutFailedSentence is the plain sentence for a MoonPay
+// checkout failure (reason checkout_failed).
+const stablecoinCheckoutFailedSentence = "We could not start the USDC or USDT checkout. Please try again in a few minutes."

@@ -62,6 +62,8 @@ func (h *BillingHandler) RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("/api/v1/billing/status", h.withCORS(h.handleStatus))
 	mux.HandleFunc("/api/v1/billing/waitlist", h.withCORS(h.handleWaitlist))
 	mux.HandleFunc("/api/v1/billing/webhook/btcpay", h.handleBTCPayWebhook)
+	mux.HandleFunc("/api/v1/billing/methods", h.withCORS(h.handleMethods))
+	mux.HandleFunc("/api/v1/billing/webhook/moonpay", h.handleMoonPayWebhook)
 	mux.HandleFunc("/api/v1/billing/google-play/verify", h.withCORS(h.handleGooglePlayVerify))
 	mux.HandleFunc("/api/v1/billing/webhook/google-play", h.handleGooglePlayNotification)
 	if h.enableMock {
@@ -154,6 +156,7 @@ func (h *BillingHandler) handleSubscribe(w http.ResponseWriter, r *http.Request)
 		PaymentMethod string `json:"payment_method"`
 		PlanID        string `json:"plan_id"`
 		ReturnTarget  string `json:"return_target"`
+		Asset         string `json:"asset"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil && err != io.EOF {
 		writeBillingError(w, http.StatusBadRequest, reasonInvalidRequest)
@@ -168,6 +171,10 @@ func (h *BillingHandler) handleSubscribe(w http.ResponseWriter, r *http.Request)
 	}
 	if req.PaymentMethod == "" {
 		req.PaymentMethod = "btcpay"
+	}
+	if req.PaymentMethod == "moonpay" {
+		h.handleStablecoinSubscribe(w, r, uid, req.Asset, req.PlanID, req.ReturnTarget)
+		return
 	}
 	if req.PaymentMethod != "btcpay" {
 		// Stablecoin checkout stays off until launch.
@@ -504,3 +511,101 @@ const mockCheckoutHTML = `<!DOCTYPE html>
   </div>
 </body>
 </html>`
+
+// handleStablecoinSubscribe starts a MoonPay USDC/USDT checkout (plan B7).
+// It never calls the Bitcoin readiness check.
+func (h *BillingHandler) handleStablecoinSubscribe(w http.ResponseWriter, r *http.Request, uid, asset, planID, returnTarget string) {
+	redirectURL, err := h.checkoutSuccessURL(returnTarget)
+	if err != nil {
+		writeBillingError(w, http.StatusBadRequest, reasonInvalidRequest)
+		return
+	}
+	if !h.service.StablecoinCheckoutOpen() {
+		h.metrics.RecordCheckoutError(model.PaymentMoonPay, reasonStablecoinOff)
+		writeBillingError(w, http.StatusBadRequest, reasonStablecoinOff)
+		return
+	}
+	checkoutURL, err := h.service.CreateStablecoinCheckout(r.Context(), uid, asset, planID, redirectURL)
+	if err != nil {
+		var tooFar *service.RenewTooFarAheadError
+		switch {
+		case errors.Is(err, service.ErrStablecoinOff):
+			h.metrics.RecordCheckoutError(model.PaymentMoonPay, reasonStablecoinOff)
+			writeBillingError(w, http.StatusBadRequest, reasonStablecoinOff)
+		case errors.Is(err, service.ErrStablecoinInvalidAsset):
+			h.metrics.RecordCheckoutError(model.PaymentMoonPay, reasonInvalidRequest)
+			writeBillingError(w, http.StatusBadRequest, reasonInvalidRequest)
+		case errors.Is(err, service.ErrPlayAutoRenewing):
+			h.metrics.RecordCheckoutError(model.PaymentMoonPay, reasonPlayAutoRenewing)
+			writeBillingError(w, http.StatusConflict, reasonPlayAutoRenewing)
+		case errors.Is(err, service.ErrPlayOnHold):
+			h.metrics.RecordCheckoutError(model.PaymentMoonPay, reasonPlayOnHold)
+			writeBillingError(w, http.StatusConflict, reasonPlayOnHold)
+		case errors.As(err, &tooFar):
+			h.metrics.RecordCheckoutError(model.PaymentMoonPay, reasonRenewTooFar)
+			writeRenewTooFarError(w, tooFar.AvailableFrom)
+		case errors.Is(err, service.ErrRenewTooFarAhead):
+			h.metrics.RecordCheckoutError(model.PaymentMoonPay, reasonRenewTooFar)
+			writeBillingError(w, http.StatusConflict, reasonRenewTooFar)
+		case errors.Is(err, service.ErrPaymentAwaitingConfirmation):
+			h.metrics.RecordCheckoutError(model.PaymentMoonPay, reasonPaymentConfirming)
+			writeBillingError(w, http.StatusConflict, reasonPaymentConfirming)
+		default:
+			h.log.Error("failed to create stablecoin checkout", zap.String("account_hash", logging.HashIdentifier(uid)))
+			h.metrics.RecordCheckoutError(model.PaymentMoonPay, reasonCheckoutFailed)
+			writeBillingErrorText(w, http.StatusBadRequest, reasonCheckoutFailed, stablecoinCheckoutFailedSentence)
+		}
+		return
+	}
+	writeJSON(w, http.StatusCreated, map[string]string{"checkout_url": checkoutURL})
+}
+
+func (h *BillingHandler) handleMethods(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		writeBillingError(w, http.StatusMethodNotAllowed, reasonInvalidRequest)
+		return
+	}
+	uid, ok := h.requireUID(w, r)
+	if !ok {
+		return
+	}
+	writeJSON(w, http.StatusOK, h.service.Methods(r.Context(), uid))
+}
+
+// moonPayWebhookMaxBody is the plan B7 body limit for MoonPay webhooks.
+const moonPayWebhookMaxBody = 64 << 10
+
+func (h *BillingHandler) handleMoonPayWebhook(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeBillingError(w, http.StatusMethodNotAllowed, reasonInvalidRequest)
+		return
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, moonPayWebhookMaxBody)
+	payload, err := io.ReadAll(r.Body)
+	if err != nil {
+		var tooBig *http.MaxBytesError
+		if errors.As(err, &tooBig) {
+			h.metrics.RecordWebhook(model.PaymentMoonPay, "rejected")
+			writeBillingError(w, http.StatusRequestEntityTooLarge, reasonInvalidRequest)
+			return
+		}
+		writeBillingError(w, http.StatusBadRequest, reasonInvalidRequest)
+		return
+	}
+	if ct := r.Header.Get("Content-Type"); ct != "" && !strings.HasPrefix(strings.ToLower(strings.TrimSpace(ct)), "application/json") {
+		h.metrics.RecordWebhook(model.PaymentMoonPay, "rejected")
+		writeBillingError(w, http.StatusUnsupportedMediaType, reasonInvalidRequest)
+		return
+	}
+	// The deprecated Authorization header is ignored on purpose.
+	if _, err := h.service.ProcessMoonPayWebhook(r.Context(), payload, r.Header.Get("X-Signature")); err != nil {
+		if errors.Is(err, service.ErrMoonPayWebhookUnauthorized) {
+			writeBillingErrorText(w, http.StatusUnauthorized, reasonInvalidRequest, "This payment notification was not authorized.")
+			return
+		}
+		h.log.Error("moonpay webhook could not be processed", zap.Error(err))
+		writeBillingErrorText(w, http.StatusServiceUnavailable, reasonStatusFailed, "This payment notification could not be processed right now.")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
+}
