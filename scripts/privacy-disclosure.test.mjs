@@ -42,7 +42,7 @@ test("terms and privacy name the operator and are not drafts", () => {
     assert.equal(/starting point|legal counsel|legal advice|open item|early.stage/i.test(page), false);
   }
   assert.match(terms, /Last updated: December 20, 2026/);
-  assert.match(privacy, /Last updated: November 5, 2026/);
+  assert.match(privacy, /Last updated: December 20, 2026/);
   assert.match(terms, /Republic of Paraguay/);
   assert.match(terms, /courts of Asunción/);
   assert.match(terms, /Google Play/);
@@ -93,4 +93,23 @@ test("account page shows deletion steps before sign-in", () => {
   // B2c: account strings live in the language copy files.
   const accountCopyEn = readFileSync(new URL("../website/js/account-copy.en.js", import.meta.url), "utf8");
   assert.match(accountCopyEn, /does not cancel your Google Play subscription/);
+});
+
+test("B10 privacy policy describes USDC and USDT payments, MoonPay Commerce, counts, and the waitlist", () => {
+  const flat = privacy.replace(/\s+/g, " ");
+  for (const text of [
+    "USDC or USDT on Solana: processed by MoonPay Commerce",
+    "We store the amount, token, network, plan, a random order reference, MoonPay's charge and payment ids, and times",
+    "We do not store your wallet address or transaction signature.",
+    "MoonPay and the Solana network see the payment. The Solana network is a public blockchain.",
+    "<strong>MoonPay Commerce</strong> — stablecoin checkout",
+    "We count visits to short links and tool runs per day, with no IP address or other detail.",
+    "If you join the stablecoin waitlist, we store your Account ID and the time you joined",
+    "for everyone 30 days after USDC and USDT checkout opens",
+  ]) {
+    assert.ok(flat.includes(text), `privacy missing: ${text}`);
+  }
+  // Contact details stay city and contact email only.
+  assert.ok(privacy.includes("Asunción, Paraguay"));
+  assert.equal(/\+\d[\d\s-]{6,}/.test(flat), false);
 });

@@ -39,8 +39,77 @@ test('both Terms versions carry the governing-language clause and early-renewal 
   assert.ok(flat(es).includes('Google puede volver a cobrarte'));
 });
 
-test('B4b Terms do not add stablecoin legal text (gated to B10/B12)', () => {
-  for (const doc of [en, es]) {
-    assert.ok(!/\b(USDC|USDT|MoonPay|Solana|stablecoin)/i.test(doc));
+function h3s(html) {
+  return [...html.matchAll(/<h3>([^<]+)<\/h3>/g)].map((m) => m[1]);
+}
+
+function stablecoinPart(html, heading) {
+  const start = html.indexOf(`<h3>${heading}</h3>`);
+  assert.ok(start > 0, `missing heading: ${heading}`);
+  const end = html.indexOf('<h3>Google Play</h3>', start);
+  assert.ok(end > start);
+  return flat(html.slice(start, end));
+}
+
+test('B10 Terms add the USDC and USDT part in EN and ES with the same structure', () => {
+  assert.deepEqual(h3s(en), [
+    'Bitcoin (website, Linux app, and Android installed outside Google Play)',
+    'USDC and USDT (website and Linux app)',
+    'Google Play',
+    'Free trial',
+  ]);
+  assert.deepEqual(h3s(es), [
+    'Bitcoin (sitio web, aplicación de Linux y Android instalado fuera de Google Play)',
+    'USDC y USDT (sitio web y aplicación de Linux)',
+    'Google Play',
+    'Prueba gratuita',
+  ]);
+  const enPart = en.slice(en.indexOf('<h3>USDC and USDT (website and Linux app)</h3>'), en.indexOf('<h3>Google Play</h3>'));
+  const esPart = es.slice(es.indexOf('<h3>USDC y USDT (sitio web y aplicación de Linux)</h3>'), es.indexOf('<h3>Google Play</h3>'));
+  assert.equal((enPart.match(/<p>/g) || []).length, 4);
+  assert.equal((esPart.match(/<p>/g) || []).length, 4);
+  assert.ok(flat(en).includes('There are three ways to pay: Bitcoin, USDC or USDT, and Google Play.'));
+  assert.ok(flat(es).includes('Hay tres formas de pagar: Bitcoin, USDC o USDT, y Google Play.'));
+});
+
+test('B10 EN Terms cover every stablecoin point from the plan', () => {
+  const part = stablecoinPart(en, 'USDC and USDT (website and Linux app)');
+  for (const text of [
+    'processed by MoonPay Commerce',
+    'USD 3 for 30 days, paid as 3 USDC or 3 USDT',
+    'USD 30 for 365 days, paid as 30 USDC or 30 USDT',
+    'Payment is prepaid. It does not renew by itself.',
+    'The new time is added after your current end date.',
+    '730 days',
+    'A confirmed USDC or USDT payment is final. We do not refund it.',
+    'If you pay more than the price, your Premium time is added once.',
+    'not refunded automatically',
+    'contact@veritasvpn.cloud',
+    'A partial payment does not start Premium. Pay the rest on the same page.',
+    'wrong network or in the wrong token may be lost and is not refunded',
+    'Token issuers can freeze tokens, which we do not control.',
+    'never offered in the Google Play app',
+  ]) {
+    assert.ok(part.includes(text), `EN stablecoin part missing: ${text}`);
+  }
+});
+
+test('B10 ES Terms cover every stablecoin point, with the exact overpayment sentence', () => {
+  const part = stablecoinPart(es, 'USDC y USDT (sitio web y aplicación de Linux)');
+  for (const text of [
+    'procesado por MoonPay Commerce',
+    'USD 3 por 30 días, pagado como 3 USDC o 3 USDT',
+    'USD 30 por 365 días, pagado como 30 USDC o 30 USDT',
+    'El pago es por adelantado. No se renueva solo.',
+    'El tiempo nuevo se añade después de tu fecha de finalización actual.',
+    '730 días',
+    'Un pago confirmado en USDC o USDT es definitivo. No lo reembolsamos.',
+    'Si pagas más del precio, tu tiempo Premium se añade una sola vez; el importe extra no se reembolsa automáticamente y puedes escribirnos a',
+    'Un pago parcial no activa Premium. Paga el resto en la misma página.',
+    'red equivocada o en el token equivocado puede perderse y no se reembolsa',
+    'Los emisores de los tokens pueden congelar tokens, algo que no controlamos.',
+    'nunca se ofrece en la aplicación de Google Play',
+  ]) {
+    assert.ok(part.includes(text), `ES stablecoin part missing: ${text}`);
   }
 });
