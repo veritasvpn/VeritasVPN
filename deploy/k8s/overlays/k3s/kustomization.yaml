@@ -17,8 +17,8 @@ images:
     digest: sha256:ea3a8a77343627f67905891ebaa4f25ad3c0e89c72580c6f2d713f220b019495
   - name: localhost:31500/billing-svc
     newName: localhost:31500/billing-svc
-    # B1 waitlist API /api/v1/billing/waitlist from 9b07cc8 (#395), running on the Dell.
-    digest: sha256:36530b7c4536d043c4446fed068f9771e53d8bc5a56584e6c82c38a7e7bab0d0
+    # B2 plain-language billing errors with reason keys from 38584bf (#398), running on the Dell.
+    digest: sha256:ce95f48365afe66abcef2ffd1cf969160b53ce1698cc1559dc98d45d94b04705
   - name: localhost:31500/veritas-agent
     newName: localhost:31500/veritas-agent
     # Shield malware feed with disk-backed per-feed cache under 512Mi (5486bb8).
