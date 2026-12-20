@@ -276,6 +276,56 @@ func (p *Postgres) FailStalePendingPaymentsForAccount(ctx context.Context, accou
 	return ct.RowsAffected(), nil
 }
 
+// ListPendingPaymentsSince returns non-Play pending payments created at or
+// after since, oldest first, so the hourly reconciler can check their provider.
+func (p *Postgres) ListPendingPaymentsSince(ctx context.Context, since time.Time, limit int) ([]model.PaymentRecord, error) {
+	return p.listPaymentsByStatusSince(ctx, model.PaymentPending, since, limit)
+}
+
+// ListFailedPaymentsSince returns non-Play failed payments created at or after
+// since, oldest first, so the daily late-settlement pass can catch invoices
+// that settled after the checkout was marked failed.
+func (p *Postgres) ListFailedPaymentsSince(ctx context.Context, since time.Time, limit int) ([]model.PaymentRecord, error) {
+	return p.listPaymentsByStatusSince(ctx, model.PaymentFailed, since, limit)
+}
+
+func (p *Postgres) listPaymentsByStatusSince(ctx context.Context, status string, since time.Time, limit int) ([]model.PaymentRecord, error) {
+	if limit <= 0 {
+		limit = 200
+	}
+	query := `SELECT id, subscription_id, COALESCE(account_id, ''), amount, currency, status,
+	                 provider_transaction_id, COALESCE(plan_id, ''), period_days, created_at,
+	                 COALESCE(provider, 'btcpay'), COALESCE(is_trial, false)
+	          FROM payment_records
+	          WHERE status = $1
+	            AND created_at >= $2
+	            AND COALESCE(provider, 'btcpay') <> 'google_play'
+	          ORDER BY created_at ASC
+	          LIMIT $3`
+	rows, err := p.pool.Query(ctx, query, status, since.UTC(), limit)
+	if err != nil {
+		return nil, fmt.Errorf("list %s payments since: %w", status, err)
+	}
+	defer rows.Close()
+
+	out := make([]model.PaymentRecord, 0)
+	for rows.Next() {
+		var pr model.PaymentRecord
+		if err := rows.Scan(
+			&pr.ID, &pr.SubscriptionID, &pr.AccountID, &pr.Amount, &pr.Currency,
+			&pr.Status, &pr.ProviderTransactionID, &pr.PlanID, &pr.PeriodDays,
+			&pr.CreatedAt, &pr.Provider, &pr.IsTrial,
+		); err != nil {
+			return nil, fmt.Errorf("scan %s payment: %w", status, err)
+		}
+		out = append(out, pr)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("list %s payments since: %w", status, err)
+	}
+	return out, nil
+}
+
 func (p *Postgres) CompletePayment(ctx context.Context, providerTxnID string) error {
 	query := `UPDATE payment_records SET status = $2
 	           WHERE provider_transaction_id = $1 AND status = $3`
@@ -308,6 +358,9 @@ func (p *Postgres) SettlePaymentTx(
 		}
 		return true, nil
 	}
+	if pr.Status != model.PaymentPending && pr.Status != model.PaymentFailed {
+		return false, fmt.Errorf("payment status %q cannot be settled for invoice %s", pr.Status, invoiceID)
+	}
 
 	sub, err := getSubscriptionForUpdate(ctx, tx, pr.AccountID)
 	if err != nil {
@@ -333,13 +386,13 @@ func (p *Postgres) SettlePaymentTx(
 	}
 
 	completeQuery := `UPDATE payment_records SET status = $2
-	                  WHERE provider_transaction_id = $1 AND status = $3`
-	ct, err := tx.Exec(ctx, completeQuery, invoiceID, model.PaymentCompleted, model.PaymentPending)
+	                  WHERE provider_transaction_id = $1 AND status IN ($3, $4)`
+	ct, err := tx.Exec(ctx, completeQuery, invoiceID, model.PaymentCompleted, model.PaymentPending, model.PaymentFailed)
 	if err != nil {
 		return false, fmt.Errorf("complete payment: %w", err)
 	}
 	if ct.RowsAffected() == 0 {
-		return false, fmt.Errorf("payment not pending for invoice %s", invoiceID)
+		return false, fmt.Errorf("payment not pending or failed for invoice %s", invoiceID)
 	}
 
 	if err := tx.Commit(ctx); err != nil {

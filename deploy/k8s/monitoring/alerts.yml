@@ -426,3 +426,46 @@ groups:
         labels: { severity: warning }
         annotations:
           summary: "Active WireGuard peers but no DNS queries for 15m (possible silent DNS failure)"
+
+  - name: veritasvpn-billing
+    rules:
+      - alert: BillingPaidNotCredited
+        expr: veritas_billing_paid_not_credited > 0
+        for: 10m
+        labels: { severity: critical }
+        annotations:
+          summary: "Confirmed billing payment was not credited"
+          description: "At least one provider-confirmed payment failed to credit during reconciliation. Follow docs/runbooks/billing-paid-not-credited.md."
+      - alert: BillingWebhookRejections
+        expr: sum by (provider) (rate(veritas_billing_webhooks_total{result="rejected"}[15m])) > 0
+        for: 15m
+        labels: { severity: warning }
+        annotations:
+          summary: "Billing webhooks for {{ $labels.provider }} are being rejected"
+          description: "billing-svc has rejected {{ $labels.provider }} webhooks for 15 minutes. Check webhook secrets and billing-svc logs."
+      - alert: BillingReconcileStale
+        expr: |
+          (
+            veritas_billing_reconcile_last_success_timestamp == 0
+            or time() - veritas_billing_reconcile_last_success_timestamp > 7200
+          )
+          and on() up{job="billing-svc"} == 1
+        for: 15m
+        labels: { severity: warning }
+        annotations:
+          summary: "Billing payment reconciliation has not succeeded in 2 hours"
+          description: "The hourly billing-svc reconciliation job has not recorded a successful run in over 2 hours."
+      - alert: BillingNeedsReview
+        expr: veritas_billing_needs_review > 0
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "Billing payment flagged for operator review"
+          description: "At least one payment record is flagged needs_review (overpayment, late settlement, or unmatched payment). See docs/runbooks/billing-paid-not-credited.md."
+      - alert: StablecoinCheckoutErrors
+        expr: sum(rate(veritas_billing_checkout_errors_total{provider="moonpay",reason!="stablecoin_off"}[15m])) > 0
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "Stablecoin checkout errors detected"
+          description: "billing-svc is returning checkout errors on the MoonPay stablecoin path. Check billing-svc logs and MoonPay status."

@@ -137,6 +137,32 @@ func (m *memBillingStore) ListAccountPayments(_ context.Context, accountID strin
 	return out, nil
 }
 
+func (m *memBillingStore) ListPendingPaymentsSince(_ context.Context, since time.Time, limit int) ([]model.PaymentRecord, error) {
+	return m.listByStatusSince(model.PaymentPending, since, limit), nil
+}
+
+func (m *memBillingStore) ListFailedPaymentsSince(_ context.Context, since time.Time, limit int) ([]model.PaymentRecord, error) {
+	return m.listByStatusSince(model.PaymentFailed, since, limit), nil
+}
+
+func (m *memBillingStore) listByStatusSince(status string, since time.Time, limit int) []model.PaymentRecord {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	var out []model.PaymentRecord
+	for _, p := range m.pays {
+		if p.Provider == model.PaymentGooglePlay {
+			continue
+		}
+		if p.Status == status && !p.CreatedAt.Before(since) {
+			out = append(out, *p)
+			if limit > 0 && len(out) >= limit {
+				break
+			}
+		}
+	}
+	return out
+}
+
 func (m *memBillingStore) FailStalePendingPayments(_ context.Context, cutoff time.Time) (int64, error) {
 	return m.FailStalePendingPaymentsForAccount(context.Background(), "", cutoff)
 }
@@ -175,6 +201,9 @@ func (m *memBillingStore) SettlePaymentTx(_ context.Context, invoiceID string, a
 	}
 	if pr.Status == model.PaymentCompleted {
 		return true, nil
+	}
+	if pr.Status != model.PaymentPending && pr.Status != model.PaymentFailed {
+		return false, fmt.Errorf("payment status %q cannot be settled", pr.Status)
 	}
 	sub, ok := m.subs[pr.AccountID]
 	if !ok {
