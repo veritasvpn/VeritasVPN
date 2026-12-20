@@ -149,6 +149,12 @@ spec:
                 configMapKeyRef:
                   name: veritas-config
                   key: PREMIUM_PERIOD_DAYS
+            - name: RENEWAL_MAX_AHEAD_DAYS
+              valueFrom:
+                configMapKeyRef:
+                  name: veritas-config
+                  key: RENEWAL_MAX_AHEAD_DAYS
+                  optional: true
             - name: CHECKOUT_SUCCESS_URL
               valueFrom:
                 configMapKeyRef:

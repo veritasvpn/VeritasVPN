@@ -133,6 +133,7 @@ func main() {
 	svc := service.New(log, db, natsConn, invoiceCreator, btcpay, mock, service.BillingConfig{
 		PremiumPriceUSDCents: cfg.PremiumPriceUSDCents,
 		PremiumPeriodDays:    cfg.PremiumPeriodDays,
+		RenewalMaxAheadDays:  cfg.RenewalMaxAheadDays,
 		BitcoinReadinessURL:  cfg.BitcoinReadinessURL,
 	})
 	if launchedAt, err := service.StablecoinLaunchedAtFromEnv(); err != nil {

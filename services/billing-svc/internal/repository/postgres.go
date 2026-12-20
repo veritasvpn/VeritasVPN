@@ -152,14 +152,14 @@ func (p *Postgres) GetPaymentByProviderTxn(ctx context.Context, providerTxnID st
 // BTCPay, so normal plan reads remain local and fast.
 func (p *Postgres) GetLatestPendingPayment(ctx context.Context, accountID string) (*model.PaymentRecord, error) {
 	query := `SELECT id, subscription_id, COALESCE(account_id, ''), amount, currency, status,
-	          provider_transaction_id, plan_id, period_days, created_at, COALESCE(is_trial, false)
+	          provider_transaction_id, plan_id, period_days, created_at, COALESCE(provider, 'btcpay'), COALESCE(is_trial, false)
 	          FROM payment_records
 	          WHERE account_id = $1 AND status = $2
 	          ORDER BY created_at DESC LIMIT 1`
 	pr := &model.PaymentRecord{}
 	err := p.pool.QueryRow(ctx, query, accountID, model.PaymentPending).Scan(
 		&pr.ID, &pr.SubscriptionID, &pr.AccountID, &pr.Amount, &pr.Currency,
-		&pr.Status, &pr.ProviderTransactionID, &pr.PlanID, &pr.PeriodDays, &pr.CreatedAt, &pr.IsTrial,
+		&pr.Status, &pr.ProviderTransactionID, &pr.PlanID, &pr.PeriodDays, &pr.CreatedAt, &pr.Provider, &pr.IsTrial,
 	)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, pgx.ErrNoRows
@@ -350,13 +350,13 @@ func (p *Postgres) SettlePaymentTx(
 
 func getPaymentForUpdate(ctx context.Context, tx pgx.Tx, providerTxnID string) (*model.PaymentRecord, error) {
 	query := `SELECT id, subscription_id, COALESCE(account_id, ''), amount, currency, status,
-	           provider_transaction_id, plan_id, period_days, created_at
+	           provider_transaction_id, plan_id, period_days, created_at, COALESCE(provider, 'btcpay')
 	           FROM payment_records WHERE provider_transaction_id = $1 FOR UPDATE`
 
 	pr := &model.PaymentRecord{}
 	err := tx.QueryRow(ctx, query, providerTxnID).Scan(
 		&pr.ID, &pr.SubscriptionID, &pr.AccountID, &pr.Amount, &pr.Currency,
-		&pr.Status, &pr.ProviderTransactionID, &pr.PlanID, &pr.PeriodDays, &pr.CreatedAt,
+		&pr.Status, &pr.ProviderTransactionID, &pr.PlanID, &pr.PeriodDays, &pr.CreatedAt, &pr.Provider,
 	)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {

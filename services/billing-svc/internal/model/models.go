@@ -112,6 +112,11 @@ type StatusResponse struct {
 	AccessState string `json:"access_state,omitempty"`
 	// ResumesAt is when a paused Play subscription resumes, from Google.
 	ResumesAt *time.Time `json:"resumes_at,omitempty"`
+	// Early renewal state (plan B3).
+	CanExtend           bool       `json:"can_extend"`
+	ExtendBlockReason   string     `json:"extend_block_reason,omitempty"`
+	ExtendAvailableFrom *time.Time `json:"extend_available_from"`
+	PendingExtension    bool       `json:"pending_extension"`
 }
 
 // PurchaseHistoryItem is one Bitcoin payment already stored for an account.

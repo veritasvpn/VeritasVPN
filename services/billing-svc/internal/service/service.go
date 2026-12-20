@@ -18,22 +18,58 @@ import (
 	"go.uber.org/zap"
 )
 
+const DefaultRenewalMaxAheadDays = 730
+
+// ExtendBlockReason keys returned in GET /billing/status (plan B3).
+const (
+	ExtendBlockPlayAutoRenewing  = "play_auto_renewing"
+	ExtendBlockPlayOnHold        = "play_on_hold"
+	ExtendBlockRenewTooFar       = "renew_too_far"
+	ExtendBlockPaymentConfirming = "payment_confirming"
+)
+
 type BillingConfig struct {
 	PremiumPriceUSDCents int64
 	PremiumPeriodDays    int
+	RenewalMaxAheadDays  int
 	BitcoinReadinessURL  string
 }
 
+type billingStore interface {
+	Ping(ctx context.Context) error
+	GetSubscription(ctx context.Context, accountID string) (*model.Subscription, error)
+	CreateSubscription(ctx context.Context, sub *model.Subscription) error
+	UpdateSubscription(ctx context.Context, sub *model.Subscription) error
+	CancelSubscription(ctx context.Context, accountID string) error
+	CreatePaymentRecord(ctx context.Context, pr *model.PaymentRecord) error
+	GetLatestPendingPayment(ctx context.Context, accountID string) (*model.PaymentRecord, error)
+	ListAccountPayments(ctx context.Context, accountID string) ([]model.PaymentRecord, error)
+	FailStalePendingPayments(ctx context.Context, cutoff time.Time) (int64, error)
+	FailStalePendingPaymentsForAccount(ctx context.Context, accountID string, cutoff time.Time) (int64, error)
+	SettlePaymentTx(ctx context.Context, invoiceID string, apply func(pr *model.PaymentRecord, sub *model.Subscription) error) (bool, error)
+	ListExpiredPremium(ctx context.Context, now time.Time) ([]*model.Subscription, error)
+	WaitlistStatus(ctx context.Context, accountID string) (*time.Time, error)
+	WaitlistJoin(ctx context.Context, accountID string) error
+	WaitlistLeave(ctx context.Context, accountID string) error
+	PurgeWaitlist(ctx context.Context) (int64, error)
+}
+
+type invoiceStatusChecker interface {
+	GetInvoiceStatus(ctx context.Context, invoiceID string) (string, error)
+}
+
 type BillingService struct {
-	log      *logging.Logger
-	db       *repository.Postgres
-	natsConn *nats.Conn
-	invoices provider.InvoiceCreator
-	btcpay   *provider.BTCPayProvider // nil when mock-only
-	mock     *provider.MockBTCPayProvider
-	cfg      BillingConfig
-	http     *http.Client
-	play     *PlayBilling
+	log           *logging.Logger
+	db            billingStore
+	natsConn      *nats.Conn
+	invoices      provider.InvoiceCreator
+	btcpay        *provider.BTCPayProvider // nil when mock-only
+	statusChecker invoiceStatusChecker
+	mock          *provider.MockBTCPayProvider
+	cfg           BillingConfig
+	http          *http.Client
+	play          *PlayBilling
+	now           func() time.Time
 
 	stablecoinLaunchedAt *time.Time // STABLECOIN_LAUNCHED_AT, nil when unset (plan B1)
 }
@@ -47,22 +83,105 @@ func New(
 	mock *provider.MockBTCPayProvider,
 	cfg BillingConfig,
 ) *BillingService {
+	var store billingStore
+	if db != nil {
+		store = db
+	}
+	var checker invoiceStatusChecker
+	if btcpay != nil {
+		checker = btcpay
+	}
 	return &BillingService{
-		log:      log,
-		db:       db,
-		natsConn: natsConn,
-		invoices: invoices,
-		btcpay:   btcpay,
-		mock:     mock,
-		cfg:      cfg,
-		http:     &http.Client{Timeout: 3 * time.Second},
+		log:           log,
+		db:            store,
+		natsConn:      natsConn,
+		invoices:      invoices,
+		btcpay:        btcpay,
+		statusChecker: checker,
+		mock:          mock,
+		cfg:           cfg,
+		http:          &http.Client{Timeout: 3 * time.Second},
+		now:           func() time.Time { return time.Now().UTC() },
 	}
 }
 
 var (
-	ErrBitcoinNotReady            = errors.New("Bitcoin payments are temporarily unavailable while the node synchronizes")
-	ErrBitcoinWalletNotConfigured = errors.New("Bitcoin payments are temporarily unavailable while the payment wallet is being configured")
+	ErrBitcoinNotReady             = errors.New("Bitcoin payments are temporarily unavailable while the node synchronizes")
+	ErrBitcoinWalletNotConfigured  = errors.New("Bitcoin payments are temporarily unavailable while the payment wallet is being configured")
+	ErrPlayAutoRenewing            = errors.New("google play subscription renews automatically")
+	ErrPlayOnHold                  = errors.New("google play subscription is paused or on hold")
+	ErrRenewTooFarAhead            = errors.New("premium period is already too far ahead to extend")
+	ErrPaymentAwaitingConfirmation = errors.New("previous payment is still awaiting confirmation")
 )
+
+// RenewTooFarAheadError is returned when a checkout is refused because the
+// current Premium end date is more than RENEWAL_MAX_AHEAD_DAYS in the future.
+type RenewTooFarAheadError struct {
+	AvailableFrom time.Time
+	PeriodEnd     time.Time
+}
+
+func (e *RenewTooFarAheadError) Error() string {
+	return ErrRenewTooFarAhead.Error()
+}
+
+func (e *RenewTooFarAheadError) Unwrap() error {
+	return ErrRenewTooFarAhead
+}
+
+func (s *BillingService) nowUTC() time.Time {
+	if s.now != nil {
+		return s.now().UTC()
+	}
+	return time.Now().UTC()
+}
+
+func (s *BillingService) renewalMaxAhead() time.Duration {
+	days := s.cfg.RenewalMaxAheadDays
+	if days <= 0 {
+		days = DefaultRenewalMaxAheadDays
+	}
+	return time.Duration(days) * 24 * time.Hour
+}
+
+// checkRenewalEligibility applies the plan §4.2 rules in order:
+// 1. Play auto-renewing -> refuse
+// 2. Play paused/on hold -> refuse
+// 3. End > RENEWAL_MAX_AHEAD_DAYS ahead -> refuse (with extend_available_from)
+// 4. Payment awaiting confirmation -> refuse
+// Otherwise checkout is allowed; canExtend is true when Premium is active.
+func (s *BillingService) checkRenewalEligibility(
+	sub *model.Subscription,
+	now time.Time,
+	awaitingConfirmation bool,
+) (canExtend bool, blockReason string, availableFrom *time.Time, err error) {
+	activePremium := sub != nil &&
+		sub.Tier == model.TierPremium &&
+		sub.Status == model.StatusActive &&
+		now.Before(sub.CurrentPeriodEnd)
+
+	if activePremium && sub.PaymentMethod == model.PaymentGooglePlay && !sub.CancelAtPeriodEnd {
+		return false, ExtendBlockPlayAutoRenewing, nil, ErrPlayAutoRenewing
+	}
+	if sub != nil && sub.PaymentMethod == model.PaymentGooglePlay && sub.Tier == model.TierPremium &&
+		(sub.Status == model.StatusPastDue || sub.AccessState == model.AccessPaused) {
+		return false, ExtendBlockPlayOnHold, nil, ErrPlayOnHold
+	}
+	if activePremium {
+		maxAhead := s.renewalMaxAhead()
+		if sub.CurrentPeriodEnd.After(now.Add(maxAhead)) {
+			avail := sub.CurrentPeriodEnd.Add(-maxAhead).UTC()
+			return false, ExtendBlockRenewTooFar, &avail, &RenewTooFarAheadError{
+				AvailableFrom: avail,
+				PeriodEnd:     sub.CurrentPeriodEnd.UTC(),
+			}
+		}
+	}
+	if awaitingConfirmation {
+		return false, ExtendBlockPaymentConfirming, nil, ErrPaymentAwaitingConfirmation
+	}
+	return activePremium, "", nil, nil
+}
 
 func (s *BillingService) bitcoinReady(ctx context.Context) error {
 	if s.cfg.BitcoinReadinessURL == "" {
@@ -115,7 +234,7 @@ func (s *BillingService) EnsureFree(ctx context.Context, accountID string) (*mod
 		return nil, err
 	}
 
-	now := time.Now().UTC()
+	now := s.nowUTC()
 	sub = &model.Subscription{
 		AccountID:          accountID,
 		Tier:               model.TierFree,
@@ -143,25 +262,21 @@ func (s *BillingService) GetStatus(ctx context.Context, accountID string) (*mode
 	}
 
 	// Webhooks are the primary payment signal. If an account has an outstanding
-	// checkout, also ask BTCPay for its authoritative invoice state. This makes
-	// the return-to-app and Refresh flows recover from delayed webhook delivery
-	// without ever activating an unpaid invoice.
-	paymentState := model.PaymentStateNone
-	if sub.Tier != model.TierPremium {
-		state, err := s.reconcilePendingPayment(ctx, accountID)
-		paymentState = state
-		if err != nil {
-			s.log.Warn("pending payment reconciliation failed",
-				zap.String("account_hash", logging.HashIdentifier(accountID)),
-				zap.Error(err),
-			)
-		} else if refreshed, err := s.db.GetSubscription(ctx, accountID); err == nil {
-			sub = refreshed
-		}
+	// checkout (including an early renewal while Premium is active), ask the
+	// provider for its authoritative state.
+	paymentState, reconcileErr := s.reconcilePendingPayment(ctx, accountID)
+	if reconcileErr != nil {
+		s.log.Warn("pending payment reconciliation failed",
+			zap.String("account_hash", logging.HashIdentifier(accountID)),
+			zap.Error(reconcileErr),
+		)
+	} else if refreshed, err := s.db.GetSubscription(ctx, accountID); err == nil {
+		sub = refreshed
 	}
 
+	now := s.nowUTC()
 	// Treat expired premium as free for API consumers.
-	if sub.Tier == model.TierPremium && sub.Status == model.StatusActive && time.Now().UTC().After(sub.CurrentPeriodEnd) {
+	if sub.Tier == model.TierPremium && sub.Status == model.StatusActive && now.After(sub.CurrentPeriodEnd) {
 		if err := s.expireOne(ctx, sub); err != nil {
 			s.log.Error("failed to expire premium during status", zap.Error(err))
 		} else {
@@ -174,7 +289,7 @@ func (s *BillingService) GetStatus(ctx context.Context, accountID string) (*mode
 
 	start := sub.CurrentPeriodStart
 	end := sub.CurrentPeriodEnd
-	isPremium := sub.Tier == model.TierPremium && sub.Status == model.StatusActive && time.Now().UTC().Before(sub.CurrentPeriodEnd)
+	isPremium := sub.Tier == model.TierPremium && sub.Status == model.StatusActive && now.Before(sub.CurrentPeriodEnd)
 	if isPremium && paymentState == model.PaymentStateNone {
 		paymentState = model.PaymentStateSettled
 	}
@@ -193,6 +308,15 @@ func (s *BillingService) GetStatus(ctx context.Context, accountID string) (*mode
 			return nil, pendingErr
 		}
 	}
+
+	pendingExtension := isPremium && (paymentState == model.PaymentStateAwaitingPayment ||
+		paymentState == model.PaymentStateAwaitingConfirmation ||
+		paymentState == model.PaymentStateChecking)
+	canExtend, extendBlockReason, extendAvailableFrom, _ := s.checkRenewalEligibility(
+		sub,
+		now,
+		paymentState == model.PaymentStateAwaitingConfirmation,
+	)
 
 	recorded, err := s.db.ListAccountPayments(ctx, accountID)
 	if err != nil {
@@ -228,8 +352,12 @@ func (s *BillingService) GetStatus(ctx context.Context, accountID string) (*mode
 		PollAfterSeconds:   paymentStatePollAfter(paymentState),
 		Payments:           model.PurchaseHistoryFrom(recorded),
 		TrialEligible:      trialEligible,
-		AccessState:        accessState,
-		ResumesAt:          resumesAt,
+		AccessState:         accessState,
+		ResumesAt:           resumesAt,
+		CanExtend:           canExtend,
+		ExtendBlockReason:   extendBlockReason,
+		ExtendAvailableFrom: extendAvailableFrom,
+		PendingExtension:    pendingExtension,
 	}, nil
 }
 
@@ -244,7 +372,7 @@ func isTrialEligible(payments []model.PaymentRecord) bool {
 }
 
 func (s *BillingService) reconcilePendingPayment(ctx context.Context, accountID string) (string, error) {
-	if s.btcpay == nil {
+	if s.statusChecker == nil {
 		return model.PaymentStateNone, nil
 	}
 	payment, err := s.db.GetLatestPendingPayment(ctx, accountID)
@@ -254,7 +382,7 @@ func (s *BillingService) reconcilePendingPayment(ctx context.Context, accountID 
 	if err != nil {
 		return model.PaymentStateChecking, err
 	}
-	status, err := s.btcpay.GetInvoiceStatus(ctx, payment.ProviderTransactionID)
+	status, err := s.statusChecker.GetInvoiceStatus(ctx, payment.ProviderTransactionID)
 	if err != nil {
 		return model.PaymentStateChecking, err
 	}
@@ -326,18 +454,23 @@ func (s *BillingService) CreatePremiumCheckout(ctx context.Context, accountID, p
 	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
 		return "", err
 	}
-	if err == nil && existing.Tier == model.TierPremium && existing.Status == model.StatusActive && time.Now().UTC().Before(existing.CurrentPeriodEnd) && !existing.CancelAtPeriodEnd {
-		return "", fmt.Errorf("already subscribed to premium until %s", existing.CurrentPeriodEnd.Format(time.RFC3339))
+	if errors.Is(err, pgx.ErrNoRows) {
+		existing = nil
 	}
 
-	now := time.Now().UTC()
+	now := s.nowUTC()
+	awaitingConf := s.paymentAwaitingConfirmation(ctx, accountID)
+	if _, _, _, err := s.checkRenewalEligibility(existing, now, awaitingConf); err != nil {
+		return "", err
+	}
+
 	var sub *model.Subscription
 	keepActive := existing != nil && existing.Tier == model.TierPremium &&
-		existing.Status == model.StatusActive && existing.CancelAtPeriodEnd &&
+		existing.Status == model.StatusActive &&
 		now.Before(existing.CurrentPeriodEnd)
 	if keepActive {
-		// A canceled-at-period-end subscription stays active while the user
-		// pays for the next period; do not interrupt current VPN access.
+		// Any active Premium subscription stays active while the user pays
+		// for additional time; do not interrupt current VPN access.
 		sub = existing
 	} else {
 		sub = &model.Subscription{
@@ -390,6 +523,7 @@ func (s *BillingService) CreatePremiumCheckout(ctx context.Context, accountID, p
 		ProviderTransactionID: invoiceID,
 		PlanID:                plan.ID,
 		PeriodDays:            plan.PeriodDays,
+		Provider:              paymentMethod,
 	}); err != nil {
 		return "", fmt.Errorf("create payment record: %w", err)
 	}
@@ -454,10 +588,11 @@ func (s *BillingService) SettleInvoice(ctx context.Context, invoiceID, accountID
 	}
 
 	var (
-		accountID  string
-		planID     string
-		periodDays int
-		periodEnd  time.Time
+		accountID     string
+		paymentMethod string
+		planID        string
+		periodDays    int
+		periodEnd     time.Time
 	)
 
 	alreadyCompleted, err := s.db.SettlePaymentTx(ctx, invoiceID, func(pr *model.PaymentRecord, sub *model.Subscription) error {
@@ -469,7 +604,7 @@ func (s *BillingService) SettleInvoice(ctx context.Context, invoiceID, accountID
 			return fmt.Errorf("missing account_id for invoice")
 		}
 
-		now := time.Now().UTC()
+		now := s.nowUTC()
 		periodStart := now
 		if sub.Tier == model.TierPremium && sub.Status == model.StatusActive && sub.CurrentPeriodEnd.After(now) {
 			periodStart = sub.CurrentPeriodEnd
@@ -486,9 +621,14 @@ func (s *BillingService) SettleInvoice(ctx context.Context, invoiceID, accountID
 		}
 		periodEnd = periodStart.Add(time.Duration(periodDays) * 24 * time.Hour)
 
+		paymentMethod = strings.TrimSpace(pr.Provider)
+		if paymentMethod == "" {
+			paymentMethod = model.PaymentBTCPay
+		}
+
 		sub.Tier = model.TierPremium
 		sub.Status = model.StatusActive
-		sub.PaymentMethod = model.PaymentBTCPay
+		sub.PaymentMethod = paymentMethod
 		sub.PlanID = planID
 		sub.BillingPeriod = plan.BillingPeriod
 		sub.PriceCents = pr.Amount
@@ -496,6 +636,8 @@ func (s *BillingService) SettleInvoice(ctx context.Context, invoiceID, accountID
 		sub.CurrentPeriodStart = periodStart
 		sub.CurrentPeriodEnd = periodEnd
 		sub.CancelAtPeriodEnd = false
+		sub.AccessState = ""
+		sub.PauseResumesAt = nil
 		return nil
 	})
 	if errors.Is(err, pgx.ErrNoRows) {
@@ -511,7 +653,7 @@ func (s *BillingService) SettleInvoice(ctx context.Context, invoiceID, accountID
 	s.publishEvent("subscription.renewed", renewedEventPayload(
 		accountID,
 		model.TierPremium,
-		model.PaymentBTCPay,
+		paymentMethod,
 		planID,
 		periodDays,
 		periodEnd,
@@ -549,7 +691,7 @@ func (s *BillingService) ExpireDueSubscriptions(ctx context.Context) (int, error
 	if staleErr != nil {
 		s.log.Error("stale pending payment update failed", zap.Error(staleErr))
 	}
-	subs, err := s.db.ListExpiredPremium(ctx, time.Now().UTC())
+	subs, err := s.db.ListExpiredPremium(ctx, s.nowUTC())
 	if err != nil {
 		return 0, err
 	}
@@ -589,7 +731,7 @@ func paymentIsStalePending(status string, createdAt, now time.Time) bool {
 // An empty accountID updates every account, which is the hourly maintenance
 // path. A non-empty accountID updates only that account's stored payments.
 func (s *BillingService) failStalePendingPayments(ctx context.Context, accountID string) error {
-	cutoff := stalePendingCutoff(time.Now())
+	cutoff := stalePendingCutoff(s.nowUTC())
 	var n int64
 	var err error
 	if accountID == "" {
@@ -609,8 +751,27 @@ func (s *BillingService) failStalePendingPayments(ctx context.Context, accountID
 	return nil
 }
 
+func (s *BillingService) paymentAwaitingConfirmation(ctx context.Context, accountID string) bool {
+	if s.statusChecker == nil {
+		return false
+	}
+	payment, err := s.db.GetLatestPendingPayment(ctx, accountID)
+	if err != nil {
+		return false
+	}
+	status, err := s.statusChecker.GetInvoiceStatus(ctx, payment.ProviderTransactionID)
+	if err != nil {
+		s.log.Warn("invoice status check during checkout failed",
+			zap.String("account_hash", logging.HashIdentifier(accountID)),
+			zap.Error(err),
+		)
+		return false
+	}
+	return strings.ToLower(strings.TrimSpace(status)) == "processing"
+}
+
 func (s *BillingService) expireOne(ctx context.Context, sub *model.Subscription) error {
-	now := time.Now().UTC()
+	now := s.nowUTC()
 	sub.Tier = model.TierFree
 	sub.Status = model.StatusActive
 	sub.PaymentMethod = model.PaymentNone
