@@ -1619,7 +1619,7 @@ function App() {
 
   // B9: MoonPay checkout opens in the system browser through the Tauri opener
   // plugin. The in-app frame stays BTCPay-only. Only the exact prefix
-  // https://app.hel.io/charge/ is opened; anything else shows a plain sentence.
+  // https://moonpay.hel.io/charge/ is opened; anything else shows a plain sentence.
   const startStablecoinCheckout = useCallback(async (choice: PaymentChoice) => {
     setCheckoutMethod("moonpay");
     setBillingBusy(true);

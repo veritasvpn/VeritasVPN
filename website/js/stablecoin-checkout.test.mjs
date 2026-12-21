@@ -19,20 +19,21 @@ import es from "./account-copy.es.js";
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
 
-test("stablecoin allowlist accepts only the exact https://app.hel.io/charge/ prefix", () => {
-  assert.equal(STABLECOIN_CHECKOUT_PREFIX, "https://app.hel.io/charge/");
-  assert.equal(isAllowedStablecoinCheckoutUrl("https://app.hel.io/charge/abc123"), true);
+test("stablecoin allowlist accepts only the exact https://moonpay.hel.io/charge/ prefix", () => {
+  assert.equal(STABLECOIN_CHECKOUT_PREFIX, "https://moonpay.hel.io/charge/");
+  assert.equal(isAllowedStablecoinCheckoutUrl("https://moonpay.hel.io/charge/abc123"), true);
   for (const bad of [
-    "https://app.hel.io/charge/",
-    "http://app.hel.io/charge/abc",
-    "https://app.hel.io.evil.example/charge/abc",
-    "https://evil.example/?u=https://app.hel.io/charge/abc",
+    "https://moonpay.hel.io/charge/",
+    "http://moonpay.hel.io/charge/abc",
+    "https://moonpay.hel.io.evil.example/charge/abc",
+    "https://evil.example/?u=https://moonpay.hel.io/charge/abc",
     "https://hel.io/charge/abc",
-    "https://app.hel.io/charges/abc",
-    "https://APP.HEL.IO/charge/abc",
-    "https://app.hel.io:443/charge/abc",
-    " https://app.hel.io/charge/abc",
-    "https://app.hel.io/charge/abc def",
+    "https://app.hel.io/charge/abc",
+    "https://moonpay.hel.io/charges/abc",
+    "https://MOONPAY.HEL.IO/charge/abc",
+    "https://moonpay.hel.io:443/charge/abc",
+    " https://moonpay.hel.io/charge/abc",
+    "https://moonpay.hel.io/charge/abc def",
     "javascript:alert(1)",
     "https://btcpay-mainnet.veritasvpn.cloud/i/abc",
     "",
@@ -47,9 +48,9 @@ test("stablecoin allowlist accepts only the exact https://app.hel.io/charge/ pre
 test("Bitcoin allowlist keeps the two existing BTCPay prefixes and refuses MoonPay", () => {
   assert.equal(isAllowedBitcoinCheckoutUrl("https://btcpay-mainnet.veritasvpn.cloud/i/abc"), true);
   assert.equal(isAllowedBitcoinCheckoutUrl("https://btcpay.veritasvpn.cloud/i/abc"), true);
-  assert.equal(isAllowedBitcoinCheckoutUrl("https://app.hel.io/charge/abc"), false);
+  assert.equal(isAllowedBitcoinCheckoutUrl("https://moonpay.hel.io/charge/abc"), false);
   assert.equal(isAllowedBitcoinCheckoutUrl("http://btcpay.veritasvpn.cloud/i/abc"), false);
-  assert.equal(isAllowedAnyCheckoutUrl("https://app.hel.io/charge/abc"), true);
+  assert.equal(isAllowedAnyCheckoutUrl("https://moonpay.hel.io/charge/abc"), true);
   assert.equal(isAllowedAnyCheckoutUrl("https://example.com/"), false);
   assert.equal(isAllowedCheckoutUrl("https://x/", []), false);
 });

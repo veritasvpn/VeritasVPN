@@ -18,7 +18,7 @@ type MockMoonPayProvider struct {
 	ExpireErr error
 	ListErr   error
 
-	// PageURLPrefix builds the returned page URL (default https://app.hel.io/charge/).
+	// PageURLPrefix builds the returned page URL (default https://moonpay.hel.io/charge/).
 	PageURLPrefix string
 
 	Created  []CreateChargeRequest
@@ -33,7 +33,7 @@ type MockMoonPayProvider struct {
 func NewMockMoonPayProvider(sharedToken string) *MockMoonPayProvider {
 	return &MockMoonPayProvider{
 		SharedToken:   sharedToken,
-		PageURLPrefix: "https://app.hel.io/charge/",
+		PageURLPrefix: "https://moonpay.hel.io/charge/",
 		Charges:       map[string]*MoonPayChargeStatus{},
 		Paylinks:      map[string][]MoonPayTransaction{},
 	}
