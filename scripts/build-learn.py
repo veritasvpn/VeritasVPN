@@ -345,6 +345,7 @@ def render_hub(articles: list[dict], lang: str = "en") -> str:
           <a class="btn btn-outline" href="/anonymous-vpn">No-email VPN</a>
           <a class="btn btn-outline" href="/crypto-vpn">Bitcoin &amp; USDC VPN</a>
           <a class="btn btn-outline" href="/paraguay-vpn">Paraguay VPN</a>
+          <a class="btn btn-outline" href="/compare/">Compare VPNs</a>
         </div>
       </aside>
     </div>
@@ -476,6 +477,7 @@ def _render_hub_es(articles: list[dict]) -> str:
           <a class="btn btn-outline" href="/es/vpn-sin-correo">VPN sin correo</a>
           <a class="btn btn-outline" href="/es/vpn-bitcoin">VPN con Bitcoin y USDC</a>
           <a class="btn btn-outline" href="/es/vpn-paraguay">VPN en Paraguay</a>
+          <a class="btn btn-outline" href="/es/comparar/">Comparar VPNs</a>
         </div>
       </aside>
     </div>

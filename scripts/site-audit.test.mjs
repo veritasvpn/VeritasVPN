@@ -417,3 +417,37 @@ test("SEO Phase 2: 6 niche landing pages, 10 Spanish Learn guides, hreflang pair
     assert.match(read(`website/es/check/${tool}.html`), /class="tool-related"/, `es/${tool}`);
   }
 });
+
+test("SEO Phase 3: honest EN/ES comparison pages, hreflang, sitemap, and /check/trackers redirects", () => {
+  const sitemap = read("website/sitemap.xml");
+  const locs = new Set([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]));
+
+  const pairs = [
+    ["website/compare/index.html", "website/es/comparar/index.html", "https://veritasvpn.cloud/compare/", "https://veritasvpn.cloud/es/comparar/"],
+    ["website/compare/mullvad.html", "website/es/comparar/mullvad.html", "https://veritasvpn.cloud/compare/mullvad", "https://veritasvpn.cloud/es/comparar/mullvad"],
+    ["website/compare/ivpn.html", "website/es/comparar/ivpn.html", "https://veritasvpn.cloud/compare/ivpn", "https://veritasvpn.cloud/es/comparar/ivpn"],
+    ["website/compare/proton.html", "website/es/comparar/proton.html", "https://veritasvpn.cloud/compare/proton", "https://veritasvpn.cloud/es/comparar/proton"],
+  ];
+  for (const [enFile, esFile, enUrl, esUrl] of pairs) {
+    const en = read(enFile);
+    const es = read(esFile);
+    assert.match(en, /<html lang="en">/, enFile);
+    assert.match(es, /<html lang="es">/, esFile);
+    assert.ok(en.includes(`rel="canonical" href="${enUrl}"`), enFile);
+    assert.ok(es.includes(`rel="canonical" href="${esUrl}"`), esFile);
+    assert.ok(en.includes(`hreflang="es" href="${esUrl}"`), enFile);
+    assert.ok(es.includes(`hreflang="en" href="${enUrl}"`), esFile);
+    assert.ok(en.includes('property="og:title"'), enFile);
+    assert.ok(es.includes('property="og:title"'), esFile);
+    assert.equal(locs.has(enUrl), true, `sitemap contains ${enUrl}`);
+    assert.equal(locs.has(esUrl), true, `sitemap contains ${esUrl}`);
+    if (!enFile.endsWith("index.html")) {
+      assert.ok(en.includes("FAQPage"), enFile);
+      assert.ok(es.includes("FAQPage"), esFile);
+    }
+  }
+
+  const redirects = read("website/_redirects");
+  assert.match(redirects, /^\/check\/trackers\s+\/check\/site\s+301$/m);
+  assert.match(redirects, /^\/es\/check\/trackers\s+\/es\/check\/site\s+301$/m);
+});
