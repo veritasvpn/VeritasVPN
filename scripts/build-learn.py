@@ -12,6 +12,7 @@ Updates the LEARN block inside website/sitemap.xml
 from __future__ import annotations
 
 import html
+import json
 import re
 import sys
 from collections import defaultdict
@@ -117,22 +118,119 @@ def markdown_to_html(md: str) -> str:
     return "\n".join(out)
 
 
-def page_shell(title: str, description: str, canonical: str, body: str, active: str = "learn", lang: str = "en", extra_head: str = "") -> str:
+def _json_ld_tag(graph: list[dict]) -> str:
+    payload = {"@context": "https://schema.org", "@graph": graph}
+    dumped = json.dumps(payload, ensure_ascii=False, indent=2)
+    indented = "\n".join("  " + line for line in dumped.splitlines())
+    return f'  <script type="application/ld+json">\n{indented}\n  </script>'
+
+
+def _hub_alternate_head() -> str:
+    en = f"{SITE}/learn/"
+    es = f"{SITE}/es/learn/"
+    return "\n".join(
+        [
+            f'  <link rel="alternate" hreflang="en" href="{en}">',
+            f'  <link rel="alternate" hreflang="es" href="{es}">',
+            f'  <link rel="alternate" hreflang="x-default" href="{en}">',
+        ]
+    )
+
+
+def _article_json_ld(a: dict, url: str, lang: str) -> str:
+    hub_name = "VeritasVPN Aprender" if lang == "es" else "VeritasVPN Learn"
+    hub_url = f"{SITE}/es/learn/" if lang == "es" else f"{SITE}/learn/"
+    home_url = f"{SITE}/es/" if lang == "es" else f"{SITE}/"
+    home_name = "Inicio" if lang == "es" else "Home"
+    graph = [
+        {
+            "@type": "Article",
+            "headline": a["title"],
+            "description": a["description"],
+            "url": url,
+            "inLanguage": lang,
+            "dateModified": a["updated"],
+            "image": f"{SITE}/assets/og-learn.png",
+            "mainEntityOfPage": {"@type": "WebPage", "@id": url},
+            "author": {"@type": "Organization", "name": "VeritasVPN", "url": f"{SITE}/"},
+            "publisher": {
+                "@type": "Organization",
+                "name": "VeritasVPN",
+                "url": f"{SITE}/",
+                "logo": {"@type": "ImageObject", "url": f"{SITE}/assets/logo-mark.png"},
+            },
+        },
+        {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": home_name, "item": home_url},
+                {"@type": "ListItem", "position": 2, "name": hub_name, "item": hub_url},
+                {"@type": "ListItem", "position": 3, "name": a["title"], "item": url},
+            ],
+        },
+    ]
+    return _json_ld_tag(graph)
+
+
+def _hub_json_ld(title: str, description: str, url: str, lang: str) -> str:
+    home_url = f"{SITE}/es/" if lang == "es" else f"{SITE}/"
+    home_name = "Inicio" if lang == "es" else "Home"
+    hub_name = "VeritasVPN Aprender" if lang == "es" else "VeritasVPN Learn"
+    graph = [
+        {
+            "@type": "CollectionPage",
+            "name": f"{title} — {hub_name}",
+            "description": description,
+            "url": url,
+            "inLanguage": lang,
+            "publisher": {"@type": "Organization", "name": "VeritasVPN", "url": f"{SITE}/"},
+        },
+        {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": home_name, "item": home_url},
+                {"@type": "ListItem", "position": 2, "name": hub_name, "item": url},
+            ],
+        },
+    ]
+    return _json_ld_tag(graph)
+
+
+def page_shell(title: str, description: str, canonical: str, body: str, active: str = "learn", lang: str = "en", extra_head: str = "", og_type: str = "article", json_ld: str = "") -> str:
     brand = "VeritasVPN Aprender" if lang == "es" else "VeritasVPN Learn"
     skip = "Saltar al contenido" if lang == "es" else "Skip to content"
+    full_title = f"{title} — {brand}"
+    og_locale = "es_LA" if lang == "es" else "en_US"
+    og_img = f"{SITE}/assets/og-learn.png"
     head_extra = f"\n{extra_head}" if extra_head else ""
+    ld_block = f"\n{json_ld}" if json_ld else ""
     return f"""<!DOCTYPE html>
 <html lang="{lang}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{html.escape(title)} — {brand}</title>
+  <title>{html.escape(full_title)}</title>
   <meta name="description" content="{html.escape(description)}">
   <link rel="canonical" href="{html.escape(canonical)}">{head_extra}
+  <meta property="og:type" content="{og_type}">
+  <meta property="og:site_name" content="VeritasVPN">
+  <meta property="og:locale" content="{og_locale}">
+  <meta property="og:title" content="{html.escape(full_title)}">
+  <meta property="og:description" content="{html.escape(description)}">
+  <meta property="og:url" content="{html.escape(canonical)}">
+  <meta property="og:image" content="{og_img}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{html.escape(brand)}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{html.escape(full_title)}">
+  <meta name="twitter:description" content="{html.escape(description)}">
+  <meta name="twitter:image" content="{og_img}">
+  <meta name="twitter:image:alt" content="{html.escape(brand)}">
   <link rel="stylesheet" href="/css/style-typography1.css?v=speed9">
   <link rel="stylesheet" href="/css/learn.css">
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
-  {ICON_LINKS}
+  {ICON_LINKS}{ld_block}
 </head>
 <body>
   <a class="skip-link" href="#main">{skip}</a>
@@ -246,11 +344,17 @@ def render_hub(articles: list[dict], lang: str = "en") -> str:
       </aside>
     </div>
   </main>"""
+    hub_title = "Cybersecurity education"
+    hub_desc = "Free guides on VPNs, DNS, leaks, and privacy from VeritasVPN Learn—plain language, no marketing spin."
+    hub_url = f"{SITE}/learn/"
     return page_shell(
-        "Cybersecurity education",
-        "Free guides on VPNs, DNS, leaks, and privacy from VeritasVPN Learn—plain language, no marketing spin.",
-        f"{SITE}/learn/",
+        hub_title,
+        hub_desc,
+        hub_url,
         body,
+        extra_head=_hub_alternate_head(),
+        og_type="website",
+        json_ld=_hub_json_ld(hub_title, hub_desc, hub_url, "en"),
     )
 
 
@@ -296,7 +400,8 @@ def render_article(a: dict, lang: str = "en", extra_head: str = "") -> str:
       </article>
     </div>
   </main>"""
-    return page_shell(a["title"], a["description"], f"{SITE}/learn/{a['slug']}", body, extra_head=extra_head)
+    url = f"{SITE}/learn/{a['slug']}"
+    return page_shell(a["title"], a["description"], url, body, extra_head=extra_head, og_type="article", json_ld=_article_json_ld(a, url, "en"))
 
 
 CATEGORY_LABEL_ES = {
@@ -367,12 +472,18 @@ def _render_hub_es(articles: list[dict]) -> str:
       </aside>
     </div>
   </main>"""
+    hub_title = "Educación en ciberseguridad"
+    hub_desc = "Guías en castellano sobre lo que una red puede ver. El resto de VeritasVPN Aprender sigue en inglés."
+    hub_url = f"{SITE}/es/learn/"
     return page_shell(
-        "Educación en ciberseguridad",
-        "Guías en castellano sobre lo que una red puede ver. El resto de VeritasVPN Aprender sigue en inglés.",
-        f"{SITE}/es/learn/",
+        hub_title,
+        hub_desc,
+        hub_url,
         body,
         lang="es",
+        extra_head=_hub_alternate_head(),
+        og_type="website",
+        json_ld=_hub_json_ld(hub_title, hub_desc, hub_url, "es"),
     )
 
 
@@ -415,13 +526,16 @@ def _render_article_es(a: dict, extra_head: str) -> str:
       </article>
     </div>
   </main>"""
+    url = f"{SITE}/es/learn/{a['slug']}"
     return page_shell(
         a["title"],
         a["description"],
-        f"{SITE}/es/learn/{a['slug']}",
+        url,
         body,
         lang="es",
         extra_head=extra_head,
+        og_type="article",
+        json_ld=_article_json_ld(a, url, "es"),
     )
 
 
@@ -445,6 +559,7 @@ def update_sitemap(articles: list[dict], es_articles: list[dict] | None = None) 
         f"    <loc>{SITE}/learn/</loc>",
         "    <changefreq>weekly</changefreq>",
         "    <priority>0.9</priority>",
+        *(_xhtml_links(f"{SITE}/learn/", f"{SITE}/es/learn/") if es_articles else []),
         "  </url>",
     ]
     for a in articles:
@@ -465,6 +580,7 @@ def update_sitemap(articles: list[dict], es_articles: list[dict] | None = None) 
                 f"    <loc>{SITE}/es/learn/</loc>",
                 "    <changefreq>weekly</changefreq>",
                 "    <priority>0.6</priority>",
+                *_xhtml_links(f"{SITE}/learn/", f"{SITE}/es/learn/"),
                 "  </url>",
             ]
         )

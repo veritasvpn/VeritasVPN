@@ -63,3 +63,34 @@
 /.well-known/security.txt
   Content-Type: text/plain; charset=utf-8
   Cache-Control: public, max-age=86400
+
+# Utility and authenticated pages: keep out of search indexes
+/account/
+  X-Robots-Tag: noindex, follow
+
+/account/*
+  X-Robots-Tag: noindex, follow
+
+/verify-email
+  X-Robots-Tag: noindex, follow
+
+/verify-email.html
+  X-Robots-Tag: noindex, follow
+
+/reset-password
+  X-Robots-Tag: noindex, follow
+
+/reset-password.html
+  X-Robots-Tag: noindex, follow
+
+/turnstile-mobile
+  X-Robots-Tag: noindex, follow
+
+/turnstile-mobile.html
+  X-Robots-Tag: noindex, follow
+
+/turnstile-mobile-v2
+  X-Robots-Tag: noindex, follow
+
+/turnstile-mobile-v2.html
+  X-Robots-Tag: noindex, follow

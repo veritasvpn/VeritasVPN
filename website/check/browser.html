@@ -6,6 +6,21 @@
   <title>What Does My Browser Reveal? — VeritasVPN</title>
   <meta name="description" content="See language, timezone, screen, platform, and other signals this browser exposes to websites.">
   <link rel="canonical" href="https://veritasvpn.cloud/check/browser">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="VeritasVPN">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="What Does My Browser Reveal? — VeritasVPN">
+  <meta property="og:description" content="See language, timezone, screen, platform, and other signals this browser exposes to websites.">
+  <meta property="og:url" content="https://veritasvpn.cloud/check/browser">
+  <meta property="og:image" content="https://veritasvpn.cloud/assets/og-check.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="VeritasVPN Privacy Check">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="What Does My Browser Reveal? — VeritasVPN">
+  <meta name="twitter:description" content="See language, timezone, screen, platform, and other signals this browser exposes to websites.">
+  <meta name="twitter:image" content="https://veritasvpn.cloud/assets/og-check.png">
+  <meta name="twitter:image:alt" content="VeritasVPN Privacy Check">
   <link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/browser">
   <link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/browser">
   <link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/browser">
@@ -55,6 +70,43 @@
             "position": 2,
             "name": "Browser check",
             "item": "https://veritasvpn.cloud/check/browser"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is a browser fingerprint?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "It is the combination of small signals your browser exposes—such as screen size, fonts, timezone, language, GPU, and user agent—that sites can combine to recognize a device without cookies."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does private or incognito mode stop fingerprinting?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Private mode clears local cookies and history when you close the window, but your browser still exposes most of the same hardware and software signals while the tab is open."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does a VPN hide my browser fingerprint?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A VPN hides your public IP and encrypts your traffic to the VPN exit, which stops IP-based tracking. It does not rewrite browser APIs; reducing fingerprinting requires browser-level protections as well."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do you store my fingerprint from this test?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. The signals are read locally in your browser so you can inspect what sites can see, and we do not build a tracking profile from them."
+            }
           }
         ]
       }
@@ -155,6 +207,22 @@
           <details class="tool-acc-item">
             <summary>Why it matters</summary>
             <div class="tool-acc-body"><p>A VPN protects the network path; it does not make the browser anonymous. These signals can still help sites recognize a returning device. Use both network and browser defenses when privacy matters.</p></div>
+          </details>
+          <details class="tool-acc-item">
+            <summary>What is a browser fingerprint?</summary>
+            <p>It is the combination of small signals your browser exposes—such as screen size, fonts, timezone, language, GPU, and user agent—that sites can combine to recognize a device without cookies.</p>
+          </details>
+          <details class="tool-acc-item">
+            <summary>Does private or incognito mode stop fingerprinting?</summary>
+            <p>No. Private mode clears local cookies and history when you close the window, but your browser still exposes most of the same hardware and software signals while the tab is open.</p>
+          </details>
+          <details class="tool-acc-item">
+            <summary>Does a VPN hide my browser fingerprint?</summary>
+            <p>A VPN hides your public IP and encrypts your traffic to the VPN exit, which stops IP-based tracking. It does not rewrite browser APIs; reducing fingerprinting requires browser-level protections as well.</p>
+          </details>
+          <details class="tool-acc-item">
+            <summary>Do you store my fingerprint from this test?</summary>
+            <p>No. The signals are read locally in your browser so you can inspect what sites can see, and we do not build a tracking profile from them.</p>
           </details>
         </div>
       </div>

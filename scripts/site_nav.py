@@ -64,9 +64,9 @@ def _nav_html_es(active: str) -> str:
     links = [
         ("/es/learn/", "Aprender", "learn"),
         ("/es/check/", "Comprobar", "check"),
-        ("/#pricing", "Precios", "pricing"),
+        ("/es/#pricing", "Precios", "pricing"),
         ("/downloads", "Descargar", "download"),
-        ("/#faq", "Preguntas", "faq"),
+        ("/es/#faq", "Preguntas", "faq"),
     ]
 
     def item(href: str, label: str, key: str) -> str:
@@ -76,7 +76,7 @@ def _nav_html_es(active: str) -> str:
     rendered = "\n                ".join(item(h, label, key) for h, label, key in links)
     return f"""  <nav class="navbar" id="navbar">
     <div class="container">
-      <a href="/" class="logo">
+      <a href="/es/" class="logo">
         <img src="/assets/logo-mark-v2.webp" alt="" class="logo-mark" width="36" height="36">
         <span class="logo-text">Veritas<span class="logo-highlight">VPN</span></span>
       </a>

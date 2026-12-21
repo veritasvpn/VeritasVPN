@@ -117,7 +117,11 @@ test("public pages use the shared footer, favicon, and clean canonicals", () => 
   assert.equal(sitemap.includes(".html"), false);
   assert.match(sitemap, /https:\/\/veritasvpn\.cloud\/privacy</);
   assert.match(sitemap, /https:\/\/veritasvpn\.cloud\/learn\/what-is-a-vpn</);
-  assert.match(sitemap, /https:\/\/veritasvpn\.cloud\/account\/</);
+  assert.equal(sitemap.includes("https://veritasvpn.cloud/account/"), false, "account page excluded from sitemap");
+  assert.equal(sitemap.includes("https://veritasvpn.cloud/canary.txt"), false, "canary.txt excluded from sitemap");
+  assert.match(sitemap, /https:\/\/veritasvpn\.cloud\/es\/</);
+  assert.match(sitemap, /https:\/\/veritasvpn\.cloud\/install\/windows</);
+  assert.match(sitemap, /https:\/\/veritasvpn\.cloud\/status</);
 });
 
 test("favicon and social image exist at the published sizes", () => {
@@ -313,5 +317,46 @@ test("Chrome extension is labeled not yet available and is not given a store lin
     assert.match(html, /not yet available/, path);
     assert.equal(linksChromeWebStore(html), false, path);
     assert.equal(html.includes("veritasvpn-chrome.zip"), false, path);
+  }
+});
+
+test("SEO Phase 1: Spanish homepage, hreflang, AI search robots, social cards, and noindex hygiene", () => {
+  const enHome = read("website/index.html");
+  const esHome = read("website/es/index.html");
+  assert.match(enHome, /<html lang="en">/);
+  assert.match(esHome, /<html lang="es">/);
+  assert.ok(enHome.includes('hreflang="es" href="https://veritasvpn.cloud/es/"'));
+  assert.ok(enHome.includes('hreflang="en" href="https://veritasvpn.cloud/"'));
+  assert.ok(enHome.includes('hreflang="x-default" href="https://veritasvpn.cloud/"'));
+  assert.ok(esHome.includes('rel="canonical" href="https://veritasvpn.cloud/es/"'));
+  assert.ok(esHome.includes('hreflang="en" href="https://veritasvpn.cloud/"'));
+  assert.ok(esHome.includes('hreflang="es" href="https://veritasvpn.cloud/es/"'));
+  const enDesc = enHome.match(/<meta name="description" content="([^"]+)"/);
+  const esDesc = esHome.match(/<meta name="description" content="([^"]+)"/);
+  assert.ok(enDesc && enDesc[1].length <= 160, "EN home meta description <= 160 chars");
+  assert.ok(esDesc && esDesc[1].length <= 160, "ES home meta description <= 160 chars");
+
+  const enLearn = read("website/learn/index.html");
+  const esLearn = read("website/es/learn/index.html");
+  assert.ok(enLearn.includes('hreflang="es" href="https://veritasvpn.cloud/es/learn/"'));
+  assert.ok(esLearn.includes('hreflang="en" href="https://veritasvpn.cloud/learn/"'));
+
+  const robots = read("website/robots.txt");
+  for (const bot of ["OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "Claude-SearchBot"]) {
+    assert.ok(robots.includes(`User-agent: ${bot}`), `robots.txt mentions ${bot}`);
+  }
+  assert.match(robots, /^Sitemap: https:\/\/veritasvpn\.cloud\/sitemap\.xml$/m);
+
+  const headers = read("website/_headers");
+  assert.match(headers, /X-Robots-Tag: noindex, follow/);
+  for (const util of ["website/account/index.html", "website/verify-email.html", "website/reset-password.html", "website/turnstile-mobile.html", "website/turnstile-mobile-v2.html"]) {
+    assert.match(read(util), /name="robots" content="noindex, follow"/, util);
+  }
+
+  for (const card of ["og-image.png", "og-es.png", "og-check.png", "og-check-es.png", "og-check-dns.png", "og-check-vpn.png", "og-check-wifi.png", "og-check-report.png", "og-learn.png"]) {
+    const png = readFileSync(new URL(`../website/assets/${card}`, import.meta.url));
+    assert.equal(png.subarray(0, 8).toString("binary"), "\x89PNG\r\n\x1a\n", card);
+    assert.equal(png.readUInt32BE(16), 1200, card);
+    assert.equal(png.readUInt32BE(20), 630, card);
   }
 });
