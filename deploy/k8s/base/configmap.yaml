@@ -66,7 +66,7 @@ data:
   # MoonPay Commerce stablecoin checkout (plan B7/B8). Off until go-live (B12).
   # Pay link IDs are not secret. The three
   # MoonPay keys live in veritas-secrets, never here.
-  STABLECOIN_CHECKOUT_ENABLED: "false"
+  STABLECOIN_CHECKOUT_ENABLED: "true"
   STABLECOIN_ALLOWED_ACCOUNT_HASHES: ""
   STABLECOIN_LAUNCHED_AT: ""
   MOONPAY_API_BASE: "https://api.hel.io"
