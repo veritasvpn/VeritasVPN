@@ -64,15 +64,15 @@ data:
   BILLING_PUBLIC_URL: "http://billing-svc:8080"
 
   # MoonPay Commerce stablecoin checkout (plan B7/B8). Off until go-live (B12).
-  # Pay link IDs are not secret; JPG fills them in at go-live. The three
+  # Pay link IDs are not secret. The three
   # MoonPay keys live in veritas-secrets, never here.
   STABLECOIN_CHECKOUT_ENABLED: "false"
   STABLECOIN_ALLOWED_ACCOUNT_HASHES: ""
   STABLECOIN_LAUNCHED_AT: ""
   MOONPAY_API_BASE: "https://api.hel.io"
-  MOONPAY_CHECKOUT_PREFIX: "https://app.hel.io/charge/"
-  MOONPAY_PAYLINK_USDC_MONTHLY: ""
-  MOONPAY_PAYLINK_USDC_ANNUAL: ""
-  MOONPAY_PAYLINK_USDT_MONTHLY: ""
-  MOONPAY_PAYLINK_USDT_ANNUAL: ""
+  MOONPAY_CHECKOUT_PREFIX: "https://moonpay.hel.io/charge/"
+  MOONPAY_PAYLINK_USDC_MONTHLY: "6b2966e51bc8d7fc132153f2"
+  MOONPAY_PAYLINK_USDC_ANNUAL: "6b2966e51bc8d7fc13215432"
+  MOONPAY_PAYLINK_USDT_MONTHLY: "6b2966e61bc8d7fc13215480"
+  MOONPAY_PAYLINK_USDT_ANNUAL: "6b2966e6df0cff2b3239ae49"
   MOONPAY_CHARGE_TTL_MINUTES: "60"

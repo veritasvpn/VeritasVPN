@@ -18,7 +18,7 @@
     html.motion-ok .panel-route {
       animation: hs-draw linear both;
       animation-timeline: --hs-route;
-      animation-range: entry 15% cover 60%;
+      animation-range: entry 0% entry 100%; /* finish as soon as the whole map is on screen */
     }
   }
   @supports not (animation-timeline: view()) {

@@ -656,6 +656,7 @@ button { font-family: inherit; }
     radial-gradient(ellipse 50% 60% at 35% 55%, rgba(0, 210, 255, 0.1), transparent 60%),
     var(--ink-2);
   overflow: hidden;
+  overflow: clip; /* clip (not hidden) so it is not a scroll container: the panel route's view() timeline must follow the page scroll */
   position: relative;
 }
 .network-panel-head {

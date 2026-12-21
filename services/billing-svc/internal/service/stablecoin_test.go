@@ -53,7 +53,7 @@ func newMoonPayFixture(t *testing.T, enabled bool) *moonPayFixture {
 	mp := provider.NewMockMoonPayProvider(token)
 	svc.ConfigureMoonPay(mp, StablecoinConfig{
 		CheckoutEnabled:    enabled,
-		CheckoutPrefix:     "https://app.hel.io/charge/",
+		CheckoutPrefix:     "https://moonpay.hel.io/charge/",
 		PaylinkUSDCMonthly: plUSDCMonthly,
 		PaylinkUSDCAnnual:  plUSDCAnnual,
 		PaylinkUSDTMonthly: plUSDTMonthly,
@@ -223,7 +223,7 @@ func TestStablecoinHappyPathUSDCAndUSDT(t *testing.T) {
 			t.Run(asset+" "+plan, func(t *testing.T) {
 				f := newMoonPayFixture(t, true)
 				o := f.checkout(t, "acct-1", asset, plan)
-				if !strings.HasPrefix(o.url, "https://app.hel.io/charge/") {
+				if !strings.HasPrefix(o.url, "https://moonpay.hel.io/charge/") {
 					t.Fatalf("url = %s", o.url)
 				}
 				if len(o.ref) != 26 {

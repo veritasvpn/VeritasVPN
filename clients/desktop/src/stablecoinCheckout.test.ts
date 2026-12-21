@@ -16,17 +16,18 @@ import { BILLING_COPY } from './billingCopy';
 
 
 describe('Linux app stablecoin allowlist (B9)', () => {
-  it('allows only the exact https://app.hel.io/charge/ prefix', () => {
-    expect([...ALLOWED_STABLECOIN_CHECKOUT_PREFIXES]).toEqual(['https://app.hel.io/charge/']);
-    expect(isAllowedStablecoinCheckoutUrl('https://app.hel.io/charge/abc123')).toBe(true);
+  it('allows only the exact https://moonpay.hel.io/charge/ prefix', () => {
+    expect([...ALLOWED_STABLECOIN_CHECKOUT_PREFIXES]).toEqual(['https://moonpay.hel.io/charge/']);
+    expect(isAllowedStablecoinCheckoutUrl('https://moonpay.hel.io/charge/abc123')).toBe(true);
     for (const bad of [
-      'https://app.hel.io/charge/',
-      'http://app.hel.io/charge/abc',
-      'https://app.hel.io.evil.example/charge/abc',
-      'https://evil.example/?u=https://app.hel.io/charge/abc',
-      'https://app.hel.io/charges/abc',
-      'https://APP.HEL.IO/charge/abc',
-      ' https://app.hel.io/charge/abc',
+      'https://moonpay.hel.io/charge/',
+      'http://moonpay.hel.io/charge/abc',
+      'https://moonpay.hel.io.evil.example/charge/abc',
+      'https://evil.example/?u=https://moonpay.hel.io/charge/abc',
+      'https://app.hel.io/charge/abc',
+      'https://moonpay.hel.io/charges/abc',
+      'https://MOONPAY.HEL.IO/charge/abc',
+      ' https://moonpay.hel.io/charge/abc',
       'javascript:alert(1)',
       'https://btcpay-mainnet.veritasvpn.cloud/i/abc',
       '',
