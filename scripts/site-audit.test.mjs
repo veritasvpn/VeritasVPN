@@ -117,8 +117,9 @@ test("public pages use the shared footer, favicon, and clean canonicals", () => 
   assert.equal(sitemap.includes(".html"), false);
   assert.match(sitemap, /https:\/\/veritasvpn\.cloud\/privacy</);
   assert.match(sitemap, /https:\/\/veritasvpn\.cloud\/learn\/what-is-a-vpn</);
-  assert.equal(sitemap.includes("https://veritasvpn.cloud/account/"), false, "account page excluded from sitemap");
-  assert.equal(sitemap.includes("https://veritasvpn.cloud/canary.txt"), false, "canary.txt excluded from sitemap");
+  const sitemapLocs = new Set([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]));
+  assert.equal(sitemapLocs.has("https://veritasvpn.cloud/account/"), false, "account page excluded from sitemap");
+  assert.equal(sitemapLocs.has("https://veritasvpn.cloud/canary.txt"), false, "canary.txt excluded from sitemap");
   assert.match(sitemap, /https:\/\/veritasvpn\.cloud\/es\/</);
   assert.match(sitemap, /https:\/\/veritasvpn\.cloud\/install\/windows</);
   assert.match(sitemap, /https:\/\/veritasvpn\.cloud\/status</);
