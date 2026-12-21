@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Qué es una dirección IP y qué revela realmente — VeritasVPN Aprender</title>
+  <meta name="description" content="Qué información contiene tu IP pública, por qué la geolocalización solo acierta a nivel de ciudad y qué cambia al usar una VPN.">
+  <link rel="canonical" href="https://veritasvpn.cloud/es/learn/que-es-una-direccion-ip">
+  <link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/learn/what-is-an-ip-address">
+  <link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/learn/que-es-una-direccion-ip">
+  <link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/learn/what-is-an-ip-address">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="VeritasVPN">
+  <meta property="og:locale" content="es_LA">
+  <meta property="og:title" content="Qué es una dirección IP y qué revela realmente — VeritasVPN Aprender">
+  <meta property="og:description" content="Qué información contiene tu IP pública, por qué la geolocalización solo acierta a nivel de ciudad y qué cambia al usar una VPN.">
+  <meta property="og:url" content="https://veritasvpn.cloud/es/learn/que-es-una-direccion-ip">
+  <meta property="og:image" content="https://veritasvpn.cloud/assets/og-learn.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="VeritasVPN Aprender">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Qué es una dirección IP y qué revela realmente — VeritasVPN Aprender">
+  <meta name="twitter:description" content="Qué información contiene tu IP pública, por qué la geolocalización solo acierta a nivel de ciudad y qué cambia al usar una VPN.">
+  <meta name="twitter:image" content="https://veritasvpn.cloud/assets/og-learn.png">
+  <meta name="twitter:image:alt" content="VeritasVPN Aprender">
+  <link rel="stylesheet" href="/css/style-typography1.css?v=speed9">
+  <link rel="stylesheet" href="/css/learn.css">
+  <link rel="stylesheet" href="/css/motion.css?v=motion1">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "Qué es una dirección IP y qué revela realmente",
+        "description": "Qué información contiene tu IP pública, por qué la geolocalización solo acierta a nivel de ciudad y qué cambia al usar una VPN.",
+        "url": "https://veritasvpn.cloud/es/learn/que-es-una-direccion-ip",
+        "inLanguage": "es",
+        "dateModified": "2026-12-21",
+        "image": "https://veritasvpn.cloud/assets/og-learn.png",
+        "mainEntityOfPage": {
+          "@type": "WebPage",
+          "@id": "https://veritasvpn.cloud/es/learn/que-es-una-direccion-ip"
+        },
+        "author": {
+          "@type": "Organization",
+          "name": "VeritasVPN",
+          "url": "https://veritasvpn.cloud/"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "VeritasVPN",
+          "url": "https://veritasvpn.cloud/",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://veritasvpn.cloud/assets/logo-mark.png"
+          }
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Inicio",
+            "item": "https://veritasvpn.cloud/es/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "VeritasVPN Aprender",
+            "item": "https://veritasvpn.cloud/es/learn/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Qué es una dirección IP y qué revela realmente",
+            "item": "https://veritasvpn.cloud/es/learn/que-es-una-direccion-ip"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+  <nav class="navbar" id="navbar">
+    <div class="container">
+      <a href="/es/" class="logo">
+        <img src="/assets/logo-mark-v2.webp" alt="" class="logo-mark" width="36" height="36">
+        <span class="logo-text">Veritas<span class="logo-highlight">VPN</span></span>
+      </a>
+      <ul class="nav-links">
+                <li><a href="/es/learn/" aria-current="page">Aprender</a></li>
+                <li><a href="/es/check/">Comprobar</a></li>
+                <li><a href="/es/#pricing">Precios</a></li>
+                <li><a href="/downloads">Descargar</a></li>
+                <li><a href="/es/#faq">Preguntas</a></li>
+      </ul>
+      <div class="nav-auth">
+        <div id="navAuthLoggedOut" class="nav-auth-logged-out">
+          <a href="/?signin=1" class="btn btn-primary nav-login">Entrar</a>
+        </div>
+        <div id="navAuthLoggedIn" class="nav-auth-logged-in is-hidden">
+          <span id="navPlanBadge" class="nav-plan-badge" hidden>Inactivo</span>
+          <button type="button" class="nav-user-btn" id="navUserMenuBtn" aria-haspopup="true" aria-expanded="false">
+            <span class="nav-user-avatar" aria-hidden="true"></span>
+            <span id="navUserEmail" class="nav-user-email"></span>
+          </button>
+          <div class="nav-user-menu" id="navUserMenu" role="menu">
+            <a href="/account/" class="nav-user-menu-item" role="menuitem">Abrir el panel</a>
+            <button type="button" class="nav-user-menu-item nav-user-menu-item--signout" id="authSignOutAll" role="menuitem">Cerrar sesión en todos los dispositivos</button>
+            <button type="button" class="nav-user-menu-item nav-user-menu-item--signout" id="authSignOut" role="menuitem">Cerrar sesión en este dispositivo</button>
+          </div>
+        </div>
+      </div>
+      <button class="mobile-toggle" id="mobileToggle" aria-label="Abrir menú">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+  <main id="main" class="learn-page">
+    <div class="container">
+      <article class="learn-article">
+        <a class="learn-back" href="/es/learn/">← Todos los temas</a>
+        <span class="learn-kicker">Conceptos</span>
+        <h1>Qué es una dirección IP y qué revela realmente</h1>
+        <p class="learn-meta">Actualizado 2026-12-21</p>
+        <p class="learn-lede">Tu dirección IP pública es el identificador de red que permite que internet envíe respuestas de vuelta a tu conexión. Revela tu proveedor y región aproximada, no tu nombre ni tu dirección exacta.</p>
+        <div class="learn-prose">
+<h2>Qué ven los sitios web con tu IP</h2>
+<p>Cada vez que abres una página, el servidor remoto recibe tu dirección IP pública. Con ella puede inferir:</p>
+<ul><li><strong>Tu proveedor de internet u operador móvil (ASN).</strong></li><li><strong>Tu país y ciudad aproximada</strong> mediante bases de datos de geolocalización.</li><li><strong>Correlación entre visitas</strong> si vuelves desde la misma dirección sin cambiar de red.</li></ul>
+<p>Lo que una IP <strong>no</strong> contiene por sí sola es tu nombre, tu documento ni tu dirección postal; únicamente tu proveedor de internet puede relacionar una IP asignada con un cliente concreto.</p>
+<h2>Comprueba tu IP pública ahora</h2>
+<p>Ejecuta nuestra <a href="/es/check/ip">prueba gratuita de IP</a> para ver exactamente la dirección, el ASN y la ubicación aproximada que ven los sitios web en este momento.</p>
+<h2>Qué cambia cuando activas una VPN</h2>
+<p>Con una VPN, los sitios web ven la dirección IP compartida del servidor VPN —por ejemplo, nuestra salida en <a href="/es/vpn-paraguay">Asunción, Paraguay</a>— en lugar de la IP de tu hogar o teléfono. Eso corta el rastreo directo por IP, aunque sigue siendo necesario cuidar las cookies y la huella del navegador (puedes revisarla en la <a href="/es/check/browser">prueba de huella digital</a>).</p>
+        </div>
+      <nav class="learn-related" aria-label="Artículos relacionados">
+        <h2>Sigue leyendo</h2>
+        <ul>
+        <li><a href="/es/learn/que-es-una-fuga-webrtc">Qué es una fuga WebRTC y cómo probarla</a></li>
+        <li><a href="/es/learn/por-que-importa-la-ubicacion-del-servidor-vpn">Por qué importa la ubicación del servidor VPN</a></li>
+        <li><a href="/es/learn/politica-sin-registros-vpn">Política sin registros en una VPN: qué es real y qué es marketing</a></li>
+        </ul>
+      </nav>
+        <aside class="learn-cta" aria-label="Hace falta protección">
+          <h2>¿Quieres aplicar esto en el dispositivo?</h2>
+          <p>Cuando quieras llevar estos conceptos al dispositivo: túnel WireGuard, Veritas Shield y límites claros. Sin promesas infladas.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="/downloads">Descargar VeritasVPN</a>
+            <a class="btn btn-outline" href="/#pricing">Precios</a>
+            <a class="btn btn-outline" href="/es/check/">Ejecutar una comprobación</a>
+          </div>
+        </aside>
+        <p class="learn-footer-note">Parte de <a href="/es/learn/">VeritasVPN Aprender</a>. Solo es material educativo. No es asesoría legal.</p>
+      </article>
+    </div>
+  </main>
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a href="/" class="logo">
+                    <img src="/assets/logo-mark-v2.webp" alt="" class="logo-mark" width="40" height="40">
+                    <span class="logo-text">Veritas<span class="logo-highlight">VPN</span></span>
+                </a>
+                <p>La verdad sobre la privacidad en línea. WireGuard desde Paraguay, más Veritas Shield. Código disponible bajo BSL.</p>
+                <div class="footer-social">
+                    <a href="https://github.com/veritasvpn/VeritasVPN" target="_blank" rel="noopener" aria-label="GitHub">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+                    </a>
+                </div>
+            </div>
+            <div class="footer-links">
+                <h2 class="footer-heading">Producto</h2>
+                <ul>
+                    <li><a href="/es/learn/">Aprender</a></li>
+                    <li><a href="/es/check/">Comprobación de privacidad</a></li>
+                    <li><a href="/#network">Red</a></li>
+                    <li><a href="/#dns">Veritas Shield</a></li>
+                    <li><a href="/#pricing">Precios</a></li>
+                    <li><a href="/downloads">Descargar</a></li>
+                    <li><a href="/downloads">Guías de instalación</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h2 class="footer-heading">Confianza</h2>
+                <ul>
+                    <li><a href="/transparency">Transparencia</a></li>
+                    <li><a href="/canary.txt">Canario de órdenes judiciales</a></li>
+                    <li><a href="https://github.com/veritasvpn/VeritasVPN" target="_blank" rel="noopener">Código (BSL)</a></li>
+                    <li><a href="/contact">Contacto</a></li>
+                    <li><a href="/support">Soporte</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h2 class="footer-heading">Legal</h2>
+                <ul>
+                    <li><a href="/privacy">Privacidad</a></li>
+                    <li><a href="/terms">Términos</a></li>
+                    <li><a href="/transparency">Transparencia</a></li>
+                    <li><a href="/cookies">Cookies</a></li>
+                    <li><a href="/contact">Contacto</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 VeritasVPN. Todos los derechos reservados.</p>
+            <p class="footer-tagline">Paraguay · WireGuard · BSL en GitHub</p>
+        </div>
+    </div>
+</footer>
+  <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+</body>
+</html>
