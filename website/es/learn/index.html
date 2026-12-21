@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Educación en ciberseguridad — VeritasVPN Aprender</title>
-  <meta name="description" content="Guías en castellano sobre lo que una red puede ver. El resto de VeritasVPN Aprender sigue en inglés.">
+  <meta name="description" content="Guías en castellano sobre VPN, fugas DNS, WebRTC, Wi-Fi público, WireGuard y privacidad en línea de VeritasVPN Aprender.">
   <link rel="canonical" href="https://veritasvpn.cloud/es/learn/">
   <link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/learn/">
   <link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/learn/">
@@ -13,7 +13,7 @@
   <meta property="og:site_name" content="VeritasVPN">
   <meta property="og:locale" content="es_LA">
   <meta property="og:title" content="Educación en ciberseguridad — VeritasVPN Aprender">
-  <meta property="og:description" content="Guías en castellano sobre lo que una red puede ver. El resto de VeritasVPN Aprender sigue en inglés.">
+  <meta property="og:description" content="Guías en castellano sobre VPN, fugas DNS, WebRTC, Wi-Fi público, WireGuard y privacidad en línea de VeritasVPN Aprender.">
   <meta property="og:url" content="https://veritasvpn.cloud/es/learn/">
   <meta property="og:image" content="https://veritasvpn.cloud/assets/og-learn.png">
   <meta property="og:image:width" content="1200">
@@ -21,7 +21,7 @@
   <meta property="og:image:alt" content="VeritasVPN Aprender">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Educación en ciberseguridad — VeritasVPN Aprender">
-  <meta name="twitter:description" content="Guías en castellano sobre lo que una red puede ver. El resto de VeritasVPN Aprender sigue en inglés.">
+  <meta name="twitter:description" content="Guías en castellano sobre VPN, fugas DNS, WebRTC, Wi-Fi público, WireGuard y privacidad en línea de VeritasVPN Aprender.">
   <meta name="twitter:image" content="https://veritasvpn.cloud/assets/og-learn.png">
   <meta name="twitter:image:alt" content="VeritasVPN Aprender">
   <link rel="stylesheet" href="/css/style-typography1.css?v=speed9">
@@ -36,7 +36,7 @@
       {
         "@type": "CollectionPage",
         "name": "Educación en ciberseguridad — VeritasVPN Aprender",
-        "description": "Guías en castellano sobre lo que una red puede ver. El resto de VeritasVPN Aprender sigue en inglés.",
+        "description": "Guías en castellano sobre VPN, fugas DNS, WebRTC, Wi-Fi público, WireGuard y privacidad en línea de VeritasVPN Aprender.",
         "url": "https://veritasvpn.cloud/es/learn/",
         "inLanguage": "es",
         "publisher": {
@@ -108,12 +108,48 @@
       <header class="learn-hero">
         <p class="learn-brand">Veritas<span class="logo-highlight">VPN</span> Aprender</p>
         <h1>Privacidad, sin letra chica</h1>
-        <p class="learn-lede">Guías en castellano sobre lo que una red puede ver. El resto de la biblioteca sigue en inglés.</p>
+        <p class="learn-lede">Guías claras en castellano sobre VPN, fugas DNS, WebRTC, Wi-Fi público, WireGuard y privacidad en red — sin letra chica ni promesas infladas.</p>
         <div class="learn-hero-actions">
-          <a class="btn btn-primary" href="#threats">Ver temas</a>
+          <a class="btn btn-primary" href="#basics">Ver temas</a>
           <a class="btn btn-outline" href="/downloads">Obtener VeritasVPN</a>
         </div>
       </header>
+      <section class="learn-section" id="basics" aria-labelledby="learn-basics">
+        <div class="learn-section-head">
+          <h2 id="learn-basics">Conceptos</h2>
+          <p>Ideas de base, en castellano.</p>
+        </div>
+        <ul class="learn-list">
+        <li>
+          <a href="/es/learn/politica-sin-registros-vpn">
+            <span class="learn-list-title">Política sin registros en una VPN: qué es real y qué es marketing</span>
+            <span class="learn-list-desc">Qué significa realmente no guardar logs en una VPN, qué metadatos técnicos existen siempre y cómo verificar las promesas de un proveedor.</span>
+            <span class="learn-list-meta">Leer</span>
+          </a>
+        </li>
+        <li>
+          <a href="/es/learn/por-que-importa-la-ubicacion-del-servidor-vpn">
+            <span class="learn-list-title">Por qué importa la ubicación del servidor VPN</span>
+            <span class="learn-list-desc">Cómo influye la ubicación física de un servidor VPN en la latencia, la jurisdicción, los servidores virtuales y tu experiencia diaria.</span>
+            <span class="learn-list-meta">Leer</span>
+          </a>
+        </li>
+        <li>
+          <a href="/es/learn/que-es-una-direccion-ip">
+            <span class="learn-list-title">Qué es una dirección IP y qué revela realmente</span>
+            <span class="learn-list-desc">Qué información contiene tu IP pública, por qué la geolocalización solo acierta a nivel de ciudad y qué cambia al usar una VPN.</span>
+            <span class="learn-list-meta">Leer</span>
+          </a>
+        </li>
+        <li>
+          <a href="/es/learn/que-es-wireguard">
+            <span class="learn-list-title">Qué es WireGuard y por qué es más rápido y simple</span>
+            <span class="learn-list-desc">Cómo funciona el protocolo WireGuard, por qué tiene menos código que OpenVPN o IPsec y qué cambia en velocidad y batería.</span>
+            <span class="learn-list-meta">Leer</span>
+          </a>
+        </li>
+        </ul>
+      </section>
       <section class="learn-section" id="threats" aria-labelledby="learn-threats">
         <div class="learn-section-head">
           <h2 id="learn-threats">Riesgos y fugas</h2>
@@ -121,9 +157,52 @@
         </div>
         <ul class="learn-list">
         <li>
+          <a href="/es/learn/es-seguro-el-wifi-publico">
+            <span class="learn-list-title">¿Es seguro el Wi-Fi público? Riesgos reales y cómo protegerte</span>
+            <span class="learn-list-desc">Qué puede ver un Wi-Fi de café, hotel o aeropuerto, qué protege HTTPS hoy y cuándo conviene usar una VPN con seguridad DNS.</span>
+            <span class="learn-list-meta">Leer</span>
+          </a>
+        </li>
+        <li>
+          <a href="/es/learn/que-es-una-fuga-dns">
+            <span class="learn-list-title">Qué es una fuga DNS y cómo comprobarla</span>
+            <span class="learn-list-desc">Qué ocurre cuando tus consultas DNS salen fuera del túnel VPN, por qué HTTPS no las oculta y cómo probar tu conexión gratis.</span>
+            <span class="learn-list-meta">Leer</span>
+          </a>
+        </li>
+        <li>
+          <a href="/es/learn/que-es-una-fuga-webrtc">
+            <span class="learn-list-title">Qué es una fuga WebRTC y cómo probarla</span>
+            <span class="learn-list-desc">Cómo WebRTC puede exponer tu IP real aunque uses VPN, qué significan las direcciones mDNS .local y cómo comprobar tu navegador.</span>
+            <span class="learn-list-meta">Leer</span>
+          </a>
+        </li>
+        <li>
           <a href="/es/learn/what-can-wifi-owner-see">
             <span class="learn-list-title">Qué puede y qué no puede ver el dueño de un Wi-Fi</span>
             <span class="learn-list-desc">Qué puede leer quien opera la red, qué cambian HTTPS y una VPN, y qué no puede saber la prueba de este sitio.</span>
+            <span class="learn-list-meta">Leer</span>
+          </a>
+        </li>
+        </ul>
+      </section>
+      <section class="learn-section" id="protect" aria-labelledby="learn-protect">
+        <div class="learn-section-head">
+          <h2 id="learn-protect">Proteger</h2>
+          <p>Pasos prácticos.</p>
+        </div>
+        <ul class="learn-list">
+        <li>
+          <a href="/es/learn/que-es-un-kill-switch-vpn">
+            <span class="learn-list-title">Qué es un kill switch en una VPN y cómo evita fugas</span>
+            <span class="learn-list-desc">Cómo funciona un kill switch cuando se cae la VPN, en qué se diferencia en Linux y Android y por qué evita que tu IP real quede expuesta.</span>
+            <span class="learn-list-meta">Leer</span>
+          </a>
+        </li>
+        <li>
+          <a href="/es/learn/que-es-veritas-shield">
+            <span class="learn-list-title">Qué es Veritas Shield: seguridad DNS dentro del túnel</span>
+            <span class="learn-list-desc">Cómo Veritas Shield bloquea malware, phishing, estafas, criptominería y rastreadores a nivel DNS dentro del túnel WireGuard sin guardar registros.</span>
             <span class="learn-list-meta">Leer</span>
           </a>
         </li>
@@ -135,7 +214,10 @@
         <div class="cta-row">
           <a class="btn btn-primary" href="/downloads">Descargar VeritasVPN</a>
           <a class="btn btn-outline" href="/es/check/">Comprobación de privacidad</a>
-          <a class="btn btn-outline" href="/#pricing">Precios</a>
+          <a class="btn btn-outline" href="/es/#pricing">Precios</a>
+          <a class="btn btn-outline" href="/es/vpn-sin-correo">VPN sin correo</a>
+          <a class="btn btn-outline" href="/es/vpn-bitcoin">VPN con Bitcoin y USDC</a>
+          <a class="btn btn-outline" href="/es/vpn-paraguay">VPN en Paraguay</a>
         </div>
       </aside>
     </div>

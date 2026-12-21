@@ -258,6 +258,7 @@ def load_articles(content_dir: Path = CONTENT_DIR) -> list[dict]:
         articles.append(
             {
                 "slug": slug,
+                "en_slug": meta.get("en_slug") or slug,
                 "title": meta["title"],
                 "description": meta["description"],
                 "category": cat,
@@ -274,9 +275,10 @@ def load_articles(content_dir: Path = CONTENT_DIR) -> list[dict]:
     return articles
 
 
-def alternate_head(slug: str) -> str:
-    en = f"{SITE}/learn/{slug}"
-    es = f"{SITE}/es/learn/{slug}"
+def alternate_head(en_slug: str, es_slug: str | None = None) -> str:
+    es_s = es_slug or en_slug
+    en = f"{SITE}/learn/{en_slug}"
+    es = f"{SITE}/es/learn/{es_s}"
     return "\n".join(
         [
             f'  <link rel="alternate" hreflang="en" href="{en}">',
@@ -340,6 +342,9 @@ def render_hub(articles: list[dict], lang: str = "en") -> str:
           <a class="btn btn-primary" href="/downloads">Download VeritasVPN</a>
           <a class="btn btn-outline" href="/check/">Privacy check</a>
           <a class="btn btn-outline" href="/#pricing">Pricing</a>
+          <a class="btn btn-outline" href="/anonymous-vpn">No-email VPN</a>
+          <a class="btn btn-outline" href="/crypto-vpn">Bitcoin &amp; USDC VPN</a>
+          <a class="btn btn-outline" href="/paraguay-vpn">Paraguay VPN</a>
         </div>
       </aside>
     </div>
@@ -454,9 +459,9 @@ def _render_hub_es(articles: list[dict]) -> str:
       <header class="learn-hero">
         <p class="learn-brand">Veritas<span class="logo-highlight">VPN</span> Aprender</p>
         <h1>Privacidad, sin letra chica</h1>
-        <p class="learn-lede">Guías en castellano sobre lo que una red puede ver. El resto de la biblioteca sigue en inglés.</p>
+        <p class="learn-lede">Guías claras en castellano sobre VPN, fugas DNS, WebRTC, Wi-Fi público, WireGuard y privacidad en red — sin letra chica ni promesas infladas.</p>
         <div class="learn-hero-actions">
-          <a class="btn btn-primary" href="#threats">Ver temas</a>
+          <a class="btn btn-primary" href="#basics">Ver temas</a>
           <a class="btn btn-outline" href="/downloads">Obtener VeritasVPN</a>
         </div>
       </header>
@@ -467,13 +472,16 @@ def _render_hub_es(articles: list[dict]) -> str:
         <div class="cta-row">
           <a class="btn btn-primary" href="/downloads">Descargar VeritasVPN</a>
           <a class="btn btn-outline" href="/es/check/">Comprobación de privacidad</a>
-          <a class="btn btn-outline" href="/#pricing">Precios</a>
+          <a class="btn btn-outline" href="/es/#pricing">Precios</a>
+          <a class="btn btn-outline" href="/es/vpn-sin-correo">VPN sin correo</a>
+          <a class="btn btn-outline" href="/es/vpn-bitcoin">VPN con Bitcoin y USDC</a>
+          <a class="btn btn-outline" href="/es/vpn-paraguay">VPN en Paraguay</a>
         </div>
       </aside>
     </div>
   </main>"""
     hub_title = "Educación en ciberseguridad"
-    hub_desc = "Guías en castellano sobre lo que una red puede ver. El resto de VeritasVPN Aprender sigue en inglés."
+    hub_desc = "Guías en castellano sobre VPN, fugas DNS, WebRTC, Wi-Fi público, WireGuard y privacidad en línea de VeritasVPN Aprender."
     hub_url = f"{SITE}/es/learn/"
     return page_shell(
         hub_title,
@@ -553,7 +561,7 @@ def _xhtml_links(en_url: str, es_url: str) -> list[str]:
 
 def update_sitemap(articles: list[dict], es_articles: list[dict] | None = None) -> None:
     es_articles = es_articles or []
-    es_slugs = {a["slug"] for a in es_articles}
+    en_to_es = {a["en_slug"]: a["slug"] for a in es_articles}
     entries = [
         "  <url>",
         f"    <loc>{SITE}/learn/</loc>",
@@ -569,8 +577,8 @@ def update_sitemap(articles: list[dict], es_articles: list[dict] | None = None) 
             "    <changefreq>monthly</changefreq>",
             "    <priority>0.7</priority>",
         ]
-        if a["slug"] in es_slugs:
-            rows.extend(_xhtml_links(f"{SITE}/learn/{a['slug']}", f"{SITE}/es/learn/{a['slug']}"))
+        if a["slug"] in en_to_es:
+            rows.extend(_xhtml_links(f"{SITE}/learn/{a['slug']}", f"{SITE}/es/learn/{en_to_es[a['slug']]}"))
         rows.append("  </url>")
         entries.extend(rows)
     if es_articles:
@@ -591,7 +599,7 @@ def update_sitemap(articles: list[dict], es_articles: list[dict] | None = None) 
                 "    <changefreq>monthly</changefreq>",
                 "    <priority>0.6</priority>",
             ]
-            rows.extend(_xhtml_links(f"{SITE}/learn/{a['slug']}", f"{SITE}/es/learn/{a['slug']}"))
+            rows.extend(_xhtml_links(f"{SITE}/learn/{a['en_slug']}", f"{SITE}/es/learn/{a['slug']}"))
             rows.append("  </url>")
             entries.extend(rows)
     block = LEARN_SITEMAP_START + "\n" + "\n".join(entries) + "\n" + LEARN_SITEMAP_END
@@ -612,12 +620,17 @@ def update_sitemap(articles: list[dict], es_articles: list[dict] | None = None) 
 def _resolve_es_related(es_articles: list[dict], en_articles: list[dict]) -> None:
     en_by = {a["slug"]: a for a in en_articles}
     es_by = {a["slug"]: a for a in es_articles}
+    es_by_en = {a["en_slug"]: a for a in es_articles}
     for article in es_articles:
         resolved = []
         for slug in article["related"]:
             if slug in es_by:
                 item = dict(es_by[slug])
-                item["href"] = f"/es/learn/{slug}"
+                item["href"] = f"/es/learn/{item['slug']}"
+                resolved.append(item)
+            elif slug in es_by_en:
+                item = dict(es_by_en[slug])
+                item["href"] = f"/es/learn/{item['slug']}"
                 resolved.append(item)
             elif slug in en_by:
                 item = dict(en_by[slug])
@@ -634,7 +647,7 @@ def main() -> int:
     es_dir = CONTENT_DIR / "es"
     es_articles = load_articles(es_dir)
     _resolve_es_related(es_articles, articles)
-    es_slugs = {a["slug"] for a in es_articles}
+    en_to_es = {a["en_slug"]: a["slug"] for a in es_articles}
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     # Remove previously generated article HTML (keep content/)
@@ -643,7 +656,7 @@ def main() -> int:
 
     (OUT_DIR / "index.html").write_text(render_hub(articles), encoding="utf-8")
     for a in articles:
-        extra = alternate_head(a["slug"]) if a["slug"] in es_slugs else ""
+        extra = alternate_head(a["slug"], en_to_es[a["slug"]]) if a["slug"] in en_to_es else ""
         (OUT_DIR / f"{a['slug']}.html").write_text(render_article(a, extra_head=extra), encoding="utf-8")
 
     if es_articles:
@@ -654,7 +667,7 @@ def main() -> int:
         (es_out / "index.html").write_text(render_hub(es_articles, "es"), encoding="utf-8")
         for a in es_articles:
             (es_out / f"{a['slug']}.html").write_text(
-                render_article(a, "es", alternate_head(a["slug"])),
+                render_article(a, "es", alternate_head(a["en_slug"], a["slug"])),
                 encoding="utf-8",
             )
 

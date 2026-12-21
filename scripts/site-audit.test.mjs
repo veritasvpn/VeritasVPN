@@ -361,3 +361,59 @@ test("SEO Phase 1: Spanish homepage, hreflang, AI search robots, social cards, a
     assert.equal(png.readUInt32BE(20), 630, card);
   }
 });
+
+test("SEO Phase 2: 6 niche landing pages, 10 Spanish Learn guides, hreflang pairs, and expanded /check/ tools", () => {
+  const sitemap = read("website/sitemap.xml");
+  const locs = new Set([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]));
+
+  const nichePairs = [
+    ["website/anonymous-vpn.html", "website/es/vpn-sin-correo.html", "https://veritasvpn.cloud/anonymous-vpn", "https://veritasvpn.cloud/es/vpn-sin-correo"],
+    ["website/crypto-vpn.html", "website/es/vpn-bitcoin.html", "https://veritasvpn.cloud/crypto-vpn", "https://veritasvpn.cloud/es/vpn-bitcoin"],
+    ["website/paraguay-vpn.html", "website/es/vpn-paraguay.html", "https://veritasvpn.cloud/paraguay-vpn", "https://veritasvpn.cloud/es/vpn-paraguay"],
+  ];
+  for (const [enFile, esFile, enUrl, esUrl] of nichePairs) {
+    const en = read(enFile);
+    const es = read(esFile);
+    assert.match(en, /<html lang="en">/, enFile);
+    assert.match(es, /<html lang="es">/, esFile);
+    assert.ok(en.includes(`rel="canonical" href="${enUrl}"`), enFile);
+    assert.ok(es.includes(`rel="canonical" href="${esUrl}"`), esFile);
+    assert.ok(en.includes(`hreflang="es" href="${esUrl}"`), enFile);
+    assert.ok(es.includes(`hreflang="en" href="${enUrl}"`), esFile);
+    assert.ok(en.includes('property="og:title"'), enFile);
+    assert.ok(es.includes('property="og:title"'), esFile);
+    assert.ok(en.includes("FAQPage"), enFile);
+    assert.ok(es.includes("FAQPage"), esFile);
+    assert.equal(locs.has(enUrl), true, `sitemap contains ${enUrl}`);
+    assert.equal(locs.has(esUrl), true, `sitemap contains ${esUrl}`);
+  }
+
+  const esLearnPairs = [
+    ["what-is-dns-leak", "que-es-una-fuga-dns"],
+    ["what-is-webrtc-leak", "que-es-una-fuga-webrtc"],
+    ["is-public-wifi-safe", "es-seguro-el-wifi-publico"],
+    ["what-is-wireguard", "que-es-wireguard"],
+    ["vpn-logging-explained", "politica-sin-registros-vpn"],
+    ["what-is-an-ip-address", "que-es-una-direccion-ip"],
+    ["why-server-location-matters", "por-que-importa-la-ubicacion-del-servidor-vpn"],
+    ["what-is-a-kill-switch", "que-es-un-kill-switch-vpn"],
+    ["what-is-veritas-shield", "que-es-veritas-shield"],
+    ["what-can-wifi-owner-see", "what-can-wifi-owner-see"],
+  ];
+  for (const [enSlug, esSlug] of esLearnPairs) {
+    const enUrl = `https://veritasvpn.cloud/learn/${enSlug}`;
+    const esUrl = `https://veritasvpn.cloud/es/learn/${esSlug}`;
+    const en = read(`website/learn/${enSlug}.html`);
+    const es = read(`website/es/learn/${esSlug}.html`);
+    assert.ok(en.includes(`hreflang="es" href="${esUrl}"`), enSlug);
+    assert.ok(es.includes(`hreflang="en" href="${enUrl}"`), esSlug);
+    assert.equal(locs.has(esUrl), true, `sitemap contains ${esUrl}`);
+  }
+
+  for (const tool of ["ip", "breach", "browser", "phishing"]) {
+    assert.match(read(`website/check/${tool}.html`), /What this proves/, tool);
+    assert.match(read(`website/check/${tool}.html`), /class="tool-related"/, tool);
+    assert.match(read(`website/es/check/${tool}.html`), /Qué demuestra esta prueba/, `es/${tool}`);
+    assert.match(read(`website/es/check/${tool}.html`), /class="tool-related"/, `es/${tool}`);
+  }
+});

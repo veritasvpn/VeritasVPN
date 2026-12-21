@@ -384,3 +384,91 @@
   .learn-list a:hover { transform: none; }
   .learn-article { padding: 27px 19px; }
 }
+
+/* —— Niche landing page components —— */
+.niche-top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.niche-lang {
+  display: inline-flex;
+  gap: 6px;
+  font-size: 0.875rem;
+}
+
+.niche-lang a {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--paper-muted);
+  text-decoration: none;
+}
+
+.niche-lang a[aria-current="true"] {
+  border-color: var(--cyan);
+  color: var(--paper);
+  background: rgba(0, 210, 255, 0.12);
+}
+
+.niche-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+  margin: 28px 0 36px;
+  padding: 0;
+  list-style: none;
+}
+
+.niche-facts li {
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.niche-facts strong {
+  display: block;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 1.05rem;
+  color: var(--paper);
+  margin-bottom: 4px;
+}
+
+.niche-facts span {
+  display: block;
+  font-size: 0.92rem;
+  color: var(--paper-muted);
+  line-height: 1.45;
+}
+
+.niche-faq {
+  margin: 36px 0;
+}
+
+.niche-faq details {
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+}
+
+.niche-faq details:last-of-type {
+  border-bottom: 1px solid var(--line);
+}
+
+.niche-faq summary {
+  cursor: pointer;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--paper);
+}
+
+.niche-faq details p {
+  margin: 10px 0 0;
+  color: var(--paper-muted);
+  line-height: 1.6;
+}

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Qué es Veritas Shield: seguridad DNS dentro del túnel — VeritasVPN Aprender</title>
+  <meta name="description" content="Cómo Veritas Shield bloquea malware, phishing, estafas, criptominería y rastreadores a nivel DNS dentro del túnel WireGuard sin guardar registros.">
+  <link rel="canonical" href="https://veritasvpn.cloud/es/learn/que-es-veritas-shield">
+  <link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/learn/what-is-veritas-shield">
+  <link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/learn/que-es-veritas-shield">
+  <link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/learn/what-is-veritas-shield">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="VeritasVPN">
+  <meta property="og:locale" content="es_LA">
+  <meta property="og:title" content="Qué es Veritas Shield: seguridad DNS dentro del túnel — VeritasVPN Aprender">
+  <meta property="og:description" content="Cómo Veritas Shield bloquea malware, phishing, estafas, criptominería y rastreadores a nivel DNS dentro del túnel WireGuard sin guardar registros.">
+  <meta property="og:url" content="https://veritasvpn.cloud/es/learn/que-es-veritas-shield">
+  <meta property="og:image" content="https://veritasvpn.cloud/assets/og-learn.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="VeritasVPN Aprender">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Qué es Veritas Shield: seguridad DNS dentro del túnel — VeritasVPN Aprender">
+  <meta name="twitter:description" content="Cómo Veritas Shield bloquea malware, phishing, estafas, criptominería y rastreadores a nivel DNS dentro del túnel WireGuard sin guardar registros.">
+  <meta name="twitter:image" content="https://veritasvpn.cloud/assets/og-learn.png">
+  <meta name="twitter:image:alt" content="VeritasVPN Aprender">
+  <link rel="stylesheet" href="/css/style-typography1.css?v=speed9">
+  <link rel="stylesheet" href="/css/learn.css">
+  <link rel="stylesheet" href="/css/motion.css?v=motion1">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "Qué es Veritas Shield: seguridad DNS dentro del túnel",
+        "description": "Cómo Veritas Shield bloquea malware, phishing, estafas, criptominería y rastreadores a nivel DNS dentro del túnel WireGuard sin guardar registros.",
+        "url": "https://veritasvpn.cloud/es/learn/que-es-veritas-shield",
+        "inLanguage": "es",
+        "dateModified": "2026-12-21",
+        "image": "https://veritasvpn.cloud/assets/og-learn.png",
+        "mainEntityOfPage": {
+          "@type": "WebPage",
+          "@id": "https://veritasvpn.cloud/es/learn/que-es-veritas-shield"
+        },
+        "author": {
+          "@type": "Organization",
+          "name": "VeritasVPN",
+          "url": "https://veritasvpn.cloud/"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "VeritasVPN",
+          "url": "https://veritasvpn.cloud/",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://veritasvpn.cloud/assets/logo-mark.png"
+          }
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Inicio",
+            "item": "https://veritasvpn.cloud/es/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "VeritasVPN Aprender",
+            "item": "https://veritasvpn.cloud/es/learn/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Qué es Veritas Shield: seguridad DNS dentro del túnel",
+            "item": "https://veritasvpn.cloud/es/learn/que-es-veritas-shield"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+  <nav class="navbar" id="navbar">
+    <div class="container">
+      <a href="/es/" class="logo">
+        <img src="/assets/logo-mark-v2.webp" alt="" class="logo-mark" width="36" height="36">
+        <span class="logo-text">Veritas<span class="logo-highlight">VPN</span></span>
+      </a>
+      <ul class="nav-links">
+                <li><a href="/es/learn/" aria-current="page">Aprender</a></li>
+                <li><a href="/es/check/">Comprobar</a></li>
+                <li><a href="/es/#pricing">Precios</a></li>
+                <li><a href="/downloads">Descargar</a></li>
+                <li><a href="/es/#faq">Preguntas</a></li>
+      </ul>
+      <div class="nav-auth">
+        <div id="navAuthLoggedOut" class="nav-auth-logged-out">
+          <a href="/?signin=1" class="btn btn-primary nav-login">Entrar</a>
+        </div>
+        <div id="navAuthLoggedIn" class="nav-auth-logged-in is-hidden">
+          <span id="navPlanBadge" class="nav-plan-badge" hidden>Inactivo</span>
+          <button type="button" class="nav-user-btn" id="navUserMenuBtn" aria-haspopup="true" aria-expanded="false">
+            <span class="nav-user-avatar" aria-hidden="true"></span>
+            <span id="navUserEmail" class="nav-user-email"></span>
+          </button>
+          <div class="nav-user-menu" id="navUserMenu" role="menu">
+            <a href="/account/" class="nav-user-menu-item" role="menuitem">Abrir el panel</a>
+            <button type="button" class="nav-user-menu-item nav-user-menu-item--signout" id="authSignOutAll" role="menuitem">Cerrar sesión en todos los dispositivos</button>
+            <button type="button" class="nav-user-menu-item nav-user-menu-item--signout" id="authSignOut" role="menuitem">Cerrar sesión en este dispositivo</button>
+          </div>
+        </div>
+      </div>
+      <button class="mobile-toggle" id="mobileToggle" aria-label="Abrir menú">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+  <main id="main" class="learn-page">
+    <div class="container">
+      <article class="learn-article">
+        <a class="learn-back" href="/es/learn/">← Todos los temas</a>
+        <span class="learn-kicker">Proteger</span>
+        <h1>Qué es Veritas Shield: seguridad DNS dentro del túnel</h1>
+        <p class="learn-meta">Actualizado 2026-12-21</p>
+        <p class="learn-lede">Veritas Shield es la capa de seguridad DNS integrada en VeritasVPN que filtra dominios maliciosos y rastreadores dentro del túnel WireGuard antes de que tu navegador establezca la conexión.</p>
+        <div class="learn-prose">
+<h2>Cómo funciona dentro del túnel</h2>
+<p>Mientras estás conectado en Android o Linux, tu dispositivo envía sus consultas DNS a nuestra puerta de enlace interna (<code>10.0.0.1</code>).</p>
+<ul><li>Si el dominio figura en las listas activas (malware, phishing, estafas, criptominería o rastreadores —y opcionalmente anuncios o sitios para adultos en Premium—), Veritas Shield responde <code>NXDOMAIN</code> y la conexión nunca sale.</li><li>Si está permitido, la consulta se resuelve mediante <strong>DNS-over-HTTPS</strong> en lugar de DNS sin cifrar hacia el Wi-Fi local.</li></ul>
+<h2>Controles claros y sin registros de consultas</h2>
+<ul><li><strong>Sitios maliciosos y rastreadores</strong> vienen activados por defecto.</li><li><strong>Anuncios y sitios para adultos</strong> permanecen apagados hasta que los actives en los ajustes de la app.</li><li><strong>Sin historial DNS:</strong> no guardamos un registro de consultas DNS. Solo conservamos conteos agregados por categoría y retenemos temporalmente (unos dos minutos) un dominio bloqueado asociado a la IP interna del túnel para mostrar el aviso en la app.</li></ul>
+<h2>Límites honestos</h2>
+<p>Veritas Shield es filtrado DNS, no un antivirus ni un bloqueador cosmético dentro de la página. Si un anuncio o rastreador se sirve desde el mismo dominio que el contenido principal, el bloqueo DNS no puede separarlos sin romper el sitio. También puedes comprobar un enlace sospechoso antes de abrirlo con nuestro <a href="/es/check/phishing">comprobador de enlaces de phishing</a> o revisar los rastreadores de una web con el <a href="/es/check/site">escáner de rastreadores</a>.</p>
+        </div>
+      <nav class="learn-related" aria-label="Artículos relacionados">
+        <h2>Sigue leyendo</h2>
+        <ul>
+        <li><a href="/es/learn/que-es-una-fuga-dns">Qué es una fuga DNS y cómo comprobarla</a></li>
+        <li><a href="/es/learn/es-seguro-el-wifi-publico">¿Es seguro el Wi-Fi público? Riesgos reales y cómo protegerte</a></li>
+        <li><a href="/es/learn/politica-sin-registros-vpn">Política sin registros en una VPN: qué es real y qué es marketing</a></li>
+        </ul>
+      </nav>
+        <aside class="learn-cta" aria-label="Hace falta protección">
+          <h2>¿Quieres aplicar esto en el dispositivo?</h2>
+          <p>Cuando quieras llevar estos conceptos al dispositivo: túnel WireGuard, Veritas Shield y límites claros. Sin promesas infladas.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="/downloads">Descargar VeritasVPN</a>
+            <a class="btn btn-outline" href="/#pricing">Precios</a>
+            <a class="btn btn-outline" href="/es/check/">Ejecutar una comprobación</a>
+          </div>
+        </aside>
+        <p class="learn-footer-note">Parte de <a href="/es/learn/">VeritasVPN Aprender</a>. Solo es material educativo. No es asesoría legal.</p>
+      </article>
+    </div>
+  </main>
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a href="/" class="logo">
+                    <img src="/assets/logo-mark-v2.webp" alt="" class="logo-mark" width="40" height="40">
+                    <span class="logo-text">Veritas<span class="logo-highlight">VPN</span></span>
+                </a>
+                <p>La verdad sobre la privacidad en línea. WireGuard desde Paraguay, más Veritas Shield. Código disponible bajo BSL.</p>
+                <div class="footer-social">
+                    <a href="https://github.com/veritasvpn/VeritasVPN" target="_blank" rel="noopener" aria-label="GitHub">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+                    </a>
+                </div>
+            </div>
+            <div class="footer-links">
+                <h2 class="footer-heading">Producto</h2>
+                <ul>
+                    <li><a href="/es/learn/">Aprender</a></li>
+                    <li><a href="/es/check/">Comprobación de privacidad</a></li>
+                    <li><a href="/#network">Red</a></li>
+                    <li><a href="/#dns">Veritas Shield</a></li>
+                    <li><a href="/#pricing">Precios</a></li>
+                    <li><a href="/downloads">Descargar</a></li>
+                    <li><a href="/downloads">Guías de instalación</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h2 class="footer-heading">Confianza</h2>
+                <ul>
+                    <li><a href="/transparency">Transparencia</a></li>
+                    <li><a href="/canary.txt">Canario de órdenes judiciales</a></li>
+                    <li><a href="https://github.com/veritasvpn/VeritasVPN" target="_blank" rel="noopener">Código (BSL)</a></li>
+                    <li><a href="/contact">Contacto</a></li>
+                    <li><a href="/support">Soporte</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h2 class="footer-heading">Legal</h2>
+                <ul>
+                    <li><a href="/privacy">Privacidad</a></li>
+                    <li><a href="/terms">Términos</a></li>
+                    <li><a href="/transparency">Transparencia</a></li>
+                    <li><a href="/cookies">Cookies</a></li>
+                    <li><a href="/contact">Contacto</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 VeritasVPN. Todos los derechos reservados.</p>
+            <p class="footer-tagline">Paraguay · WireGuard · BSL en GitHub</p>
+        </div>
+    </div>
+</footer>
+  <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+</body>
+</html>
