@@ -6,7 +6,7 @@
 // text, codes or raw review keys.
 
 /** The only MoonPay Commerce checkout prefix clients may open. */
-export const STABLECOIN_CHECKOUT_PREFIX = 'https://app.hel.io/charge/';
+export const STABLECOIN_CHECKOUT_PREFIX = 'https://moonpay.hel.io/charge/';
 
 /** Existing Bitcoin (BTCPay) checkout prefixes. */
 export const BTCPAY_CHECKOUT_PREFIXES = Object.freeze([

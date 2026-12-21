@@ -128,7 +128,7 @@ func TestMoonPayAPICalls(t *testing.T) {
 			if cd["additionalJSON"] != `{"ref":"xyz"}` {
 				t.Errorf("additionalJSON = %v", cd["additionalJSON"])
 			}
-			_, _ = w.Write([]byte(`{"id":"c1","pageUrl":"https://app.hel.io/charge/2ac13665-9cfe-4466-b294-05069d57b0a2"}`))
+			_, _ = w.Write([]byte(`{"id":"c1","pageUrl":"https://moonpay.hel.io/charge/2ac13665-9cfe-4466-b294-05069d57b0a2"}`))
 		case r.Method == "GET" && r.URL.Path == "/v1/charge/api-key/tok":
 			_, _ = w.Write([]byte(`{"id":"c1","token":"tok","paylink":{"id":"pl-1","recipients":[{"wallet":{"publicKey":"Wallet1"}}]},"paylinkTx":null}`))
 		case r.Method == "POST" && r.URL.Path == "/v1/charge/api-key/tok/expire":

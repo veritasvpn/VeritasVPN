@@ -5,7 +5,7 @@
 // last_payment_review. Screens show fixed sentences only, never server text.
 
 /** The only MoonPay Commerce checkout prefix the app may open. */
-export const ALLOWED_STABLECOIN_CHECKOUT_PREFIXES = ["https://app.hel.io/charge/"] as const;
+export const ALLOWED_STABLECOIN_CHECKOUT_PREFIXES = ["https://moonpay.hel.io/charge/"] as const;
 
 export type PaymentChoice = "bitcoin" | "usdc" | "usdt";
 

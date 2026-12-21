@@ -143,7 +143,7 @@ func (p *MoonPayProvider) CreateCharge(ctx context.Context, req CreateChargeRequ
 }
 
 // ChargeTokenFromPageURL returns the last path segment of a charge page URL
-// (https://app.hel.io/charge/{token}).
+// (https://moonpay.hel.io/charge/{token}).
 func ChargeTokenFromPageURL(pageURL string) string {
 	u, err := url.Parse(strings.TrimSpace(pageURL))
 	if err != nil {

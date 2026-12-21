@@ -134,7 +134,7 @@ func Load() *Config {
 		StablecoinCheckoutEnabled:      boolEnvTrue("STABLECOIN_CHECKOUT_ENABLED"),
 		StablecoinAllowedAccountHashes: strings.TrimSpace(os.Getenv("STABLECOIN_ALLOWED_ACCOUNT_HASHES")),
 		MoonPayAPIBase:                 envOrDefault("MOONPAY_API_BASE", "https://api.hel.io"),
-		MoonPayCheckoutPrefix:          envOrDefault("MOONPAY_CHECKOUT_PREFIX", "https://app.hel.io/charge/"),
+		MoonPayCheckoutPrefix:          envOrDefault("MOONPAY_CHECKOUT_PREFIX", "https://moonpay.hel.io/charge/"),
 		MoonPayPaylinkUSDCMonthly:      strings.TrimSpace(os.Getenv("MOONPAY_PAYLINK_USDC_MONTHLY")),
 		MoonPayPaylinkUSDCAnnual:       strings.TrimSpace(os.Getenv("MOONPAY_PAYLINK_USDC_ANNUAL")),
 		MoonPayPaylinkUSDTMonthly:      strings.TrimSpace(os.Getenv("MOONPAY_PAYLINK_USDT_MONTHLY")),

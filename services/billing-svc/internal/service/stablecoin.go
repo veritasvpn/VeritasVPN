@@ -90,7 +90,7 @@ func (s *BillingService) ConfigureMoonPay(client MoonPayClient, cfg StablecoinCo
 		cfg.ChargeTTL = moonPayDefaultChargeTTL
 	}
 	if cfg.CheckoutPrefix == "" {
-		cfg.CheckoutPrefix = "https://app.hel.io/charge/"
+		cfg.CheckoutPrefix = "https://moonpay.hel.io/charge/"
 	}
 	s.moonpay = client
 	s.stablecoin = cfg
