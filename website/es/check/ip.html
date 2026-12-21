@@ -6,6 +6,21 @@
   <title>Comprobación de IP: ¿estoy filtrando mi IP? — VeritasVPN</title>
   <meta name="description" content="Comprobación gratuita de la IP de VeritasVPN. Mira la dirección IP pública que presenta la conexión de este navegador.">
   <link rel="canonical" href="https://veritasvpn.cloud/es/check/ip">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="VeritasVPN">
+  <meta property="og:locale" content="es_LA">
+  <meta property="og:title" content="Comprobación de IP: ¿estoy filtrando mi IP? — VeritasVPN">
+  <meta property="og:description" content="Comprobación gratuita de la IP de VeritasVPN. Mira la dirección IP pública que presenta la conexión de este navegador.">
+  <meta property="og:url" content="https://veritasvpn.cloud/es/check/ip">
+  <meta property="og:image" content="https://veritasvpn.cloud/assets/og-check-es.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="VeritasVPN Comprobación de Privacidad">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Comprobación de IP: ¿estoy filtrando mi IP? — VeritasVPN">
+  <meta name="twitter:description" content="Comprobación gratuita de la IP de VeritasVPN. Mira la dirección IP pública que presenta la conexión de este navegador.">
+  <meta name="twitter:image" content="https://veritasvpn.cloud/assets/og-check-es.png">
+  <meta name="twitter:image:alt" content="VeritasVPN Comprobación de Privacidad">
   <link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/ip">
   <link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/ip">
   <link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/ip">
@@ -54,6 +69,43 @@
             "item": "https://veritasvpn.cloud/es/check/ip"
           }
         ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "¿Qué revela mi dirección IP pública?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Los sitios web pueden ver la IP pública asignada a tu conexión, la red o proveedor (ASN) y una región o ciudad aproximada. Por sí sola no muestra tu nombre ni tu dirección postal; solo tu proveedor puede vincularla con un titular."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Por qué la ubicación en el mapa no es exacta?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "La geolocalización por IP usa bases de datos de enrutamiento y registros, no GPS. Como mucho acierta a nivel de ciudad o región y a veces señala un nodo cercano de tu proveedor."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Ocultar mi IP me hace anónimo?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Pasar el tráfico por una VPN cambia la IP que ven los sitios, pero las cookies, las sesiones iniciadas y la huella del navegador todavía pueden relacionar tu actividad."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Qué debería cambiar cuando VeritasVPN está conectado?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Vuelve a ejecutar la prueba con la VPN activa. La IP pública y el ASN deberían cambiar a la salida de VeritasVPN en Paraguay en lugar de tu proveedor local o tu operador móvil."
+            }
+          }
+        ]
       }
     ]
   }
@@ -65,16 +117,16 @@
   <a class="skip-link" href="#main">Saltar al contenido</a>
   <nav class="navbar" id="navbar">
     <div class="container">
-      <a href="/" class="logo">
+      <a href="/es/" class="logo">
         <img src="/assets/logo-mark-v2.webp" alt="" class="logo-mark" width="36" height="36">
         <span class="logo-text">Veritas<span class="logo-highlight">VPN</span></span>
       </a>
       <ul class="nav-links">
                 <li><a href="/es/learn/">Aprender</a></li>
                 <li><a href="/es/check/" aria-current="page">Comprobar</a></li>
-                <li><a href="/#pricing">Precios</a></li>
+                <li><a href="/es/#pricing">Precios</a></li>
                 <li><a href="/downloads">Descargar</a></li>
-                <li><a href="/#faq">Preguntas</a></li>
+                <li><a href="/es/#faq">Preguntas</a></li>
       </ul>
       <div class="nav-auth">
         <div id="navAuthLoggedOut" class="nav-auth-logged-out">
@@ -163,6 +215,22 @@
           <details class="tool-acc-item">
             <summary>Por qué importa</summary>
             <div class="tool-acc-body"><p>Sin una VPN, esa IP suele ser una que tu proveedor de internet o tu operador móvil asignó a esta conexión. Los sitios pueden usarla para ubicarte de forma aproximada (a nivel de ciudad) y para unir sesiones; solo el proveedor puede vincularla con el titular de la cuenta. Un túnel hace que los destinos vean la salida de la VPN.</p></div>
+          </details>
+          <details class="tool-acc-item">
+            <summary>¿Qué revela mi dirección IP pública?</summary>
+            <p>Los sitios web pueden ver la IP pública asignada a tu conexión, la red o proveedor (ASN) y una región o ciudad aproximada. Por sí sola no muestra tu nombre ni tu dirección postal; solo tu proveedor puede vincularla con un titular.</p>
+          </details>
+          <details class="tool-acc-item">
+            <summary>¿Por qué la ubicación en el mapa no es exacta?</summary>
+            <p>La geolocalización por IP usa bases de datos de enrutamiento y registros, no GPS. Como mucho acierta a nivel de ciudad o región y a veces señala un nodo cercano de tu proveedor.</p>
+          </details>
+          <details class="tool-acc-item">
+            <summary>¿Ocultar mi IP me hace anónimo?</summary>
+            <p>No. Pasar el tráfico por una VPN cambia la IP que ven los sitios, pero las cookies, las sesiones iniciadas y la huella del navegador todavía pueden relacionar tu actividad.</p>
+          </details>
+          <details class="tool-acc-item">
+            <summary>¿Qué debería cambiar cuando VeritasVPN está conectado?</summary>
+            <p>Vuelve a ejecutar la prueba con la VPN activa. La IP pública y el ASN deberían cambiar a la salida de VeritasVPN en Paraguay en lugar de tu proveedor local o tu operador móvil.</p>
           </details>
         </div>
       </div>

@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="VeritasVPN — WireGuard desde Paraguay y seguridad DNS Veritas Shield. Cuentas sin correo, Bitcoin y USDC/USDT en Solana. Código fuente bajo BSL.">
+    <title>VeritasVPN — La verdad sobre la privacidad en línea.</title>
+    <link rel="canonical" href="https://veritasvpn.cloud/es/">
+    <link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/">
+    <link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/">
+    <link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="es_LA">
+    <meta property="og:locale:alternate" content="en_US">
+    <meta property="og:site_name" content="VeritasVPN">
+    <meta property="og:title" content="VeritasVPN — La verdad sobre la privacidad en línea.">
+    <meta property="og:description" content="WireGuard desde Paraguay y seguridad DNS Veritas Shield. Cuentas sin correo, Bitcoin y USDC/USDT en Solana. Código fuente bajo BSL.">
+    <meta property="og:url" content="https://veritasvpn.cloud/es/">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="VeritasVPN — La verdad sobre la privacidad en línea.">
+    <meta name="twitter:description" content="WireGuard desde Paraguay y seguridad DNS Veritas Shield. Cuentas sin correo, Bitcoin y USDC/USDT en Solana. Código fuente bajo BSL.">
+    <meta property="og:image" content="https://veritasvpn.cloud/assets/og-es.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="VeritasVPN — WireGuard desde Paraguay">
+    <meta name="twitter:image" content="https://veritasvpn.cloud/assets/og-es.png">
+    <meta name="twitter:image:alt" content="VeritasVPN — WireGuard desde Paraguay">
+    <link rel="preload" href="/assets/fonts/space-grotesk-700-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/assets/fonts/inter-var-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/css/style-typography1.css?v=mapfix1">
+    <link rel="stylesheet" href="/css/motion.css?v=motion1">
+    <link rel="stylesheet" href="/css/home-sections.css?v=home11">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://veritasvpn.cloud/#organization",
+        "name": "VeritasVPN",
+        "url": "https://veritasvpn.cloud/",
+        "logo": "https://veritasvpn.cloud/assets/logo-mark.png",
+        "email": "contact@veritasvpn.cloud",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Asunción",
+          "addressCountry": "PY"
+        },
+        "sameAs": [
+          "https://github.com/veritasvpn/VeritasVPN",
+          "https://play.google.com/store/apps/details?id=cloud.veritasvpn"
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://veritasvpn.cloud/#website",
+        "name": "VeritasVPN",
+        "url": "https://veritasvpn.cloud/",
+        "inLanguage": ["en", "es"],
+        "publisher": { "@id": "https://veritasvpn.cloud/#organization" }
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "VeritasVPN",
+        "applicationCategory": "SecurityApplication",
+        "operatingSystem": "Android, Linux, Windows",
+        "url": "https://veritasvpn.cloud/downloads",
+        "inLanguage": "es",
+        "description": "VPN con WireGuard desde Paraguay, seguridad DNS Veritas Shield dentro del túnel, cuentas sin correo y pagos con Bitcoin y USDC/USDT en Solana.",
+        "offers": {
+          "@type": "Offer",
+          "price": "3.00",
+          "priceCurrency": "USD"
+        },
+        "publisher": { "@id": "https://veritasvpn.cloud/#organization" }
+      }
+    ]
+  }
+  </script>
+</head>
+<body class="homepage-premium">
+    <a class="skip-link" href="#main">Saltar al contenido</a>
+  <nav class="navbar" id="navbar">
+    <div class="container">
+      <a href="/es/" class="logo">
+        <img src="/assets/logo-mark-v2.webp" alt="" class="logo-mark" width="36" height="36">
+        <span class="logo-text">Veritas<span class="logo-highlight">VPN</span></span>
+      </a>
+      <ul class="nav-links">
+                <li><a href="/es/learn/">Aprender</a></li>
+                <li><a href="/es/check/">Comprobar</a></li>
+                <li><a href="/es/#pricing">Precios</a></li>
+                <li><a href="/downloads">Descargar</a></li>
+                <li><a href="/es/#faq">Preguntas</a></li>
+      </ul>
+      <div class="nav-auth">
+        <div id="navAuthLoggedOut" class="nav-auth-logged-out">
+          <a href="/?signin=1" class="btn btn-primary nav-login">Entrar</a>
+        </div>
+        <div id="navAuthLoggedIn" class="nav-auth-logged-in is-hidden">
+          <span id="navPlanBadge" class="nav-plan-badge" hidden>Inactivo</span>
+          <button type="button" class="nav-user-btn" id="navUserMenuBtn" aria-haspopup="true" aria-expanded="false">
+            <span class="nav-user-avatar" aria-hidden="true"></span>
+            <span id="navUserEmail" class="nav-user-email"></span>
+          </button>
+          <div class="nav-user-menu" id="navUserMenu" role="menu">
+            <a href="/account/" class="nav-user-menu-item" role="menuitem">Abrir el panel</a>
+            <button type="button" class="nav-user-menu-item nav-user-menu-item--signout" id="authSignOutAll" role="menuitem">Cerrar sesión en todos los dispositivos</button>
+            <button type="button" class="nav-user-menu-item nav-user-menu-item--signout" id="authSignOut" role="menuitem">Cerrar sesión en este dispositivo</button>
+          </div>
+        </div>
+      </div>
+      <button class="mobile-toggle" id="mobileToggle" aria-label="Abrir menú">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+    <main id="main">
+    <section class="hero hero--premium" data-premium-hero>
+        <div class="container hero-composition">
+            <div class="hero-copy">
+                <p class="hero-eyebrow"><span aria-hidden="true"></span>Infraestructura de privacidad activa <b aria-hidden="true">/</b> Paraguay</p>
+                <p class="hero-brand-name">Veritas<span>VPN</span></p>
+                <h1 class="hero-title">La verdad sobre la <em>privacidad</em> en línea.</h1>
+                <p class="hero-subtitle">
+                    Una ruta WireGuard real desde Paraguay, IDs de cuenta privados sin correo y seguridad DNS dentro del túnel.
+                    Un nodo activo hoy — mostrado exactamente tal como es.
+                </p>
+                <div class="hero-actions">
+                    <button type="button" class="btn btn-primary btn-lg" data-auth-gate="dashboard">
+                        Proteger mi conexión
+                        <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M7 4l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </button>
+                    <a href="#network" class="btn btn-outline btn-lg">Ver la red</a>
+                </div>
+                <ul class="hero-proof-rail" aria-label="Puntos clave de VeritasVPN">
+                    <li><span>01</span><strong>WireGuard</strong><small>Túnel cifrado moderno</small></li>
+                    <li><span>02</span><strong>Veritas Shield</strong><small>Seguridad DNS en el túnel</small></li>
+                    <li><span>03</span><strong>Evidencia abierta</strong><small>Red y código inspeccionables</small></li>
+                </ul>
+            </div>
+            <aside class="hero-station" aria-label="Ruta activa de VeritasVPN">
+                <div class="hero-station-top"><span><i aria-hidden="true"></i> Ruta activa</span><strong>ASU · PY</strong></div>
+                <div class="hero-map-plane" id="heroMap" aria-hidden="true">
+                    <div class="hero-map-aura hero-map-aura-one"></div>
+                    <div class="hero-map-aura hero-map-aura-two"></div>
+                    <div class="hero-signal-particles"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                </div>
+                <div class="hero-station-caption"><span>Salida</span><strong>Paraguay</strong><span>WireGuard</span></div>
+                <div class="hero-connection-card">
+                    <div class="hero-connection-head"><span class="hero-connection-dot" aria-hidden="true"></span><span>RED ACTIVA</span><strong>1 ubicación</strong></div>
+                    <div class="hero-connection-route" aria-hidden="true">
+                        <span class="hero-route-device"><svg viewBox="0 0 24 24" fill="none"><rect x="5" y="3" width="14" height="18" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M9 18h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><i></i><span class="hero-route-lock"><svg viewBox="0 0 24 24" fill="none"><rect x="5" y="10" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 10V7a4 4 0 018 0v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><i></i><span class="hero-route-node"><svg viewBox="0 0 24 24" fill="none"><path d="M12 21s7-5.2 7-12A7 7 0 005 9c0 6.8 7 12 7 12z" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="9" r="2" stroke="currentColor" stroke-width="1.7"/></svg></span>
+                    </div>
+                    <div class="hero-connection-meta"><span>Tu dispositivo</span><span>Túnel cifrado</span><span>Paraguay</span></div>
+                </div>
+            </aside>
+        </div>
+    </section>
+
+    <section class="network" id="network">
+        <div class="container">
+            <div class="network-panel reveal">
+                <div class="network-panel-head">
+                    <div>
+                        <span class="section-kicker">Red</span>
+                        <h2>Dónde sale tu tráfico hoy</h2>
+                        <p>Una única salida WireGuard en Paraguay. Cuando agreguemos nuevas regiones, aparecerán aquí — nunca antes.</p>
+                    </div>
+                    <div class="network-live"><span class="network-live-dot" aria-hidden="true"></span> 1 ubicación activa</div>
+                </div>
+                <div class="network-map-wrap" id="panelMap"></div>
+                <div class="network-legend">
+                    <div><span>Activo</span> — Paraguay (área metropolitana de Asunción)</div>
+                    <div><span>Protocolo</span> — WireGuard + Veritas Shield</div>
+                    <div><span>Hoja de ruta</span> — más regiones cuando los nodos entren en servicio</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section product-section" id="product">
+        <div class="container">
+            <div class="product-shell reveal">
+                <div class="section-header product-header">
+                    <div><span class="section-kicker">Qué obtienes</span><h2>Protección real.<br>Cero promesas infladas.</h2></div>
+                    <p>Un nodo operativo en Paraguay, cifrado moderno, Veritas Shield, pagos privados con Bitcoin y stablecoins, y código fuente que puedes revisar. Mostramos lo que existe hoy — no un mapa ficticio.</p>
+                </div>
+                <div class="reality-grid">
+                    <article class="reality-item"><span class="reality-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5c0 4.6-2.9 8.2-7 10-4.1-1.8-7-5.4-7-10V6l7-3zM9 12l2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><span class="reality-label">Protocolo</span><h3>Túneles WireGuard</h3><p>Android, Linux y Windows establecen pares WireGuard cifrados reales sobre el nodo activo en Paraguay. Veritas Shield protege el dispositivo completo en clientes WireGuard — mira <a href="#dns">Veritas Shield</a>.</p></div></article>
+                    <article class="reality-item"><span class="reality-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 13a4 4 0 100-8 4 4 0 000 8zM5 21a7 7 0 0114 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><div><span class="reality-label">Identidad</span><h3>Identidad mínima</h3><p>Crea un ID de cuenta privado sin correo electrónico o elige acceso con correo verificado. Un ID de cuenta reduce los datos requeridos; por sí solo no vuelve anónima toda actividad y no se puede recuperar si se pierde.</p></div></article>
+                    <article class="reality-item"><span class="reality-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M8 7h8M6 12h12M9 17h6M12 3v18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><div><span class="reality-label">Plan</span><h3>Un solo precio honesto</h3><p>$3 USD al mes te dan el servicio completo hasta en cinco dispositivos. Sin laberintos de planes ni capas gratuitas recortadas.</p></div></article>
+                    <article class="reality-item"><span class="reality-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5zM4 4l16 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><div><span class="reality-label">Privacidad</span><h3>Sin historial de navegación</h3><p>No guardamos destinos, consultas DNS, actividad de navegación ni tu IP real al conectarte. Los metadatos mínimos de cuenta, facturación y pares están documentados en nuestra <a href="/privacy">Política de Privacidad</a>.</p></div></article>
+                    <article class="reality-item"><span class="reality-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M14 5l-4 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><span class="reality-label">Código fuente</span><h3>Código que puedes auditar</h3><p>Clientes, agente e infraestructura se publican bajo Business Source License 1.1. Lee la implementación y sigue cada cambio en GitHub.</p></div></article>
+                    <article class="reality-item"><span class="reality-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M5 19L19 5M8 5h11v11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><span class="reality-label">Hoja de ruta</span><h3>Expansión transparente</h3><p>Las nuevas ubicaciones y funciones aparecen solo después de lanzarse. Sigue nuestro <a href="/canary.txt">warrant canary</a> y el repositorio público para ver el estado actual.</p></div></article>
+                </div>
+                <div class="product-foot"><span><i></i> Infraestructura activa</span><span>Salida en Paraguay</span><span>Veritas Shield</span><span>Kill switch (Linux; Android Always-on)</span><span>Modo Stealth (Android, Linux y Windows)</span><span>Split tunnel</span><span>Hasta 5 dispositivos</span><span>Bitcoin y USDC/USDT</span></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section how-it-works dns-protection" id="dns">
+        <div class="container">
+            <div class="how-it-works-shell reveal">
+                <div class="section-header how-it-works-header">
+                    <div>
+                        <span class="section-kicker">Veritas Shield</span>
+                        <h2>VPN + seguridad DNS dentro del túnel</h2>
+                    </div>
+                    <p>Mientras estás conectado en Android y Linux, el DNS pasa por nuestra puerta de enlace. Veritas Shield bloquea malware, phishing, estafas y criptominería por defecto, además de rastreadores conocidos salvo que desactives esa lista. Premium también permite bloquear dominios de anuncios y sitios para adultos. No guardamos registro de consultas DNS.</p>
+                </div>
+                <div class="steps">
+                    <article class="step">
+                        <div class="step-topline"><span class="step-number">01</span><span class="step-status">Salida cifrada</span></div>
+                        <div class="step-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5c0 4.6-2.9 8.2-7 10-4.1-1.8-7-5.4-7-10V6l7-3z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 12h6M12 9v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                        </div>
+                        <h3>Puerta de enlace DNS en el túnel</h3>
+                        <p>Los clientes WireGuard resuelven mediante <code>10.0.0.1</code>. Las consultas permitidas salen por DNS-over-HTTPS — no por DNS en claro hacia el Wi‑Fi del café.</p>
+                    </article>
+                    <article class="step">
+                        <div class="step-topline"><span class="step-number">02</span><span class="step-status">Controles Premium</span></div>
+                        <div class="step-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M18 15l2 2 3-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </div>
+                        <h3>Maliciosos · Rastreadores · Anuncios · Adultos</h3>
+                        <p><strong>Bloquear sitios maliciosos</strong> y <strong>Bloquear rastreadores</strong> vienen activados por defecto. <strong>Bloquear anuncios</strong> y <strong>Bloquear sitios para adultos</strong> quedan apagados hasta que los actives. Los dominios bloqueados devuelven NXDOMAIN. Es bloqueo a nivel DNS, no reescritura de páginas.</p>
+                    </article>
+                    <article class="step">
+                        <div class="step-topline"><span class="step-number">03</span><span class="step-status">Límites honestos</span></div>
+                        <div class="step-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none"><path d="M4 12s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5zM4 4l16 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                        </div>
+                        <h3>Sin registro de consultas</h3>
+                        <p>Solo conservamos conteos agregados y estado de listas. Un nombre bloqueado se retiene unos dos minutos para mostrar un aviso en la app y luego se elimina. Los resolutores DoH externos siguen viendo los nombres reenviados. Más detalles en la <a href="/privacy">Política de Privacidad</a> y <a href="/learn/what-is-veritas-shield">Aprender</a>.</p>
+                    </article>
+                </div>
+                <div class="how-it-works-foot">
+                    <span>Android y Linux</span><i aria-hidden="true"></i><strong>Veritas Shield</strong><i aria-hidden="true"></i><span>Incluido en Premium</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section how-it-works" id="how-it-works">
+        <div class="container">
+            <div class="how-it-works-shell reveal">
+                <div class="section-header how-it-works-header">
+                    <div>
+                        <span class="section-kicker">Cómo funciona</span>
+                        <h2>Privacidad en tres pasos simples</h2>
+                    </div>
+                    <p>Desde la descarga hasta una conexión cifrada por Paraguay en minutos. Sin configuraciones de red complicadas.</p>
+                </div>
+                <div class="steps">
+                    <article class="step">
+                        <div class="step-topline"><span class="step-number">01</span><span class="step-status">Elige tu app</span></div>
+                        <div class="step-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 19h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </div>
+                        <h3>Descarga VeritasVPN</h3>
+                        <p>Obtén la aplicación para Android, Linux o Windows. macOS sigue en desarrollo activo.</p>
+                        <a class="step-link" href="/downloads">Ver descargas <span aria-hidden="true">→</span></a>
+                    </article>
+                    <article class="step">
+                        <div class="step-topline"><span class="step-number">02</span><span class="step-status">Asegura tu acceso</span></div>
+                        <div class="step-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none"><path d="M12 13a4 4 0 100-8 4 4 0 000 8zM5 21a7 7 0 0114 0M18.5 8.5v5m-2.5-2.5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </div>
+                        <h3>Crea tu cuenta</h3>
+                        <p>Usa un correo verificado o crea un ID de cuenta sin correo. Las cuentas con correo guardan esa dirección; un ID de cuenta queda en tus manos y no se puede recuperar si lo pierdes.</p>
+                        <button type="button" class="step-link step-link-button" data-auth-open="signup">Crear una cuenta <span aria-hidden="true">→</span></button>
+                    </article>
+                    <article class="step">
+                        <div class="step-topline"><span class="step-number">03</span><span class="step-status">Un toque para protegerte</span></div>
+                        <div class="step-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5c0 4.6-2.9 8.2-7 10-4.1-1.8-7-5.4-7-10V6l7-3z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </div>
+                        <h3>Conéctate de forma segura</h3>
+                        <p>Toca Conectar para abrir una ruta cifrada al servidor activo de VeritasVPN en Paraguay. En Android y Linux, el DNS pasa automáticamente por Veritas Shield.</p>
+                        <span class="step-proof"><i aria-hidden="true"></i> WireGuard + Veritas Shield</span>
+                    </article>
+                </div>
+                <div class="how-it-works-foot">
+                    <span>Tu dispositivo</span><i aria-hidden="true"></i><strong>Túnel cifrado</strong><i aria-hidden="true"></i><span>Servidor en Paraguay</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section pricing" id="pricing">
+        <div class="container">
+            <div class="pricing-shell reveal">
+                <div class="pricing-intro">
+                    <span class="section-kicker">Precios simples</span>
+                    <h2>Privacidad sin juegos de precios.</h2>
+                    <p>Un plan con todas las funciones disponibles. El sitio web acepta Bitcoin (BTCPay) y USDC/USDT en Solana (MoonPay Commerce); la app de Google Play usa Google Play Billing. Protege hasta cinco dispositivos.</p>
+                    <div class="pricing-trust"><span><i></i>Sin rastreo en plan gratis</span><span><i></i>Bitcoin y USDC/USDT en la web</span><span><i></i>Sin renovación automática</span></div>
+                </div>
+                <div class="pricing-card pricing-card-featured">
+                    <div class="pricing-card-head"><div><span class="pricing-badge">Acceso completo</span><h3>VeritasVPN Premium</h3></div><span class="pricing-node"><i></i>Paraguay activo</span></div>
+                    <div class="pricing-price"><span class="currency">$</span><span class="price-value">3</span><span class="period">USD / mes</span></div><div class="pricing-plan-options"><button type="button" class="pricing-plan-option is-selected" data-plan-id="premium_monthly"><strong>Mensual · $3</strong><span>30 días de acceso Premium</span></button><button type="button" class="pricing-plan-option" data-plan-id="premium_annual"><strong>Anual · $30</strong><span>365 días · ahorra $6</span></button></div>
+                    <p class="pricing-description">Todo lo que necesitas para enrutar tu conexión con privacidad.</p>
+                    <ul class="pricing-features">
+                        <li><span>✓</span>Conexión cifrada por Paraguay</li><li><span>✓</span>Seguridad DNS Veritas Shield (Android y Linux)</li><li><span>✓</span>Kill switch siempre activo (firewall en Linux; Always-on + bloquear sin VPN en Android)</li><li><span>✓</span>Modo Stealth (Android, Linux y Windows)</li><li><span>✓</span>Split tunnel (túnel dividido)</li><li><span>✓</span>Hasta cinco dispositivos activos</li><li><span>✓</span>Acceso en Android, Linux y Windows</li><li><span>✓</span>Opción de ID de cuenta anónimo sin correo</li>
+                    </ul>
+                    <div class="pricing-payment-label">Elige un método de pago privado</div>
+                    <div class="pricing-payment-actions"><button type="button" class="btn btn-primary btn-block" data-billing-checkout data-payment-method="btcpay" data-plan-id="premium_monthly"><span class="crypto-mark">₿</span>Pagar con Bitcoin</button></div>
+                    <p class="pricing-fineprint">Acceso prepago con Bitcoin o <a href="/es/pay-stablecoin">USDC/USDT en Solana</a> · sin renovación automática. Renueva cuando tú decidas.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section transparency" id="transparency">
+        <div class="container">
+            <div class="transparency-shell reveal">
+                <div class="section-header transparency-header"><div><span class="section-kicker">Transparencia</span><h2>La confianza debe ser verificable.</h2></div><p>Publicamos la evidencia que puedes revisar hoy y decimos con claridad qué aún no ha ocurrido.</p></div>
+                <div class="transparency-list">
+                    <article class="transparency-row"><span class="transparency-index">01</span><span class="transparency-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5c0 4.6-2.9 8.2-7 10-4.1-1.8-7-5.4-7-10V6l7-3z" stroke="currentColor" stroke-width="1.8"/></svg></span><div><span class="transparency-status">Publicado</span><h3>Warrant canary</h3><p>Declaración pública de transparencia sobre requerimientos legales. Léela directamente — el silencio o cambios sin explicación deben tomarse en serio.</p></div><a href="/canary.txt">Ver canary <span>→</span></a></article>
+                    <article class="transparency-row"><span class="transparency-index">02</span><span class="transparency-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M14 5l-4 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><span class="transparency-status">Repositorio público</span><h3>Código bajo BSL 1.1</h3><p>Inspecciona los clientes, el agente del servidor y la infraestructura. El uso comercial competidor está restringido hasta la fecha de cambio de licencia.</p></div><a href="https://github.com/veritasvpn/VeritasVPN" target="_blank" rel="noopener">Ver en GitHub <span>→</span></a></article>
+                    <article class="transparency-row"><span class="transparency-index">03</span><span class="transparency-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M5 5h14v11H9l-4 4V5zM9 9h6M9 12h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><span class="transparency-status is-pending">Auditoría pendiente</span><h3>Issues y revisiones abiertas</h3><p>Todavía no hay una auditoría independiente publicada. Revisa el código, reporta problemas en público y sigue el avance sin adornos de marketing.</p></div><a href="https://github.com/veritasvpn/VeritasVPN/issues" target="_blank" rel="noopener">Ver issues <span>→</span></a></article>
+                    <article class="transparency-row"><span class="transparency-index">04</span><span class="transparency-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M6 4h12v16H6zM9 8h6M9 12h6M9 16h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><span class="transparency-status">Publicado</span><h3>Qué guardamos</h3><p>Explicación clara sobre la IP de conexión, registros, copias de seguridad, filtrado DNS y qué podríamos entregar. Sigue el código y declara los límites.</p></div><a href="/transparency">Leer el informe <span>→</span></a></article>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section downloads downloads-teaser" id="downloads">
+        <div class="container">
+            <div class="downloads-shell reveal">
+                <div class="section-header downloads-header"><div><span class="section-kicker">Clientes disponibles</span><h2>Protección donde te conectes.</h2></div><div><p>Elige el cliente para tu dispositivo. Todas las apps disponibles se conectan al mismo servicio VeritasVPN en Paraguay.</p><a href="/downloads" class="text-link">Comparar todos los clientes →</a></div></div>
+                <div class="download-featured">
+                    <article class="download-featured-card"><span class="download-featured-badge is-live"><i></i>Disponible ahora</span><span class="download-featured-icon"><img src="/assets/icon-android-veritas.svg" alt=""></span><h3>Android</h3><p>WireGuard para todo el dispositivo con Veritas Shield — bloqueo de malware, phishing, estafas, criptominería y rastreadores en el nodo de Paraguay.</p><span class="download-card-action download-card-action--play"><a class="play-badge" href="https://play.google.com/store/apps/details?id=cloud.veritasvpn" target="_blank" rel="noopener"><img src="/assets/google-play-badge.png" alt="Disponible en Google Play" width="646" height="250"></a><a class="install-notes-link" href="/install/android">Pasos de instalación</a><span class="apk-mini"><a href="/install/android#apk">Descargar el .apk</a><span>Para teléfonos sin Google Play o para pagar de forma privada en la web.</span></span></span></article>
+                    <a class="download-featured-card" href="/install/linux"><span class="download-featured-badge is-live"><i></i>Disponible ahora</span><span class="download-featured-icon"><img src="/assets/icon-linux-veritas.svg" alt=""></span><h3>Linux</h3><p>Cliente nativo WireGuard con controles Premium de Veritas Shield para sitios maliciosos, rastreadores, anuncios y sitios para adultos.</p><span class="download-card-action">Obtener Linux <b>→</b></span></a>
+                    <a class="download-featured-card" href="/install/windows"><span class="download-featured-badge is-live"><i></i>Disponible ahora</span><span class="download-featured-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 12V6.5l8-1.1V12H3Zm9 0h9V4.2L12 2.9V12ZM3 13h8v6.6l-8-1.1V13Zm9 0h9v6.8l-9 1.3V13Z"/></svg></span><h3>Windows</h3><p>Instalador por equipo con modo Direct y Stealth. Una confirmación de administrador instala la app y el servicio en segundo plano.</p><span class="download-card-action">Obtener Windows <b>→</b></span></a>
+                </div>
+                <p class="installer-unsigned-note">Windows puede mostrar “Windows protegió tu PC” porque la app es nueva y todavía no está firmada. Haz clic en <strong>Más información</strong> y luego en <strong>Ejecutar de todos modos</strong>.</p>
+                <div class="downloads-platform-note"><span><i></i>3 clientes disponibles hoy</span><span>macOS y la extensión de Chrome estarán disponibles próximamente.</span></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section faq" id="faq">
+        <div class="container">
+            <div class="faq-shell reveal">
+                <aside class="faq-intro"><span class="section-kicker">Preguntas frecuentes</span><h2>Preguntas,<br>respondidas con claridad.</h2><p>Todo lo importante sobre nuestra infraestructura, privacidad, plataformas y hoja de ruta — sin rodeos ni letra chica.</p><div class="faq-help"><span>¿Aún tienes dudas?</span><a href="/support">Respuestas de soporte</a><a href="https://github.com/veritasvpn/VeritasVPN/issues" target="_blank" rel="noopener">Preguntar en público →</a></div></aside>
+                <div class="faq-list">
+                    <div class="faq-item"><button type="button" class="faq-question" id="faq-q-01" aria-expanded="false" aria-controls="faq-a-01"><span><b>01</b>¿Dónde están sus servidores?</span><svg width="20" height="20" viewBox="0 0 20 20" fill="none" class="faq-icon" aria-hidden="true"><path d="M5 7.5l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="faq-answer" id="faq-a-01" role="region" aria-labelledby="faq-q-01"><p>Una única salida WireGuard activa en Paraguay hoy. Solo agregamos ubicaciones al mapa cuando están en línea y probadas.</p></div></div>
+                    <div class="faq-item"><button type="button" class="faq-question" id="faq-q-02" aria-expanded="false" aria-controls="faq-a-02"><span><b>02</b>¿En qué se diferencia VeritasVPN?</span><svg width="20" height="20" viewBox="0 0 20 20" fill="none" class="faq-icon" aria-hidden="true"><path d="M5 7.5l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="faq-answer" id="faq-a-02" role="region" aria-labelledby="faq-q-02"><p>Conexiones WireGuard con Veritas Shield, cuentas con correo o ID de cuenta sin correo, pagos con Bitcoin y USDC/USDT en Solana desde el sitio web, Google Play Billing en la app de Play y código público bajo BSL 1.1. No anunciamos infraestructura ni auditorías que no existen.</p></div></div>
+                    <div class="faq-item"><button type="button" class="faq-question" id="faq-q-03" aria-expanded="false" aria-controls="faq-a-03"><span><b>03</b>¿Qué datos de conexión guardan?</span><svg width="20" height="20" viewBox="0 0 20 20" fill="none" class="faq-icon" aria-hidden="true"><path d="M5 7.5l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="faq-answer" id="faq-a-03" role="region" aria-labelledby="faq-q-03"><p>No guardamos historial de navegación, registro de consultas DNS, destinos ni tu IP pública real al conectarte. Sí guardamos datos de cuenta (incluido el correo si eliges usarlo), registros de facturación y metadatos de pares WireGuard como el dispositivo y la última hora de handshake. Veritas Shield guarda conteos agregados sin nombres de dominio. Consulta la <a href="/privacy">Política de Privacidad</a>.</p></div></div>
+                    <div class="faq-item"><button type="button" class="faq-question" id="faq-q-04" aria-expanded="false" aria-controls="faq-a-04"><span><b>04</b>¿Qué es Veritas Shield?</span><svg width="20" height="20" viewBox="0 0 20 20" fill="none" class="faq-icon" aria-hidden="true"><path d="M5 7.5l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="faq-answer" id="faq-a-04" role="region" aria-labelledby="faq-q-04"><p>Veritas Shield es nuestra capa de seguridad DNS dentro del túnel (activa al conectarte en Android y Linux). Las consultas van a <code>10.0.0.1</code> y salen por DNS-over-HTTPS para los nombres permitidos. Puede bloquear malware, phishing, estafas, criptominería y rastreadores, además de anuncios y sitios para adultos de forma opcional en Premium. Es filtrado DNS, no antivirus. Prueba nuestra <a href="/es/check/dns">prueba gratuita de fugas DNS</a>.</p></div></div>
+                    <div class="faq-item"><button type="button" class="faq-question" id="faq-q-05" aria-expanded="false" aria-controls="faq-a-05"><span><b>05</b>¿VeritasVPN es de código abierto?</span><svg width="20" height="20" viewBox="0 0 20 20" fill="none" class="faq-icon" aria-hidden="true"><path d="M5 7.5l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="faq-answer" id="faq-a-05" role="region" aria-labelledby="faq-q-05"><p>El código fuente es público bajo Business Source License 1.1. Es código disponible para inspeccionar (source-available) y no código abierto OSI, con restricción de uso comercial competidor hasta la fecha de cambio de licencia.</p></div></div>
+                    <div class="faq-item"><button type="button" class="faq-question" id="faq-q-06" aria-expanded="false" aria-controls="faq-a-06"><span><b>06</b>¿Qué plataformas funcionan hoy?</span><svg width="20" height="20" viewBox="0 0 20 20" fill="none" class="faq-icon" aria-hidden="true"><path d="M5 7.5l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="faq-answer" id="faq-a-06" role="region" aria-labelledby="faq-q-06"><p>Android, Linux y Windows están disponibles hoy. macOS y la extensión de Chrome siguen en desarrollo.</p></div></div>
+                    <div class="faq-item"><button type="button" class="faq-question" id="faq-q-07" aria-expanded="false" aria-controls="faq-a-07"><span><b>07</b>¿Tienen kill switch?</span><svg width="20" height="20" viewBox="0 0 20 20" fill="none" class="faq-icon" aria-hidden="true"><path d="M5 7.5l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="faq-answer" id="faq-a-07" role="region" aria-labelledby="faq-q-07"><p>Un kill switch bloquea el tráfico fuera del túnel si la protección cae. Linux usa reglas de firewall y rutas fail-closed mientras estás conectado. En Android se requiere VPN siempre activa (Always-on) y Bloquear conexiones sin VPN antes de iniciar el túnel. La reconexión automática está siempre activa en Android y Linux, y el tráfico IPv6 se bloquea mientras estás conectado.</p></div></div>
+                    <div class="faq-item"><button type="button" class="faq-question" id="faq-q-08" aria-expanded="false" aria-controls="faq-a-08"><span><b>08</b>¿Admiten túnel dividido (split tunneling)?</span><svg width="20" height="20" viewBox="0 0 20 20" fill="none" class="faq-icon" aria-hidden="true"><path d="M5 7.5l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="faq-answer" id="faq-a-08" role="region" aria-labelledby="faq-q-08"><p>Sí, en Android y Linux. Puedes usar túnel completo o excluir rangos de red local (LAN) para seguir accediendo a impresoras o NAS. Android también permite excluir aplicaciones concretas. Vuelve a conectarte tras cambiar la configuración.</p></div></div>
+                    <div class="faq-item"><button type="button" class="faq-question" id="faq-q-10" aria-expanded="false" aria-controls="faq-a-10"><span><b>10</b>¿Qué es el modo Stealth?</span><svg width="20" height="20" viewBox="0 0 20 20" fill="none" class="faq-icon" aria-hidden="true"><path d="M5 7.5l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="faq-answer" id="faq-a-10" role="region" aria-labelledby="faq-q-10"><p>Stealth envuelve WireGuard dentro de un WebSocket TLS en el puerto 443 para que se parezca al tráfico HTTPS común. Úsalo en redes que bloquean o limitan WireGuard UDP. En Android, Linux y Windows puedes elegir Auto, solo UDP o Stealth siempre. Ayuda en redes restrictivas, pero no es una promesa de indetectabilidad.</p></div></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta-section">
+        <div class="container">
+            <h2 class="reveal">Listo cuando tú lo estés</h2>
+            <p class="reveal">VPN WireGuard desde Paraguay con seguridad DNS Veritas Shield. Documentación honesta. Código en GitHub.</p>
+            <div class="cta-actions reveal">
+                <button type="button" class="btn btn-primary btn-lg" data-auth-gate="dashboard">Empezar</button>
+                <a href="https://github.com/veritasvpn/VeritasVPN" class="btn btn-outline btn-lg" target="_blank" rel="noopener">Ver en GitHub</a>
+            </div>
+        </div>
+    </section>
+    </main>
+
+    <footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a href="/es/" class="logo">
+                    <img src="/assets/logo-mark-v2.webp" alt="" class="logo-mark" width="40" height="40">
+                    <span class="logo-text">Veritas<span class="logo-highlight">VPN</span></span>
+                </a>
+                <p>La verdad sobre la privacidad en línea. WireGuard desde Paraguay, más Veritas Shield. Código disponible bajo BSL.</p>
+                <div class="footer-social">
+                    <a href="https://github.com/veritasvpn/VeritasVPN" target="_blank" rel="noopener" aria-label="GitHub">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+            <div class="footer-links">
+                <h2 class="footer-heading">Producto</h2>
+                <ul>
+                    <li><a href="/es/learn/">Aprender</a></li>
+                    <li><a href="/es/check/">Comprobación de privacidad</a></li>
+                    <li><a href="/es/#network">Red</a></li>
+                    <li><a href="/es/#dns">Veritas Shield</a></li>
+                    <li><a href="/es/#pricing">Precios</a></li>
+                    <li><a href="/downloads">Descargar</a></li>
+                    <li><a href="/" hreflang="en" lang="en">English</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h2 class="footer-heading">Confianza</h2>
+                <ul>
+                    <li><a href="/transparency">Transparencia</a></li>
+                    <li><a href="/canary.txt">Warrant Canary</a></li>
+                    <li><a href="https://github.com/veritasvpn/VeritasVPN" target="_blank" rel="noopener">Código (BSL)</a></li>
+                    <li><a href="/contact">Contacto</a></li>
+                    <li><a href="/support">Soporte</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h2 class="footer-heading">Legal</h2>
+                <ul>
+                    <li><a href="/privacy">Privacidad</a></li>
+                    <li><a href="/es/terms">Términos (ES)</a></li>
+                    <li><a href="/terms">Terms (EN)</a></li>
+                    <li><a href="/transparency">Transparencia</a></li>
+                    <li><a href="/cookies">Cookies</a></li>
+                    <li><a href="/contact">Contacto</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 VeritasVPN. Todos los derechos reservados.</p>
+            <p class="footer-tagline">Paraguay · WireGuard · BSL en GitHub</p>
+        </div>
+    </div>
+</footer>
+
+    <div class="auth-modal" id="authModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+        <div class="auth-dialog">
+            <button type="button" class="auth-close" data-auth-close aria-label="Cerrar">&times;</button>
+            <div class="auth-brand">
+                <img src="/assets/logo-mark-v2.webp" alt="" width="48" height="48">
+                <p class="auth-brand-name">Veritas<span>VPN</span></p>
+            </div>
+            <div class="auth-tabs" role="tablist">
+                <button type="button" class="auth-tab is-active" data-auth-tab="signin" role="tab" aria-selected="true">Iniciar sesión</button>
+                <button type="button" class="auth-tab" data-auth-tab="signup" role="tab" aria-selected="false">Crear cuenta</button>
+            </div>
+            <h2 id="authTitle" class="auth-title">Iniciar sesión</h2>
+            <p id="authError" class="auth-error" hidden></p>
+            <form id="authForm" class="auth-form" novalidate>
+                <div id="authFormFields">
+                <label class="auth-field">
+                    <span>Correo electrónico</span>
+                    <input type="email" id="authEmail" name="email" autocomplete="email" required placeholder="tu@ejemplo.com">
+                </label>
+                <label class="auth-field">
+                    <span>Contraseña</span>
+                    <input type="password" id="authPassword" name="password" autocomplete="current-password" required placeholder="••••••••" minlength="10">
+                </label>
+                <label class="auth-field auth-field-confirm" id="authConfirmWrap" hidden>
+                    <span>Confirmar contraseña</span>
+                    <input type="password" id="authPasswordConfirm" autocomplete="new-password" placeholder="••••••••" minlength="10">
+                </label>
+                </div>
+                <label class="auth-field" id="authAccountIdWrap" hidden>
+                    <span>ID de cuenta</span>
+                    <input type="text" id="authAccountId" autocomplete="off" spellcheck="false" placeholder="VVPN-XXXX-XXXX-XXXX-XXXX">
+                </label>
+                <div id="authTurnstile" class="auth-turnstile" hidden></div>
+                <button type="button" class="auth-reset" id="authReset">¿Olvidaste tu contraseña?</button>
+                <button type="submit" class="btn btn-primary btn-block" id="authSubmit">Iniciar sesión</button>
+            </form>
+            <div id="authForgot" class="auth-forgot" hidden>
+                <label class="auth-field">
+                    <span>Correo electrónico</span>
+                    <input type="email" id="authForgotEmail" autocomplete="email" required placeholder="tu@ejemplo.com">
+                </label>
+                <button type="button" class="btn btn-primary btn-block" id="authForgotSubmit">Enviar enlace de restablecimiento</button>
+                <button type="button" class="auth-forgot-back" id="authForgotBack">Volver a iniciar sesión</button>
+            </div>
+            <div id="authVerifyPending" class="auth-forgot" hidden>
+                <p class="auth-verify-copy">Enviamos un enlace de verificación a <strong id="authVerifyEmail"></strong>. Ábrelo para confirmar tu cuenta antes de iniciar sesión.</p>
+                <button type="button" class="btn btn-primary btn-block" id="authVerifyResend">Reenviar correo de verificación</button>
+                <button type="button" class="auth-forgot-back" id="authVerifyBack">← Volver a iniciar sesión</button>
+            </div>
+            <button type="button" class="auth-anon-link" id="authAnonSignup">Omitir correo — crear cuenta anónima</button>
+            <button type="button" class="auth-anon-link" id="authAnonSignin" hidden>Iniciar sesión con ID de cuenta</button>
+            <div class="auth-divider"><span>o</span></div>
+            <button type="button" class="auth-switch" id="authSwitchHint">¿No tienes cuenta? Regístrate</button>
+        </div>
+    </div>
+
+    <script type="module" src="/js/app-entry-12.js?v=speed10"></script>
+  <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+  <script type="module" src="/js/home-sections.js?v=home11"></script>
+</body>
+</html>

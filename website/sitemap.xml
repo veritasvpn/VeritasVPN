@@ -4,6 +4,17 @@
     <loc>https://veritasvpn.cloud/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/"/>
+  </url>
+  <url>
+    <loc>https://veritasvpn.cloud/es/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/"/>
   </url>
   <url>
     <loc>https://veritasvpn.cloud/check/</loc>
@@ -179,8 +190,13 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://veritasvpn.cloud/account/</loc>
+    <loc>https://veritasvpn.cloud/install/windows</loc>
     <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://veritasvpn.cloud/status</loc>
+    <changefreq>daily</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
@@ -225,16 +241,29 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://veritasvpn.cloud/canary.txt</loc>
-    <lastmod>2026-12-12</lastmod>
+    <loc>https://veritasvpn.cloud/pay-stablecoin</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/pay-stablecoin"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/pay-stablecoin"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/pay-stablecoin"/>
+  </url>
+  <url>
+    <loc>https://veritasvpn.cloud/es/pay-stablecoin</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/pay-stablecoin"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/pay-stablecoin"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/pay-stablecoin"/>
   </url>
   <!-- LEARN_SITEMAP_START -->
   <url>
     <loc>https://veritasvpn.cloud/learn/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/learn/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/learn/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/learn/"/>
   </url>
   <url>
     <loc>https://veritasvpn.cloud/learn/can-isp-see-vpn-traffic</loc>
@@ -353,6 +382,9 @@
     <loc>https://veritasvpn.cloud/es/learn/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/learn/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/learn/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/learn/"/>
   </url>
   <url>
     <loc>https://veritasvpn.cloud/es/learn/what-can-wifi-owner-see</loc>
@@ -361,22 +393,6 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/learn/what-can-wifi-owner-see"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/learn/what-can-wifi-owner-see"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/learn/what-can-wifi-owner-see"/>
-  </url>
-  <url>
-    <loc>https://veritasvpn.cloud/check/history</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/history"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/history"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/history"/>
-  </url>
-  <url>
-    <loc>https://veritasvpn.cloud/es/check/history</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/history"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/history"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/history"/>
   </url>
   <!-- LEARN_SITEMAP_END -->
 </urlset>

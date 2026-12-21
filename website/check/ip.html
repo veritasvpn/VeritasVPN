@@ -6,6 +6,21 @@
   <title>IP Address Check — Am I leaking my IP? — VeritasVPN</title>
   <meta name="description" content="Free IP leak check from VeritasVPN. See the public IP address this browser connection presents.">
   <link rel="canonical" href="https://veritasvpn.cloud/check/ip">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="VeritasVPN">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="IP Address Check — Am I leaking my IP? — VeritasVPN">
+  <meta property="og:description" content="Free IP leak check from VeritasVPN. See the public IP address this browser connection presents.">
+  <meta property="og:url" content="https://veritasvpn.cloud/check/ip">
+  <meta property="og:image" content="https://veritasvpn.cloud/assets/og-check.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="VeritasVPN Privacy Check">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="IP Address Check — Am I leaking my IP? — VeritasVPN">
+  <meta name="twitter:description" content="Free IP leak check from VeritasVPN. See the public IP address this browser connection presents.">
+  <meta name="twitter:image" content="https://veritasvpn.cloud/assets/og-check.png">
+  <meta name="twitter:image:alt" content="VeritasVPN Privacy Check">
   <link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/ip">
   <link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/ip">
   <link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/ip">
@@ -54,6 +69,43 @@
             "position": 2,
             "name": "IP check",
             "item": "https://veritasvpn.cloud/check/ip"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What does my public IP address reveal?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Websites can see the public IP assigned to your connection, the network or ISP (ASN), and an approximate region or city. It does not reveal your name or street address by itself; only your ISP can match an IP to a subscriber."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why is the map location slightly off?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "IP geolocation relies on registry and routing databases, not GPS. It is usually accurate to a city or region at best and can point to a nearby ISP hub instead of your neighborhood."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does hiding my IP make me anonymous?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Routing traffic through a VPN changes the IP websites see, but cookies, browser logins, and device fingerprints can still link sessions across sites."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What should change when VeritasVPN is connected?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Reconnect and run the IP check again. The public IP and ASN should shift to the VeritasVPN Paraguay exit instead of your home ISP or mobile carrier."
+            }
           }
         ]
       }
@@ -163,6 +215,22 @@
           <details class="tool-acc-item">
             <summary>Why it matters</summary>
             <div class="tool-acc-body"><p>Without a VPN, that IP is usually one your ISP or carrier assigned to this connection. Sites can use it to place you roughly (city-level) and correlate sessions; only the ISP can map it to a subscriber account. A tunnel makes destinations see the VPN exit instead.</p></div>
+          </details>
+          <details class="tool-acc-item">
+            <summary>What does my public IP address reveal?</summary>
+            <p>Websites can see the public IP assigned to your connection, the network or ISP (ASN), and an approximate region or city. It does not reveal your name or street address by itself; only your ISP can match an IP to a subscriber.</p>
+          </details>
+          <details class="tool-acc-item">
+            <summary>Why is the map location slightly off?</summary>
+            <p>IP geolocation relies on registry and routing databases, not GPS. It is usually accurate to a city or region at best and can point to a nearby ISP hub instead of your neighborhood.</p>
+          </details>
+          <details class="tool-acc-item">
+            <summary>Does hiding my IP make me anonymous?</summary>
+            <p>No. Routing traffic through a VPN changes the IP websites see, but cookies, browser logins, and device fingerprints can still link sessions across sites.</p>
+          </details>
+          <details class="tool-acc-item">
+            <summary>What should change when VeritasVPN is connected?</summary>
+            <p>Reconnect and run the IP check again. The public IP and ASN should shift to the VeritasVPN Paraguay exit instead of your home ISP or mobile carrier.</p>
           </details>
         </div>
       </div>

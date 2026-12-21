@@ -6,6 +6,21 @@
   <title>¿Qué revela mi navegador? — VeritasVPN</title>
   <meta name="description" content="Mira el idioma, la zona horaria, la pantalla, la plataforma y otras señales que este navegador expone a los sitios web.">
   <link rel="canonical" href="https://veritasvpn.cloud/es/check/browser">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="VeritasVPN">
+  <meta property="og:locale" content="es_LA">
+  <meta property="og:title" content="¿Qué revela mi navegador? — VeritasVPN">
+  <meta property="og:description" content="Mira el idioma, la zona horaria, la pantalla, la plataforma y otras señales que este navegador expone a los sitios web.">
+  <meta property="og:url" content="https://veritasvpn.cloud/es/check/browser">
+  <meta property="og:image" content="https://veritasvpn.cloud/assets/og-check-es.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="VeritasVPN Comprobación de Privacidad">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="¿Qué revela mi navegador? — VeritasVPN">
+  <meta name="twitter:description" content="Mira el idioma, la zona horaria, la pantalla, la plataforma y otras señales que este navegador expone a los sitios web.">
+  <meta name="twitter:image" content="https://veritasvpn.cloud/assets/og-check-es.png">
+  <meta name="twitter:image:alt" content="VeritasVPN Comprobación de Privacidad">
   <link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/browser">
   <link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/browser">
   <link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/browser">
@@ -55,6 +70,43 @@
             "item": "https://veritasvpn.cloud/es/check/browser"
           }
         ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "¿Qué es la huella digital del navegador?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Es la combinación de pequeños datos que expone tu navegador —como resolución de pantalla, fuentes, zona horaria, idioma, GPU y user agent— que los sitios pueden unir para reconocer un dispositivo sin usar cookies."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿El modo incógnito o privado detiene el fingerprinting?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. El modo privado borra cookies e historial local al cerrar la ventana, pero mientras navegas tu navegador sigue exponiendo casi las mismas señales de hardware y software."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Una VPN oculta la huella de mi navegador?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Una VPN oculta tu IP pública y cifra el tráfico hasta la salida, lo que frena el rastreo por IP. No modifica las API del navegador; reducir el fingerprinting requiere también medidas en el propio navegador."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Guardan mi huella digital con esta prueba?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Las señales se leen localmente en tu navegador para que veas qué pueden leer los sitios, y no creamos ningún perfil de seguimiento con ellas."
+            }
+          }
+        ]
       }
     ]
   }
@@ -66,16 +118,16 @@
   <a class="skip-link" href="#main">Saltar al contenido</a>
   <nav class="navbar" id="navbar">
     <div class="container">
-      <a href="/" class="logo">
+      <a href="/es/" class="logo">
         <img src="/assets/logo-mark-v2.webp" alt="" class="logo-mark" width="36" height="36">
         <span class="logo-text">Veritas<span class="logo-highlight">VPN</span></span>
       </a>
       <ul class="nav-links">
                 <li><a href="/es/learn/">Aprender</a></li>
                 <li><a href="/es/check/" aria-current="page">Comprobar</a></li>
-                <li><a href="/#pricing">Precios</a></li>
+                <li><a href="/es/#pricing">Precios</a></li>
                 <li><a href="/downloads">Descargar</a></li>
-                <li><a href="/#faq">Preguntas</a></li>
+                <li><a href="/es/#faq">Preguntas</a></li>
       </ul>
       <div class="nav-auth">
         <div id="navAuthLoggedOut" class="nav-auth-logged-out">
@@ -155,6 +207,22 @@
           <details class="tool-acc-item">
             <summary>Por qué importa</summary>
             <div class="tool-acc-body"><p>Una VPN protege el camino de red, pero no vuelve anónimo al navegador. Estas señales aún pueden ayudar a un sitio a reconocer un dispositivo que vuelve. Si la privacidad te importa, usa defensas tanto en la red como en el navegador.</p></div>
+          </details>
+          <details class="tool-acc-item">
+            <summary>¿Qué es la huella digital del navegador?</summary>
+            <p>Es la combinación de pequeños datos que expone tu navegador —como resolución de pantalla, fuentes, zona horaria, idioma, GPU y user agent— que los sitios pueden unir para reconocer un dispositivo sin usar cookies.</p>
+          </details>
+          <details class="tool-acc-item">
+            <summary>¿El modo incógnito o privado detiene el fingerprinting?</summary>
+            <p>No. El modo privado borra cookies e historial local al cerrar la ventana, pero mientras navegas tu navegador sigue exponiendo casi las mismas señales de hardware y software.</p>
+          </details>
+          <details class="tool-acc-item">
+            <summary>¿Una VPN oculta la huella de mi navegador?</summary>
+            <p>Una VPN oculta tu IP pública y cifra el tráfico hasta la salida, lo que frena el rastreo por IP. No modifica las API del navegador; reducir el fingerprinting requiere también medidas en el propio navegador.</p>
+          </details>
+          <details class="tool-acc-item">
+            <summary>¿Guardan mi huella digital con esta prueba?</summary>
+            <p>No. Las señales se leen localmente en tu navegador para que veas qué pueden leer los sitios, y no creamos ningún perfil de seguimiento con ellas.</p>
           </details>
         </div>
       </div>
