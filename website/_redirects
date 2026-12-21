@@ -8,6 +8,10 @@
 /check  /check/  301
 /learn  /learn/  301
 /canary  /canary.txt  301
+/es/comparar  /es/comparar/  301
+/compare  /compare/  301
+/es/check/trackers  /es/check/site  301
+/check/trackers  /check/site  301
 # Pages ignores a hostname in _redirects (www still returned 200). The redirect
 # is website/functions/_middleware.js, which runs when this project receives the request.
 https://www.veritasvpn.cloud/*  https://veritasvpn.cloud/:splat  301

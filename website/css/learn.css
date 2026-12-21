@@ -472,3 +472,80 @@
   color: var(--paper-muted);
   line-height: 1.6;
 }
+
+/* —— Comparison tables & radical-candor split —— */
+.compare-table-wrap {
+  margin: 28px 0 36px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  text-align: left;
+}
+
+.compare-table th,
+.compare-table td {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+  line-height: 1.45;
+}
+
+.compare-table thead th {
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 600;
+  color: var(--paper);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.compare-table tbody th {
+  font-weight: 600;
+  color: var(--paper);
+  white-space: nowrap;
+}
+
+.compare-table tbody td {
+  color: var(--paper-muted);
+}
+
+.compare-table tbody tr:last-child th,
+.compare-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.compare-split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+  margin: 28px 0 36px;
+}
+
+.compare-card {
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.compare-card h2 {
+  margin: 0 0 12px;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 1.18rem;
+  color: var(--paper);
+}
+
+.compare-card ul {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--paper-muted);
+  line-height: 1.55;
+}
+
+.compare-card li + li {
+  margin-top: 8px;
+}
