@@ -52,7 +52,7 @@
   <main class="legal-page">
     <div class="container">
       <h1>Privacy Policy</h1>
-      <p class="legal-meta">Effective date: October 21, 2026. Last updated: November 5, 2026. Published at https://veritasvpn.cloud/privacy. <a href="#no-logs">No-logs policy</a>. <a href="/transparency">Transparency</a>.</p>
+      <p class="legal-meta">Effective date: October 21, 2026. Last updated: December 20, 2026. Published at https://veritasvpn.cloud/privacy. <a href="#no-logs">No-logs policy</a>. <a href="/transparency">Transparency</a>.</p>
 
       <h2 id="no-logs">No-logs policy</h2>
       <ul>
@@ -202,10 +202,30 @@
           is matched to that checkout and is not applied twice. The BTCPay invoice
           is tagged with your account ID.
         </li>
+        <li>
+          Website and Linux app, USDC or USDT on Solana: processed by MoonPay
+          Commerce. We store the amount, token, network, plan, a random order
+          reference, MoonPay's charge and payment ids, and times, against your
+          account. We do not store your wallet address or transaction signature.
+          MoonPay and the Solana network see the payment. The Solana network is a
+          public blockchain.
+        </li>
       </ul>
       <p>
         A Bitcoin checkout that is still pending after 4 days is marked failed in
         purchase history and then kept for the life of the account.
+      </p>
+
+      <p>
+        We count visits to short links and tool runs per day, with no IP address
+        or other detail. Counts older than 400 days are deleted.
+      </p>
+      <p>
+        If you join the stablecoin waitlist, we store your Account ID and the
+        time you joined, so we can tell you when USDC and USDT checkout opens.
+        The waitlist does not store an email address or payment details. The
+        entry is removed when you leave the waitlist, when you delete your
+        account, and for everyone 30 days after USDC and USDT checkout opens.
       </p>
 
       <h3>Support and diagnostics</h3>
@@ -262,6 +282,7 @@
         <li><strong>Resend</strong> — verification and password-reset email</li>
         <li><strong>The mailbox provider for contact@veritasvpn.cloud</strong> — messages you send us</li>
         <li><strong>BTCPay</strong> — self-hosted by us, for Bitcoin invoices on the website and Linux app</li>
+        <li><strong>MoonPay Commerce (Tenlab Technologies, Inc.)</strong> — stablecoin checkout</li>
         <li><strong>api.ipify.org</strong> — egress check from the Android app and the Linux app, and optionally the extension. The Windows app does not use it</li>
         <li><strong>api64.ipify.org</strong> — IPv6 check in the browser on this website</li>
         <li><strong>ifconfig.me</strong> — egress check from the Android app</li>
