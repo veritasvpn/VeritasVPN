@@ -127,7 +127,7 @@ export default {
   billing_generic: 'Something went wrong. Please try again in a few minutes.',
   billing_bitcoin_syncing: 'Bitcoin payments are paused for a few minutes while the Bitcoin network syncs. Please try again shortly.',
   billing_wallet_not_ready: 'Bitcoin payments are not available right now. Please try again in a few minutes.',
-  billing_stablecoin_off: 'USDC and USDT checkout is not open yet.',
+  billing_stablecoin_off: 'USDC and USDT checkout is temporarily unavailable. Please try again later or contact contact@veritasvpn.cloud.',
   billing_play_auto_renewing: 'Your Google Play subscription renews automatically. Cancel it in Google Play before paying another way.',
   billing_play_on_hold: 'Your Google Play subscription is on hold. Fix the payment in Google Play first.',
   billing_renew_too_far: 'You already have as much Premium time as you can hold ahead. You can add more closer to your end date.',

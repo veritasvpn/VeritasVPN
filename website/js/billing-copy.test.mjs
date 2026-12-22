@@ -63,3 +63,14 @@ test("billing UI never renders server error text, status codes or alert()", () =
   assert.match(account, /accountBillingErrorText\(err, action === 'cancel'/);
   assert.match(account, /purchaseHistoryError = accountBillingErrorText\(err/);
 });
+
+test("stablecoin_off says checkout is temporarily unavailable, not that it is not open yet", () => {
+  const en = "USDC and USDT checkout is temporarily unavailable. Please try again later or contact contact@veritasvpn.cloud.";
+  const es = "El pago con USDC y USDT no está disponible temporalmente. Inténtalo de nuevo más tarde o escríbenos a contact@veritasvpn.cloud.";
+  assert.equal(billingReasonSentence("stablecoin_off"), en);
+  assert.ok(read("./account-copy.en.js").includes("billing_stablecoin_off: '" + en + "',"));
+  assert.ok(read("./account-copy.es.js").includes("billing_stablecoin_off: '" + es + "',"));
+  for (const src of [read("./billing-copy.js"), read("./account-copy.en.js"), read("./account-copy.es.js")]) {
+    assert.doesNotMatch(src, /checkout is not open yet|aún no está abierto/);
+  }
+});

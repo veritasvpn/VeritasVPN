@@ -121,7 +121,7 @@ export default {
   billing_generic: 'Algo salió mal. Inténtalo de nuevo en unos minutos.',
   billing_bitcoin_syncing: 'Los pagos en Bitcoin están en pausa unos minutos mientras se sincroniza la red de Bitcoin. Inténtalo de nuevo en breve.',
   billing_wallet_not_ready: 'Los pagos en Bitcoin no están disponibles en este momento. Inténtalo de nuevo en unos minutos.',
-  billing_stablecoin_off: 'El pago con USDC y USDT aún no está abierto.',
+  billing_stablecoin_off: 'El pago con USDC y USDT no está disponible temporalmente. Inténtalo de nuevo más tarde o escríbenos a contact@veritasvpn.cloud.',
   billing_play_auto_renewing: 'Tu suscripción de Google Play se renueva automáticamente. Cancélala en Google Play antes de pagar de otra forma.',
   billing_play_on_hold: 'Tu suscripción de Google Play está en espera. Corrige el pago en Google Play primero.',
   billing_renew_too_far: 'Ya tienes todo el tiempo Premium que puedes acumular por adelantado. Podrás añadir más cuando se acerque tu fecha de finalización.',
