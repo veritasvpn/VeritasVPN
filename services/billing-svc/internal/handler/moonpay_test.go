@@ -66,7 +66,7 @@ func TestMoonPaySubscribeInertAndDisabled(t *testing.T) {
 			mux, tok, _ := moonpayMux(t, c.enabled, c.configured)
 			rec := doReq(mux, "POST", "/api/v1/billing/subscribe", `{"payment_method":"moonpay","asset":"usdc","plan_id":"premium_monthly"}`, "Bearer "+tok, nil)
 			sentence, reason := decodeError(t, rec)
-			if rec.Code != 400 || reason != reasonStablecoinOff || sentence != "USDC and USDT checkout is not open yet." {
+			if rec.Code != 400 || reason != reasonStablecoinOff || sentence != "USDC and USDT checkout is temporarily unavailable. Please try again later or contact contact@veritasvpn.cloud." {
 				t.Fatalf("status=%d reason=%q sentence=%q", rec.Code, reason, sentence)
 			}
 		})

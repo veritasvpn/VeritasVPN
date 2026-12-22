@@ -27,7 +27,7 @@ const (
 var billingErrorSentences = map[string]string{
 	reasonBitcoinSyncing:    "Bitcoin payments are paused for a few minutes while the Bitcoin network syncs. Please try again shortly.",
 	reasonWalletNotReady:    "Bitcoin payments are not available right now. Please try again in a few minutes.",
-	reasonStablecoinOff:     "USDC and USDT checkout is not open yet.",
+	reasonStablecoinOff:     "USDC and USDT checkout is temporarily unavailable. Please try again later or contact contact@veritasvpn.cloud.",
 	reasonPlayAutoRenewing:  "Your Google Play subscription renews automatically. Cancel it in Google Play before paying another way.",
 	reasonPlayOnHold:        "Your Google Play subscription is on hold. Fix the payment in Google Play first.",
 	reasonRenewTooFar:       "You already have as much Premium time as you can hold ahead. You can add more closer to your end date.",

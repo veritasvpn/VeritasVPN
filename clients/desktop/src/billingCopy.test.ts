@@ -70,3 +70,18 @@ describe('billing language choice (B2c)', () => {
     expect(billingErrorMessage(err, 'checkout')).toBe(BILLING_COPY.en.bitcoin_syncing);
   });
 });
+
+describe('stablecoin checkout disabled copy', () => {
+  it('says checkout is temporarily unavailable, not that it is not open yet', () => {
+    expect(BILLING_COPY.en.stablecoin_off).toBe(
+      'USDC and USDT checkout is temporarily unavailable. Please try again later or contact contact@veritasvpn.cloud.',
+    );
+    expect(BILLING_COPY.es.stablecoin_off).toBe(
+      'El pago con USDC y USDT no está disponible temporalmente. Inténtalo de nuevo más tarde o escríbenos a contact@veritasvpn.cloud.',
+    );
+    setBillingLang('es');
+    expect(billingErrorMessage(new BillingResponseError(400, 'stablecoin_off', 'checkout'), 'checkout')).toBe(BILLING_COPY.es.stablecoin_off);
+    setBillingLang('en');
+    expect(billingErrorMessage(new BillingResponseError(400, 'stablecoin_off', 'checkout'), 'checkout')).toBe(BILLING_COPY.en.stablecoin_off);
+  });
+});
