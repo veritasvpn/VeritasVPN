@@ -401,6 +401,9 @@
     <loc>https://veritasvpn.cloud/learn/how-to-secure-your-wifi</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/learn/how-to-secure-your-wifi"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/learn/como-proteger-tu-wifi"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/learn/how-to-secure-your-wifi"/>
   </url>
   <url>
     <loc>https://veritasvpn.cloud/learn/is-public-wifi-safe</loc>
@@ -469,6 +472,9 @@
     <loc>https://veritasvpn.cloud/learn/what-is-dns</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/learn/what-is-dns"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/learn/que-es-dns"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/learn/what-is-dns"/>
   </url>
   <url>
     <loc>https://veritasvpn.cloud/learn/what-is-encryption</loc>
@@ -526,6 +532,14 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/learn/"/>
   </url>
   <url>
+    <loc>https://veritasvpn.cloud/es/learn/como-proteger-tu-wifi</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/learn/how-to-secure-your-wifi"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/learn/como-proteger-tu-wifi"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/learn/how-to-secure-your-wifi"/>
+  </url>
+  <url>
     <loc>https://veritasvpn.cloud/es/learn/es-seguro-el-wifi-publico</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -548,6 +562,14 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/learn/why-server-location-matters"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/learn/por-que-importa-la-ubicacion-del-servidor-vpn"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/learn/why-server-location-matters"/>
+  </url>
+  <url>
+    <loc>https://veritasvpn.cloud/es/learn/que-es-dns</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/learn/what-is-dns"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/learn/que-es-dns"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/learn/what-is-dns"/>
   </url>
   <url>
     <loc>https://veritasvpn.cloud/es/learn/que-es-un-kill-switch-vpn</loc>

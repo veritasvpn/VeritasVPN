@@ -110,16 +110,12 @@ export default {
   status_load_failed: 'No se pudo cargar el estado de la suscripción',
 
   waitlist_title: 'Pago con USDC y USDT',
-  waitlist_sub: 'La lista de espera guarda solo tu Account ID y la hora en que te uniste. <a href="/es/pay-stablecoin">Más información</a>',
-  waitlist_joined: 'Estás en la lista de espera. Lo mostraremos aquí cuando se abra el pago con USDC y USDT.',
+  waitlist_sub: 'El pago con USDC y USDT ya está abierto. La lista de espera guardaba solo tu Account ID y la hora en que te uniste. <a href="/es/pay-stablecoin">Más información</a>',
+  waitlist_joined: 'Te uniste a la lista de espera antes de que se abriera el pago con USDC y USDT. Ya puedes pagar con USDC o USDT, y puedes salir de la lista de espera aquí.',
   waitlist_leave: 'Salir de la lista de espera',
-  waitlist_not_joined: 'El pago con USDC y USDT aún no está abierto. Únete a la lista de espera para verlo aquí cuando se abra.',
-  waitlist_join: 'Avísame cuando se abra el pago con USDC y USDT',
   waitlist_banner: 'El pago con USDC y USDT ya está abierto.',
   waitlist_load_failed: 'No se pudo cargar la lista de espera en este momento. Inténtalo de nuevo más tarde.',
-  waitlist_joined_flash: 'Estás en la lista de espera para el pago con USDC y USDT.',
   waitlist_left_flash: 'Saliste de la lista de espera.',
-  waitlist_join_failed: 'No pudimos añadirte a la lista de espera en este momento. Inténtalo de nuevo más tarde.',
   waitlist_leave_failed: 'No pudimos sacarte de la lista de espera en este momento. Inténtalo de nuevo más tarde.',
 
   billing_generic: 'Algo salió mal. Inténtalo de nuevo en unos minutos.',

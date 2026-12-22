@@ -11,7 +11,6 @@ import {
   startPremiumCheckout,
   cancelSubscription,
   fetchWaitlist,
-  joinWaitlist,
   leaveWaitlist,
   isBillingSessionExpired,
   fetchBillingMethods,
@@ -469,17 +468,12 @@ async function refreshWaitlist() {
   }
 }
 
+// The waitlist card is shown only to accounts that joined before checkout opened,
+// so they can leave it. Everyone else already sees the live payment options.
 function renderWaitlist() {
-  let body;
-  if (waitlistError) {
-    body = `<p class="plan-card-meta" role="status">${escapeHtml(waitlistError)}</p>`;
-  } else if (waitlistState?.joined) {
-    body = `<p class="plan-card-meta">${escapeHtml(t('waitlist_joined'))}</p>
+  if (waitlistError || !waitlistState?.joined) return '';
+  const body = `<p class="plan-card-meta">${escapeHtml(t('waitlist_joined'))}</p>
         <div class="account-actions"><button type="button" class="btn btn-outline" data-action="waitlist-leave">${escapeHtml(t('waitlist_leave'))}</button></div>`;
-  } else {
-    body = `<p class="plan-card-meta">${escapeHtml(t('waitlist_not_joined'))}</p>
-        <div class="account-actions"><button type="button" class="btn btn-outline" data-action="waitlist-join">${escapeHtml(t('waitlist_join'))}</button></div>`;
-  }
   const banner = waitlistState?.joined && waitlistState?.launch_banner
     ? `<p class="plan-card-meta" role="status"><strong>${escapeHtml(t('waitlist_banner'))}</strong></p>`
     : "";
@@ -824,21 +818,16 @@ async function onAction(action, btn) {
       render();
       return;
     }
-    if (action === 'waitlist-join' || action === 'waitlist-leave') {
+    if (action === 'waitlist-leave') {
       btn.disabled = true;
       try {
-        if (action === 'waitlist-join') {
-          waitlistState = await joinWaitlist();
-          showFlash(t('waitlist_joined_flash'), 'ok');
-        } else {
-          await leaveWaitlist();
-          waitlistState = { joined: false };
-          showFlash(t('waitlist_left_flash'), 'ok');
-        }
+        await leaveWaitlist();
+        waitlistState = { joined: false };
+        showFlash(t('waitlist_left_flash'), 'ok');
         waitlistError = "";
       } catch (err) {
         if (isBillingSessionExpired(err)) throw err;
-        showFlash(t(action === 'waitlist-join' ? 'waitlist_join_failed' : 'waitlist_leave_failed'), 'error');
+        showFlash(t('waitlist_leave_failed'), 'error');
       }
       render();
       return;

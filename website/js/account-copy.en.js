@@ -115,16 +115,12 @@ export default {
 
   // Waitlist (B1)
   waitlist_title: 'USDC and USDT checkout',
-  waitlist_sub: 'The waitlist stores only your Account ID and the time you joined. <a href="/pay-stablecoin">Learn more</a>',
-  waitlist_joined: 'You are on the waitlist. We will show it here when USDC and USDT checkout opens.',
+  waitlist_sub: 'USDC and USDT checkout is open. The waitlist stored only your Account ID and the time you joined. <a href="/pay-stablecoin">Learn more</a>',
+  waitlist_joined: 'You joined the waitlist before USDC and USDT checkout opened. You can pay with USDC or USDT now, and you can leave the waitlist here.',
   waitlist_leave: 'Leave the waitlist',
-  waitlist_not_joined: 'USDC and USDT checkout is not open yet. Join the waitlist to see it here when it opens.',
-  waitlist_join: 'Tell me when USDC and USDT checkout opens',
   waitlist_banner: 'USDC and USDT checkout is now open.',
   waitlist_load_failed: 'The waitlist could not be loaded right now. Please try again later.',
-  waitlist_joined_flash: 'You are on the waitlist for USDC and USDT checkout.',
   waitlist_left_flash: 'You left the waitlist.',
-  waitlist_join_failed: 'We could not add you to the waitlist right now. Please try again later.',
   waitlist_leave_failed: 'We could not remove you from the waitlist right now. Please try again later.',
 
   // Billing errors (B2 reasons)
