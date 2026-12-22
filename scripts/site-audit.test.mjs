@@ -451,3 +451,18 @@ test("SEO Phase 3: honest EN/ES comparison pages, hreflang, sitemap, and /check/
   assert.match(redirects, /^\/check\/trackers\s+\/check\/site\s+301$/m);
   assert.match(redirects, /^\/es\/check\/trackers\s+\/es\/check\/site\s+301$/m);
 });
+
+test("Spanish pages link Spanish Learn guides instead of the English versions", () => {
+  const esWifi = read("website/es/learn/what-can-wifi-owner-see.html");
+  const esWifiMd = read("website/learn/content/es/what-can-wifi-owner-see.md");
+  const esHome = read("website/es/index.html");
+  assert.doesNotMatch(esWifi, /href="\/learn\//);
+  assert.doesNotMatch(esWifiMd, /\]\(\/learn\//);
+  assert.match(esWifi, /href="\/es\/learn\/politica-sin-registros-vpn"/);
+  assert.match(esWifiMd, /\]\(\/es\/learn\/politica-sin-registros-vpn\)/);
+  assert.doesNotMatch(esHome, /href="\/learn\//);
+  assert.match(esHome, /href="\/es\/learn\/que-es-veritas-shield"/);
+  for (const target of ["politica-sin-registros-vpn", "que-es-veritas-shield"]) {
+    assert.ok(read("website/es/learn/" + target + ".html").length > 0, target);
+  }
+});
