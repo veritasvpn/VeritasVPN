@@ -104,8 +104,8 @@ test("B10 privacy policy describes USDC and USDT payments, MoonPay Commerce, cou
     "MoonPay and the Solana network see the payment. The Solana network is a public blockchain.",
     "<strong>MoonPay Commerce (Tenlab Technologies, Inc.)</strong> — stablecoin checkout",
     "We count visits to short links and tool runs per day, with no IP address or other detail.",
-    "If you join the stablecoin waitlist, we store your Account ID and the time you joined",
-    "for everyone 30 days after USDC and USDT checkout opens",
+    "If you joined the stablecoin waitlist before USDC and USDT checkout opened, we stored your Account ID and the time you joined",
+    "for everyone 30 days after USDC and USDT checkout opened",
   ]) {
     assert.ok(flat.includes(text), `privacy missing: ${text}`);
   }

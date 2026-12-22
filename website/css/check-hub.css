@@ -388,13 +388,15 @@
   html:not(.motion-reduced) .hub-scanner-sweep { animation: hub-spin 4s linear infinite; }
   html:not(.motion-reduced) .hub-ring-outer { animation: hub-spin-slow 60s linear infinite; transform-origin: 0 0; }
   html:not(.motion-reduced) .hub-dot { animation: hub-ping 4s var(--ease-out) infinite; }
-  html:not(.motion-reduced) .hub-dot-2 { animation-delay: .5s; }
-  html:not(.motion-reduced) .hub-dot-3 { animation-delay: 1s; }
-  html:not(.motion-reduced) .hub-dot-4 { animation-delay: 1.5s; }
-  html:not(.motion-reduced) .hub-dot-5 { animation-delay: 2s; }
-  html:not(.motion-reduced) .hub-dot-6 { animation-delay: 2.5s; }
-  html:not(.motion-reduced) .hub-dot-7 { animation-delay: 3s; }
-  html:not(.motion-reduced) .hub-dot-8 { animation-delay: 3.5s; }
+  html:not(.motion-reduced) .hub-dot-2 { animation-delay: 0.4s; }
+  html:not(.motion-reduced) .hub-dot-3 { animation-delay: 0.8s; }
+  html:not(.motion-reduced) .hub-dot-4 { animation-delay: 1.2s; }
+  html:not(.motion-reduced) .hub-dot-5 { animation-delay: 1.6s; }
+  html:not(.motion-reduced) .hub-dot-6 { animation-delay: 2s; }
+  html:not(.motion-reduced) .hub-dot-7 { animation-delay: 2.4s; }
+  html:not(.motion-reduced) .hub-dot-8 { animation-delay: 2.8s; }
+  html:not(.motion-reduced) .hub-dot-9 { animation-delay: 3.2s; }
+  html:not(.motion-reduced) .hub-dot-10 { animation-delay: 3.6s; }
 
   /* Network bento enters on load (it can sit above the fold on large screens) */
   html:not(.motion-reduced) .hub-section-network .hub-section-head,

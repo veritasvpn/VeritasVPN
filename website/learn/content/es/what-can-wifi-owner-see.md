@@ -12,7 +12,7 @@ lede: El dueño del Wi-Fi, o el proveedor que está detrás, ve una parte de la 
 
 Es quien transporta los paquetes: el hotspot de un café, un hotel, el router de una casa o el proveedor de ese enlace. No es lo mismo que los sitios que abres. Esos sitios ven otras cosas, como el idioma del navegador y el tamaño de la pantalla. La [prueba de Wi-Fi](/es/check/wifi) separa las dos.
 
-Para el riesgo extra de una red compartida, lee [¿Es seguro el Wi-Fi público?](/learn/is-public-wifi-safe). Si administras el router, lee [Cómo proteger tu Wi-Fi](/learn/how-to-secure-your-wifi). Este artículo no repite esos pasos. Esas dos guías siguen en inglés.
+Para el riesgo extra de una red compartida, lee [¿Es seguro el Wi-Fi público?](/es/learn/es-seguro-el-wifi-publico). Si administras el router, lee [Cómo proteger tu Wi-Fi](/es/learn/como-proteger-tu-wifi). Este artículo no repite esos pasos.
 
 ## Qué pueden ver
 
