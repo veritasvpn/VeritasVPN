@@ -14,7 +14,7 @@ export const BILLING_GENERIC_ERROR = "Something went wrong. Please try again in 
 const REASON_SENTENCES: Record<string, string> = {
   bitcoin_syncing: "Bitcoin payments are paused for a few minutes while the Bitcoin network syncs. Please try again shortly.",
   wallet_not_ready: "Bitcoin payments are not available right now. Please try again in a few minutes.",
-  stablecoin_off: "USDC and USDT checkout is not open yet.",
+  stablecoin_off: "USDC and USDT checkout is temporarily unavailable. Please try again later or contact contact@veritasvpn.cloud.",
   play_auto_renewing: "Your Google Play subscription renews automatically. Cancel it in Google Play before paying another way.",
   play_on_hold: "Your Google Play subscription is on hold. Fix the payment in Google Play first.",
   renew_too_far: "You already have as much Premium time as you can hold ahead. You can add more closer to your end date.",
