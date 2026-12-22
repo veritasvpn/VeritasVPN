@@ -74,6 +74,41 @@ def inline_md(text: str) -> str:
     return text
 
 
+def _is_table_separator(line: str) -> bool:
+    stripped = line.strip()
+    return stripped.startswith("|") and bool(re.fullmatch(r"[\s|:-]+", stripped)) and "-" in stripped
+
+
+def _split_table_row(line: str) -> list[str]:
+    stripped = line.strip()
+    if stripped.startswith("|"):
+        stripped = stripped[1:]
+    if stripped.endswith("|"):
+        stripped = stripped[:-1]
+    # Keep escaped pipes (\|) inside a cell.
+    cells = re.split(r"(?<!\\)\|", stripped)
+    return [c.strip().replace("\\|", "|") for c in cells]
+
+
+def _render_table(header: list[str], body: list[list[str]]) -> str:
+    """Render a Markdown pipe table using the site's existing scrollable table classes."""
+    head = "".join(f'<th scope="col">{inline_md(c)}</th>' for c in header)
+    rows = []
+    for row in body:
+        cells = [f'<th scope="row">{inline_md(row[0])}</th>'] if row else []
+        cells += [f"<td>{inline_md(c)}</td>" for c in row[1:]]
+        rows.append("<tr>" + "".join(cells) + "</tr>")
+    caption = re.sub(r"<[^>]+>", "", inline_md(header[0])) if header else ""
+    label = html.escape(html.unescape(caption), quote=True)
+    return (
+        f'<div class="compare-table-wrap learn-table-wrap" role="region" tabindex="0" aria-label="{label}">'
+        '<table class="compare-table learn-table">'
+        f"<thead><tr>{head}</tr></thead>"
+        "<tbody>" + "".join(rows) + "</tbody>"
+        "</table></div>"
+    )
+
+
 def markdown_to_html(md: str) -> str:
     lines = md.splitlines()
     out: list[str] = []
@@ -94,6 +129,13 @@ def markdown_to_html(md: str) -> str:
         if line.startswith("# "):
             # Title lives in frontmatter / template; skip duplicate H1 in body.
             i += 1
+            continue
+        if line.lstrip().startswith("|") and i + 1 < len(lines) and _is_table_separator(lines[i + 1]):
+            rows = []
+            while i < len(lines) and lines[i].lstrip().startswith("|"):
+                rows.append(_split_table_row(lines[i]))
+                i += 1
+            out.append(_render_table(rows[0], rows[2:]))
             continue
         if re.match(r"^[-*] ", line):
             items = []
