@@ -19,7 +19,7 @@ const peerColumns = `id, account_id, server_id, device_id,
        created_at, last_handshake_at, expires_at,
        COALESCE(shield_policy_set, false), COALESCE(shield_block_malicious, false),
        COALESCE(shield_block_ads, false), COALESCE(shield_block_adult, false),
-       COALESCE(shield_block_trackers, false)`
+       COALESCE(shield_block_trackers, false), COALESCE(is_persistent, false)`
 
 func scanPeerArgs(peer *model.Peer) []any {
 	return []any{
@@ -28,6 +28,7 @@ func scanPeerArgs(peer *model.Peer) []any {
 		&peer.Pubkey, &peer.PresharedKey, &peer.AllowedIPs, &peer.AssignedIP,
 		&peer.Status, &peer.ShieldPreset, &peer.CreatedAt, &peer.LastHandshakeAt, &peer.ExpiresAt,
 		&peer.ShieldPolicySet, &peer.ShieldBlockMalicious, &peer.ShieldBlockAds, &peer.ShieldBlockAdult, &peer.ShieldBlockTrackers,
+		&peer.IsPersistent,
 	}
 }
 
@@ -332,8 +333,8 @@ func (p *Postgres) CreatePeer(ctx context.Context, peer *model.Peer) error {
 	           device_model, device_os_version, client_version, pubkey, preshared_key,
 	           allowed_ips, assigned_ip, status, shield_preset, expires_at,
 	           shield_policy_set, shield_block_malicious, shield_block_ads, shield_block_adult,
-	           shield_block_trackers)
-	           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20)
+	           shield_block_trackers, is_persistent)
+	           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21)
 	           RETURNING id, created_at`
 
 	return p.pool.QueryRow(ctx, query,
@@ -341,12 +342,14 @@ func (p *Postgres) CreatePeer(ctx context.Context, peer *model.Peer) error {
 		peer.DeviceModel, peer.DeviceOSVersion, peer.ClientVersion, peer.Pubkey, peer.PresharedKey,
 		peer.AllowedIPs, peer.AssignedIP, peer.Status, peer.ShieldPreset, peer.ExpiresAt,
 		peer.ShieldPolicySet, peer.ShieldBlockMalicious, peer.ShieldBlockAds, peer.ShieldBlockAdult,
-		peer.ShieldBlockTrackers,
+		peer.ShieldBlockTrackers, peer.IsPersistent,
 	).Scan(&peer.ID, &peer.CreatedAt)
 }
 
 // UpdatePeerIdentity replaces the WireGuard identity/server assignment for an
 // existing device peer row and resets status to pending for agent apply.
+// It never changes is_persistent: a reconnect that reuses a device_id keeps
+// whatever the server stored when the peer was created.
 func (p *Postgres) UpdatePeerIdentity(ctx context.Context, peer *model.Peer) error {
 	query := `UPDATE peers SET
 	               server_id = $2,
@@ -464,11 +467,15 @@ func (p *Postgres) GetPeerForServer(ctx context.Context, peerID, serverID string
 	return peer, nil
 }
 
+// MarkPeerRemovedForServer marks a stale peer removed. Persistent (router)
+// peers are never matched, so even a caller that skipped the service-level
+// check cannot expire them. Returns false when nothing was changed.
 func (p *Postgres) MarkPeerRemovedForServer(ctx context.Context, peerID, serverID string) (bool, error) {
 	result, err := p.pool.Exec(ctx,
 		`UPDATE peers SET status = 'removed', removed_at = COALESCE(removed_at, NOW())
 		  WHERE id = $1 AND server_id = $2
-		  AND status IN ('pending', 'active')`, peerID, serverID)
+		  AND status IN ('pending', 'active')
+		  AND NOT COALESCE(is_persistent, false)`, peerID, serverID)
 	if err != nil {
 		return false, fmt.Errorf("mark peer removed: %w", err)
 	}

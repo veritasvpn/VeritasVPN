@@ -76,6 +76,9 @@ type PeerUpdate struct {
 	AssignedIP   string               `json:"assigned_ip"`
 	ShieldPreset string               `json:"shield_preset,omitempty"`
 	ShieldPolicy *dnssvc.ShieldPolicy `json:"shield_policy,omitempty"`
+	// Persistent is set by wg-manager for router and manually imported
+	// configs, which are exempt from stale-peer expiry. Missing means false.
+	Persistent bool `json:"persistent,omitempty"`
 }
 
 type AgentManagerClient interface {
@@ -846,7 +849,7 @@ func (a *Agent) streamLoop(ctx context.Context) {
 func (a *Agent) handlePeerUpdate(update *PeerUpdate) {
 	switch update.Action {
 	case "ADD":
-		if err := a.peerManager.AddPeer(update.PeerID, update.PublicKey, update.PresharedKey, update.AllowedIPs); err != nil {
+		if err := a.peerManager.AddPeer(update.PeerID, update.PublicKey, update.PresharedKey, update.AllowedIPs, update.Persistent); err != nil {
 			a.logger.Error("Failed to add peer",
 				zap.String("peer_id", update.PeerID), zap.Error(err))
 			return

@@ -326,6 +326,7 @@ func (h *HTTPHandler) handlePeerStream(w http.ResponseWriter, r *http.Request) {
 				AllowedIPs:   p.AllowedIPs,
 				ShieldPreset: entitlement.NormalizeShieldPreset(p.ShieldPreset),
 				ShieldPolicy: shieldPolicyWire(&p),
+				Persistent:   p.IsPersistent,
 			}
 			line, encErr := hub.EncodeSSE(update)
 			if encErr != nil {
@@ -390,6 +391,13 @@ func (h *HTTPHandler) handlePeerExpired(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	if err := h.svc.ExpirePeer(r.Context(), req.ServerID, req.PeerID); err != nil {
+		if errors.Is(err, service.ErrPersistentPeerExpiry) {
+			// 409 keeps the agent from removing the peer locally: it only
+			// removes a stale peer after wg-manager answers 200 or 204.
+			h.log.Info("stale expiry refused for persistent peer", "peer_hash", logging.HashIdentifier(req.PeerID), "server_id", req.ServerID)
+			writeJSON(w, http.StatusConflict, map[string]string{"error": "persistent peer is exempt from stale expiry", "code": "persistent_peer"})
+			return
+		}
 		h.writeError(w, http.StatusConflict, "stale peer expiry failed", err, "peer_hash", logging.HashIdentifier(req.PeerID), "server_id", req.ServerID)
 		return
 	}
@@ -434,6 +442,10 @@ type createPeerRequest struct {
 	Region          string          `json:"region"`
 	ShieldPreset    string          `json:"shield_preset"`
 	Shield          json.RawMessage `json:"shield"`
+	// Persistent marks a router or other manually imported WireGuard config
+	// that stale-peer cleanup must never expire. Only this explicit flag sets
+	// the server-side column; device_platform is display-only and ignored.
+	Persistent bool `json:"persistent"`
 }
 
 // deviceMetadata is intentionally limited to a few display fields. It is
@@ -477,6 +489,7 @@ func peerResponse(peer *model.Peer) map[string]interface{} {
 		"device_name": peer.DeviceName, "device_platform": peer.DevicePlatform,
 		"device_model": peer.DeviceModel, "device_os_version": peer.DeviceOSVersion,
 		"client_version": peer.ClientVersion, "last_handshake_at": lastHandshake,
+		"persistent": peer.IsPersistent,
 	}
 }
 
@@ -566,8 +579,13 @@ func (h *HTTPHandler) handlePeers(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
 			return
 		}
-		cfg, err := h.svc.CreatePeer(r.Context(), accountID, tier, req.PublicKey, req.DeviceID, name, platform, deviceModel, osVersion, clientVersion, req.Region, clientIPFromRequest(r), req.ShieldPreset, shield)
+		cfg, err := h.svc.CreatePeer(r.Context(), accountID, tier, req.PublicKey, req.DeviceID, name, platform, deviceModel, osVersion, clientVersion, req.Region, clientIPFromRequest(r), req.ShieldPreset, shield, req.Persistent)
 		if err != nil {
+			if errors.Is(err, service.ErrPersistentPeer) {
+				h.log.Warn("create peer refused: would replace a persistent peer", "account_hash", logging.HashIdentifier(accountID))
+				writeJSON(w, http.StatusConflict, map[string]string{"error": "this device id belongs to a router or manual config; delete it from the account page or use a different device id", "code": "persistent_peer_conflict"})
+				return
+			}
 			var planErr *entitlement.PlanError
 			if errors.As(err, &planErr) {
 				h.log.Warn("create peer denied by plan", "account_hash", logging.HashIdentifier(accountID), "tier", tier, "code", planErr.Code)
@@ -603,6 +621,7 @@ func (h *HTTPHandler) handlePeers(w http.ResponseWriter, r *http.Request) {
 			"client_version":       cfg.ClientVersion,
 			"shield_preset":        cfg.ShieldPreset,
 			"shield":               shieldJSONFromConfig(cfg),
+			"persistent":           cfg.IsPersistent,
 		})
 	case http.MethodGet:
 		peers, err := h.svc.ListPeers(r.Context(), accountID)
@@ -643,6 +662,7 @@ func (h *HTTPHandler) handlePeers(w http.ResponseWriter, r *http.Request) {
 					return p.LastHandshakeAt.Unix()
 				}(),
 				"expires_at":        expiresAt,
+				"persistent":        p.IsPersistent,
 				"dns_blocked_count": h.svc.DNSBlockedCount(r.Context(), p.AssignedIP),
 			}
 			putShieldListFields(peerJSON, blocks, h.svc.DNSNoticesForPeer(r.Context(), &p, now))
@@ -801,6 +821,7 @@ func (h *HTTPHandler) handlePeerByID(w http.ResponseWriter, r *http.Request) {
 				return peer.LastHandshakeAt.Unix()
 			}(),
 			"expires_at": expiresAt,
+			"persistent": peer.IsPersistent,
 		}
 		if peer.PresharedKey != nil {
 			peerOut["preshared_key"] = *peer.PresharedKey

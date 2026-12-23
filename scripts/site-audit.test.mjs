@@ -509,3 +509,29 @@ test("LatAm privacy mini-study: EN/ES pages, hreflang, sitemap, Learn hubs, and 
   assert.ok(read("website/learn/content/latam-website-privacy-study-2026.md").includes("latam-website-privacy-study-2026"));
   assert.ok(read("website/learn/content/es/estudio-privacidad-web-latam-2026.md").includes("en_slug: latam-website-privacy-study-2026"));
 });
+
+test("API edge CORS preflight allows PATCH for device Shield edits", () => {
+  const methodsOf = (value) => value.split(",").map((m) => m.trim().toUpperCase());
+  const configs = [
+    ["deploy/k8s/base/nginx-configmap.yaml", /add_header Access-Control-Allow-Methods "([^"]+)"/g],
+    ["deploy/nginx/nginx.prod.conf", /add_header Access-Control-Allow-Methods "([^"]+)"/g],
+    ["website/nginx.conf", /add_header Access-Control-Allow-Methods "([^"]+)"/g],
+  ];
+  for (const [path, pattern] of configs) {
+    const matches = [...read(path).matchAll(pattern)];
+    assert.ok(matches.length > 0, `${path} declares Access-Control-Allow-Methods`);
+    for (const match of matches) {
+      const methods = methodsOf(match[1]);
+      for (const required of ["GET", "POST", "PATCH", "DELETE", "OPTIONS"]) {
+        assert.ok(methods.includes(required), `${path} CORS methods must include ${required}: ${match[1]}`);
+      }
+      assert.ok(!methods.includes("*"), `${path} must not allow every method`);
+    }
+  }
+  // The CORS origin allow-list and credential handling stay unchanged.
+  const k8s = read("deploy/k8s/base/nginx-configmap.yaml");
+  assert.match(k8s, /add_header Access-Control-Allow-Origin \$cors_origin always;/);
+  assert.match(k8s, /add_header Access-Control-Allow-Credentials "true" always;/);
+  assert.doesNotMatch(k8s, /Access-Control-Allow-Origin "\*"/);
+  assert.match(k8s, /map \$http_origin \$cors_origin \{\s*default "";/);
+});
