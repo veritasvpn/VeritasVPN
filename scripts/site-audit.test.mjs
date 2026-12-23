@@ -466,3 +466,46 @@ test("Spanish pages link Spanish Learn guides instead of the English versions", 
     assert.ok(read("website/es/learn/" + target + ".html").length > 0, target);
   }
 });
+
+test("LatAm privacy mini-study: EN/ES pages, hreflang, sitemap, Learn hubs, and no inline styles/scripts", () => {
+  const enUrl = "https://veritasvpn.cloud/learn/latam-website-privacy-study-2026";
+  const esUrl = "https://veritasvpn.cloud/es/learn/estudio-privacidad-web-latam-2026";
+  const en = read("website/learn/latam-website-privacy-study-2026.html");
+  const es = read("website/es/learn/estudio-privacidad-web-latam-2026.html");
+  const sitemap = read("website/sitemap.xml");
+  const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+
+  assert.match(en, /<html lang="en">/);
+  assert.match(es, /<html lang="es">/);
+  assert.ok(en.includes(`rel="canonical" href="${enUrl}"`));
+  assert.ok(es.includes(`rel="canonical" href="${esUrl}"`));
+  for (const [page, label] of [[en, "en"], [es, "es"]]) {
+    assert.ok(page.includes(`hreflang="en" href="${enUrl}"`), `${label} hreflang en`);
+    assert.ok(page.includes(`hreflang="es" href="${esUrl}"`), `${label} hreflang es`);
+    assert.ok(page.includes(`hreflang="x-default" href="${enUrl}"`), `${label} hreflang x-default`);
+    assert.ok(page.includes('"@type": "Article"'), `${label} Article JSON-LD`);
+    assert.equal((page.match(/class="compare-table-wrap learn-table-wrap"/g) || []).length, 4, `${label} renders 4 scrollable tables`);
+    assert.doesNotMatch(page, /<style|style="/, `${label} has no inline styles`);
+    assert.doesNotMatch(page, /<script(?![^>]*\bsrc=)(?![^>]*\btype="application\/ld\+json")/, `${label} has no inline scripts`);
+  }
+
+  assert.equal(locs.filter((l) => l === enUrl).length, 1, "EN study listed once in sitemap");
+  assert.equal(locs.filter((l) => l === esUrl).length, 1, "ES study listed once in sitemap");
+  assert.equal(locs.length, 88, "sitemap has 88 URLs");
+
+  assert.ok(read("website/learn/index.html").includes('href="/learn/latam-website-privacy-study-2026"'));
+  assert.ok(read("website/es/learn/index.html").includes('href="/es/learn/estudio-privacidad-web-latam-2026"'));
+
+  assert.ok(en.includes('href="/check/site"'), "EN study links the EN site scanner");
+  assert.ok(es.includes('href="/es/check/site"'), "ES study links the ES site scanner");
+  assert.doesNotMatch(es, /href="\/learn\//, "ES study has no English Learn links");
+  assert.doesNotMatch(es, /href="\/check\//, "ES study has no English check links");
+
+  // Headline figures match the study dataset.
+  for (const fig of ["76% (19/25)", "48% (12/25)", "72% (18/25)", "26 (52%)", "21 (42%)", "20 (40%)"]) {
+    assert.ok(en.includes(fig), `EN study contains ${fig}`);
+    assert.ok(es.includes(fig), `ES study contains ${fig}`);
+  }
+  assert.ok(read("website/learn/content/latam-website-privacy-study-2026.md").includes("latam-website-privacy-study-2026"));
+  assert.ok(read("website/learn/content/es/estudio-privacidad-web-latam-2026.md").includes("en_slug: latam-website-privacy-study-2026"));
+});

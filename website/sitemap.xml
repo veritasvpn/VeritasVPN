@@ -414,6 +414,14 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/learn/is-public-wifi-safe"/>
   </url>
   <url>
+    <loc>https://veritasvpn.cloud/learn/latam-website-privacy-study-2026</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/learn/latam-website-privacy-study-2026"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/learn/estudio-privacidad-web-latam-2026"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/learn/latam-website-privacy-study-2026"/>
+  </url>
+  <url>
     <loc>https://veritasvpn.cloud/learn/vpn-logging-explained</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -546,6 +554,14 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/learn/is-public-wifi-safe"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/learn/es-seguro-el-wifi-publico"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/learn/is-public-wifi-safe"/>
+  </url>
+  <url>
+    <loc>https://veritasvpn.cloud/es/learn/estudio-privacidad-web-latam-2026</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/learn/latam-website-privacy-study-2026"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/learn/estudio-privacidad-web-latam-2026"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/learn/latam-website-privacy-study-2026"/>
   </url>
   <url>
     <loc>https://veritasvpn.cloud/es/learn/politica-sin-registros-vpn</loc>
