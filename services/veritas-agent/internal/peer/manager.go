@@ -16,6 +16,9 @@ type PeerConfig struct {
 	PresharedKey string
 	AllowedIPs   []string
 	AddedAt      time.Time
+	// Persistent is set by wg-manager for router and other manually imported
+	// configs. Persistent peers are never reported or counted as stale.
+	Persistent bool
 }
 
 type Manager struct {
@@ -29,7 +32,7 @@ func New(wgManager *wireguard.Manager) *Manager {
 	return &Manager{wg: wgManager, peers: make(map[string]*PeerConfig), lastStaleReport: make(map[string]time.Time)}
 }
 
-func (m *Manager) AddPeer(peerID, pubkey, psk string, allowedIPs []string) error {
+func (m *Manager) AddPeer(peerID, pubkey, psk string, allowedIPs []string, persistent bool) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	ipNets := cidrsToIPNets(allowedIPs)
@@ -47,7 +50,7 @@ func (m *Manager) AddPeer(peerID, pubkey, psk string, allowedIPs []string) error
 	if existing, ok := m.peers[pubkey]; ok && !existing.AddedAt.IsZero() {
 		addedAt = existing.AddedAt
 	}
-	m.peers[pubkey] = &PeerConfig{PeerID: peerID, PublicKey: pubkey, PresharedKey: psk, AllowedIPs: allowedIPs, AddedAt: addedAt}
+	m.peers[pubkey] = &PeerConfig{PeerID: peerID, PublicKey: pubkey, PresharedKey: psk, AllowedIPs: allowedIPs, AddedAt: addedAt, Persistent: persistent}
 	return nil
 }
 
@@ -125,6 +128,21 @@ func (m *Manager) SyncPeers(desired []PeerConfig) error {
 	return nil
 }
 
+// peerIsStale decides whether one peer has stopped handshaking. A peer that
+// never completed a handshake is stale after noHandshakeGrace from when it was
+// added; a peer that handshaked before is stale after staleAfter without a new
+// handshake. Persistent peers (routers and manually imported configs) are never
+// stale: they may stay offline for days and must keep working when switched on.
+func peerIsStale(now, lastHandshake, addedAt time.Time, persistent bool, noHandshakeGrace, staleAfter time.Duration) bool {
+	if persistent {
+		return false
+	}
+	if lastHandshake.IsZero() {
+		return now.Sub(addedAt) >= noHandshakeGrace
+	}
+	return now.Sub(lastHandshake) >= staleAfter
+}
+
 // StalePeers returns peers that stopped handshaking. Clients use a 25-second
 // keepalive, so a multi-minute grace period avoids removing healthy peers
 // during a short network transition while still cleaning abandoned sessions.
@@ -169,13 +187,7 @@ func (m *Manager) StalePeers(now time.Time, noHandshakeGrace, staleAfter time.Du
 		if !ok {
 			continue
 		}
-		age := now.Sub(kernel.LastHandshakeAt)
-		if kernel.LastHandshakeAt.IsZero() {
-			age = now.Sub(cfg.AddedAt)
-			if age < noHandshakeGrace {
-				continue
-			}
-		} else if age < staleAfter {
+		if !peerIsStale(now, kernel.LastHandshakeAt, cfg.AddedAt, cfg.Persistent, noHandshakeGrace, staleAfter) {
 			continue
 		}
 		if last := m.lastStaleReport[kernel.PublicKey]; !last.IsZero() && now.Sub(last) < 2*time.Minute {
@@ -200,13 +212,7 @@ func (m *Manager) StalePeerCount(now time.Time, noHandshakeGrace, staleAfter tim
 		if !ok {
 			continue
 		}
-		age := now.Sub(kernel.LastHandshakeAt)
-		if kernel.LastHandshakeAt.IsZero() {
-			age = now.Sub(cfg.AddedAt)
-			if age >= noHandshakeGrace {
-				count++
-			}
-		} else if age >= staleAfter {
+		if peerIsStale(now, kernel.LastHandshakeAt, cfg.AddedAt, cfg.Persistent, noHandshakeGrace, staleAfter) {
 			count++
 		}
 	}

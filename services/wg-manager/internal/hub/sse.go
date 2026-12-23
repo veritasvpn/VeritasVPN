@@ -29,6 +29,10 @@ type PeerUpdate struct {
 	AssignedIP   string        `json:"assigned_ip,omitempty"`
 	ShieldPreset string        `json:"shield_preset,omitempty"`
 	ShieldPolicy *ShieldPolicy `json:"shield_policy,omitempty"`
+	// Persistent tells veritas-agent this peer (a router or manually imported
+	// config) is exempt from stale-peer expiry. Always sent, including false,
+	// so an agent never keeps a stale exemption. Older agents ignore it.
+	Persistent bool `json:"persistent"`
 }
 
 type subscriber struct {

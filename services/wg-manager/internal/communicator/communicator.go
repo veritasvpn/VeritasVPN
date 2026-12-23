@@ -13,7 +13,7 @@ import (
 )
 
 type AgentClient interface {
-	PushPeerUpdate(ctx context.Context, serverID string, action string, peerID string, publicKey string, presharedKey string, allowedIPs []string, shieldPreset string, policy *hub.ShieldPolicy) error
+	PushPeerUpdate(ctx context.Context, serverID string, action string, peerID string, publicKey string, presharedKey string, allowedIPs []string, shieldPreset string, policy *hub.ShieldPolicy, persistent bool) error
 	Publish(serverID string, update hub.PeerUpdate) bool
 }
 
@@ -47,7 +47,7 @@ func (c *Communicator) PushPeerAdded(ctx context.Context, serverID string, peer 
 	if peer.PresharedKey != nil {
 		psk = *peer.PresharedKey
 	}
-	return c.pushWithBackoff(ctx, serverID, "ADD", peer.ID, peer.Pubkey, psk, peer.AllowedIPs, peer.ShieldPreset, shieldPolicyForPeer(peer))
+	return c.pushWithBackoff(ctx, serverID, "ADD", peer.ID, peer.Pubkey, psk, peer.AllowedIPs, peer.ShieldPreset, shieldPolicyForPeer(peer), peer.IsPersistent)
 }
 
 func (c *Communicator) PushPeerRemoved(ctx context.Context, serverID string, peer *model.Peer) error {
@@ -55,7 +55,7 @@ func (c *Communicator) PushPeerRemoved(ctx context.Context, serverID string, pee
 	if len(ips) == 0 && peer.AssignedIP != "" {
 		ips = []string{peer.AssignedIP}
 	}
-	return c.pushWithBackoff(ctx, serverID, "REMOVE", peer.ID, peer.Pubkey, "", ips, "", nil)
+	return c.pushWithBackoff(ctx, serverID, "REMOVE", peer.ID, peer.Pubkey, "", ips, "", nil, false)
 }
 
 // PushShieldPreset notifies the agent of a per-peer Veritas Shield policy change
@@ -95,14 +95,14 @@ func (c *Communicator) PublishUpdate(serverID string, update hub.PeerUpdate) boo
 	return ok
 }
 
-func (c *Communicator) pushWithBackoff(ctx context.Context, serverID, action, peerID, pubkey, psk string, allowedIPs []string, shieldPreset string, policy *hub.ShieldPolicy) error {
+func (c *Communicator) pushWithBackoff(ctx context.Context, serverID, action, peerID, pubkey, psk string, allowedIPs []string, shieldPreset string, policy *hub.ShieldPolicy, persistent bool) error {
 	maxRetries := 3
 	baseDelay := 200 * time.Millisecond
 
 	var lastErr error
 	for i := 0; i < maxRetries; i++ {
 		callCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
-		err := c.client.PushPeerUpdate(callCtx, serverID, action, peerID, pubkey, psk, allowedIPs, shieldPreset, policy)
+		err := c.client.PushPeerUpdate(callCtx, serverID, action, peerID, pubkey, psk, allowedIPs, shieldPreset, policy, persistent)
 		cancel()
 
 		if err == nil {
@@ -154,7 +154,7 @@ func (s *SSEAgentClient) Publish(serverID string, update hub.PeerUpdate) bool {
 	return s.hub.Publish(serverID, update)
 }
 
-func (s *SSEAgentClient) PushPeerUpdate(ctx context.Context, serverID string, action string, peerID string, publicKey string, presharedKey string, allowedIPs []string, shieldPreset string, policy *hub.ShieldPolicy) error {
+func (s *SSEAgentClient) PushPeerUpdate(ctx context.Context, serverID string, action string, peerID string, publicKey string, presharedKey string, allowedIPs []string, shieldPreset string, policy *hub.ShieldPolicy, persistent bool) error {
 	_ = ctx
 	ok := s.Publish(serverID, hub.PeerUpdate{
 		Action:       strings.ToUpper(action),
@@ -164,6 +164,7 @@ func (s *SSEAgentClient) PushPeerUpdate(ctx context.Context, serverID string, ac
 		AllowedIPs:   allowedIPs,
 		ShieldPreset: shieldPreset,
 		ShieldPolicy: policy,
+		Persistent:   persistent,
 	})
 	if !ok {
 		return fmt.Errorf("no agent connected for server %s", serverID)

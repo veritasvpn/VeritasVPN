@@ -53,6 +53,7 @@ type PeerConfig struct {
 	ShieldBlockAds         bool
 	ShieldBlockAdult       bool
 	ShieldBlockTrackers    bool
+	IsPersistent           bool
 }
 
 type Service struct {
@@ -532,9 +533,27 @@ func (s *Service) DNSNoticesForPeer(ctx context.Context, peer *model.Peer, now t
 	return shieldstats.SanitizeNotices(raw, now, peer.CreatedAt)
 }
 
-func (s *Service) CreatePeer(ctx context.Context, accountID, tier, publicKey, deviceID, deviceName, devicePlatform, deviceModel, deviceOSVersion, clientVersion, preferredRegion, clientIP, shieldPreset string, shield *entitlement.ShieldFlags) (*PeerConfig, error) {
+// ErrPersistentPeer is returned when a create would replace a persistent
+// (router) peer's key. The caller gets a conflict instead of a silent overwrite.
+var ErrPersistentPeer = errors.New("persistent peer cannot be replaced; delete it first")
+
+// ErrPersistentPeerExpiry is returned when stale-peer cleanup asks to expire a
+// persistent (router) peer. The peer is left untouched.
+var ErrPersistentPeerExpiry = errors.New("persistent peer is exempt from stale expiry")
+
+// CreatePeer provisions a WireGuard peer. persistent marks a router or other
+// manually imported config that stale-peer cleanup must never expire. A
+// persistent create always inserts a new row: any client device_id is ignored
+// and a fresh server-generated device id is stored, so it can never replace an
+// existing peer's key. Persistent peers still count toward the plan limit.
+func (s *Service) CreatePeer(ctx context.Context, accountID, tier, publicKey, deviceID, deviceName, devicePlatform, deviceModel, deviceOSVersion, clientVersion, preferredRegion, clientIP, shieldPreset string, shield *entitlement.ShieldFlags, persistent bool) (*PeerConfig, error) {
 	tier = s.resolveTier(ctx, accountID, tier)
 	requestedDeviceID := strings.TrimSpace(deviceID)
+	if persistent {
+		// Never key a router peer on a client-supplied device_id: a shared or
+		// reused id would otherwise overwrite an existing router or app peer.
+		requestedDeviceID = ""
+	}
 	deviceID = requestedDeviceID
 	if deviceID == "" {
 		// Legacy clients without a stable install id always insert a new row so
@@ -591,6 +610,11 @@ func (s *Service) CreatePeer(ctx context.Context, accountID, tier, publicKey, de
 		if lookupErr == nil {
 			metadataFrom = prior
 		}
+	}
+	if replacedPeer != nil && replacedPeer.IsPersistent {
+		// An app reconnect that names a router peer's device id must not
+		// replace the router's key, IP, or exemption.
+		return nil, ErrPersistentPeer
 	}
 	deviceName, devicePlatform, deviceModel, deviceOSVersion, clientVersion = mergeStoredDeviceMetadata(
 		deviceName, devicePlatform, deviceModel, deviceOSVersion, clientVersion, metadataFrom,
@@ -668,6 +692,7 @@ func (s *Service) CreatePeer(ctx context.Context, accountID, tier, publicKey, de
 		ShieldBlockAds:       blockAds,
 		ShieldBlockAdult:     blockAdult,
 		ShieldBlockTrackers:  blockTrackers,
+		IsPersistent:         persistent,
 		CreatedAt:            time.Now(),
 	}
 
@@ -775,6 +800,7 @@ func (s *Service) CreatePeer(ctx context.Context, accountID, tier, publicKey, de
 		ShieldBlockAds:         peer.ShieldBlockAds,
 		ShieldBlockAdult:       peer.ShieldBlockAdult,
 		ShieldBlockTrackers:    peer.ShieldBlockTrackers,
+		IsPersistent:           peer.IsPersistent,
 	}, nil
 }
 
@@ -934,6 +960,15 @@ func (s *Service) ExpirePeer(ctx context.Context, serverID, peerID string) error
 		}
 		return fmt.Errorf("get stale peer: %w", err)
 	}
+	if peer.IsPersistent {
+		// Defense in depth: an older agent that does not know the persistent
+		// flag may still report a router peer as stale. Refuse, and return an
+		// error so the agent does not remove the peer from the kernel either.
+		if s.log != nil {
+			s.log.Info("refused stale expiry of persistent peer", "peer_hash", logging.HashIdentifier(peerID), "server_id", serverID)
+		}
+		return ErrPersistentPeerExpiry
+	}
 	pushCtx, cancel := context.WithTimeout(ctx, 15*time.Second)
 	err = s.communicator.PushPeerRemoved(pushCtx, serverID, peer)
 	cancel()
@@ -1088,6 +1123,9 @@ func (s *Service) publishEvent(subject string, data map[string]interface{}) {
 	payload, err := json.Marshal(data)
 	if err != nil {
 		s.log.Warn("failed to marshal event", "subject", subject, "error", err)
+		return
+	}
+	if s.natsConn == nil {
 		return
 	}
 	if err := s.natsConn.Publish(subject, payload); err != nil {
