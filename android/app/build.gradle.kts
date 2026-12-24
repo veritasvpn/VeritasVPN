@@ -38,8 +38,8 @@ android {
         targetSdk = 36
         // Google Play requires a new monotonically increasing version code for
         // every uploaded release artifact.
-        versionCode = 84
-        versionName = "0.2.100"
+        versionCode = 85
+        versionName = "0.2.101"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
