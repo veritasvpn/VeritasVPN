@@ -310,6 +310,17 @@
     <loc>https://veritasvpn.cloud/status</loc>
     <changefreq>daily</changefreq>
     <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/status"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/status"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/status"/>
+  </url>
+  <url>
+    <loc>https://veritasvpn.cloud/es/status</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/status"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/status"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/status"/>
   </url>
   <url>
     <loc>https://veritasvpn.cloud/privacy</loc>

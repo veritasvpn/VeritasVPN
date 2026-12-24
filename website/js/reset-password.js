@@ -33,7 +33,8 @@ document.querySelectorAll('.toggle').forEach(button => button.addEventListener('
   const input = document.getElementById(button.dataset.target);
   const visible = input.type === 'text';
   input.type = visible ? 'password' : 'text';
-  button.setAttribute('aria-label', visible ? 'Show password' : 'Hide password');
+  const es = document.documentElement.lang === 'es';
+  button.setAttribute('aria-label', visible ? (es ? 'Mostrar contraseña' : 'Show password') : (es ? 'Ocultar contraseña' : 'Hide password'));
 }));
 
 password.addEventListener('input', updateChecks);
@@ -66,12 +67,12 @@ form.addEventListener('submit', async event => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ token, new_password: password.value }),
     });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || 'This reset link is invalid or expired.');
+    // Never show server error text: a rejected token is the only expected failure here.
+    if (!response.ok) throw new Error(response.status >= 500 ? 'Could not update your password.' : 'This reset link is invalid or expired.');
     form.hidden = true;
     show('Your password has been updated. You can now sign in.', true);
   } catch (error) {
-    show(error.message || 'Could not update your password.');
+    show(error instanceof TypeError ? 'Could not update your password.' : (error.message || 'Could not update your password.'));
     submit.disabled = false;
     submit.textContent = 'Set new password';
   }

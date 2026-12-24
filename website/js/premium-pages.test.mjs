@@ -131,9 +131,21 @@ test("kit is first-party, uses no inline styles, and stays small", () => {
   assert.ok(jsGz <= 6 * 1024, "premium-pages.js is " + jsGz + " bytes gzipped (limit 6 KB)");
 });
 
-test("no page loads the kit yet, and CSP is unchanged (pages opt in from PR 2)", () => {
-  const users = walk(website.pathname, ".html").filter((p) => /premium-pages\.(css|js)/.test(readFileSync(p, "utf8")));
-  assert.deepEqual(users, [], "PR 1 ships the kit without opting any page in");
+test("only the PR 2 pages load the kit, and each loads both kit files; CSP is unchanged", () => {
+  const users = walk(website.pathname, ".html").filter((p) => /premium-pages\.(css|js)/.test(readFileSync(p, "utf8"))).map((p) => p.slice(website.pathname.length).replace(/^\//, "")).sort();
+  const expected = [
+    "404.html", "status.html", "verify-email.html", "reset-password.html",
+    "billing/success.html", "billing/cancel.html", "billing/app-return.html",
+    "es/status.html", "es/verify-email.html", "es/reset-password.html",
+    "es/billing/success.html", "es/billing/cancel.html", "es/billing/app-return.html",
+  ].sort();
+  assert.deepEqual(users, expected, "PR 2 opts in the legacy utility and billing pages, EN + ES");
+  for (const rel of users) {
+    const html = readFileSync(new URL(rel, website), "utf8");
+    assert.match(html, /\/css\/premium-pages\.css/, rel + " loads premium-pages.css");
+    assert.match(html, /\/js\/premium-pages\.js/, rel + " loads premium-pages.js");
+    assert.match(html, /\/css\/motion\.css/, rel + " loads motion.css before the kit");
+  }
   const headers = readFileSync(new URL("_headers", website), "utf8");
   assert.match(headers, /style-src 'self';/);
   assert.doesNotMatch(headers, /unsafe-inline/);

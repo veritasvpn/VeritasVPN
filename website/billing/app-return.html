@@ -1,26 +1,88 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, follow">
   <title>Opening VeritasVPN…</title>
-  <link rel="stylesheet" href="../css/style-typography1.css?v=speed9">
-  <link rel="stylesheet" href="../css/page-utilities.css">
+  <link rel="stylesheet" href="/css/style-typography1.css?v=speed9">
+  <link rel="stylesheet" href="/css/motion.css?v=motion1">
+  <link rel="stylesheet" href="/css/premium-pages.css?v=pp2">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="/assets/favicon.png">
 </head>
 <body>
-  <main class="hero page-centered">
-    <div class="container centered-copy">
-      <img class="brand-mark-spaced" src="../assets/logo-mark.png" alt="" width="64" height="64">
-      <h1 class="hero-title display-title">Payment received.</h1>
-      <p class="hero-subtitle centered-subtitle">Opening VeritasVPN to refresh your Premium plan…</p>
-      <a class="btn btn-primary btn-lg" data-open-veritas-app href="intent://billing/success#Intent;scheme=veritasvpn;package=cloud.veritasvpn;end">Open VeritasVPN</a>
-      <p class="supporting-note" data-return-status>Returning to the app now…</p>
+  <nav class="navbar" id="navbar">
+    <div class="container">
+      <a href="/" class="logo">
+        <img src="/assets/logo-mark-v2.webp" alt="" class="logo-mark" width="36" height="36">
+        <span class="logo-text">Veritas<span class="logo-highlight">VPN</span></span>
+      </a>
+      <ul class="nav-links">
+                <li><a href="/learn/">Learn</a></li>
+                <li><a href="/check/">Check</a></li>
+                <li><a href="/#pricing">Pricing</a></li>
+                <li><a href="/downloads">Download</a></li>
+                <li><a href="/#faq">FAQ</a></li>
+      </ul>
+      <div class="nav-auth">
+        <div id="navAuthLoggedOut" class="nav-auth-logged-out">
+          <a href="/?signin=1" class="btn btn-primary nav-login">Log in</a>
+        </div>
+        <div id="navAuthLoggedIn" class="nav-auth-logged-in is-hidden">
+          <span id="navPlanBadge" class="nav-plan-badge" hidden>Inactive</span>
+          <button type="button" class="nav-user-btn" id="navUserMenuBtn" aria-haspopup="true" aria-expanded="false">
+            <span class="nav-user-avatar" aria-hidden="true"></span>
+            <span id="navUserEmail" class="nav-user-email"></span>
+          </button>
+          <div class="nav-user-menu" id="navUserMenu" role="menu">
+            <a href="/account/" class="nav-user-menu-item" role="menuitem">Open dashboard</a>
+            <button type="button" class="nav-user-menu-item nav-user-menu-item--signout" id="authSignOutAll" role="menuitem">Sign out from all devices</button>
+            <button type="button" class="nav-user-menu-item nav-user-menu-item--signout" id="authSignOut" role="menuitem">Sign out from this device</button>
+          </div>
+        </div>
+      </div>
+      <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
     </div>
-  </main>
-  <script type="module" src="../js/billing-app-return.js"></script>
-<footer class="footer">
+  </nav>
+
+<main class="pp-main pp-billing">
+  <div class="pp-backdrop" aria-hidden="true">
+    <div class="pp-aurora"></div>
+    <div class="pp-grid"></div>
+  </div>
+  <div class="pp-wrap pp-wrap--narrow">
+    <div class="pp-lang">
+      <nav class="pp-lang-switch" aria-label="Language">
+        <a href="/billing/app-return" hreflang="en" lang="en" data-pp-keep aria-current="true">EN</a>
+        <a href="/es/billing/app-return" hreflang="es" lang="es" data-pp-keep>ES</a>
+      </nav>
+    </div>
+    <section class="pp-card pp-border pp-panel pp-auth pp-center" data-pp-state="ok">
+      <div class="pp-hero-in">
+        <img class="pp-panel-logo" src="/assets/logo-mark-v2.webp" alt="" width="56" height="56">
+      <svg class="pp-state-icon pp-draw" viewBox="0 0 76 76" aria-hidden="true" focusable="false">
+        <circle class="pp-ring" cx="38" cy="38" r="32"></circle>
+        <path class="pp-mark" d="M22 39 L33 50 L54 28"></path>
+      </svg>
+        <h1 class="pp-title display-title">Payment received.</h1>
+        <p class="pp-lede centered-subtitle">Opening VeritasVPN to refresh your Premium plan…</p>
+      <ol class="pp-steps-mini" aria-hidden="true">
+        <li><span class="pp-pulse pp-dot"></span>Payment confirmed</li>
+        <li><span class="pp-pulse pp-dot"></span>Returning to the app</li>
+      </ol>
+      </div>
+      <div class="pp-actions">
+        <a class="pp-btn pp-btn--primary pp-magnetic pp-shine" data-open-veritas-app href="intent://billing/success#Intent;scheme=veritasvpn;package=cloud.veritasvpn;end">Open VeritasVPN</a>
+      </div>
+      <p class="supporting-note" data-return-status>Returning to the app now…</p>
+    </section>
+  </div>
+</main>
+
+  <footer class="footer">
     <div class="container">
         <div class="footer-grid">
             <div class="footer-brand">
@@ -74,5 +136,9 @@
         </div>
     </div>
 </footer>
+  <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+  <script type="module" src="/js/premium-pages.js?v=pp2"></script>
+  <script type="module" src="/js/billing-app-return.js"></script>
+  <script type="module" src="/js/utility-pages.js?v=pp2"></script>
 </body>
 </html>

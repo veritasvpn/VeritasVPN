@@ -2,22 +2,104 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Page not found · VeritasVPN</title>
-  <link rel="stylesheet" href="/css/account-action.css?v=clean11">
+  <link rel="stylesheet" href="/css/style-typography1.css?v=speed9">
+  <link rel="stylesheet" href="/css/motion.css?v=motion1">
+  <link rel="stylesheet" href="/css/premium-pages.css?v=pp2">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="/assets/favicon.png">
-  <link rel="stylesheet" href="/css/site-footer.css?v=speed1">
 </head>
 <body>
-  <main class="card card-centered">
-    <img class="logo" src="/assets/logo-mark.png" alt="VeritasVPN">
-    <h1 class="status">Page not found</h1>
-    <p class="message-copy">The page you requested does not exist or has moved.</p>
-    <div class="actions"><a href="/">Return to VeritasVPN</a></div>
-  </main>
-<footer class="footer">
+  <nav class="navbar" id="navbar">
+    <div class="container">
+      <a href="/" class="logo">
+        <img src="/assets/logo-mark-v2.webp" alt="" class="logo-mark" width="36" height="36">
+        <span class="logo-text">Veritas<span class="logo-highlight">VPN</span></span>
+      </a>
+      <ul class="nav-links">
+                <li><a href="/learn/">Learn</a></li>
+                <li><a href="/check/">Check</a></li>
+                <li><a href="/#pricing">Pricing</a></li>
+                <li><a href="/downloads">Download</a></li>
+                <li><a href="/#faq">FAQ</a></li>
+      </ul>
+      <div class="nav-auth">
+        <div id="navAuthLoggedOut" class="nav-auth-logged-out">
+          <a href="/?signin=1" class="btn btn-primary nav-login">Log in</a>
+        </div>
+        <div id="navAuthLoggedIn" class="nav-auth-logged-in is-hidden">
+          <span id="navPlanBadge" class="nav-plan-badge" hidden>Inactive</span>
+          <button type="button" class="nav-user-btn" id="navUserMenuBtn" aria-haspopup="true" aria-expanded="false">
+            <span class="nav-user-avatar" aria-hidden="true"></span>
+            <span id="navUserEmail" class="nav-user-email"></span>
+          </button>
+          <div class="nav-user-menu" id="navUserMenu" role="menu">
+            <a href="/account/" class="nav-user-menu-item" role="menuitem">Open dashboard</a>
+            <button type="button" class="nav-user-menu-item nav-user-menu-item--signout" id="authSignOutAll" role="menuitem">Sign out from all devices</button>
+            <button type="button" class="nav-user-menu-item nav-user-menu-item--signout" id="authSignOut" role="menuitem">Sign out from this device</button>
+          </div>
+        </div>
+      </div>
+      <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+<main class="pp-main" data-pp-404>
+  <div class="pp-backdrop" aria-hidden="true">
+    <div class="pp-aurora"></div>
+    <div class="pp-grid"></div>
+  </div>
+  <div class="pp-wrap">
+    <div class="pp-lang">
+      <nav class="pp-lang-switch" aria-label="Language">
+        <a href="/404" hreflang="en" lang="en" data-pp-404-lang aria-current="true">EN</a>
+        <a href="/es/404" hreflang="es" lang="es" data-pp-404-lang>ES</a>
+      </nav>
+    </div>
+    <section class="pp-404">
+      <div class="pp-hero-in">
+        <p class="pp-kicker" data-pp-404-kicker>Error 404</p>
+        <span class="pp-404-code pp-sheen" aria-hidden="true">404</span>
+        <h1 class="pp-title" data-pp-404-heading>Page not found</h1>
+        <p class="pp-lede" data-pp-404-lede>The page you requested does not exist or has moved.</p>
+        <div class="pp-actions">
+          <a class="pp-btn pp-btn--primary pp-magnetic pp-shine" href="/" data-pp-404-home>Return to VeritasVPN</a>
+        </div>
+      </div>
+      <div class="pp-404-art" aria-hidden="true">
+        <svg viewBox="0 0 240 280" focusable="false">
+          <defs>
+            <linearGradient id="pp404g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#38dcff"></stop>
+              <stop offset="1" stop-color="#3b6bff"></stop>
+            </linearGradient>
+          </defs>
+          <circle cx="120" cy="140" r="118" fill="none" stroke="rgba(0,210,255,.14)" stroke-width="1.5" stroke-dasharray="3 9"></circle>
+          <g class="pp-404-orbit"><circle cx="120" cy="22" r="6" fill="#38dcff"></circle></g>
+          <g class="pp-draw pp-404-shield" data-reveal>
+            <path d="M120 52 L196 80 V140 C196 190 164 222 120 238 C76 222 44 190 44 140 V80 Z" fill="rgba(10,20,38,.55)" stroke="url(#pp404g)" stroke-width="4" stroke-linejoin="round"></path>
+            <path d="M92 142 L112 162 L150 120" fill="none" stroke="#8fe6ff" stroke-width="6"></path>
+          </g>
+        </svg>
+      </div>
+    </section>
+    <section aria-labelledby="pp-recover-title" data-reveal>
+      <h2 class="pp-section-title" id="pp-recover-title" data-pp-404-recover>Or try one of these pages</h2>
+      <div class="pp-recover" data-stagger>
+        <a class="pp-card pp-card--lift" data-spotlight data-reveal href="/check/" data-pp-404-card><strong>Privacy check<span aria-hidden="true">→</span></strong><small>Check your IP, DNS, WebRTC and browser leaks.</small></a>
+        <a class="pp-card pp-card--lift" data-spotlight data-reveal href="/learn/" data-pp-404-card><strong>Learn<span aria-hidden="true">→</span></strong><small>Plain guides about VPNs, DNS and online privacy.</small></a>
+        <a class="pp-card pp-card--lift" data-spotlight data-reveal href="/downloads" data-pp-404-card><strong>Downloads<span aria-hidden="true">→</span></strong><small>Get VeritasVPN for Android, Linux and Windows.</small></a>
+        <a class="pp-card pp-card--lift" data-spotlight data-reveal href="/support" data-pp-404-card><strong>Support<span aria-hidden="true">→</span></strong><small>Paste-ready answers and how to reach us.</small></a>
+      </div>
+    </section>
+  </div>
+</main>
+
+  <footer class="footer">
     <div class="container">
         <div class="footer-grid">
             <div class="footer-brand">
@@ -71,5 +153,8 @@
         </div>
     </div>
 </footer>
+  <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+  <script type="module" src="/js/premium-pages.js?v=pp2"></script>
+  <script type="module" src="/js/utility-pages.js?v=pp2"></script>
 </body>
 </html>
