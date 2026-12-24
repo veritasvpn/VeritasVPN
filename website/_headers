@@ -83,6 +83,18 @@
 /reset-password.html
   X-Robots-Tag: noindex, follow
 
+/es/verify-email
+  X-Robots-Tag: noindex, follow
+
+/es/verify-email.html
+  X-Robots-Tag: noindex, follow
+
+/es/reset-password
+  X-Robots-Tag: noindex, follow
+
+/es/reset-password.html
+  X-Robots-Tag: noindex, follow
+
 /turnstile-mobile
   X-Robots-Tag: noindex, follow
 
