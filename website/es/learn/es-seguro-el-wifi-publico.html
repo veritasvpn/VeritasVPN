@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="/css/style-typography1.css?v=speed9">
   <link rel="stylesheet" href="/css/learn.css">
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
+  <link rel="stylesheet" href="/css/premium-pages.css?v=pp4">
   <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
   <script type="application/ld+json">
@@ -124,43 +125,95 @@
       </button>
     </div>
   </nav>
-  <main id="main" class="learn-page">
-    <div class="container">
-      <article class="learn-article">
-        <a class="learn-back" href="/es/learn/">← Todos los temas</a>
-        <span class="learn-kicker">Riesgos y fugas</span>
-        <h1>¿Es seguro el Wi-Fi público? Riesgos reales y cómo protegerte</h1>
-        <p class="learn-meta">Actualizado 2026-12-21</p>
-        <p class="learn-lede">El Wi-Fi público ya no es tan frágil como hace diez años gracias a HTTPS, pero el operador de la red y otros equipos en el mismo enlace todavía pueden ver más de lo que imaginas.</p>
+  <div class="pp-progress" aria-hidden="true"></div>
+  <main id="main" class="learn-page pp-learn pp-learn-article-page">
+  <div class="pp-backdrop" aria-hidden="true">
+    <div class="pp-aurora"></div>
+    <div class="pp-grid"></div>
+  </div>
+    <div class="pp-learn-wrap">
+    <div class="pp-lang pp-learn-lang">
+      <nav class="pp-lang-switch" aria-label="Idioma">
+        <a href="/learn/is-public-wifi-safe" hreflang="en" lang="en">EN</a>
+        <a href="/es/learn/es-seguro-el-wifi-publico" hreflang="es" lang="es" aria-current="true">ES</a>
+      </nav>
+    </div>
+      <div class="pp-learn-layout">
+      <aside class="pp-learn-aside">
+        <nav class="pp-toc pp-toc--sticky pp-learn-toc" data-pp-toc aria-label="En esta página">
+          <details class="pp-toc-mobile pp-learn-toc-box">
+            <summary>En esta página</summary>
+            <p class="pp-learn-toc-title" aria-hidden="true">En esta página</p>
+            <ol>
+            <li><a href="#que-protege-https-y-que-deja-visible">Qué protege HTTPS — y qué deja visible</a></li>
+            <li><a href="#comprueba-que-ve-tu-wi-fi-ahora-mismo">Comprueba qué ve tu Wi-Fi ahora mismo</a></li>
+            <li><a href="#pasos-practicos-en-redes-compartidas">Pasos prácticos en redes compartidas</a></li>
+            </ol>
+          </details>
+        </nav>
+      </aside>
+      <article class="learn-article pp-learn-article">
+        <header class="pp-learn-head pp-hero-in">
+          <div class="pp-learn-crumbs">
+            <a class="learn-back pp-learn-back" href="/es/learn/">← Todos los temas</a>
+            <span class="learn-kicker pp-learn-kicker">Riesgos y fugas</span>
+          </div>
+          <h1 class="pp-sheen">¿Es seguro el Wi-Fi público? Riesgos reales y cómo protegerte</h1>
+          <p class="learn-meta">Actualizado <time datetime="2026-12-21">2026-12-21</time></p>
+          <p class="learn-lede">El Wi-Fi público ya no es tan frágil como hace diez años gracias a HTTPS, pero el operador de la red y otros equipos en el mismo enlace todavía pueden ver más de lo que imaginas.</p>
+          <svg class="pp-draw pp-learn-art pp-learn-art--article" data-reveal viewBox="0 0 260 120" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M130 22l44 16v26c0 24-18 40-44 48-26-8-44-24-44-48V38z" stroke="#38dcff" stroke-width="2"/><path d="M130 50v20M130 80v2" stroke="#cfefff" stroke-width="2.4"/><path d="M30 96c30-30 60 30 90 0" stroke="rgba(255,120,140,.7)" stroke-width="1.6" stroke-dasharray="4 5"/><path d="M140 96c30-30 60 30 90 0" stroke="rgba(255,120,140,.7)" stroke-width="1.6" stroke-dasharray="4 5"/></svg>
+        </header>
         <div class="learn-prose">
-<h2>Qué protege HTTPS — y qué deja visible</h2>
+<h2 id="que-protege-https-y-que-deja-visible">Qué protege HTTPS — y qué deja visible</h2>
 <p>Cuando visitas un sitio con HTTPS, el contenido de la página, tus contraseñas y tus mensajes viajan cifrados. El dueño del café no puede leer tu correo ni tus formularios bancarios.</p>
 <p>Sin embargo, sin una VPN, la red Wi-Fi todavía puede observar:</p>
 <ul><li><strong>Consultas DNS en claro</strong>, si tu dispositivo usa el resolutor del router.</li><li><strong>Nombres de dominio en el saludo TLS (SNI)</strong>, que indican a qué servidor te conectas.</li><li><strong>Metadatos de tráfico</strong>: direcciones IP de destino, horarios y volumen de datos.</li><li><strong>Portales cautivos falsos o redes gemelas (evil twin)</strong> con un nombre idéntico al del aeropuerto o hotel.</li></ul>
-<h2>Comprueba qué ve tu Wi-Fi ahora mismo</h2>
+<h2 id="comprueba-que-ve-tu-wi-fi-ahora-mismo">Comprueba qué ve tu Wi-Fi ahora mismo</h2>
 <p>Ejecuta nuestra <a href="/es/check/wifi">prueba de privacidad Wi-Fi</a> para separar lo que ve el operador de la red de lo que ven los sitios web que abres.</p>
-<h2>Pasos prácticos en redes compartidas</h2>
+<h2 id="pasos-practicos-en-redes-compartidas">Pasos prácticos en redes compartidas</h2>
 <ol><li><strong>Activa una VPN de túnel completo</strong> antes de trabajar o iniciar sesiones sensibles: cifra el tráfico hasta el servidor de salida y oculta tus destinos al router local.</li><li><strong>Usa DNS cifrado dentro del túnel</strong> como <a href="/es/learn/que-es-veritas-shield">Veritas Shield</a> para evitar que el Wi-Fi lea o manipule consultas DNS.</li><li><strong>Desactiva la conexión automática a redes abiertas</strong> y evita compartir archivos en red local cuando estés fuera de casa.</li><li><strong>Activa el kill switch</strong> para que tu tráfico no caiga a la red abierta si el túnel se interrumpe.</li></ol>
         </div>
-      <nav class="learn-related" aria-label="Artículos relacionados">
-        <h2>Sigue leyendo</h2>
-        <ul>
-        <li><a href="/es/learn/what-can-wifi-owner-see">Qué puede y qué no puede ver el dueño de un Wi-Fi</a></li>
-        <li><a href="/es/learn/que-es-una-fuga-dns">Qué es una fuga DNS y cómo comprobarla</a></li>
-        <li><a href="/es/learn/que-es-veritas-shield">Qué es Veritas Shield: seguridad DNS dentro del túnel</a></li>
-        </ul>
-      </nav>
-        <aside class="learn-cta" aria-label="Hace falta protección">
+        <nav class="learn-related pp-learn-related" aria-label="Artículos relacionados" aria-labelledby="learn-related-title">
+          <h2 id="learn-related-title">Sigue leyendo</h2>
+          <ul class="pp-learn-related-grid" data-stagger>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/es/learn/what-can-wifi-owner-see">
+              <span class="pp-learn-related-cat">Riesgos y fugas</span>
+              <span class="pp-learn-related-title">Qué puede y qué no puede ver el dueño de un Wi-Fi</span>
+              <span class="pp-learn-related-desc">Qué puede leer quien opera la red, qué cambian HTTPS y una VPN, y qué no puede saber la prueba de este sitio.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/es/learn/que-es-una-fuga-dns">
+              <span class="pp-learn-related-cat">Riesgos y fugas</span>
+              <span class="pp-learn-related-title">Qué es una fuga DNS y cómo comprobarla</span>
+              <span class="pp-learn-related-desc">Qué ocurre cuando tus consultas DNS salen fuera del túnel VPN, por qué HTTPS no las oculta y cómo probar tu conexión gratis.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/es/learn/que-es-veritas-shield">
+              <span class="pp-learn-related-cat">Proteger</span>
+              <span class="pp-learn-related-title">Qué es Veritas Shield: seguridad DNS dentro del túnel</span>
+              <span class="pp-learn-related-desc">Cómo Veritas Shield bloquea malware, phishing, estafas, criptominería y rastreadores a nivel DNS dentro del túnel WireGuard sin guardar registros.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          </ul>
+        </nav>
+        <aside class="learn-cta pp-border pp-learn-cta" aria-label="Hace falta protección" data-reveal>
           <h2>¿Quieres aplicar esto en el dispositivo?</h2>
           <p>Cuando quieras llevar estos conceptos al dispositivo: túnel WireGuard, Veritas Shield y límites claros. Sin promesas infladas.</p>
           <div class="cta-row">
-            <a class="btn btn-primary" href="/downloads">Descargar VeritasVPN</a>
-            <a class="btn btn-outline" href="/#pricing">Precios</a>
-            <a class="btn btn-outline" href="/es/check/">Ejecutar una comprobación</a>
+            <a class="btn btn-primary pp-magnetic pp-shine" href="/downloads">Descargar VeritasVPN</a>
+            <a class="btn btn-outline pp-shine" href="/#pricing">Precios</a>
+            <a class="btn btn-outline pp-shine" href="/es/check/">Ejecutar una comprobación</a>
           </div>
         </aside>
         <p class="learn-footer-note">Parte de <a href="/es/learn/">VeritasVPN Aprender</a>. Solo es material educativo. No es asesoría legal.</p>
       </article>
+      </div>
     </div>
   </main>
 <footer class="footer">
@@ -218,5 +271,6 @@
     </div>
 </footer>
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+  <script type="module" src="/js/premium-pages.js?v=pp4"></script>
 </body>
 </html>

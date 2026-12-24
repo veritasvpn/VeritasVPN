@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="/css/style-typography1.css?v=speed9">
   <link rel="stylesheet" href="/css/learn.css">
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
+  <link rel="stylesheet" href="/css/premium-pages.css?v=pp4">
   <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
   <script type="application/ld+json">
@@ -103,143 +104,260 @@
       </button>
     </div>
   </nav>
-  <main id="main" class="learn-page">
-    <div class="container">
-      <header class="learn-hero">
-        <p class="learn-brand">Veritas<span class="logo-highlight">VPN</span> Aprender</p>
-        <h1>Privacidad, sin letra chica</h1>
-        <p class="learn-lede">Guías claras en castellano sobre VPN, fugas DNS, WebRTC, Wi-Fi público, WireGuard y privacidad en red — sin letra chica ni promesas infladas.</p>
-        <div class="learn-hero-actions">
-          <a class="btn btn-primary" href="#basics">Ver temas</a>
-          <a class="btn btn-outline" href="/downloads">Obtener VeritasVPN</a>
+  <div class="pp-progress" aria-hidden="true"></div>
+  <main id="main" class="learn-page pp-learn pp-learn-hub">
+  <div class="pp-backdrop" aria-hidden="true">
+    <div class="pp-aurora"></div>
+    <div class="pp-grid"></div>
+  </div>
+    <div class="pp-learn-wrap">
+    <div class="pp-lang pp-learn-lang">
+      <nav class="pp-lang-switch" aria-label="Idioma">
+        <a href="/learn/" hreflang="en" lang="en">EN</a>
+        <a href="/es/learn/" hreflang="es" lang="es" aria-current="true">ES</a>
+      </nav>
+    </div>
+      <header class="learn-hero pp-learn-hero">
+        <div class="pp-learn-hero-copy pp-hero-in">
+          <p class="learn-brand">Veritas<span class="logo-highlight">VPN</span> Aprender</p>
+          <h1 class="pp-sheen">Privacidad, sin letra chica</h1>
+          <p class="learn-lede">Guías claras en castellano sobre VPN, fugas DNS, WebRTC, Wi-Fi público, WireGuard y privacidad en red — sin letra chica ni promesas infladas.</p>
+          <div class="learn-hero-actions">
+            <a class="btn btn-primary pp-magnetic pp-shine" href="#basics">Ver temas</a>
+            <a class="btn btn-outline pp-shine" href="/downloads">Obtener VeritasVPN</a>
+          </div>
+        <nav class="pp-learn-chips" aria-label="Temas">
+          <ul>
+          <li><a href="#basics">Conceptos</a></li>
+          <li><a href="#threats">Riesgos y fugas</a></li>
+          <li><a href="#compare">Comparar</a></li>
+          <li><a href="#protect">Proteger</a></li>
+          </ul>
+        </nav>
         </div>
+        <svg class="pp-draw pp-learn-art pp-learn-art--hub" data-reveal viewBox="0 0 360 240" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <circle class="pp-learn-orbit" cx="180" cy="120" r="96" stroke="rgba(0,210,255,.28)" stroke-width="1.2" stroke-dasharray="3 7"/>
+          <circle class="pp-learn-orbit pp-learn-orbit--inner" cx="180" cy="120" r="62" stroke="rgba(120,150,255,.28)" stroke-width="1.2" stroke-dasharray="2 6"/>
+          <path d="M180 120 84 62M180 120 276 58M180 120 300 150M180 120 246 204M180 120 104 196M180 120 58 128" stroke="rgba(0,210,255,.55)" stroke-width="1.6"/>
+          <path d="M84 62 276 58 300 150 246 204 104 196 58 128Z" stroke="rgba(150,190,230,.22)" stroke-width="1"/>
+          <circle cx="180" cy="120" r="26" stroke="#38dcff" stroke-width="2"/>
+          <path d="M180 106l12 5v9c0 8-5 13-12 16-7-3-12-8-12-16v-9z" stroke="#cfefff" stroke-width="1.8"/>
+          <circle cx="84" cy="62" r="11" stroke="#8fe6ff" stroke-width="1.8"/>
+          <circle cx="276" cy="58" r="11" stroke="#8fe6ff" stroke-width="1.8"/>
+          <circle cx="300" cy="150" r="11" stroke="#8fe6ff" stroke-width="1.8"/>
+          <circle cx="246" cy="204" r="11" stroke="#8fe6ff" stroke-width="1.8"/>
+          <circle cx="104" cy="196" r="11" stroke="#8fe6ff" stroke-width="1.8"/>
+          <circle cx="58" cy="128" r="11" stroke="#8fe6ff" stroke-width="1.8"/>
+        </svg>
       </header>
-      <section class="learn-section" id="basics" aria-labelledby="learn-basics">
-        <div class="learn-section-head">
+      <section class="learn-section pp-learn-section" id="basics" aria-labelledby="learn-basics" data-reveal>
+        <div class="learn-section-head pp-learn-section-head">
           <h2 id="learn-basics">Conceptos</h2>
           <p>Ideas de base, en castellano.</p>
+          <span class="pp-learn-count" aria-hidden="true">8</span>
         </div>
-        <ul class="learn-list">
-        <li>
-          <a href="/es/learn/politica-sin-registros-vpn">
-            <span class="learn-list-title">Política sin registros en una VPN: qué es real y qué es marketing</span>
-            <span class="learn-list-desc">Qué significa realmente no guardar logs en una VPN, qué metadatos técnicos existen siempre y cómo verificar las promesas de un proveedor.</span>
-            <span class="learn-list-meta">Leer</span>
-          </a>
-        </li>
-        <li>
-          <a href="/es/learn/por-que-importa-la-ubicacion-del-servidor-vpn">
-            <span class="learn-list-title">Por qué importa la ubicación del servidor VPN</span>
-            <span class="learn-list-desc">Cómo influye la ubicación física de un servidor VPN en la latencia, la jurisdicción, los servidores virtuales y tu experiencia diaria.</span>
-            <span class="learn-list-meta">Leer</span>
-          </a>
-        </li>
-        <li>
-          <a href="/es/learn/que-es-dns">
-            <span class="learn-list-title">Qué es el DNS y quién ve lo que consultas</span>
-            <span class="learn-list-desc">Cómo el sistema de nombres de dominio (DNS) convierte nombres en direcciones IP y quién se entera de los sitios que buscas.</span>
-            <span class="learn-list-meta">Leer</span>
-          </a>
-        </li>
-        <li>
-          <a href="/es/learn/que-es-una-direccion-ip">
-            <span class="learn-list-title">Qué es una dirección IP y qué revela realmente</span>
-            <span class="learn-list-desc">Qué información contiene tu IP pública, por qué la geolocalización solo acierta a nivel de ciudad y qué cambia al usar una VPN.</span>
-            <span class="learn-list-meta">Leer</span>
-          </a>
-        </li>
-        <li>
-          <a href="/es/learn/que-es-wireguard">
-            <span class="learn-list-title">Qué es WireGuard y por qué es más rápido y simple</span>
-            <span class="learn-list-desc">Cómo funciona el protocolo WireGuard, por qué tiene menos código que OpenVPN o IPsec y qué cambia en velocidad y batería.</span>
-            <span class="learn-list-meta">Leer</span>
-          </a>
-        </li>
+        <ul class="learn-list pp-learn-topics" data-stagger>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-topic" data-spotlight href="/es/learn/como-funciona-una-vpn">
+              <span class="learn-list-title">¿Cómo funciona una VPN?</span>
+              <span class="learn-list-desc">Un recorrido paso a paso por los túneles, el cifrado, los apretones de manos y cómo sale el tráfico a internet.</span>
+              <span class="learn-list-meta">Leer <span class="pp-learn-arrow" aria-hidden="true">→</span></span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-topic" data-spotlight href="/es/learn/politica-sin-registros-vpn">
+              <span class="learn-list-title">Política sin registros en una VPN: qué es real y qué es marketing</span>
+              <span class="learn-list-desc">Qué significa realmente no guardar logs en una VPN, qué metadatos técnicos existen siempre y cómo verificar las promesas de un proveedor.</span>
+              <span class="learn-list-meta">Leer <span class="pp-learn-arrow" aria-hidden="true">→</span></span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-topic" data-spotlight href="/es/learn/por-que-importa-la-ubicacion-del-servidor-vpn">
+              <span class="learn-list-title">Por qué importa la ubicación del servidor VPN</span>
+              <span class="learn-list-desc">Cómo influye la ubicación física de un servidor VPN en la latencia, la jurisdicción, los servidores virtuales y tu experiencia diaria.</span>
+              <span class="learn-list-meta">Leer <span class="pp-learn-arrow" aria-hidden="true">→</span></span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-topic" data-spotlight href="/es/learn/que-es-dns">
+              <span class="learn-list-title">Qué es el DNS y quién ve lo que consultas</span>
+              <span class="learn-list-desc">Cómo el sistema de nombres de dominio (DNS) convierte nombres en direcciones IP y quién se entera de los sitios que buscas.</span>
+              <span class="learn-list-meta">Leer <span class="pp-learn-arrow" aria-hidden="true">→</span></span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-topic" data-spotlight href="/es/learn/que-es-el-cifrado">
+              <span class="learn-list-title">¿Qué es el cifrado?</span>
+              <span class="learn-list-desc">Confidencialidad, integridad y autenticidad, sin las palabras de moda que ocultan los matices.</span>
+              <span class="learn-list-meta">Leer <span class="pp-learn-arrow" aria-hidden="true">→</span></span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-topic" data-spotlight href="/es/learn/que-es-una-direccion-ip">
+              <span class="learn-list-title">Qué es una dirección IP y qué revela realmente</span>
+              <span class="learn-list-desc">Qué información contiene tu IP pública, por qué la geolocalización solo acierta a nivel de ciudad y qué cambia al usar una VPN.</span>
+              <span class="learn-list-meta">Leer <span class="pp-learn-arrow" aria-hidden="true">→</span></span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-topic" data-spotlight href="/es/learn/que-es-una-vpn">
+              <span class="learn-list-title">¿Qué es una VPN?</span>
+              <span class="learn-list-desc">Una explicación sencilla de las redes privadas virtuales, qué protegen y qué no.</span>
+              <span class="learn-list-meta">Leer <span class="pp-learn-arrow" aria-hidden="true">→</span></span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-topic" data-spotlight href="/es/learn/que-es-wireguard">
+              <span class="learn-list-title">Qué es WireGuard y por qué es más rápido y simple</span>
+              <span class="learn-list-desc">Cómo funciona el protocolo WireGuard, por qué tiene menos código que OpenVPN o IPsec y qué cambia en velocidad y batería.</span>
+              <span class="learn-list-meta">Leer <span class="pp-learn-arrow" aria-hidden="true">→</span></span>
+            </a>
+          </li>
         </ul>
       </section>
-      <section class="learn-section" id="threats" aria-labelledby="learn-threats">
-        <div class="learn-section-head">
+      <section class="learn-section pp-learn-section" id="threats" aria-labelledby="learn-threats" data-reveal>
+        <div class="learn-section-head pp-learn-section-head">
           <h2 id="learn-threats">Riesgos y fugas</h2>
           <p>Qué se ve en la red y qué no.</p>
+          <span class="pp-learn-count" aria-hidden="true">7</span>
         </div>
-        <ul class="learn-list">
-        <li>
-          <a href="/es/learn/es-seguro-el-wifi-publico">
-            <span class="learn-list-title">¿Es seguro el Wi-Fi público? Riesgos reales y cómo protegerte</span>
-            <span class="learn-list-desc">Qué puede ver un Wi-Fi de café, hotel o aeropuerto, qué protege HTTPS hoy y cuándo conviene usar una VPN con seguridad DNS.</span>
-            <span class="learn-list-meta">Leer</span>
-          </a>
-        </li>
-        <li>
-          <a href="/es/learn/estudio-privacidad-web-latam-2026">
-            <span class="learn-list-title">Mini-estudio de privacidad web en LatAm (diciembre 2026)</span>
-            <span class="learn-list-desc">Analizamos 25 sitios web populares de América Latina: el 76% incluye rastreadores en su HTML inicial y el 48% sigue sin HSTS.</span>
-            <span class="learn-list-meta">Leer</span>
-          </a>
-        </li>
-        <li>
-          <a href="/es/learn/que-es-una-fuga-dns">
-            <span class="learn-list-title">Qué es una fuga DNS y cómo comprobarla</span>
-            <span class="learn-list-desc">Qué ocurre cuando tus consultas DNS salen fuera del túnel VPN, por qué HTTPS no las oculta y cómo probar tu conexión gratis.</span>
-            <span class="learn-list-meta">Leer</span>
-          </a>
-        </li>
-        <li>
-          <a href="/es/learn/que-es-una-fuga-webrtc">
-            <span class="learn-list-title">Qué es una fuga WebRTC y cómo probarla</span>
-            <span class="learn-list-desc">Cómo WebRTC puede exponer tu IP real aunque uses VPN, qué significan las direcciones mDNS .local y cómo comprobar tu navegador.</span>
-            <span class="learn-list-meta">Leer</span>
-          </a>
-        </li>
-        <li>
-          <a href="/es/learn/what-can-wifi-owner-see">
-            <span class="learn-list-title">Qué puede y qué no puede ver el dueño de un Wi-Fi</span>
-            <span class="learn-list-desc">Qué puede leer quien opera la red, qué cambian HTTPS y una VPN, y qué no puede saber la prueba de este sitio.</span>
-            <span class="learn-list-meta">Leer</span>
-          </a>
-        </li>
+        <ul class="learn-list pp-learn-topics" data-stagger>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-topic" data-spotlight href="/es/learn/es-seguro-el-wifi-publico">
+              <span class="learn-list-title">¿Es seguro el Wi-Fi público? Riesgos reales y cómo protegerte</span>
+              <span class="learn-list-desc">Qué puede ver un Wi-Fi de café, hotel o aeropuerto, qué protege HTTPS hoy y cuándo conviene usar una VPN con seguridad DNS.</span>
+              <span class="learn-list-meta">Leer <span class="pp-learn-arrow" aria-hidden="true">→</span></span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-topic" data-spotlight href="/es/learn/estudio-privacidad-web-latam-2026">
+              <span class="learn-list-title">Mini-estudio de privacidad web en LatAm (diciembre 2026)</span>
+              <span class="learn-list-desc">Analizamos 25 sitios web populares de América Latina: el 76% incluye rastreadores en su HTML inicial y el 48% sigue sin HSTS.</span>
+              <span class="learn-list-meta">Leer <span class="pp-learn-arrow" aria-hidden="true">→</span></span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-topic" data-spotlight href="/es/learn/puede-tu-proveedor-ver-el-trafico-vpn">
+              <span class="learn-list-title">¿Puede mi proveedor de internet ver el tráfico de la VPN?</span>
+              <span class="learn-list-desc">Qué sigue observando tu proveedor de internet cuando usas una VPN y qué normalmente no puede leer.</span>
+              <span class="learn-list-meta">Leer <span class="pp-learn-arrow" aria-hidden="true">→</span></span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-topic" data-spotlight href="/es/learn/puede-una-vpn-ver-tu-historial">
+              <span class="learn-list-title">¿Puede una VPN ver tu historial?</span>
+              <span class="learn-list-desc">Qué pueden observar los operadores de VPN por diseño y cómo leer las promesas sobre registros sin hacerse ilusiones.</span>
+              <span class="learn-list-meta">Leer <span class="pp-learn-arrow" aria-hidden="true">→</span></span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-topic" data-spotlight href="/es/learn/que-es-una-fuga-dns">
+              <span class="learn-list-title">Qué es una fuga DNS y cómo comprobarla</span>
+              <span class="learn-list-desc">Qué ocurre cuando tus consultas DNS salen fuera del túnel VPN, por qué HTTPS no las oculta y cómo probar tu conexión gratis.</span>
+              <span class="learn-list-meta">Leer <span class="pp-learn-arrow" aria-hidden="true">→</span></span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-topic" data-spotlight href="/es/learn/que-es-una-fuga-webrtc">
+              <span class="learn-list-title">Qué es una fuga WebRTC y cómo probarla</span>
+              <span class="learn-list-desc">Cómo WebRTC puede exponer tu IP real aunque uses VPN, qué significan las direcciones mDNS .local y cómo comprobar tu navegador.</span>
+              <span class="learn-list-meta">Leer <span class="pp-learn-arrow" aria-hidden="true">→</span></span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-topic" data-spotlight href="/es/learn/what-can-wifi-owner-see">
+              <span class="learn-list-title">Qué puede y qué no puede ver el dueño de un Wi-Fi</span>
+              <span class="learn-list-desc">Qué puede leer quien opera la red, qué cambian HTTPS y una VPN, y qué no puede saber la prueba de este sitio.</span>
+              <span class="learn-list-meta">Leer <span class="pp-learn-arrow" aria-hidden="true">→</span></span>
+            </a>
+          </li>
         </ul>
       </section>
-      <section class="learn-section" id="protect" aria-labelledby="learn-protect">
-        <div class="learn-section-head">
+      <section class="learn-section pp-learn-section" id="compare" aria-labelledby="learn-compare" data-reveal>
+        <div class="learn-section-head pp-learn-section-head">
+          <h2 id="learn-compare">Comparar</h2>
+          <p>Cómo se comparan las herramientas.</p>
+          <span class="pp-learn-count" aria-hidden="true">2</span>
+        </div>
+        <ul class="learn-list pp-learn-topics" data-stagger>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-topic" data-spotlight href="/es/learn/vpn-vs-proxy">
+              <span class="learn-list-title">VPN vs proxy</span>
+              <span class="learn-list-desc">En qué se diferencian las VPN y los proxies en alcance, cifrado y las amenazas que realmente resuelven.</span>
+              <span class="learn-list-meta">Leer <span class="pp-learn-arrow" aria-hidden="true">→</span></span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-topic" data-spotlight href="/es/learn/vpn-vs-tor">
+              <span class="learn-list-title">VPN vs Tor</span>
+              <span class="learn-list-desc">Velocidad y comodidad frente a anonimato de varios saltos: herramientas distintas para adversarios distintos.</span>
+              <span class="learn-list-meta">Leer <span class="pp-learn-arrow" aria-hidden="true">→</span></span>
+            </a>
+          </li>
+        </ul>
+      </section>
+      <section class="learn-section pp-learn-section" id="protect" aria-labelledby="learn-protect" data-reveal>
+        <div class="learn-section-head pp-learn-section-head">
           <h2 id="learn-protect">Proteger</h2>
           <p>Pasos prácticos.</p>
+          <span class="pp-learn-count" aria-hidden="true">6</span>
         </div>
-        <ul class="learn-list">
-        <li>
-          <a href="/es/learn/como-proteger-tu-wifi">
-            <span class="learn-list-title">Cómo proteger tu Wi-Fi</span>
-            <span class="learn-list-desc">Pasos prácticos para reforzar la seguridad de una red inalámbrica doméstica sin convertir tu router en un proyecto de ingeniería.</span>
-            <span class="learn-list-meta">Leer</span>
-          </a>
-        </li>
-        <li>
-          <a href="/es/learn/que-es-un-kill-switch-vpn">
-            <span class="learn-list-title">Qué es un kill switch en una VPN y cómo evita fugas</span>
-            <span class="learn-list-desc">Cómo funciona un kill switch cuando se cae la VPN, en qué se diferencia en Linux y Android y por qué evita que tu IP real quede expuesta.</span>
-            <span class="learn-list-meta">Leer</span>
-          </a>
-        </li>
-        <li>
-          <a href="/es/learn/que-es-veritas-shield">
-            <span class="learn-list-title">Qué es Veritas Shield: seguridad DNS dentro del túnel</span>
-            <span class="learn-list-desc">Cómo Veritas Shield bloquea malware, phishing, estafas, criptominería y rastreadores a nivel DNS dentro del túnel WireGuard sin guardar registros.</span>
-            <span class="learn-list-meta">Leer</span>
-          </a>
-        </li>
+        <ul class="learn-list pp-learn-topics" data-stagger>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-topic" data-spotlight href="/es/learn/como-elegir-una-vpn">
+              <span class="learn-list-title">Cómo elegir una VPN</span>
+              <span class="learn-list-desc">Una lista de comprobación escéptica sobre promesas de registros, jurisdicción, protocolos y verificación independiente.</span>
+              <span class="learn-list-meta">Leer <span class="pp-learn-arrow" aria-hidden="true">→</span></span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-topic" data-spotlight href="/es/learn/como-proteger-tu-wifi">
+              <span class="learn-list-title">Cómo proteger tu Wi-Fi</span>
+              <span class="learn-list-desc">Pasos prácticos para reforzar la seguridad de una red inalámbrica doméstica sin convertir tu router en un proyecto de ingeniería.</span>
+              <span class="learn-list-meta">Leer <span class="pp-learn-arrow" aria-hidden="true">→</span></span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-topic" data-spotlight href="/es/learn/que-es-dns-protegido">
+              <span class="learn-list-title">¿Qué es el DNS protegido?</span>
+              <span class="learn-list-desc">Filtrar y cifrar el DNS dentro de una VPN para que los dominios de malware y phishing fallen de forma segura mientras estás conectado.</span>
+              <span class="learn-list-meta">Leer <span class="pp-learn-arrow" aria-hidden="true">→</span></span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-topic" data-spotlight href="/es/learn/que-es-el-tunel-dividido">
+              <span class="learn-list-title">¿Qué es el túnel dividido (split tunneling)?</span>
+              <span class="learn-list-desc">Enviar parte del tráfico por la VPN y parte por fuera: por qué la gente lo quiere y cómo aumenta la superficie de fuga.</span>
+              <span class="learn-list-meta">Leer <span class="pp-learn-arrow" aria-hidden="true">→</span></span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-topic" data-spotlight href="/es/learn/que-es-un-kill-switch-vpn">
+              <span class="learn-list-title">Qué es un kill switch en una VPN y cómo evita fugas</span>
+              <span class="learn-list-desc">Cómo funciona un kill switch cuando se cae la VPN, en qué se diferencia en Linux y Android y por qué evita que tu IP real quede expuesta.</span>
+              <span class="learn-list-meta">Leer <span class="pp-learn-arrow" aria-hidden="true">→</span></span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-topic" data-spotlight href="/es/learn/que-es-veritas-shield">
+              <span class="learn-list-title">Qué es Veritas Shield: seguridad DNS dentro del túnel</span>
+              <span class="learn-list-desc">Cómo Veritas Shield bloquea malware, phishing, estafas, criptominería y rastreadores a nivel DNS dentro del túnel WireGuard sin guardar registros.</span>
+              <span class="learn-list-meta">Leer <span class="pp-learn-arrow" aria-hidden="true">→</span></span>
+            </a>
+          </li>
         </ul>
       </section>
-      <aside class="learn-cta" aria-label="Probar VeritasVPN">
+      <aside class="learn-cta pp-border pp-learn-cta" aria-label="Probar VeritasVPN" data-reveal>
         <h2>¿Quieres protección en el siguiente salto?</h2>
         <p>VeritasVPN es WireGuard desde Paraguay, más la seguridad DNS de Veritas Shield mientras estás conectado. Documentación honesta. Código en GitHub.</p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="/downloads">Descargar VeritasVPN</a>
-          <a class="btn btn-outline" href="/es/check/">Comprobación de privacidad</a>
-          <a class="btn btn-outline" href="/es/#pricing">Precios</a>
-          <a class="btn btn-outline" href="/es/vpn-sin-correo">VPN sin correo</a>
-          <a class="btn btn-outline" href="/es/vpn-bitcoin">VPN con Bitcoin y USDC</a>
-          <a class="btn btn-outline" href="/es/vpn-paraguay">VPN en Paraguay</a>
-          <a class="btn btn-outline" href="/es/comparar/">Comparar VPNs</a>
+          <a class="btn btn-primary pp-magnetic pp-shine" href="/downloads">Descargar VeritasVPN</a>
+          <a class="btn btn-outline pp-shine" href="/es/check/">Comprobación de privacidad</a>
+          <a class="btn btn-outline pp-shine" href="/es/#pricing">Precios</a>
+          <a class="btn btn-outline pp-shine" href="/es/vpn-sin-correo">VPN sin correo</a>
+          <a class="btn btn-outline pp-shine" href="/es/vpn-bitcoin">VPN con Bitcoin y USDC</a>
+          <a class="btn btn-outline pp-shine" href="/es/vpn-paraguay">VPN en Paraguay</a>
+          <a class="btn btn-outline pp-shine" href="/es/comparar/">Comparar VPNs</a>
         </div>
       </aside>
     </div>
@@ -299,5 +417,6 @@
     </div>
 </footer>
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+  <script type="module" src="/js/premium-pages.js?v=pp4"></script>
 </body>
 </html>

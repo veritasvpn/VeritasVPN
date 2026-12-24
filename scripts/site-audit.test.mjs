@@ -466,7 +466,8 @@ test("Spanish pages link Spanish Learn guides instead of the English versions", 
   const esWifi = read("website/es/learn/what-can-wifi-owner-see.html");
   const esWifiMd = read("website/learn/content/es/what-can-wifi-owner-see.md");
   const esHome = read("website/es/index.html");
-  assert.doesNotMatch(esWifi, /href="\/learn\//);
+  // The EN/ES language switch links to the English counterpart on purpose.
+  assert.doesNotMatch(esWifi.replace(/<nav class="pp-lang-switch"[\s\S]*?<\/nav>/g, ""), /href="\/learn\//);
   assert.doesNotMatch(esWifiMd, /\]\(\/learn\//);
   assert.match(esWifi, /href="\/es\/learn\/politica-sin-registros-vpn"/);
   assert.match(esWifiMd, /\]\(\/es\/learn\/politica-sin-registros-vpn\)/);
@@ -501,14 +502,14 @@ test("LatAm privacy mini-study: EN/ES pages, hreflang, sitemap, Learn hubs, and 
 
   assert.equal(locs.filter((l) => l === enUrl).length, 1, "EN study listed once in sitemap");
   assert.equal(locs.filter((l) => l === esUrl).length, 1, "ES study listed once in sitemap");
-  assert.equal(locs.length, 93, "sitemap has 93 URLs (89 + 4 Spanish downloads/install pages from PR 3)");
+  assert.equal(locs.length, 103, "sitemap has 103 URLs (93 + 10 Spanish Learn articles from PR 4)");
 
   assert.ok(read("website/learn/index.html").includes('href="/learn/latam-website-privacy-study-2026"'));
   assert.ok(read("website/es/learn/index.html").includes('href="/es/learn/estudio-privacidad-web-latam-2026"'));
 
   assert.ok(en.includes('href="/check/site"'), "EN study links the EN site scanner");
   assert.ok(es.includes('href="/es/check/site"'), "ES study links the ES site scanner");
-  assert.doesNotMatch(es, /href="\/learn\//, "ES study has no English Learn links");
+  assert.doesNotMatch(es.replace(/<nav class="pp-lang-switch"[\s\S]*?<\/nav>/g, ""), /href="\/learn\//, "ES study has no English Learn links");
   assert.doesNotMatch(es, /href="\/check\//, "ES study has no English check links");
 
   // Headline figures match the study dataset.
@@ -571,4 +572,58 @@ test("API edge CORS preflight allows PATCH for device Shield edits", () => {
   assert.match(k8s, /add_header Access-Control-Allow-Credentials "true" always;/);
   assert.doesNotMatch(k8s, /Access-Control-Allow-Origin "\*"/);
   assert.match(k8s, /map \$http_origin \$cors_origin \{\s*default "";/);
+});
+
+test("PR 4: Learn hub and articles use the premium shell, separated breadcrumbs, TOC, and 10 new Spanish articles", () => {
+  const newPairs = [
+    ["can-isp-see-vpn-traffic", "puede-tu-proveedor-ver-el-trafico-vpn"],
+    ["can-vpn-see-your-history", "puede-una-vpn-ver-tu-historial"],
+    ["how-does-a-vpn-work", "como-funciona-una-vpn"],
+    ["how-to-choose-a-vpn", "como-elegir-una-vpn"],
+    ["vpn-vs-proxy", "vpn-vs-proxy"],
+    ["vpn-vs-tor", "vpn-vs-tor"],
+    ["what-is-a-vpn", "que-es-una-vpn"],
+    ["what-is-encryption", "que-es-el-cifrado"],
+    ["what-is-protected-dns", "que-es-dns-protegido"],
+    ["what-is-split-tunneling", "que-es-el-tunel-dividido"],
+  ];
+  const sitemap = read("website/sitemap.xml");
+  const esHub = read("website/es/learn/index.html");
+  for (const [enSlug, esSlug] of newPairs) {
+    const enUrl = "https://veritasvpn.cloud/learn/" + enSlug;
+    const esUrl = "https://veritasvpn.cloud/es/learn/" + esSlug;
+    const en = read("website/learn/" + enSlug + ".html");
+    const es = read("website/es/learn/" + esSlug + ".html");
+    assert.match(es, /<html lang="es">/, esSlug);
+    assert.ok(es.includes('rel="canonical" href="' + esUrl + '"'), esSlug + " canonical");
+    assert.ok(en.includes('hreflang="es" href="' + esUrl + '"'), enSlug + " hreflang es");
+    assert.ok(es.includes('hreflang="en" href="' + enUrl + '"'), esSlug + " hreflang en");
+    assert.ok(en.includes('class="pp-lang-switch"') && en.includes('href="/es/learn/' + esSlug + '" hreflang="es"'), enSlug + " EN switch to ES");
+    assert.ok(es.includes('href="/learn/' + enSlug + '" hreflang="en"'), esSlug + " ES switch to EN");
+    assert.ok(esHub.includes('href="/es/learn/' + esSlug + '"'), "ES hub lists " + esSlug);
+    assert.ok(sitemap.includes("<loc>" + esUrl + "</loc>"), "sitemap lists " + esUrl);
+    assert.match(es, /"@type": "Article"/, esSlug + " keeps Article JSON-LD");
+    assert.doesNotMatch(es.replace(/<nav class="pp-lang-switch"[\s\S]*?<\/nav>/g, ""), /href="\/learn\//, esSlug + " links Spanish Learn pages");
+  }
+
+  const learnPages = [];
+  for (const dir of ["website/learn", "website/es/learn"]) {
+    for (const f of readdirSync(new URL(dir + "/", root))) if (f.endsWith(".html")) learnPages.push(dir + "/" + f);
+  }
+  assert.equal(learnPages.length, 48, "2 hubs + 23 EN + 23 ES articles");
+  for (const path of learnPages) {
+    const page = read(path);
+    assert.match(page, /\/css\/premium-pages\.css/, path + " loads the kit CSS");
+    assert.match(page, /\/js\/premium-pages\.js/, path + " loads the kit JS");
+    assert.match(page, /class="pp-backdrop"/, path + " has the aurora backdrop");
+    assert.match(page, /class="pp-lang-switch"/, path + " has the EN/ES switch");
+    assert.doesNotMatch(page, /<\\\//, path + " has no escaped closing tags");
+    assert.doesNotMatch(page, /<style|\sstyle="/, path + " has no inline styles");
+    if (path.endsWith("/index.html")) continue;
+    assert.match(page, /<div class="pp-learn-crumbs">\s*<a class="learn-back[^"]*" href="\/(es\/)?learn\/">/, path + " separates the back link");
+    assert.match(page, /<span class="learn-kicker pp-learn-kicker">/, path + " shows the category pill");
+    assert.match(page, /class="pp-progress"/, path + " has the reading progress bar");
+    assert.match(page, /data-pp-toc/, path + " has the On this page TOC");
+    assert.match(page, /<h2 id="[^"]+">/, path + " gives headings ids for the TOC");
+  }
 });

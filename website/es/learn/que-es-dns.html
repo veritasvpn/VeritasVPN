@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="/css/style-typography1.css?v=speed9">
   <link rel="stylesheet" href="/css/learn.css">
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
+  <link rel="stylesheet" href="/css/premium-pages.css?v=pp4">
   <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
   <script type="application/ld+json">
@@ -124,49 +125,103 @@
       </button>
     </div>
   </nav>
-  <main id="main" class="learn-page">
-    <div class="container">
-      <article class="learn-article">
-        <a class="learn-back" href="/es/learn/">← Todos los temas</a>
-        <span class="learn-kicker">Conceptos</span>
-        <h1>Qué es el DNS y quién ve lo que consultas</h1>
-        <p class="learn-meta">Actualizado 2026-12-22</p>
-        <p class="learn-lede">El DNS es la agenda telefónica de internet: traduce los nombres que recuerdas, como veritasvpn.cloud, en las direcciones IP que tu dispositivo necesita para conectarse.</p>
+  <div class="pp-progress" aria-hidden="true"></div>
+  <main id="main" class="learn-page pp-learn pp-learn-article-page">
+  <div class="pp-backdrop" aria-hidden="true">
+    <div class="pp-aurora"></div>
+    <div class="pp-grid"></div>
+  </div>
+    <div class="pp-learn-wrap">
+    <div class="pp-lang pp-learn-lang">
+      <nav class="pp-lang-switch" aria-label="Idioma">
+        <a href="/learn/what-is-dns" hreflang="en" lang="en">EN</a>
+        <a href="/es/learn/que-es-dns" hreflang="es" lang="es" aria-current="true">ES</a>
+      </nav>
+    </div>
+      <div class="pp-learn-layout">
+      <aside class="pp-learn-aside">
+        <nav class="pp-toc pp-toc--sticky pp-learn-toc" data-pp-toc aria-label="En esta página">
+          <details class="pp-toc-mobile pp-learn-toc-box">
+            <summary>En esta página</summary>
+            <p class="pp-learn-toc-title" aria-hidden="true">En esta página</p>
+            <ol>
+            <li><a href="#por-que-los-nombres-necesitan-traduccion">Por qué los nombres necesitan traducción</a></li>
+            <li><a href="#quien-opera-los-resolutores">Quién opera los resolutores</a></li>
+            <li><a href="#resolucion-recursiva-version-simplificada">Resolución recursiva (versión simplificada)</a></li>
+            <li><a href="#dns-cifrado">DNS cifrado</a></li>
+            <li><a href="#en-la-practica">En la práctica</a></li>
+            </ol>
+          </details>
+        </nav>
+      </aside>
+      <article class="learn-article pp-learn-article">
+        <header class="pp-learn-head pp-hero-in">
+          <div class="pp-learn-crumbs">
+            <a class="learn-back pp-learn-back" href="/es/learn/">← Todos los temas</a>
+            <span class="learn-kicker pp-learn-kicker">Conceptos</span>
+          </div>
+          <h1 class="pp-sheen">Qué es el DNS y quién ve lo que consultas</h1>
+          <p class="learn-meta">Actualizado <time datetime="2026-12-22">2026-12-22</time></p>
+          <p class="learn-lede">El DNS es la agenda telefónica de internet: traduce los nombres que recuerdas, como veritasvpn.cloud, en las direcciones IP que tu dispositivo necesita para conectarse.</p>
+          <svg class="pp-draw pp-learn-art pp-learn-art--article" data-reveal viewBox="0 0 260 120" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="40" cy="60" r="18" stroke="#38dcff" stroke-width="2"/><path d="M58 60h44" stroke="#8fe6ff" stroke-width="1.8"/><rect x="102" y="42" width="56" height="36" rx="8" stroke="#8fe6ff" stroke-width="1.8"/><path d="M158 60h42" stroke="#8fe6ff" stroke-width="1.8"/><circle cx="220" cy="60" r="18" stroke="#38dcff" stroke-width="2"/><path d="M32 60h16M212 60h16" stroke="#cfefff" stroke-width="1.6"/></svg>
+        </header>
         <div class="learn-prose">
-<h2>Por qué los nombres necesitan traducción</h2>
+<h2 id="por-que-los-nombres-necesitan-traduccion">Por qué los nombres necesitan traducción</h2>
 <p>Los navegadores y las apps se conectan a <strong>direcciones IP</strong>. Las personas recordamos nombres como <code>veritasvpn.cloud</code>. El sistema de nombres de dominio (DNS, por sus siglas en inglés) une ambas cosas.</p>
 <p>Cuando visitas un sitio, tu dispositivo le pregunta a un <strong>resolutor</strong>: «¿Qué dirección tiene este nombre?». El resolutor devuelve los registros A o AAAA (y otros). Solo entonces empieza la sesión TCP/TLS.</p>
-<h2>Quién opera los resolutores</h2>
+<h2 id="quien-opera-los-resolutores">Quién opera los resolutores</h2>
 <ul><li>Tu <strong>router o proveedor de internet</strong> suele entregar un resolutor predeterminado por DHCP.</li><li>Los <strong>resolutores públicos</strong> (Cloudflare, Google, Quad9 y otros) están disponibles en internet abierto.</li><li>El <strong>DNS-over-HTTPS de una app</strong> puede saltarse por completo el resolutor del sistema.</li></ul>
 <p>Quien responde la consulta normalmente se entera de <strong>qué nombres de dominio resuelves</strong>, aunque la sesión HTTPS posterior vaya cifrada. Por eso la privacidad del DNS importa tanto como el «HTTPS en todas partes».</p>
-<h2>Resolución recursiva (versión simplificada)</h2>
+<h2 id="resolucion-recursiva-version-simplificada">Resolución recursiva (versión simplificada)</h2>
 <ol><li>El resolutor local de tu dispositivo pregunta a un resolutor recursivo.</li><li>El resolutor recursivo recorre la jerarquía (raíz → dominio de nivel superior → servidor autoritativo) si hace falta, o responde desde su caché.</li><li>La respuesta vuelve a tu dispositivo y queda guardada en caché durante un tiempo (TTL).</li></ol>
 <p>Casi nunca hablas tú con los servidores raíz; ese trabajo lo hace el resolutor recursivo.</p>
-<h2>DNS cifrado</h2>
+<h2 id="dns-cifrado">DNS cifrado</h2>
 <ul><li><strong>DNS-over-TLS (DoT)</strong>: DNS en el puerto 853 con TLS.</li><li><strong>DNS-over-HTTPS (DoH)</strong>: DNS dentro de HTTPS, normalmente en el puerto 443.</li></ul>
 <p>El cifrado oculta las consultas a la red local por la que pasan, pero el <strong>resolutor elegido</strong> sigue viéndolas. Mover las consultas al resolutor de una VPN cambia quién es esa parte.</p>
-<h2>En la práctica</h2>
+<h2 id="en-la-practica">En la práctica</h2>
 <p>Proteger la navegación sin proteger el DNS deja un mapa en texto claro de tus destinos para quien opera tu resolutor. Usa un camino confiable, como el <a href="/es/learn/que-es-veritas-shield">DNS protegido por Veritas Shield dentro de VeritasVPN</a>, y compruébalo con la <a href="/es/check/dns">prueba de fugas DNS</a>. Si quieres entender qué pasa cuando esas consultas se escapan del túnel, lee <a href="/es/learn/que-es-una-fuga-dns">qué es una fuga DNS</a>.</p>
         </div>
-      <nav class="learn-related" aria-label="Artículos relacionados">
-        <h2>Sigue leyendo</h2>
-        <ul>
-        <li><a href="/es/learn/que-es-una-fuga-dns">Qué es una fuga DNS y cómo comprobarla</a></li>
-        <li><a href="/es/learn/que-es-veritas-shield">Qué es Veritas Shield: seguridad DNS dentro del túnel</a></li>
-        <li><a href="/es/learn/que-es-una-direccion-ip">Qué es una dirección IP y qué revela realmente</a></li>
-        </ul>
-      </nav>
-        <aside class="learn-cta" aria-label="Hace falta protección">
+        <nav class="learn-related pp-learn-related" aria-label="Artículos relacionados" aria-labelledby="learn-related-title">
+          <h2 id="learn-related-title">Sigue leyendo</h2>
+          <ul class="pp-learn-related-grid" data-stagger>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/es/learn/que-es-una-fuga-dns">
+              <span class="pp-learn-related-cat">Riesgos y fugas</span>
+              <span class="pp-learn-related-title">Qué es una fuga DNS y cómo comprobarla</span>
+              <span class="pp-learn-related-desc">Qué ocurre cuando tus consultas DNS salen fuera del túnel VPN, por qué HTTPS no las oculta y cómo probar tu conexión gratis.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/es/learn/que-es-veritas-shield">
+              <span class="pp-learn-related-cat">Proteger</span>
+              <span class="pp-learn-related-title">Qué es Veritas Shield: seguridad DNS dentro del túnel</span>
+              <span class="pp-learn-related-desc">Cómo Veritas Shield bloquea malware, phishing, estafas, criptominería y rastreadores a nivel DNS dentro del túnel WireGuard sin guardar registros.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/es/learn/que-es-una-direccion-ip">
+              <span class="pp-learn-related-cat">Conceptos</span>
+              <span class="pp-learn-related-title">Qué es una dirección IP y qué revela realmente</span>
+              <span class="pp-learn-related-desc">Qué información contiene tu IP pública, por qué la geolocalización solo acierta a nivel de ciudad y qué cambia al usar una VPN.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          </ul>
+        </nav>
+        <aside class="learn-cta pp-border pp-learn-cta" aria-label="Hace falta protección" data-reveal>
           <h2>¿Quieres aplicar esto en el dispositivo?</h2>
           <p>Cuando quieras llevar estos conceptos al dispositivo: túnel WireGuard, Veritas Shield y límites claros. Sin promesas infladas.</p>
           <div class="cta-row">
-            <a class="btn btn-primary" href="/downloads">Descargar VeritasVPN</a>
-            <a class="btn btn-outline" href="/#pricing">Precios</a>
-            <a class="btn btn-outline" href="/es/check/">Ejecutar una comprobación</a>
+            <a class="btn btn-primary pp-magnetic pp-shine" href="/downloads">Descargar VeritasVPN</a>
+            <a class="btn btn-outline pp-shine" href="/#pricing">Precios</a>
+            <a class="btn btn-outline pp-shine" href="/es/check/">Ejecutar una comprobación</a>
           </div>
         </aside>
         <p class="learn-footer-note">Parte de <a href="/es/learn/">VeritasVPN Aprender</a>. Solo es material educativo. No es asesoría legal.</p>
       </article>
+      </div>
     </div>
   </main>
 <footer class="footer">
@@ -224,5 +279,6 @@
     </div>
 </footer>
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+  <script type="module" src="/js/premium-pages.js?v=pp4"></script>
 </body>
 </html>

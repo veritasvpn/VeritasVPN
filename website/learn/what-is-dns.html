@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="/css/style-typography1.css?v=speed9">
   <link rel="stylesheet" href="/css/learn.css">
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
+  <link rel="stylesheet" href="/css/premium-pages.css?v=pp4">
   <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
   <script type="application/ld+json">
@@ -124,49 +125,103 @@
       </button>
     </div>
   </nav>
-  <main id="main" class="learn-page">
-    <div class="container">
-      <article class="learn-article">
-        <a class="learn-back" href="/learn/">← All topics</a>
-        <span class="learn-kicker">Basics</span>
-        <h1>What is DNS?</h1>
-        <p class="learn-meta">Updated 2026-09-04</p>
-        <p class="learn-lede">DNS is the internet’s phone book: it translates human-readable names into IP addresses your device can dial.</p>
+  <div class="pp-progress" aria-hidden="true"></div>
+  <main id="main" class="learn-page pp-learn pp-learn-article-page">
+  <div class="pp-backdrop" aria-hidden="true">
+    <div class="pp-aurora"></div>
+    <div class="pp-grid"></div>
+  </div>
+    <div class="pp-learn-wrap">
+    <div class="pp-lang pp-learn-lang">
+      <nav class="pp-lang-switch" aria-label="Language">
+        <a href="/learn/what-is-dns" hreflang="en" lang="en" aria-current="true">EN</a>
+        <a href="/es/learn/que-es-dns" hreflang="es" lang="es">ES</a>
+      </nav>
+    </div>
+      <div class="pp-learn-layout">
+      <aside class="pp-learn-aside">
+        <nav class="pp-toc pp-toc--sticky pp-learn-toc" data-pp-toc aria-label="On this page">
+          <details class="pp-toc-mobile pp-learn-toc-box">
+            <summary>On this page</summary>
+            <p class="pp-learn-toc-title" aria-hidden="true">On this page</p>
+            <ol>
+            <li><a href="#why-names-need-translation">Why names need translation</a></li>
+            <li><a href="#who-runs-resolvers">Who runs resolvers?</a></li>
+            <li><a href="#recursive-resolution-simplified">Recursive resolution (simplified)</a></li>
+            <li><a href="#encrypted-dns">Encrypted DNS</a></li>
+            <li><a href="#practical-takeaway">Practical takeaway</a></li>
+            </ol>
+          </details>
+        </nav>
+      </aside>
+      <article class="learn-article pp-learn-article">
+        <header class="pp-learn-head pp-hero-in">
+          <div class="pp-learn-crumbs">
+            <a class="learn-back pp-learn-back" href="/learn/">← All topics</a>
+            <span class="learn-kicker pp-learn-kicker">Basics</span>
+          </div>
+          <h1 class="pp-sheen">What is DNS?</h1>
+          <p class="learn-meta">Updated <time datetime="2026-09-04">2026-09-04</time></p>
+          <p class="learn-lede">DNS is the internet’s phone book: it translates human-readable names into IP addresses your device can dial.</p>
+          <svg class="pp-draw pp-learn-art pp-learn-art--article" data-reveal viewBox="0 0 260 120" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="40" cy="60" r="18" stroke="#38dcff" stroke-width="2"/><path d="M58 60h44" stroke="#8fe6ff" stroke-width="1.8"/><rect x="102" y="42" width="56" height="36" rx="8" stroke="#8fe6ff" stroke-width="1.8"/><path d="M158 60h42" stroke="#8fe6ff" stroke-width="1.8"/><circle cx="220" cy="60" r="18" stroke="#38dcff" stroke-width="2"/><path d="M32 60h16M212 60h16" stroke="#cfefff" stroke-width="1.6"/></svg>
+        </header>
         <div class="learn-prose">
-<h2>Why names need translation</h2>
+<h2 id="why-names-need-translation">Why names need translation</h2>
 <p>Browsers and apps connect to <strong>IP addresses</strong>. Humans remember names like <code>veritasvpn.cloud</code>. The Domain Name System (DNS) bridges the two.</p>
 <p>When you visit a site, your device asks a <strong>resolver</strong>: “What address is this name?” The resolver returns A/AAAA records (and more). Only then does the TCP/TLS session begin.</p>
-<h2>Who runs resolvers?</h2>
+<h2 id="who-runs-resolvers">Who runs resolvers?</h2>
 <ul><li>Your <strong>router / ISP</strong> often hands out a default resolver over DHCP.</li><li><strong>Public resolvers</strong> (Cloudflare, Google, Quad9, and others) are reachable on the open internet.</li><li><strong>App-level DNS-over-HTTPS</strong> may bypass the system resolver entirely.</li></ul>
 <p>Whoever answers the query typically learns <strong>which hostnames you resolve</strong>, even when the later HTTPS session is encrypted. That is why DNS privacy matters as much as “HTTPS everywhere.”</p>
-<h2>Recursive resolution (simplified)</h2>
+<h2 id="recursive-resolution-simplified">Recursive resolution (simplified)</h2>
 <ol><li>Stub resolver on your device asks a recursive resolver.</li><li>The recursive resolver walks the hierarchy (root → TLD → authoritative) if needed, or serves from cache.</li><li>Answer returns to your device and is cached for a TTL.</li></ol>
 <p>You rarely talk to root servers yourself; the recursive resolver does that work.</p>
-<h2>Encrypted DNS</h2>
+<h2 id="encrypted-dns">Encrypted DNS</h2>
 <ul><li><strong>DNS-over-TLS (DoT)</strong> — DNS on port 853 with TLS.</li><li><strong>DNS-over-HTTPS (DoH)</strong> — DNS inside HTTPS, often port 443.</li></ul>
 <p>Encryption hides queries from the local network path, but the <strong>chosen resolver</strong> still sees them. Moving queries to a VPN’s resolver changes who that party is.</p>
-<h2>Practical takeaway</h2>
+<h2 id="practical-takeaway">Practical takeaway</h2>
 <p>Protecting browsing without protecting DNS leaves a clear text map of your destinations for whoever operates your resolver. Use a trustworthy path—such as <a href="/learn/what-is-protected-dns">protected DNS inside a VPN</a>—and verify with a <a href="/check/dns">DNS leak test</a>.</p>
         </div>
-      <nav class="learn-related" aria-label="Related articles">
-        <h2>Keep learning</h2>
-        <ul>
-        <li><a href="/learn/what-is-dns-leak">What is a DNS leak?</a></li>
-        <li><a href="/learn/what-is-protected-dns">What is protected DNS?</a></li>
-        <li><a href="/learn/what-is-an-ip-address">What is an IP address?</a></li>
-        </ul>
-      </nav>
-        <aside class="learn-cta" aria-label="Need protection">
+        <nav class="learn-related pp-learn-related" aria-label="Related articles" aria-labelledby="learn-related-title">
+          <h2 id="learn-related-title">Keep learning</h2>
+          <ul class="pp-learn-related-grid" data-stagger>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/learn/what-is-dns-leak">
+              <span class="pp-learn-related-cat">Threats &amp; leaks</span>
+              <span class="pp-learn-related-title">What is a DNS leak?</span>
+              <span class="pp-learn-related-desc">When your VPN tunnel is up but DNS queries still go to another resolver—and how to catch it.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/learn/what-is-protected-dns">
+              <span class="pp-learn-related-cat">Protect</span>
+              <span class="pp-learn-related-title">What is protected DNS?</span>
+              <span class="pp-learn-related-desc">Filtering and encrypting DNS inside a VPN so malware and phishing names fail closed while you are connected.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/learn/what-is-an-ip-address">
+              <span class="pp-learn-related-cat">Basics</span>
+              <span class="pp-learn-related-title">What is an IP address?</span>
+              <span class="pp-learn-related-desc">Public vs private IPs, what they reveal, and why VPN exits change the address sites see.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          </ul>
+        </nav>
+        <aside class="learn-cta pp-border pp-learn-cta" aria-label="Need protection" data-reveal>
           <h2>Need protection? Try VeritasVPN</h2>
           <p>When you want the concepts on this page applied on your device: WireGuard tunnel, Veritas Shield, and clear limits—not inflated claims.</p>
           <div class="cta-row">
-            <a class="btn btn-primary" href="/downloads">Download VeritasVPN</a>
-            <a class="btn btn-outline" href="/#pricing">Pricing</a>
-            <a class="btn btn-outline" href="/check/">Run a privacy check</a>
+            <a class="btn btn-primary pp-magnetic pp-shine" href="/downloads">Download VeritasVPN</a>
+            <a class="btn btn-outline pp-shine" href="/#pricing">Pricing</a>
+            <a class="btn btn-outline pp-shine" href="/check/">Run a privacy check</a>
           </div>
         </aside>
         <p class="learn-footer-note">Part of <a href="/learn/">VeritasVPN Learn</a>. Educational only—not legal advice.</p>
       </article>
+      </div>
     </div>
   </main>
 <footer class="footer">
@@ -224,5 +279,6 @@
     </div>
 </footer>
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+  <script type="module" src="/js/premium-pages.js?v=pp4"></script>
 </body>
 </html>

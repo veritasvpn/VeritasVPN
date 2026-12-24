@@ -6,6 +6,9 @@
   <title>How does a VPN work? — VeritasVPN Learn</title>
   <meta name="description" content="Step-by-step look at tunnels, encryption, handshakes, and how traffic exits to the internet.">
   <link rel="canonical" href="https://veritasvpn.cloud/learn/how-does-a-vpn-work">
+  <link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/learn/how-does-a-vpn-work">
+  <link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/learn/como-funciona-una-vpn">
+  <link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/learn/how-does-a-vpn-work">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="VeritasVPN">
   <meta property="og:locale" content="en_US">
@@ -24,6 +27,7 @@
   <link rel="stylesheet" href="/css/style-typography1.css?v=speed9">
   <link rel="stylesheet" href="/css/learn.css">
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
+  <link rel="stylesheet" href="/css/premium-pages.css?v=pp4">
   <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
   <script type="application/ld+json">
@@ -121,49 +125,104 @@
       </button>
     </div>
   </nav>
-  <main id="main" class="learn-page">
-    <div class="container">
-      <article class="learn-article">
-        <a class="learn-back" href="/learn/">← All topics</a>
-        <span class="learn-kicker">Basics</span>
-        <h1>How does a VPN work?</h1>
-        <p class="learn-meta">Updated 2026-09-04</p>
-        <p class="learn-lede">Your device and a VPN server agree on keys, encapsulate packets inside an encrypted tunnel, then the server forwards them to the open internet.</p>
+  <div class="pp-progress" aria-hidden="true"></div>
+  <main id="main" class="learn-page pp-learn pp-learn-article-page">
+  <div class="pp-backdrop" aria-hidden="true">
+    <div class="pp-aurora"></div>
+    <div class="pp-grid"></div>
+  </div>
+    <div class="pp-learn-wrap">
+    <div class="pp-lang pp-learn-lang">
+      <nav class="pp-lang-switch" aria-label="Language">
+        <a href="/learn/how-does-a-vpn-work" hreflang="en" lang="en" aria-current="true">EN</a>
+        <a href="/es/learn/como-funciona-una-vpn" hreflang="es" lang="es">ES</a>
+      </nav>
+    </div>
+      <div class="pp-learn-layout">
+      <aside class="pp-learn-aside">
+        <nav class="pp-toc pp-toc--sticky pp-learn-toc" data-pp-toc aria-label="On this page">
+          <details class="pp-toc-mobile pp-learn-toc-box">
+            <summary>On this page</summary>
+            <p class="pp-learn-toc-title" aria-hidden="true">On this page</p>
+            <ol>
+            <li><a href="#the-short-path">The short path</a></li>
+            <li><a href="#handshake-and-keys">Handshake and keys</a></li>
+            <li><a href="#encapsulation">Encapsulation</a></li>
+            <li><a href="#exit-and-return-path">Exit and return path</a></li>
+            <li><a href="#dns-inside-the-tunnel">DNS inside the tunnel</a></li>
+            <li><a href="#failure-modes-worth-knowing">Failure modes worth knowing</a></li>
+            </ol>
+          </details>
+        </nav>
+      </aside>
+      <article class="learn-article pp-learn-article">
+        <header class="pp-learn-head pp-hero-in">
+          <div class="pp-learn-crumbs">
+            <a class="learn-back pp-learn-back" href="/learn/">← All topics</a>
+            <span class="learn-kicker pp-learn-kicker">Basics</span>
+          </div>
+          <h1 class="pp-sheen">How does a VPN work?</h1>
+          <p class="learn-meta">Updated <time datetime="2026-09-04">2026-09-04</time></p>
+          <p class="learn-lede">Your device and a VPN server agree on keys, encapsulate packets inside an encrypted tunnel, then the server forwards them to the open internet.</p>
+          <svg class="pp-draw pp-learn-art pp-learn-art--article" data-reveal viewBox="0 0 260 120" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="40" cy="60" r="18" stroke="#38dcff" stroke-width="2"/><path d="M58 60h44" stroke="#8fe6ff" stroke-width="1.8"/><rect x="102" y="42" width="56" height="36" rx="8" stroke="#8fe6ff" stroke-width="1.8"/><path d="M158 60h42" stroke="#8fe6ff" stroke-width="1.8"/><circle cx="220" cy="60" r="18" stroke="#38dcff" stroke-width="2"/><path d="M32 60h16M212 60h16" stroke="#cfefff" stroke-width="1.6"/></svg>
+        </header>
         <div class="learn-prose">
-<h2>The short path</h2>
+<h2 id="the-short-path">The short path</h2>
 <ol><li>You authenticate (account, key, or device credential).</li><li>Your client and the server perform a <strong>handshake</strong> and derive session keys.</li><li>Your OS routes selected traffic into a virtual network interface.</li><li>Packets are <strong>encrypted and encapsulated</strong> toward the VPN server’s public endpoint.</li><li>The server decrypts, applies its policy (DNS, firewall, bandwidth), and <strong>forwards</strong> traffic to destinations.</li><li>Replies return through the same tunnel.</li></ol>
-<h2>Handshake and keys</h2>
+<h2 id="handshake-and-keys">Handshake and keys</h2>
 <p>Modern protocols such as <a href="/learn/what-is-wireguard">WireGuard</a> use public-key cryptography so each side proves identity without shipping a long-lived password on every packet. After the handshake, symmetric keys encrypt bulk traffic efficiently.</p>
 <p>If keys or peer records are wrong, the tunnel simply fails to pass traffic—prefer fail-closed behavior (see <a href="/learn/what-is-a-kill-switch">kill switch</a>).</p>
-<h2>Encapsulation</h2>
+<h2 id="encapsulation">Encapsulation</h2>
 <p>Think of your original IP packet as a letter. The VPN puts that letter inside a locked envelope addressed to the VPN server. Observers on your local network see envelopes to the VPN IP and port (for WireGuard, typically UDP), not every inner destination in cleartext.</p>
-<h2>Exit and return path</h2>
+<h2 id="exit-and-return-path">Exit and return path</h2>
 <p>At the server, the envelope is opened. The inner packet goes out via the provider’s uplink with <strong>network address translation</strong> in most consumer setups, so destinations see the VPN’s address. Return traffic is mapped back into your tunnel.</p>
-<h2>DNS inside the tunnel</h2>
+<h2 id="dns-inside-the-tunnel">DNS inside the tunnel</h2>
 <p>Name lookups should also go through the provider’s resolver while connected; otherwise you can suffer a <a href="/learn/what-is-dns-leak">DNS leak</a>. VeritasVPN pushes an in-tunnel DNS gateway and blocks common bypasses for peers.</p>
-<h2>Failure modes worth knowing</h2>
+<h2 id="failure-modes-worth-knowing">Failure modes worth knowing</h2>
 <ul><li><strong>Tunnel up, DNS elsewhere</strong> — sites load but resolvers still see queries.</li><li><strong>IPv6 or WebRTC bypass</strong> — some apps punch outside the tunnel; test with a <a href="/check/vpn">VPN leak check</a>.</li><li><strong>Split tunnel</strong> — some traffic intentionally skips the VPN; see <a href="/learn/what-is-split-tunneling">split tunneling</a>.</li></ul>
 <p>Understanding the path makes marketing claims easier to evaluate—and makes honest products easier to trust.</p>
         </div>
-      <nav class="learn-related" aria-label="Related articles">
-        <h2>Keep learning</h2>
-        <ul>
-        <li><a href="/learn/what-is-a-vpn">What is a VPN?</a></li>
-        <li><a href="/learn/what-is-wireguard">What is WireGuard?</a></li>
-        <li><a href="/learn/what-is-a-kill-switch">What is a VPN kill switch?</a></li>
-        </ul>
-      </nav>
-        <aside class="learn-cta" aria-label="Need protection">
+        <nav class="learn-related pp-learn-related" aria-label="Related articles" aria-labelledby="learn-related-title">
+          <h2 id="learn-related-title">Keep learning</h2>
+          <ul class="pp-learn-related-grid" data-stagger>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/learn/what-is-a-vpn">
+              <span class="pp-learn-related-cat">Basics</span>
+              <span class="pp-learn-related-title">What is a VPN?</span>
+              <span class="pp-learn-related-desc">A plain-language explanation of virtual private networks, what they protect, and what they do not.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/learn/what-is-wireguard">
+              <span class="pp-learn-related-cat">Basics</span>
+              <span class="pp-learn-related-title">What is WireGuard?</span>
+              <span class="pp-learn-related-desc">Why WireGuard became the default modern VPN protocol—and what “simple” really buys you.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/learn/what-is-a-kill-switch">
+              <span class="pp-learn-related-cat">Protect</span>
+              <span class="pp-learn-related-title">What is a VPN kill switch?</span>
+              <span class="pp-learn-related-desc">Fail-closed networking that blocks cleartext paths when the tunnel drops unexpectedly.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          </ul>
+        </nav>
+        <aside class="learn-cta pp-border pp-learn-cta" aria-label="Need protection" data-reveal>
           <h2>Need protection? Try VeritasVPN</h2>
           <p>When you want the concepts on this page applied on your device: WireGuard tunnel, Veritas Shield, and clear limits—not inflated claims.</p>
           <div class="cta-row">
-            <a class="btn btn-primary" href="/downloads">Download VeritasVPN</a>
-            <a class="btn btn-outline" href="/#pricing">Pricing</a>
-            <a class="btn btn-outline" href="/check/">Run a privacy check</a>
+            <a class="btn btn-primary pp-magnetic pp-shine" href="/downloads">Download VeritasVPN</a>
+            <a class="btn btn-outline pp-shine" href="/#pricing">Pricing</a>
+            <a class="btn btn-outline pp-shine" href="/check/">Run a privacy check</a>
           </div>
         </aside>
         <p class="learn-footer-note">Part of <a href="/learn/">VeritasVPN Learn</a>. Educational only—not legal advice.</p>
       </article>
+      </div>
     </div>
   </main>
 <footer class="footer">
@@ -221,5 +280,6 @@
     </div>
 </footer>
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+  <script type="module" src="/js/premium-pages.js?v=pp4"></script>
 </body>
 </html>

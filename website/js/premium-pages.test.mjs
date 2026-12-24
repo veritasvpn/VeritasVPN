@@ -132,7 +132,7 @@ test("kit is first-party, uses no inline styles, and stays small", () => {
   assert.ok(jsGz <= 6 * 1024, "premium-pages.js is " + jsGz + " bytes gzipped (limit 6 KB)");
 });
 
-test("only the PR 2 and PR 3 pages load the kit, and each loads both kit files; CSP is unchanged", () => {
+test("only the PR 2, PR 3 and PR 4 pages load the kit, and each loads both kit files; CSP is unchanged", () => {
   const users = walk(website.pathname, ".html").filter((p) => /premium-pages\.(css|js)/.test(readFileSync(p, "utf8"))).map((p) => p.slice(website.pathname.length).replace(/^\//, "")).sort();
   const expected = [
     "404.html", "status.html", "verify-email.html", "reset-password.html",
@@ -143,8 +143,56 @@ test("only the PR 2 and PR 3 pages load the kit, and each loads both kit files; 
     "install/macos.html", "install/chrome.html",
     "es/downloads.html", "es/install/android.html", "es/install/linux.html", "es/install/windows.html",
     "es/install/macos.html", "es/install/chrome.html",
+    "learn/can-isp-see-vpn-traffic.html",
+    "learn/can-vpn-see-your-history.html",
+    "learn/how-does-a-vpn-work.html",
+    "learn/how-to-choose-a-vpn.html",
+    "learn/how-to-secure-your-wifi.html",
+    "learn/index.html",
+    "learn/is-public-wifi-safe.html",
+    "learn/latam-website-privacy-study-2026.html",
+    "learn/vpn-logging-explained.html",
+    "learn/vpn-vs-proxy.html",
+    "learn/vpn-vs-tor.html",
+    "learn/what-can-wifi-owner-see.html",
+    "learn/what-is-a-kill-switch.html",
+    "learn/what-is-a-vpn.html",
+    "learn/what-is-an-ip-address.html",
+    "learn/what-is-dns-leak.html",
+    "learn/what-is-dns.html",
+    "learn/what-is-encryption.html",
+    "learn/what-is-protected-dns.html",
+    "learn/what-is-split-tunneling.html",
+    "learn/what-is-veritas-shield.html",
+    "learn/what-is-webrtc-leak.html",
+    "learn/what-is-wireguard.html",
+    "learn/why-server-location-matters.html",
+    "es/learn/como-elegir-una-vpn.html",
+    "es/learn/como-funciona-una-vpn.html",
+    "es/learn/como-proteger-tu-wifi.html",
+    "es/learn/es-seguro-el-wifi-publico.html",
+    "es/learn/estudio-privacidad-web-latam-2026.html",
+    "es/learn/index.html",
+    "es/learn/politica-sin-registros-vpn.html",
+    "es/learn/por-que-importa-la-ubicacion-del-servidor-vpn.html",
+    "es/learn/puede-tu-proveedor-ver-el-trafico-vpn.html",
+    "es/learn/puede-una-vpn-ver-tu-historial.html",
+    "es/learn/que-es-dns-protegido.html",
+    "es/learn/que-es-dns.html",
+    "es/learn/que-es-el-cifrado.html",
+    "es/learn/que-es-el-tunel-dividido.html",
+    "es/learn/que-es-un-kill-switch-vpn.html",
+    "es/learn/que-es-una-direccion-ip.html",
+    "es/learn/que-es-una-fuga-dns.html",
+    "es/learn/que-es-una-fuga-webrtc.html",
+    "es/learn/que-es-una-vpn.html",
+    "es/learn/que-es-veritas-shield.html",
+    "es/learn/que-es-wireguard.html",
+    "es/learn/vpn-vs-proxy.html",
+    "es/learn/vpn-vs-tor.html",
+    "es/learn/what-can-wifi-owner-see.html",
   ].sort();
-  assert.deepEqual(users, expected, "PR 2 and PR 3 opt in the legacy, billing, downloads and install pages, EN + ES");
+  assert.deepEqual(users, expected, "PR 2, PR 3 and PR 4 opt in the legacy, billing, downloads, install and Learn pages, EN + ES");
   for (const rel of users) {
     const html = readFileSync(new URL(rel, website), "utf8");
     assert.match(html, /\/css\/premium-pages\.css/, rel + " loads premium-pages.css");

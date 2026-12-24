@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="/css/style-typography1.css?v=speed9">
   <link rel="stylesheet" href="/css/learn.css">
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
+  <link rel="stylesheet" href="/css/premium-pages.css?v=pp4">
   <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
   <script type="application/ld+json">
@@ -124,42 +125,94 @@
       </button>
     </div>
   </nav>
-  <main id="main" class="learn-page">
-    <div class="container">
-      <article class="learn-article">
-        <a class="learn-back" href="/es/learn/">← Todos los temas</a>
-        <span class="learn-kicker">Conceptos</span>
-        <h1>Por qué importa la ubicación del servidor VPN</h1>
-        <p class="learn-meta">Actualizado 2026-12-21</p>
-        <p class="learn-lede">Elegir dónde sale tu tráfico VPN afecta tres cosas concretas: la latencia de tu conexión, la jurisdicción bajo la que opera el servidor y si el punto de salida es físico o solo simulado.</p>
+  <div class="pp-progress" aria-hidden="true"></div>
+  <main id="main" class="learn-page pp-learn pp-learn-article-page">
+  <div class="pp-backdrop" aria-hidden="true">
+    <div class="pp-aurora"></div>
+    <div class="pp-grid"></div>
+  </div>
+    <div class="pp-learn-wrap">
+    <div class="pp-lang pp-learn-lang">
+      <nav class="pp-lang-switch" aria-label="Idioma">
+        <a href="/learn/why-server-location-matters" hreflang="en" lang="en">EN</a>
+        <a href="/es/learn/por-que-importa-la-ubicacion-del-servidor-vpn" hreflang="es" lang="es" aria-current="true">ES</a>
+      </nav>
+    </div>
+      <div class="pp-learn-layout">
+      <aside class="pp-learn-aside">
+        <nav class="pp-toc pp-toc--sticky pp-learn-toc" data-pp-toc aria-label="En esta página">
+          <details class="pp-toc-mobile pp-learn-toc-box">
+            <summary>En esta página</summary>
+            <p class="pp-learn-toc-title" aria-hidden="true">En esta página</p>
+            <ol>
+            <li><a href="#1-distancia-fisica-y-latencia">1. Distancia física y latencia</a></li>
+            <li><a href="#2-servidores-fisicos-reales-frente-a-ubicaciones-virtuales">2. Servidores físicos reales frente a ubicaciones &quot;virtuales&quot;</a></li>
+            <li><a href="#3-jurisdiccion-y-transparencia">3. Jurisdicción y transparencia</a></li>
+            </ol>
+          </details>
+        </nav>
+      </aside>
+      <article class="learn-article pp-learn-article">
+        <header class="pp-learn-head pp-hero-in">
+          <div class="pp-learn-crumbs">
+            <a class="learn-back pp-learn-back" href="/es/learn/">← Todos los temas</a>
+            <span class="learn-kicker pp-learn-kicker">Conceptos</span>
+          </div>
+          <h1 class="pp-sheen">Por qué importa la ubicación del servidor VPN</h1>
+          <p class="learn-meta">Actualizado <time datetime="2026-12-21">2026-12-21</time></p>
+          <p class="learn-lede">Elegir dónde sale tu tráfico VPN afecta tres cosas concretas: la latencia de tu conexión, la jurisdicción bajo la que opera el servidor y si el punto de salida es físico o solo simulado.</p>
+          <svg class="pp-draw pp-learn-art pp-learn-art--article" data-reveal viewBox="0 0 260 120" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="40" cy="60" r="18" stroke="#38dcff" stroke-width="2"/><path d="M58 60h44" stroke="#8fe6ff" stroke-width="1.8"/><rect x="102" y="42" width="56" height="36" rx="8" stroke="#8fe6ff" stroke-width="1.8"/><path d="M158 60h42" stroke="#8fe6ff" stroke-width="1.8"/><circle cx="220" cy="60" r="18" stroke="#38dcff" stroke-width="2"/><path d="M32 60h16M212 60h16" stroke="#cfefff" stroke-width="1.6"/></svg>
+        </header>
         <div class="learn-prose">
-<h2>1. Distancia física y latencia</h2>
+<h2 id="1-distancia-fisica-y-latencia">1. Distancia física y latencia</h2>
 <p>Los paquetes viajan por fibra óptica a velocidad finita. Conectarte a un servidor en otro continente añade decenas o cientos de milisegundos de ida y vuelta. Para usuarios en Sudamérica, una salida cercana en la región ofrece tiempos de respuesta mucho más ágiles que enrutar todo el tráfico hasta Europa o Norteamérica.</p>
-<h2>2. Servidores físicos reales frente a ubicaciones &quot;virtuales&quot;</h2>
+<h2 id="2-servidores-fisicos-reales-frente-a-ubicaciones-virtuales">2. Servidores físicos reales frente a ubicaciones &quot;virtuales&quot;</h2>
 <p>Muchos proveedores grandes anuncian más de 100 países usando servidores ubicados físicamente en otro país con rangos de IP geolocalizados. Eso puede introducir rutas inesperadas y falta de transparencia.</p>
 <p>VeritasVPN muestra exactamente lo que opera hoy: <strong>una salida WireGuard física real en Asunción, Paraguay</strong>. Conoce todos los detalles en nuestra página de <a href="/es/vpn-paraguay">VPN en Paraguay</a>.</p>
-<h2>3. Jurisdicción y transparencia</h2>
+<h2 id="3-jurisdiccion-y-transparencia">3. Jurisdicción y transparencia</h2>
 <p>La ubicación del servidor y del operador determina qué leyes locales aplican. Más allá de la geografía, lo fundamental es minimizar los datos que existen en primer lugar: sin historial de navegación, sin registro de consultas DNS y con opciones de <a href="/es/vpn-sin-correo">cuenta sin correo</a> y pagos en <a href="/es/vpn-bitcoin">Bitcoin o USDC/USDT</a>.</p>
         </div>
-      <nav class="learn-related" aria-label="Artículos relacionados">
-        <h2>Sigue leyendo</h2>
-        <ul>
-        <li><a href="/es/learn/que-es-wireguard">Qué es WireGuard y por qué es más rápido y simple</a></li>
-        <li><a href="/es/learn/que-es-una-direccion-ip">Qué es una dirección IP y qué revela realmente</a></li>
-        <li><a href="/es/learn/politica-sin-registros-vpn">Política sin registros en una VPN: qué es real y qué es marketing</a></li>
-        </ul>
-      </nav>
-        <aside class="learn-cta" aria-label="Hace falta protección">
+        <nav class="learn-related pp-learn-related" aria-label="Artículos relacionados" aria-labelledby="learn-related-title">
+          <h2 id="learn-related-title">Sigue leyendo</h2>
+          <ul class="pp-learn-related-grid" data-stagger>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/es/learn/que-es-wireguard">
+              <span class="pp-learn-related-cat">Conceptos</span>
+              <span class="pp-learn-related-title">Qué es WireGuard y por qué es más rápido y simple</span>
+              <span class="pp-learn-related-desc">Cómo funciona el protocolo WireGuard, por qué tiene menos código que OpenVPN o IPsec y qué cambia en velocidad y batería.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/es/learn/que-es-una-direccion-ip">
+              <span class="pp-learn-related-cat">Conceptos</span>
+              <span class="pp-learn-related-title">Qué es una dirección IP y qué revela realmente</span>
+              <span class="pp-learn-related-desc">Qué información contiene tu IP pública, por qué la geolocalización solo acierta a nivel de ciudad y qué cambia al usar una VPN.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/es/learn/politica-sin-registros-vpn">
+              <span class="pp-learn-related-cat">Conceptos</span>
+              <span class="pp-learn-related-title">Política sin registros en una VPN: qué es real y qué es marketing</span>
+              <span class="pp-learn-related-desc">Qué significa realmente no guardar logs en una VPN, qué metadatos técnicos existen siempre y cómo verificar las promesas de un proveedor.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          </ul>
+        </nav>
+        <aside class="learn-cta pp-border pp-learn-cta" aria-label="Hace falta protección" data-reveal>
           <h2>¿Quieres aplicar esto en el dispositivo?</h2>
           <p>Cuando quieras llevar estos conceptos al dispositivo: túnel WireGuard, Veritas Shield y límites claros. Sin promesas infladas.</p>
           <div class="cta-row">
-            <a class="btn btn-primary" href="/downloads">Descargar VeritasVPN</a>
-            <a class="btn btn-outline" href="/#pricing">Precios</a>
-            <a class="btn btn-outline" href="/es/check/">Ejecutar una comprobación</a>
+            <a class="btn btn-primary pp-magnetic pp-shine" href="/downloads">Descargar VeritasVPN</a>
+            <a class="btn btn-outline pp-shine" href="/#pricing">Precios</a>
+            <a class="btn btn-outline pp-shine" href="/es/check/">Ejecutar una comprobación</a>
           </div>
         </aside>
         <p class="learn-footer-note">Parte de <a href="/es/learn/">VeritasVPN Aprender</a>. Solo es material educativo. No es asesoría legal.</p>
       </article>
+      </div>
     </div>
   </main>
 <footer class="footer">
@@ -217,5 +270,6 @@
     </div>
 </footer>
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+  <script type="module" src="/js/premium-pages.js?v=pp4"></script>
 </body>
 </html>

@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="/css/style-typography1.css?v=speed9">
   <link rel="stylesheet" href="/css/learn.css">
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
+  <link rel="stylesheet" href="/css/premium-pages.css?v=pp4">
   <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
   <script type="application/ld+json">
@@ -124,53 +125,109 @@
       </button>
     </div>
   </nav>
-  <main id="main" class="learn-page">
-    <div class="container">
-      <article class="learn-article">
-        <a class="learn-back" href="/es/learn/">← Todos los temas</a>
-        <span class="learn-kicker">Riesgos y fugas</span>
-        <h1>Mini-estudio de privacidad web en LatAm (diciembre 2026)</h1>
-        <p class="learn-meta">Actualizado 2026-12-22</p>
-        <p class="learn-lede">Una medición puntual, no invasiva y reproducible de la privacidad de 25 sitios web muy conocidos de Paraguay, Argentina, México, Colombia y Chile, realizada el 21 de diciembre de 2026.</p>
+  <div class="pp-progress" aria-hidden="true"></div>
+  <main id="main" class="learn-page pp-learn pp-learn-article-page">
+  <div class="pp-backdrop" aria-hidden="true">
+    <div class="pp-aurora"></div>
+    <div class="pp-grid"></div>
+  </div>
+    <div class="pp-learn-wrap">
+    <div class="pp-lang pp-learn-lang">
+      <nav class="pp-lang-switch" aria-label="Idioma">
+        <a href="/learn/latam-website-privacy-study-2026" hreflang="en" lang="en">EN</a>
+        <a href="/es/learn/estudio-privacidad-web-latam-2026" hreflang="es" lang="es" aria-current="true">ES</a>
+      </nav>
+    </div>
+      <div class="pp-learn-layout">
+      <aside class="pp-learn-aside">
+        <nav class="pp-toc pp-toc--sticky pp-learn-toc" data-pp-toc aria-label="En esta página">
+          <details class="pp-toc-mobile pp-learn-toc-box">
+            <summary>En esta página</summary>
+            <p class="pp-learn-toc-title" aria-hidden="true">En esta página</p>
+            <ol>
+            <li><a href="#resumen">Resumen</a></li>
+            <li><a href="#hallazgos-principales">Hallazgos principales</a></li>
+            <li><a href="#principales-rastreadores-detectados-en-html-estatico">Principales rastreadores detectados en HTML estático</a></li>
+            <li><a href="#resumen-por-pais-5-sitios-por-pais">Resumen por país (5 sitios por país)</a></li>
+            <li><a href="#resumen-por-categoria">Resumen por categoría</a></li>
+            <li><a href="#resultados-completos-de-los-25-sitios">Resultados completos de los 25 sitios</a></li>
+            <li><a href="#que-mide-este-estudio-y-que-no-mide">Qué mide este estudio — y qué no mide</a></li>
+            </ol>
+          </details>
+        </nav>
+      </aside>
+      <article class="learn-article pp-learn-article">
+        <header class="pp-learn-head pp-hero-in">
+          <div class="pp-learn-crumbs">
+            <a class="learn-back pp-learn-back" href="/es/learn/">← Todos los temas</a>
+            <span class="learn-kicker pp-learn-kicker">Riesgos y fugas</span>
+          </div>
+          <h1 class="pp-sheen">Mini-estudio de privacidad web en LatAm (diciembre 2026)</h1>
+          <p class="learn-meta">Actualizado <time datetime="2026-12-22">2026-12-22</time></p>
+          <p class="learn-lede">Una medición puntual, no invasiva y reproducible de la privacidad de 25 sitios web muy conocidos de Paraguay, Argentina, México, Colombia y Chile, realizada el 21 de diciembre de 2026.</p>
+          <svg class="pp-draw pp-learn-art pp-learn-art--article" data-reveal viewBox="0 0 260 120" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M130 22l44 16v26c0 24-18 40-44 48-26-8-44-24-44-48V38z" stroke="#38dcff" stroke-width="2"/><path d="M130 50v20M130 80v2" stroke="#cfefff" stroke-width="2.4"/><path d="M30 96c30-30 60 30 90 0" stroke="rgba(255,120,140,.7)" stroke-width="1.6" stroke-dasharray="4 5"/><path d="M140 96c30-30 60 30 90 0" stroke="rgba(255,120,140,.7)" stroke-width="1.6" stroke-dasharray="4 5"/></svg>
+        </header>
         <div class="learn-prose">
-<h2>Resumen</h2>
+<h2 id="resumen">Resumen</h2>
 <p>El <strong>21 de diciembre de 2026 (20:34 UTC-3)</strong> realizamos una medición puntual, no invasiva y reproducible sobre <strong>25 sitios web públicos muy conocidos de América Latina</strong>: cinco por país en <strong>Paraguay, Argentina, México, Colombia y Chile</strong>, equilibrados en <strong>Medios de comunicación (10), Telecomunicaciones (5), Comercio electrónico (5) y Portales públicos/servicios (5)</strong>.</p>
 <p>Cada portada se consultó con <strong>una sola petición HTTP GET</strong> usando exactamente las mismas reglas de detección de rastreadores (lista de 68 dominios), cabeceras de seguridad y cookies del <a href="/es/check/site">Escáner de Rastreadores Web de VeritasVPN</a>. No se usó navegador headless ni se ejecutó JavaScript: las cifras representan un <strong>piso mínimo conservador</strong> de lo que realmente carga el navegador de un usuario.</p>
 <p>Fecha y hora del análisis: <strong>2026-12-21 20:34:24 (America/Asuncion, UTC-3)</strong>.</p>
-<h2>Hallazgos principales</h2>
+<h2 id="hallazgos-principales">Hallazgos principales</h2>
 <ul><li><strong>100% (25/25) usan HTTPS</strong>, pero <strong>48% (12/25) omiten HSTS</strong> (<code>Strict-Transport-Security</code>), <strong>52% (13/25) omiten CSP</strong> (<code>Content-Security-Policy</code>), <strong>68% (17/25) omiten <code>X-Content-Type-Options</code></strong>, <strong>72% (18/25) omiten <code>Referrer-Policy</code></strong> y <strong>88% (22/25) omiten <code>Permissions-Policy</code></strong>.</li><li><strong>76% (19/25) incrustan al menos un dominio de rastreo conocido directamente en el HTML inicial</strong> (<code>&lt;script&gt;</code>, <code>&lt;iframe&gt;</code> o <code>&lt;img&gt;</code>). Mediana: <strong>1 dominio rastreador</strong> (promedio: <strong>1,48</strong>; máximo: <strong>5</strong> en La Nación AR, seguido de <strong>4</strong> en El Universal MX y <strong>4</strong> en Milenio MX).</li><li><strong>Google Tag Manager domina incluso en portales estatales:</strong> apareció en el HTML inicial del <strong>72% (18/25)</strong> de los sitios analizados, incluidos <strong>4 de los 5 portales públicos</strong> (<code>argentina.gob.ar</code>, <code>gob.mx</code>, <code>mintic.gov.co</code> y <code>chileatiende.gob.cl</code>). Como GTM carga otros scripts de forma dinámica, la cantidad real de rastreadores al abrir el sitio en un navegador suele ser todavía mayor.</li><li><strong>Los medios concentran más del triple de rastreadores que el resto:</strong> <strong>9 de 10 portadas de noticias (90%)</strong> incluían rastreadores conocidos, con un promedio de <strong>2,50 dominios rastreadores</strong> (y 7,5 dominios de terceros) por portada, frente a <strong>0,80</strong> en telecomunicaciones, comercio electrónico y portales públicos.</li><li><strong>Solo 4 de 25 sitios (16%) envían las cuatro cabeceras clave de seguridad</strong> (<code>HSTS</code>, <code>CSP</code>, <code>Referrer-Policy</code> y <code>X-Content-Type-Options</code>): <strong>Superseis (PY)</strong>, <strong>Mercado Libre CO (CO)</strong>, <strong>MinTIC Colombia (CO)</strong> y <strong>ChileAtiende (CL)</strong>. En el otro extremo, <strong>7 sitios (28%) no envían ninguna de las cuatro</strong>: ABC Color (PY), Personal Paraguay (PY), ANDE (PY), Personal Argentina (AR), Milenio (MX), Elektra (MX) y Gob.mx (MX).</li><li><strong>52% de las cookies iniciales omiten el atributo <code>Secure</code>:</strong> 15 sitios enviaron <strong>50 cookies</strong> en la primera respuesta HTTP sin iniciar sesión. De esas 50 cookies, <strong>26 (52%) no tenían <code>Secure</code></strong>, <strong>21 (42%) no tenían <code>HttpOnly</code></strong> y <strong>20 (40%) no tenían <code>SameSite</code></strong>. Como contraste positivo, <strong>Telmex (MX)</strong> envió 11 cookies con el 100% de los tres atributos activados; en cambio, <strong>ANDE (PY)</strong> omitió <code>Secure</code> en 7/7 cookies y <strong>Falabella Chile (CL)</strong> omitió los tres atributos en 7/8 cookies.</li></ul>
-<h2>Principales rastreadores detectados en HTML estático</h2>
+<h2 id="principales-rastreadores-detectados-en-html-estatico">Principales rastreadores detectados en HTML estático</h2>
 <div class="compare-table-wrap learn-table-wrap" role="region" tabindex="0" aria-label="Proveedor"><table class="compare-table learn-table"><thead><tr><th scope="col">Proveedor</th><th scope="col">Sitios (de 25)</th><th scope="col">Porcentaje</th></tr></thead><tbody><tr><th scope="row">Google Tag Manager</th><td>18</td><td>72,0%</td></tr><tr><th scope="row">Google DoubleClick</th><td>6</td><td>24,0%</td></tr><tr><th scope="row">Comscore</th><td>5</td><td>20,0%</td></tr><tr><th scope="row">Meta (Facebook)</th><td>4</td><td>16,0%</td></tr><tr><th scope="row">Google Ads</th><td>1</td><td>4,0%</td></tr><tr><th scope="row">Taboola</th><td>1</td><td>4,0%</td></tr></tbody></table></div>
-<h2>Resumen por país (5 sitios por país)</h2>
+<h2 id="resumen-por-pais-5-sitios-por-pais">Resumen por país (5 sitios por país)</h2>
 <div class="compare-table-wrap learn-table-wrap" role="region" tabindex="0" aria-label="País"><table class="compare-table learn-table"><thead><tr><th scope="col">País</th><th scope="col">Sitios con rastreadores</th><th scope="col">Suma de hosts rastreadores</th><th scope="col">HSTS</th><th scope="col">CSP</th><th scope="col">Referrer-Policy</th><th scope="col">X-Content-Type-Options</th><th scope="col">Cookies iniciales (sin <code>Secure</code>)</th></tr></thead><tbody><tr><th scope="row">Paraguay (PY)</th><td>4 / 5</td><td>6</td><td>2 / 5</td><td>1 / 5</td><td>1 / 5</td><td>1 / 5</td><td>11 (10)</td></tr><tr><th scope="row">Argentina (AR)</th><td>5 / 5</td><td>13</td><td>3 / 5</td><td>2 / 5</td><td>0 / 5</td><td>1 / 5</td><td>4 (2)</td></tr><tr><th scope="row">México (MX)</th><td>3 / 5</td><td>9</td><td>1 / 5</td><td>2 / 5</td><td>0 / 5</td><td>1 / 5</td><td>18 (6)</td></tr><tr><th scope="row">Colombia (CO)</th><td>4 / 5</td><td>6</td><td>3 / 5</td><td>4 / 5</td><td>4 / 5</td><td>4 / 5</td><td>5 (0)</td></tr><tr><th scope="row">Chile (CL)</th><td>3 / 5</td><td>3</td><td>4 / 5</td><td>3 / 5</td><td>2 / 5</td><td>1 / 5</td><td>12 (8)</td></tr></tbody></table></div>
 <p><strong>Nota:</strong> Con 5 sitios por país, esta tabla es una fotografía de portales representativos y no un censo estadístico de toda la web nacional.</p>
-<h2>Resumen por categoría</h2>
+<h2 id="resumen-por-categoria">Resumen por categoría</h2>
 <div class="compare-table-wrap learn-table-wrap" role="region" tabindex="0" aria-label="Categoría"><table class="compare-table learn-table"><thead><tr><th scope="col">Categoría</th><th scope="col">Tamaño de la muestra</th><th scope="col">Sitios con rastreadores</th><th scope="col">Promedio de hosts rastreadores</th><th scope="col">Total de hosts de terceros</th><th scope="col">HSTS</th><th scope="col">CSP</th><th scope="col">Referrer-Policy</th><th scope="col">X-Content-Type-Options</th></tr></thead><tbody><tr><th scope="row">Medios</th><td>10</td><td>9 / 10 (90%)</td><td>2,50</td><td>75</td><td>3 / 10</td><td>5 / 10</td><td>2 / 10</td><td>1 / 10</td></tr><tr><th scope="row">Telecomunicaciones</th><td>5</td><td>4 / 5 (80%)</td><td>0,80</td><td>11</td><td>3 / 5</td><td>3 / 5</td><td>1 / 5</td><td>2 / 5</td></tr><tr><th scope="row">Comercio electrónico</th><td>5</td><td>2 / 5 (40%)</td><td>0,80</td><td>14</td><td>4 / 5</td><td>2 / 5</td><td>2 / 5</td><td>2 / 5</td></tr><tr><th scope="row">Portal público</th><td>5</td><td>4 / 5 (80%)</td><td>0,80</td><td>8</td><td>3 / 5</td><td>2 / 5</td><td>2 / 5</td><td>3 / 5</td></tr></tbody></table></div>
-<h2>Resultados completos de los 25 sitios</h2>
+<h2 id="resultados-completos-de-los-25-sitios">Resultados completos de los 25 sitios</h2>
 <div class="compare-table-wrap learn-table-wrap" role="region" tabindex="0" aria-label="País"><table class="compare-table learn-table"><thead><tr><th scope="col">País</th><th scope="col">Categoría</th><th scope="col">Sitio</th><th scope="col">Hosts de terceros</th><th scope="col">Hosts rastreadores</th><th scope="col">Rastreadores encontrados (HTML estático)</th><th scope="col">HSTS</th><th scope="col">CSP</th><th scope="col">RP</th><th scope="col">XCTO</th><th scope="col">Cookies (sin <code>Secure</code>)</th></tr></thead><tbody><tr><th scope="row">PY</th><td>Medios</td><td>ABC Color</td><td>3</td><td>2</td><td>Google DoubleClick, Google Tag Manager</td><td>No</td><td>No</td><td>No</td><td>No</td><td>0 (0)</td></tr><tr><th scope="row">PY</th><td>Medios</td><td>Última Hora</td><td>7</td><td>2</td><td>Google Ads, Google Tag Manager</td><td>Sí</td><td>No</td><td>No</td><td>No</td><td>0 (0)</td></tr><tr><th scope="row">PY</th><td>Telecomunicaciones</td><td>Personal Paraguay</td><td>1</td><td>1</td><td>Google Tag Manager</td><td>No</td><td>No</td><td>No</td><td>No</td><td>2 (2)</td></tr><tr><th scope="row">PY</th><td>Comercio electrónico</td><td>Superseis</td><td>3</td><td>1</td><td>Google Tag Manager</td><td>Sí</td><td>Sí</td><td>Sí</td><td>Sí</td><td>2 (1)</td></tr><tr><th scope="row">PY</th><td>Portal público</td><td>ANDE</td><td>0</td><td>0</td><td>—</td><td>No</td><td>No</td><td>No</td><td>No</td><td>7 (7)</td></tr><tr><th scope="row">AR</th><td>Medios</td><td>Infobae</td><td>7</td><td>3</td><td>Comscore, Google Tag Manager, Meta</td><td>Sí</td><td>Sí</td><td>No</td><td>No</td><td>0 (0)</td></tr><tr><th scope="row">AR</th><td>Medios</td><td>La Nación AR</td><td>10</td><td>5</td><td>Comscore (×2 hosts), Google DoubleClick, GTM, Meta</td><td>No</td><td>Sí</td><td>No</td><td>No</td><td>1 (0)</td></tr><tr><th scope="row">AR</th><td>Telecomunicaciones</td><td>Personal Argentina</td><td>1</td><td>1</td><td>Google Tag Manager</td><td>No</td><td>No</td><td>No</td><td>No</td><td>0 (0)</td></tr><tr><th scope="row">AR</th><td>Comercio electrónico</td><td>Frávega</td><td>5</td><td>3</td><td>Google DoubleClick (×2 hosts), Google Tag Manager</td><td>Sí</td><td>No</td><td>No</td><td>No</td><td>3 (2)</td></tr><tr><th scope="row">AR</th><td>Portal público</td><td>Argentina.gob.ar</td><td>1</td><td>1</td><td>Google Tag Manager</td><td>Sí</td><td>No</td><td>No</td><td>Sí</td><td>0 (0)</td></tr><tr><th scope="row">MX</th><td>Medios</td><td>El Universal</td><td>11</td><td>4</td><td>Google DoubleClick, GTM, Meta, Taboola</td><td>No</td><td>Sí</td><td>No</td><td>No</td><td>1 (0)</td></tr><tr><th scope="row">MX</th><td>Medios</td><td>Milenio</td><td>9</td><td>4</td><td>Comscore, Google DoubleClick, GTM, Meta</td><td>No</td><td>No</td><td>No</td><td>No</td><td>1 (1)</td></tr><tr><th scope="row">MX</th><td>Telecomunicaciones</td><td>Telmex</td><td>0</td><td>0</td><td>—</td><td>Sí</td><td>Sí</td><td>No</td><td>Sí</td><td>11 (0)</td></tr><tr><th scope="row">MX</th><td>Comercio electrónico</td><td>Elektra</td><td>3</td><td>0</td><td>—</td><td>No</td><td>No</td><td>No</td><td>No</td><td>3 (3)</td></tr><tr><th scope="row">MX</th><td>Portal público</td><td>Gob.mx</td><td>2</td><td>1</td><td>Google Tag Manager</td><td>No</td><td>No</td><td>No</td><td>No</td><td>2 (2)</td></tr><tr><th scope="row">CO</th><td>Medios</td><td>El Tiempo</td><td>12</td><td>3</td><td>Comscore, Google DoubleClick, Google Tag Manager</td><td>No</td><td>No</td><td>Sí</td><td>No</td><td>0 (0)</td></tr><tr><th scope="row">CO</th><td>Medios</td><td>El Espectador</td><td>9</td><td>1</td><td>Google Tag Manager</td><td>No</td><td>Sí</td><td>Sí</td><td>Sí</td><td>0 (0)</td></tr><tr><th scope="row">CO</th><td>Telecomunicaciones</td><td>Claro Colombia</td><td>5</td><td>1</td><td>Google Tag Manager</td><td>Sí</td><td>Sí</td><td>No</td><td>Sí</td><td>0 (0)</td></tr><tr><th scope="row">CO</th><td>Comercio electrónico</td><td>Mercado Libre CO</td><td>1</td><td>0</td><td>—</td><td>Sí</td><td>Sí</td><td>Sí</td><td>Sí</td><td>5 (0)</td></tr><tr><th scope="row">CO</th><td>Portal público</td><td>MinTIC Colombia</td><td>4</td><td>1</td><td>Google Tag Manager</td><td>Sí</td><td>Sí</td><td>Sí</td><td>Sí</td><td>0 (0)</td></tr><tr><th scope="row">CL</th><td>Medios</td><td>Emol</td><td>3</td><td>0</td><td>—</td><td>Sí</td><td>No</td><td>No</td><td>No</td><td>1 (1)</td></tr><tr><th scope="row">CL</th><td>Medios</td><td>La Tercera</td><td>4</td><td>1</td><td>Comscore</td><td>No</td><td>Sí</td><td>No</td><td>No</td><td>1 (0)</td></tr><tr><th scope="row">CL</th><td>Telecomunicaciones</td><td>Entel Chile</td><td>4</td><td>1</td><td>Google Tag Manager</td><td>Sí</td><td>Sí</td><td>Sí</td><td>No</td><td>0 (0)</td></tr><tr><th scope="row">CL</th><td>Comercio electrónico</td><td>Falabella Chile</td><td>2</td><td>0</td><td>—</td><td>Sí</td><td>No</td><td>No</td><td>No</td><td>8 (7)</td></tr><tr><th scope="row">CL</th><td>Portal público</td><td>ChileAtiende</td><td>1</td><td>1</td><td>Google Tag Manager</td><td>Sí</td><td>Sí</td><td>Sí</td><td>Sí</td><td>2 (0)</td></tr></tbody></table></div>
-<h2>Qué mide este estudio — y qué no mide</h2>
+<h2 id="que-mide-este-estudio-y-que-no-mide">Qué mide este estudio — y qué no mide</h2>
 <ul><li><strong>Solo HTML estático y cabeceras HTTP de portada:</strong> Cada dominio recibió una sola petición GET (<code>User-Agent: VeritasVPN-SiteCheck/1.0</code>, timeout de 10 s, siguiendo redirecciones) sin ejecutar JavaScript. Los sitios que inyectan publicidad, analítica o grabación de sesiones dinámicamente (por ejemplo, vía Google Tag Manager o frameworks SPA) mostrarán <strong>menos rastreadores aquí</strong> que en un navegador real. Los resultados son un <strong>mínimo comprobable</strong>, no el techo real.</li><li><strong>Sin interacción con banners de cookies:</strong> Solo observamos lo que llega en la primera respuesta HTTP antes de aceptar o rechazar avisos de consentimiento.</li><li><strong>Lista pública de 68 dominios rastreadores:</strong> Se usan las mismas reglas de VeritasVPN para analítica, gestores de etiquetas, redes publicitarias, píxeles sociales y session replay. Redes publicitarias regionales menos conocidas o proxies en primer dominio no se cuentan como rastreadores nombrados.</li><li><strong>Criterio de limpieza de la muestra:</strong> Sitios que devolvieron bloqueos anti-bot HTTP 403, pantallas de verificación o timeouts en una petición GET simple fueron descartados antes de la corrida final para garantizar que los 25 registros correspondan a portadas HTTP 200 reales.</li></ul>
 <p>Puedes comprobar cualquier sitio web por tu cuenta —sin cuenta, gratis y con las mismas reglas— en <strong><a href="/es/check/site">veritasvpn.cloud/es/check/site</a></strong>.</p>
         </div>
-      <nav class="learn-related" aria-label="Artículos relacionados">
-        <h2>Sigue leyendo</h2>
-        <ul>
-        <li><a href="/es/learn/what-can-wifi-owner-see">Qué puede y qué no puede ver el dueño de un Wi-Fi</a></li>
-        <li><a href="/es/learn/que-es-una-fuga-webrtc">Qué es una fuga WebRTC y cómo probarla</a></li>
-        <li><a href="/es/learn/que-es-veritas-shield">Qué es Veritas Shield: seguridad DNS dentro del túnel</a></li>
-        </ul>
-      </nav>
-        <aside class="learn-cta" aria-label="Hace falta protección">
+        <nav class="learn-related pp-learn-related" aria-label="Artículos relacionados" aria-labelledby="learn-related-title">
+          <h2 id="learn-related-title">Sigue leyendo</h2>
+          <ul class="pp-learn-related-grid" data-stagger>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/es/learn/what-can-wifi-owner-see">
+              <span class="pp-learn-related-cat">Riesgos y fugas</span>
+              <span class="pp-learn-related-title">Qué puede y qué no puede ver el dueño de un Wi-Fi</span>
+              <span class="pp-learn-related-desc">Qué puede leer quien opera la red, qué cambian HTTPS y una VPN, y qué no puede saber la prueba de este sitio.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/es/learn/que-es-una-fuga-webrtc">
+              <span class="pp-learn-related-cat">Riesgos y fugas</span>
+              <span class="pp-learn-related-title">Qué es una fuga WebRTC y cómo probarla</span>
+              <span class="pp-learn-related-desc">Cómo WebRTC puede exponer tu IP real aunque uses VPN, qué significan las direcciones mDNS .local y cómo comprobar tu navegador.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/es/learn/que-es-veritas-shield">
+              <span class="pp-learn-related-cat">Proteger</span>
+              <span class="pp-learn-related-title">Qué es Veritas Shield: seguridad DNS dentro del túnel</span>
+              <span class="pp-learn-related-desc">Cómo Veritas Shield bloquea malware, phishing, estafas, criptominería y rastreadores a nivel DNS dentro del túnel WireGuard sin guardar registros.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          </ul>
+        </nav>
+        <aside class="learn-cta pp-border pp-learn-cta" aria-label="Hace falta protección" data-reveal>
           <h2>¿Quieres aplicar esto en el dispositivo?</h2>
           <p>Cuando quieras llevar estos conceptos al dispositivo: túnel WireGuard, Veritas Shield y límites claros. Sin promesas infladas.</p>
           <div class="cta-row">
-            <a class="btn btn-primary" href="/downloads">Descargar VeritasVPN</a>
-            <a class="btn btn-outline" href="/#pricing">Precios</a>
-            <a class="btn btn-outline" href="/es/check/">Ejecutar una comprobación</a>
+            <a class="btn btn-primary pp-magnetic pp-shine" href="/downloads">Descargar VeritasVPN</a>
+            <a class="btn btn-outline pp-shine" href="/#pricing">Precios</a>
+            <a class="btn btn-outline pp-shine" href="/es/check/">Ejecutar una comprobación</a>
           </div>
         </aside>
         <p class="learn-footer-note">Parte de <a href="/es/learn/">VeritasVPN Aprender</a>. Solo es material educativo. No es asesoría legal.</p>
       </article>
+      </div>
     </div>
   </main>
 <footer class="footer">
@@ -228,5 +285,6 @@
     </div>
 </footer>
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+  <script type="module" src="/js/premium-pages.js?v=pp4"></script>
 </body>
 </html>

@@ -6,6 +6,9 @@
   <title>What is split tunneling? — VeritasVPN Learn</title>
   <meta name="description" content="Sending some traffic through the VPN and some around it—why people want it and how it increases leak surface.">
   <link rel="canonical" href="https://veritasvpn.cloud/learn/what-is-split-tunneling">
+  <link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/learn/what-is-split-tunneling">
+  <link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/learn/que-es-el-tunel-dividido">
+  <link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/learn/what-is-split-tunneling">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="VeritasVPN">
   <meta property="og:locale" content="en_US">
@@ -24,6 +27,7 @@
   <link rel="stylesheet" href="/css/style-typography1.css?v=speed9">
   <link rel="stylesheet" href="/css/learn.css">
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
+  <link rel="stylesheet" href="/css/premium-pages.css?v=pp4">
   <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
   <script type="application/ld+json">
@@ -121,44 +125,97 @@
       </button>
     </div>
   </nav>
-  <main id="main" class="learn-page">
-    <div class="container">
-      <article class="learn-article">
-        <a class="learn-back" href="/learn/">← All topics</a>
-        <span class="learn-kicker">Protect</span>
-        <h1>What is split tunneling?</h1>
-        <p class="learn-meta">Updated 2026-09-04</p>
-        <p class="learn-lede">Split tunneling lets chosen apps or destinations bypass the VPN for speed or local access—at the cost of a larger exposure surface.</p>
+  <div class="pp-progress" aria-hidden="true"></div>
+  <main id="main" class="learn-page pp-learn pp-learn-article-page">
+  <div class="pp-backdrop" aria-hidden="true">
+    <div class="pp-aurora"></div>
+    <div class="pp-grid"></div>
+  </div>
+    <div class="pp-learn-wrap">
+    <div class="pp-lang pp-learn-lang">
+      <nav class="pp-lang-switch" aria-label="Language">
+        <a href="/learn/what-is-split-tunneling" hreflang="en" lang="en" aria-current="true">EN</a>
+        <a href="/es/learn/que-es-el-tunel-dividido" hreflang="es" lang="es">ES</a>
+      </nav>
+    </div>
+      <div class="pp-learn-layout">
+      <aside class="pp-learn-aside">
+        <nav class="pp-toc pp-toc--sticky pp-learn-toc" data-pp-toc aria-label="On this page">
+          <details class="pp-toc-mobile pp-learn-toc-box">
+            <summary>On this page</summary>
+            <p class="pp-learn-toc-title" aria-hidden="true">On this page</p>
+            <ol>
+            <li><a href="#why-it-exists">Why it exists</a></li>
+            <li><a href="#forms-you-will-see">Forms you will see</a></li>
+            <li><a href="#privacy-cost">Privacy cost</a></li>
+            <li><a href="#veritasvpn">VeritasVPN</a></li>
+            </ol>
+          </details>
+        </nav>
+      </aside>
+      <article class="learn-article pp-learn-article">
+        <header class="pp-learn-head pp-hero-in">
+          <div class="pp-learn-crumbs">
+            <a class="learn-back pp-learn-back" href="/learn/">← All topics</a>
+            <span class="learn-kicker pp-learn-kicker">Protect</span>
+          </div>
+          <h1 class="pp-sheen">What is split tunneling?</h1>
+          <p class="learn-meta">Updated <time datetime="2026-09-04">2026-09-04</time></p>
+          <p class="learn-lede">Split tunneling lets chosen apps or destinations bypass the VPN for speed or local access—at the cost of a larger exposure surface.</p>
+          <svg class="pp-draw pp-learn-art pp-learn-art--article" data-reveal viewBox="0 0 260 120" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M130 20l46 17v27c0 25-19 42-46 50-27-8-46-25-46-50V37z" stroke="#38dcff" stroke-width="2"/><path d="M112 66l13 13 25-27" stroke="#7dffc4" stroke-width="2.6"/><path d="M40 60h36M184 60h36" stroke="rgba(0,210,255,.5)" stroke-width="1.6" stroke-dasharray="3 5"/></svg>
+        </header>
         <div class="learn-prose">
-<h2>Why it exists</h2>
+<h2 id="why-it-exists">Why it exists</h2>
 <p>Full tunnel is simplest for privacy. Split tunnel helps when you need:</p>
 <ul><li>Local printers and NAS on your LAN</li><li>A banking app that blocks datacenter IPs</li><li>Lower latency for a game while browsing privately</li></ul>
-<h2>Forms you will see</h2>
+<h2 id="forms-you-will-see">Forms you will see</h2>
 <ul><li><strong>Exclude LAN</strong> — private ranges stay local</li><li><strong>Per-app bypass</strong> — listed apps skip the tunnel (common on Android)</li><li><strong>Inverse split</strong> — only listed routes use the VPN (less common in consumer apps)</li></ul>
-<h2>Privacy cost</h2>
+<h2 id="privacy-cost">Privacy cost</h2>
 <p>Every bypass is traffic that local networks and your ISP can see again. Combine split tunnel with a <a href="/learn/what-is-a-kill-switch">kill switch</a> carefully—rules must agree on what is allowed.</p>
-<h2>VeritasVPN</h2>
+<h2 id="veritasvpn">VeritasVPN</h2>
 <p>Android and Linux clients support excluding LAN and (on Android) per-app bypass. Reconnect after changing settings so routes match intent.</p>
         </div>
-      <nav class="learn-related" aria-label="Related articles">
-        <h2>Keep learning</h2>
-        <ul>
-        <li><a href="/learn/what-is-a-kill-switch">What is a VPN kill switch?</a></li>
-        <li><a href="/learn/how-does-a-vpn-work">How does a VPN work?</a></li>
-        <li><a href="/learn/what-is-a-vpn">What is a VPN?</a></li>
-        </ul>
-      </nav>
-        <aside class="learn-cta" aria-label="Need protection">
+        <nav class="learn-related pp-learn-related" aria-label="Related articles" aria-labelledby="learn-related-title">
+          <h2 id="learn-related-title">Keep learning</h2>
+          <ul class="pp-learn-related-grid" data-stagger>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/learn/what-is-a-kill-switch">
+              <span class="pp-learn-related-cat">Protect</span>
+              <span class="pp-learn-related-title">What is a VPN kill switch?</span>
+              <span class="pp-learn-related-desc">Fail-closed networking that blocks cleartext paths when the tunnel drops unexpectedly.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/learn/how-does-a-vpn-work">
+              <span class="pp-learn-related-cat">Basics</span>
+              <span class="pp-learn-related-title">How does a VPN work?</span>
+              <span class="pp-learn-related-desc">Step-by-step look at tunnels, encryption, handshakes, and how traffic exits to the internet.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/learn/what-is-a-vpn">
+              <span class="pp-learn-related-cat">Basics</span>
+              <span class="pp-learn-related-title">What is a VPN?</span>
+              <span class="pp-learn-related-desc">A plain-language explanation of virtual private networks, what they protect, and what they do not.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          </ul>
+        </nav>
+        <aside class="learn-cta pp-border pp-learn-cta" aria-label="Need protection" data-reveal>
           <h2>Need protection? Try VeritasVPN</h2>
           <p>When you want the concepts on this page applied on your device: WireGuard tunnel, Veritas Shield, and clear limits—not inflated claims.</p>
           <div class="cta-row">
-            <a class="btn btn-primary" href="/downloads">Download VeritasVPN</a>
-            <a class="btn btn-outline" href="/#pricing">Pricing</a>
-            <a class="btn btn-outline" href="/check/">Run a privacy check</a>
+            <a class="btn btn-primary pp-magnetic pp-shine" href="/downloads">Download VeritasVPN</a>
+            <a class="btn btn-outline pp-shine" href="/#pricing">Pricing</a>
+            <a class="btn btn-outline pp-shine" href="/check/">Run a privacy check</a>
           </div>
         </aside>
         <p class="learn-footer-note">Part of <a href="/learn/">VeritasVPN Learn</a>. Educational only—not legal advice.</p>
       </article>
+      </div>
     </div>
   </main>
 <footer class="footer">
@@ -216,5 +273,6 @@
     </div>
 </footer>
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+  <script type="module" src="/js/premium-pages.js?v=pp4"></script>
 </body>
 </html>

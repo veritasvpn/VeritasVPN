@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="/css/style-typography1.css?v=speed9">
   <link rel="stylesheet" href="/css/learn.css">
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
+  <link rel="stylesheet" href="/css/premium-pages.css?v=pp4">
   <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
   <script type="application/ld+json">
@@ -124,45 +125,98 @@
       </button>
     </div>
   </nav>
-  <main id="main" class="learn-page">
-    <div class="container">
-      <article class="learn-article">
-        <a class="learn-back" href="/es/learn/">← Todos los temas</a>
-        <span class="learn-kicker">Riesgos y fugas</span>
-        <h1>Qué es una fuga DNS y cómo comprobarla</h1>
-        <p class="learn-meta">Actualizado 2026-12-21</p>
-        <p class="learn-lede">Una fuga DNS ocurre cuando tu tráfico web viaja cifrado por una VPN, pero las búsquedas de nombres de dominio siguen saliendo hacia el resolutor de tu proveedor de internet o de la red Wi-Fi local.</p>
+  <div class="pp-progress" aria-hidden="true"></div>
+  <main id="main" class="learn-page pp-learn pp-learn-article-page">
+  <div class="pp-backdrop" aria-hidden="true">
+    <div class="pp-aurora"></div>
+    <div class="pp-grid"></div>
+  </div>
+    <div class="pp-learn-wrap">
+    <div class="pp-lang pp-learn-lang">
+      <nav class="pp-lang-switch" aria-label="Idioma">
+        <a href="/learn/what-is-dns-leak" hreflang="en" lang="en">EN</a>
+        <a href="/es/learn/que-es-una-fuga-dns" hreflang="es" lang="es" aria-current="true">ES</a>
+      </nav>
+    </div>
+      <div class="pp-learn-layout">
+      <aside class="pp-learn-aside">
+        <nav class="pp-toc pp-toc--sticky pp-learn-toc" data-pp-toc aria-label="En esta página">
+          <details class="pp-toc-mobile pp-learn-toc-box">
+            <summary>En esta página</summary>
+            <p class="pp-learn-toc-title" aria-hidden="true">En esta página</p>
+            <ol>
+            <li><a href="#como-sucede-una-fuga-dns">Cómo sucede una fuga DNS</a></li>
+            <li><a href="#como-comprobar-si-tienes-una-fuga-dns">Cómo comprobar si tienes una fuga DNS</a></li>
+            <li><a href="#que-hace-veritasvpn-para-evitar-fugas-dns">Qué hace VeritasVPN para evitar fugas DNS</a></li>
+            <li><a href="#que-no-resuelve-por-si-solo">Qué no resuelve por sí solo</a></li>
+            </ol>
+          </details>
+        </nav>
+      </aside>
+      <article class="learn-article pp-learn-article">
+        <header class="pp-learn-head pp-hero-in">
+          <div class="pp-learn-crumbs">
+            <a class="learn-back pp-learn-back" href="/es/learn/">← Todos los temas</a>
+            <span class="learn-kicker pp-learn-kicker">Riesgos y fugas</span>
+          </div>
+          <h1 class="pp-sheen">Qué es una fuga DNS y cómo comprobarla</h1>
+          <p class="learn-meta">Actualizado <time datetime="2026-12-21">2026-12-21</time></p>
+          <p class="learn-lede">Una fuga DNS ocurre cuando tu tráfico web viaja cifrado por una VPN, pero las búsquedas de nombres de dominio siguen saliendo hacia el resolutor de tu proveedor de internet o de la red Wi-Fi local.</p>
+          <svg class="pp-draw pp-learn-art pp-learn-art--article" data-reveal viewBox="0 0 260 120" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M130 22l44 16v26c0 24-18 40-44 48-26-8-44-24-44-48V38z" stroke="#38dcff" stroke-width="2"/><path d="M130 50v20M130 80v2" stroke="#cfefff" stroke-width="2.4"/><path d="M30 96c30-30 60 30 90 0" stroke="rgba(255,120,140,.7)" stroke-width="1.6" stroke-dasharray="4 5"/><path d="M140 96c30-30 60 30 90 0" stroke="rgba(255,120,140,.7)" stroke-width="1.6" stroke-dasharray="4 5"/></svg>
+        </header>
         <div class="learn-prose">
-<h2>Cómo sucede una fuga DNS</h2>
+<h2 id="como-sucede-una-fuga-dns">Cómo sucede una fuga DNS</h2>
 <p>Antes de abrir cualquier página, tu sistema operativo pregunta a un servidor DNS qué dirección IP corresponde a ese nombre de dominio. Incluso si la página usa HTTPS, esa consulta inicial puede viajar fuera del túnel VPN si el sistema conserva el servidor DNS de tu proveedor (ISP) o usa una interfaz paralela.</p>
 <p>Cuando eso pasa, quien opera ese resolutor puede ver cada dominio que consultas, aunque el contenido de las páginas siga cifrado.</p>
-<h2>Cómo comprobar si tienes una fuga DNS</h2>
+<h2 id="como-comprobar-si-tienes-una-fuga-dns">Cómo comprobar si tienes una fuga DNS</h2>
 <ol><li>Sin la VPN conectada, ejecuta nuestra <a href="/es/check/dns">prueba gratuita de fugas DNS</a> y anota qué resolutores aparecen (normalmente los de tu proveedor o un resolutor público que hayas configurado).</li><li>Conéctate a tu VPN y vuelve a ejecutar la prueba.</li><li>Si los resolutores de tu proveedor local siguen apareciendo, tus consultas DNS se están escapando fuera del túnel.</li></ol>
 <p>Un resultado vacío en la prueba significa que un bloqueador o una regla estricta impidió la sonda — nunca debe interpretarse como un aprobado automático.</p>
-<h2>Qué hace VeritasVPN para evitar fugas DNS</h2>
+<h2 id="que-hace-veritasvpn-para-evitar-fugas-dns">Qué hace VeritasVPN para evitar fugas DNS</h2>
 <p>En VeritasVPN, los clientes de Android y Linux envían el DNS por dentro del túnel WireGuard hacia nuestra puerta de enlace interna (<code>10.0.0.1</code>) protegida por <a href="/es/learn/que-es-veritas-shield">Veritas Shield</a>, y las consultas permitidas salen cifradas por DNS-over-HTTPS. Además, se bloquea el DNS común, DNS-over-TLS y los resolutores DoH públicos más conocidos para que las apps no esquiven el túnel fácilmente.</p>
-<h2>Qué no resuelve por sí solo</h2>
+<h2 id="que-no-resuelve-por-si-solo">Qué no resuelve por sí solo</h2>
 <p>Si configuras manualmente un servidor DoH poco común dentro de un navegador, esa app podría enviar sus consultas allí. Y recuerda: proteger el DNS evita que el Wi-Fi o el ISP lean los nombres de dominio, pero no reemplaza las buenas prácticas frente a cookies o inicios de sesión en el navegador.</p>
         </div>
-      <nav class="learn-related" aria-label="Artículos relacionados">
-        <h2>Sigue leyendo</h2>
-        <ul>
-        <li><a href="/es/learn/que-es-veritas-shield">Qué es Veritas Shield: seguridad DNS dentro del túnel</a></li>
-        <li><a href="/es/learn/que-es-una-fuga-webrtc">Qué es una fuga WebRTC y cómo probarla</a></li>
-        <li><a href="/es/learn/que-es-un-kill-switch-vpn">Qué es un kill switch en una VPN y cómo evita fugas</a></li>
-        </ul>
-      </nav>
-        <aside class="learn-cta" aria-label="Hace falta protección">
+        <nav class="learn-related pp-learn-related" aria-label="Artículos relacionados" aria-labelledby="learn-related-title">
+          <h2 id="learn-related-title">Sigue leyendo</h2>
+          <ul class="pp-learn-related-grid" data-stagger>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/es/learn/que-es-veritas-shield">
+              <span class="pp-learn-related-cat">Proteger</span>
+              <span class="pp-learn-related-title">Qué es Veritas Shield: seguridad DNS dentro del túnel</span>
+              <span class="pp-learn-related-desc">Cómo Veritas Shield bloquea malware, phishing, estafas, criptominería y rastreadores a nivel DNS dentro del túnel WireGuard sin guardar registros.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/es/learn/que-es-una-fuga-webrtc">
+              <span class="pp-learn-related-cat">Riesgos y fugas</span>
+              <span class="pp-learn-related-title">Qué es una fuga WebRTC y cómo probarla</span>
+              <span class="pp-learn-related-desc">Cómo WebRTC puede exponer tu IP real aunque uses VPN, qué significan las direcciones mDNS .local y cómo comprobar tu navegador.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/es/learn/que-es-un-kill-switch-vpn">
+              <span class="pp-learn-related-cat">Proteger</span>
+              <span class="pp-learn-related-title">Qué es un kill switch en una VPN y cómo evita fugas</span>
+              <span class="pp-learn-related-desc">Cómo funciona un kill switch cuando se cae la VPN, en qué se diferencia en Linux y Android y por qué evita que tu IP real quede expuesta.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          </ul>
+        </nav>
+        <aside class="learn-cta pp-border pp-learn-cta" aria-label="Hace falta protección" data-reveal>
           <h2>¿Quieres aplicar esto en el dispositivo?</h2>
           <p>Cuando quieras llevar estos conceptos al dispositivo: túnel WireGuard, Veritas Shield y límites claros. Sin promesas infladas.</p>
           <div class="cta-row">
-            <a class="btn btn-primary" href="/downloads">Descargar VeritasVPN</a>
-            <a class="btn btn-outline" href="/#pricing">Precios</a>
-            <a class="btn btn-outline" href="/es/check/">Ejecutar una comprobación</a>
+            <a class="btn btn-primary pp-magnetic pp-shine" href="/downloads">Descargar VeritasVPN</a>
+            <a class="btn btn-outline pp-shine" href="/#pricing">Precios</a>
+            <a class="btn btn-outline pp-shine" href="/es/check/">Ejecutar una comprobación</a>
           </div>
         </aside>
         <p class="learn-footer-note">Parte de <a href="/es/learn/">VeritasVPN Aprender</a>. Solo es material educativo. No es asesoría legal.</p>
       </article>
+      </div>
     </div>
   </main>
 <footer class="footer">
@@ -220,5 +274,6 @@
     </div>
 </footer>
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+  <script type="module" src="/js/premium-pages.js?v=pp4"></script>
 </body>
 </html>

@@ -6,6 +6,9 @@
   <title>What is a VPN? — VeritasVPN Learn</title>
   <meta name="description" content="A plain-language explanation of virtual private networks, what they protect, and what they do not.">
   <link rel="canonical" href="https://veritasvpn.cloud/learn/what-is-a-vpn">
+  <link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/learn/what-is-a-vpn">
+  <link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/learn/que-es-una-vpn">
+  <link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/learn/what-is-a-vpn">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="VeritasVPN">
   <meta property="og:locale" content="en_US">
@@ -24,6 +27,7 @@
   <link rel="stylesheet" href="/css/style-typography1.css?v=speed9">
   <link rel="stylesheet" href="/css/learn.css">
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
+  <link rel="stylesheet" href="/css/premium-pages.css?v=pp4">
   <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
   <script type="application/ld+json">
@@ -121,50 +125,105 @@
       </button>
     </div>
   </nav>
-  <main id="main" class="learn-page">
-    <div class="container">
-      <article class="learn-article">
-        <a class="learn-back" href="/learn/">← All topics</a>
-        <span class="learn-kicker">Basics</span>
-        <h1>What is a VPN?</h1>
-        <p class="learn-meta">Updated 2026-09-04</p>
-        <p class="learn-lede">A VPN encrypts your traffic between your device and a remote server so networks between you and that server cannot easily read or tamper with it.</p>
+  <div class="pp-progress" aria-hidden="true"></div>
+  <main id="main" class="learn-page pp-learn pp-learn-article-page">
+  <div class="pp-backdrop" aria-hidden="true">
+    <div class="pp-aurora"></div>
+    <div class="pp-grid"></div>
+  </div>
+    <div class="pp-learn-wrap">
+    <div class="pp-lang pp-learn-lang">
+      <nav class="pp-lang-switch" aria-label="Language">
+        <a href="/learn/what-is-a-vpn" hreflang="en" lang="en" aria-current="true">EN</a>
+        <a href="/es/learn/que-es-una-vpn" hreflang="es" lang="es">ES</a>
+      </nav>
+    </div>
+      <div class="pp-learn-layout">
+      <aside class="pp-learn-aside">
+        <nav class="pp-toc pp-toc--sticky pp-learn-toc" data-pp-toc aria-label="On this page">
+          <details class="pp-toc-mobile pp-learn-toc-box">
+            <summary>On this page</summary>
+            <p class="pp-learn-toc-title" aria-hidden="true">On this page</p>
+            <ol>
+            <li><a href="#in-one-sentence">In one sentence</a></li>
+            <li><a href="#what-problem-it-solves">What problem it solves</a></li>
+            <li><a href="#what-a-vpn-typically-changes">What a VPN typically changes</a></li>
+            <li><a href="#what-a-vpn-does-not-do">What a VPN does not do</a></li>
+            <li><a href="#types-you-will-hear-about">Types you will hear about</a></li>
+            <li><a href="#how-this-relates-to-veritasvpn">How this relates to VeritasVPN</a></li>
+            </ol>
+          </details>
+        </nav>
+      </aside>
+      <article class="learn-article pp-learn-article">
+        <header class="pp-learn-head pp-hero-in">
+          <div class="pp-learn-crumbs">
+            <a class="learn-back pp-learn-back" href="/learn/">← All topics</a>
+            <span class="learn-kicker pp-learn-kicker">Basics</span>
+          </div>
+          <h1 class="pp-sheen">What is a VPN?</h1>
+          <p class="learn-meta">Updated <time datetime="2026-09-04">2026-09-04</time></p>
+          <p class="learn-lede">A VPN encrypts your traffic between your device and a remote server so networks between you and that server cannot easily read or tamper with it.</p>
+          <svg class="pp-draw pp-learn-art pp-learn-art--article" data-reveal viewBox="0 0 260 120" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="40" cy="60" r="18" stroke="#38dcff" stroke-width="2"/><path d="M58 60h44" stroke="#8fe6ff" stroke-width="1.8"/><rect x="102" y="42" width="56" height="36" rx="8" stroke="#8fe6ff" stroke-width="1.8"/><path d="M158 60h42" stroke="#8fe6ff" stroke-width="1.8"/><circle cx="220" cy="60" r="18" stroke="#38dcff" stroke-width="2"/><path d="M32 60h16M212 60h16" stroke="#cfefff" stroke-width="1.6"/></svg>
+        </header>
         <div class="learn-prose">
-<h2>In one sentence</h2>
+<h2 id="in-one-sentence">In one sentence</h2>
 <p>A <strong>virtual private network (VPN)</strong> creates an encrypted tunnel from your device to a server you choose. Apps and websites then see that server’s address instead of your home or café network’s public IP—while the path between you and the VPN is harder for others on the same Wi‑Fi or your ISP to inspect.</p>
-<h2>What problem it solves</h2>
+<h2 id="what-problem-it-solves">What problem it solves</h2>
 <p>On an open network (home ISP, hotel Wi‑Fi, mobile data), many parties can observe <strong>metadata</strong> about your traffic: which IPs you talk to, when, and how much data you move. On insecure networks, attackers may also try to intercept unencrypted sessions.</p>
 <p>A VPN does not make you invisible. It <strong>moves the trust point</strong>: instead of trusting every hop from your laptop to the internet, you trust the VPN provider’s exit for the duration of the session.</p>
-<h2>What a VPN typically changes</h2>
+<h2 id="what-a-vpn-typically-changes">What a VPN typically changes</h2>
 <ul><li><strong>Encryption on the first hop</strong> — traffic to the VPN server is wrapped so local observers see a tunnel, not every destination hostname in cleartext (with important caveats about <a href="/learn/what-is-dns">DNS</a>).</li><li><strong>IP address seen by sites</strong> — destinations generally see the VPN exit IP, not your ISP-assigned address. You can check this with a <a href="/check/ip">public IP check</a>.</li><li><strong>Routing</strong> — your device sends matching traffic into the tunnel interface (for example WireGuard) instead of straight out your default gateway.</li></ul>
-<h2>What a VPN does not do</h2>
+<h2 id="what-a-vpn-does-not-do">What a VPN does not do</h2>
 <ul><li>It does not stop websites from tracking you with cookies, accounts, or browser fingerprinting.</li><li>It does not automatically anonymize you like Tor’s multi-hop design (see <a href="/learn/vpn-vs-tor">VPN vs Tor</a>).</li><li>It does not encrypt traffic <strong>after</strong> it leaves the VPN server toward the destination (HTTPS still matters).</li><li>It cannot hide traffic from the VPN operator itself—see <a href="/learn/can-vpn-see-your-history">Can a VPN see your history?</a>.</li></ul>
-<h2>Types you will hear about</h2>
+<h2 id="types-you-will-hear-about">Types you will hear about</h2>
 <ul><li><strong>Consumer privacy VPNs</strong> — apps that connect you to provider-operated servers (what VeritasVPN is).</li><li><strong>Corporate / remote-access VPNs</strong> — connect employees into a company network.</li><li><strong>Site-to-site VPNs</strong> — link two networks permanently.</li></ul>
 <p>Same broad idea; different threat models.</p>
-<h2>How this relates to VeritasVPN</h2>
+<h2 id="how-this-relates-to-veritasvpn">How this relates to VeritasVPN</h2>
 <p>VeritasVPN is a WireGuard-based consumer VPN with an exit in Paraguay and always-on Veritas Shield while you are connected. We document limits openly—one live node today, source available under BSL—rather than promising “military-grade anonymity.”</p>
 <p>If you want the next layer after understanding the concept, <a href="/downloads">download the clients</a> or <a href="/check/">run a privacy check</a> on your current connection.</p>
         </div>
-      <nav class="learn-related" aria-label="Related articles">
-        <h2>Keep learning</h2>
-        <ul>
-        <li><a href="/learn/how-does-a-vpn-work">How does a VPN work?</a></li>
-        <li><a href="/learn/vpn-vs-proxy">VPN vs proxy</a></li>
-        <li><a href="/learn/can-vpn-see-your-history">Can a VPN see your history?</a></li>
-        </ul>
-      </nav>
-        <aside class="learn-cta" aria-label="Need protection">
+        <nav class="learn-related pp-learn-related" aria-label="Related articles" aria-labelledby="learn-related-title">
+          <h2 id="learn-related-title">Keep learning</h2>
+          <ul class="pp-learn-related-grid" data-stagger>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/learn/how-does-a-vpn-work">
+              <span class="pp-learn-related-cat">Basics</span>
+              <span class="pp-learn-related-title">How does a VPN work?</span>
+              <span class="pp-learn-related-desc">Step-by-step look at tunnels, encryption, handshakes, and how traffic exits to the internet.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/learn/vpn-vs-proxy">
+              <span class="pp-learn-related-cat">Compare</span>
+              <span class="pp-learn-related-title">VPN vs proxy</span>
+              <span class="pp-learn-related-desc">How VPNs and proxies differ in scope, encryption, and the threats they actually address.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/learn/can-vpn-see-your-history">
+              <span class="pp-learn-related-cat">Threats &amp; leaks</span>
+              <span class="pp-learn-related-title">Can a VPN see your history?</span>
+              <span class="pp-learn-related-desc">What VPN operators can observe by design—and how to read logging claims without wishful thinking.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          </ul>
+        </nav>
+        <aside class="learn-cta pp-border pp-learn-cta" aria-label="Need protection" data-reveal>
           <h2>Need protection? Try VeritasVPN</h2>
           <p>When you want the concepts on this page applied on your device: WireGuard tunnel, Veritas Shield, and clear limits—not inflated claims.</p>
           <div class="cta-row">
-            <a class="btn btn-primary" href="/downloads">Download VeritasVPN</a>
-            <a class="btn btn-outline" href="/#pricing">Pricing</a>
-            <a class="btn btn-outline" href="/check/">Run a privacy check</a>
+            <a class="btn btn-primary pp-magnetic pp-shine" href="/downloads">Download VeritasVPN</a>
+            <a class="btn btn-outline pp-shine" href="/#pricing">Pricing</a>
+            <a class="btn btn-outline pp-shine" href="/check/">Run a privacy check</a>
           </div>
         </aside>
         <p class="learn-footer-note">Part of <a href="/learn/">VeritasVPN Learn</a>. Educational only—not legal advice.</p>
       </article>
+      </div>
     </div>
   </main>
 <footer class="footer">
@@ -222,5 +281,6 @@
     </div>
 </footer>
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+  <script type="module" src="/js/premium-pages.js?v=pp4"></script>
 </body>
 </html>

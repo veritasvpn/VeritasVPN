@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="/css/style-typography1.css?v=speed9">
   <link rel="stylesheet" href="/css/learn.css">
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
+  <link rel="stylesheet" href="/css/premium-pages.css?v=pp4">
   <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
   <script type="application/ld+json">
@@ -124,44 +125,97 @@
       </button>
     </div>
   </nav>
-  <main id="main" class="learn-page">
-    <div class="container">
-      <article class="learn-article">
-        <a class="learn-back" href="/es/learn/">← Todos los temas</a>
-        <span class="learn-kicker">Conceptos</span>
-        <h1>Qué es WireGuard y por qué es más rápido y simple</h1>
-        <p class="learn-meta">Actualizado 2026-12-21</p>
-        <p class="learn-lede">WireGuard es un protocolo VPN moderno diseñado para ser rápido, silencioso y fácil de auditar, con una base de código mucho más pequeña que OpenVPN o IPsec.</p>
+  <div class="pp-progress" aria-hidden="true"></div>
+  <main id="main" class="learn-page pp-learn pp-learn-article-page">
+  <div class="pp-backdrop" aria-hidden="true">
+    <div class="pp-aurora"></div>
+    <div class="pp-grid"></div>
+  </div>
+    <div class="pp-learn-wrap">
+    <div class="pp-lang pp-learn-lang">
+      <nav class="pp-lang-switch" aria-label="Idioma">
+        <a href="/learn/what-is-wireguard" hreflang="en" lang="en">EN</a>
+        <a href="/es/learn/que-es-wireguard" hreflang="es" lang="es" aria-current="true">ES</a>
+      </nav>
+    </div>
+      <div class="pp-learn-layout">
+      <aside class="pp-learn-aside">
+        <nav class="pp-toc pp-toc--sticky pp-learn-toc" data-pp-toc aria-label="En esta página">
+          <details class="pp-toc-mobile pp-learn-toc-box">
+            <summary>En esta página</summary>
+            <p class="pp-learn-toc-title" aria-hidden="true">En esta página</p>
+            <ol>
+            <li><a href="#por-que-importa-tener-menos-codigo">Por qué importa tener menos código</a></li>
+            <li><a href="#velocidad-y-consumo-de-bateria">Velocidad y consumo de batería</a></li>
+            <li><a href="#que-pasa-en-redes-que-bloquean-udp">Qué pasa en redes que bloquean UDP</a></li>
+            <li><a href="#wireguard-en-veritasvpn">WireGuard en VeritasVPN</a></li>
+            </ol>
+          </details>
+        </nav>
+      </aside>
+      <article class="learn-article pp-learn-article">
+        <header class="pp-learn-head pp-hero-in">
+          <div class="pp-learn-crumbs">
+            <a class="learn-back pp-learn-back" href="/es/learn/">← Todos los temas</a>
+            <span class="learn-kicker pp-learn-kicker">Conceptos</span>
+          </div>
+          <h1 class="pp-sheen">Qué es WireGuard y por qué es más rápido y simple</h1>
+          <p class="learn-meta">Actualizado <time datetime="2026-12-21">2026-12-21</time></p>
+          <p class="learn-lede">WireGuard es un protocolo VPN moderno diseñado para ser rápido, silencioso y fácil de auditar, con una base de código mucho más pequeña que OpenVPN o IPsec.</p>
+          <svg class="pp-draw pp-learn-art pp-learn-art--article" data-reveal viewBox="0 0 260 120" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="40" cy="60" r="18" stroke="#38dcff" stroke-width="2"/><path d="M58 60h44" stroke="#8fe6ff" stroke-width="1.8"/><rect x="102" y="42" width="56" height="36" rx="8" stroke="#8fe6ff" stroke-width="1.8"/><path d="M158 60h42" stroke="#8fe6ff" stroke-width="1.8"/><circle cx="220" cy="60" r="18" stroke="#38dcff" stroke-width="2"/><path d="M32 60h16M212 60h16" stroke="#cfefff" stroke-width="1.6"/></svg>
+        </header>
         <div class="learn-prose">
-<h2>Por qué importa tener menos código</h2>
+<h2 id="por-que-importa-tener-menos-codigo">Por qué importa tener menos código</h2>
 <p>Los protocolos VPN clásicos como OpenVPN o IPsec arrastran decenas de miles de líneas de código y docenas de combinaciones criptográficas heredadas. WireGuard reduce esa superficie a unos pocos miles de líneas y elige primitivas modernas fijas (Curve25519, ChaCha20-Poly1305, BLAKE2s).</p>
 <p>Menos complejidad significa menos lugares donde esconder errores críticos y auditorías de seguridad mucho más manejables.</p>
-<h2>Velocidad y consumo de batería</h2>
+<h2 id="velocidad-y-consumo-de-bateria">Velocidad y consumo de batería</h2>
 <ul><li><strong>Reconexión casi instantánea:</strong> al cambiar de Wi-Fi a datos móviles, el túnel se reanuda sin renegociaciones largas.</li><li><strong>Menor sobrecarga:</strong> aprovecha eficientemente el procesador del teléfono o del equipo, lo que mejora el rendimiento y reduce el consumo de batería.</li><li><strong>Sin ruido innecesario:</strong> cuando no envías paquetes, WireGuard permanece en silencio.</li></ul>
-<h2>Qué pasa en redes que bloquean UDP</h2>
+<h2 id="que-pasa-en-redes-que-bloquean-udp">Qué pasa en redes que bloquean UDP</h2>
 <p>WireGuard usa UDP por defecto. Algunas redes corporativas, hoteles o proveedores restringen tráfico UDP. Por eso VeritasVPN incluye el <strong>modo Stealth</strong> (en Android, Linux y Windows), que envuelve WireGuard dentro de un WebSocket TLS por el puerto 443 para parecerse al tráfico HTTPS habitual.</p>
-<h2>WireGuard en VeritasVPN</h2>
+<h2 id="wireguard-en-veritasvpn">WireGuard en VeritasVPN</h2>
 <p>VeritasVPN usa túneles WireGuard reales hacia nuestro nodo activo en <a href="/es/vpn-paraguay">Paraguay</a>, combinados con seguridad DNS <a href="/es/learn/que-es-veritas-shield">Veritas Shield</a> y código fuente público bajo BSL 1.1 en GitHub.</p>
         </div>
-      <nav class="learn-related" aria-label="Artículos relacionados">
-        <h2>Sigue leyendo</h2>
-        <ul>
-        <li><a href="/es/learn/que-es-un-kill-switch-vpn">Qué es un kill switch en una VPN y cómo evita fugas</a></li>
-        <li><a href="/es/learn/politica-sin-registros-vpn">Política sin registros en una VPN: qué es real y qué es marketing</a></li>
-        <li><a href="/es/learn/por-que-importa-la-ubicacion-del-servidor-vpn">Por qué importa la ubicación del servidor VPN</a></li>
-        </ul>
-      </nav>
-        <aside class="learn-cta" aria-label="Hace falta protección">
+        <nav class="learn-related pp-learn-related" aria-label="Artículos relacionados" aria-labelledby="learn-related-title">
+          <h2 id="learn-related-title">Sigue leyendo</h2>
+          <ul class="pp-learn-related-grid" data-stagger>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/es/learn/que-es-un-kill-switch-vpn">
+              <span class="pp-learn-related-cat">Proteger</span>
+              <span class="pp-learn-related-title">Qué es un kill switch en una VPN y cómo evita fugas</span>
+              <span class="pp-learn-related-desc">Cómo funciona un kill switch cuando se cae la VPN, en qué se diferencia en Linux y Android y por qué evita que tu IP real quede expuesta.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/es/learn/politica-sin-registros-vpn">
+              <span class="pp-learn-related-cat">Conceptos</span>
+              <span class="pp-learn-related-title">Política sin registros en una VPN: qué es real y qué es marketing</span>
+              <span class="pp-learn-related-desc">Qué significa realmente no guardar logs en una VPN, qué metadatos técnicos existen siempre y cómo verificar las promesas de un proveedor.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/es/learn/por-que-importa-la-ubicacion-del-servidor-vpn">
+              <span class="pp-learn-related-cat">Conceptos</span>
+              <span class="pp-learn-related-title">Por qué importa la ubicación del servidor VPN</span>
+              <span class="pp-learn-related-desc">Cómo influye la ubicación física de un servidor VPN en la latencia, la jurisdicción, los servidores virtuales y tu experiencia diaria.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          </ul>
+        </nav>
+        <aside class="learn-cta pp-border pp-learn-cta" aria-label="Hace falta protección" data-reveal>
           <h2>¿Quieres aplicar esto en el dispositivo?</h2>
           <p>Cuando quieras llevar estos conceptos al dispositivo: túnel WireGuard, Veritas Shield y límites claros. Sin promesas infladas.</p>
           <div class="cta-row">
-            <a class="btn btn-primary" href="/downloads">Descargar VeritasVPN</a>
-            <a class="btn btn-outline" href="/#pricing">Precios</a>
-            <a class="btn btn-outline" href="/es/check/">Ejecutar una comprobación</a>
+            <a class="btn btn-primary pp-magnetic pp-shine" href="/downloads">Descargar VeritasVPN</a>
+            <a class="btn btn-outline pp-shine" href="/#pricing">Precios</a>
+            <a class="btn btn-outline pp-shine" href="/es/check/">Ejecutar una comprobación</a>
           </div>
         </aside>
         <p class="learn-footer-note">Parte de <a href="/es/learn/">VeritasVPN Aprender</a>. Solo es material educativo. No es asesoría legal.</p>
       </article>
+      </div>
     </div>
   </main>
 <footer class="footer">
@@ -219,5 +273,6 @@
     </div>
 </footer>
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+  <script type="module" src="/js/premium-pages.js?v=pp4"></script>
 </body>
 </html>
