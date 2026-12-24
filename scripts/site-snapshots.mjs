@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Visual snapshots of the homepage and every EN/ES check page, for before/after
+// Visual snapshots of every designed website page (EN and ES), for before/after
 // review of website changes. Local tool only: it is not part of CI or the deploy.
 //
 //   node scripts/site-snapshots.mjs --base http://127.0.0.1:8788 --label after
