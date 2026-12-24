@@ -26,3 +26,8 @@ Last updated: 2026-10-19
 - Multi-hop / multi-region (needs more nodes)
 - Dedicated IP add-on (needs extra public IPs)
 - AmneziaWG / claim of undetectability
+
+## Android Wi-Fi auto-connect, kill-switch status, Quick Settings tile
+- Settings → Connection: "Auto-connect on Wi-Fi" (off by default). When on, VeritasVPN connects when the phone joins a new Wi-Fi network, even after Disconnect. The Wi-Fi networks connected at Disconnect (by Android network handle, no SSID, no location permission) do not reconnect while they stay connected. It needs sign-in, VPN consent, and Always-on VPN + Block connections without VPN, and uses the saved server and Direct/Stealth preference without switching.
+- Settings → Connection: kill-switch status row for Always-on VPN and Block connections without VPN, with Open VPN settings. When the live service read is unavailable it never claims the kill switch is off.
+- Optional Quick Settings tile to connect or disconnect.

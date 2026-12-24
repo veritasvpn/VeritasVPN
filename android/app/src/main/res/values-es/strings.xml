@@ -14,4 +14,25 @@
     <string name="shield_paused_notice">Veritas Shield está en pausa. La protección contra malware y phishing también está en pausa hasta que Shield se reanude.</string>
     <string name="shield_update_failed">No se pudo actualizar Veritas Shield. Inténtalo de nuevo.</string>
     <string name="shield_sync_pending">Guardado en este dispositivo, pero Veritas Shield aún no pudo comunicarse con el servidor. Lo intentará de nuevo automáticamente.</string>
+    <!-- Wi-Fi auto-connect, kill-switch status row, Quick Settings tile -->
+    <string name="connection_settings_title">Conexión</string>
+    <string name="wifi_auto_connect_title">Conexión automática en Wi-Fi</string>
+    <string name="wifi_auto_connect_subtitle">Conecta VeritasVPN cuando este teléfono se une a una red Wi-Fi nueva, incluso después de tocar Desconectar. No se volverá a conectar en la red Wi-Fi de la que te desconectaste mientras esa red siga conectada. Usa tu servidor guardado y tu elección de Directo/Stealth.</string>
+    <string name="wifi_auto_connect_note">Funciona mientras VeritasVPN está en segundo plano. La VPN siempre activa lo hace más fiable.</string>
+    <string name="kill_switch_status_title">Kill switch</string>
+    <string name="kill_switch_status_on">Activado. La VPN siempre activa y Bloquear conexiones sin VPN están activadas.</string>
+    <string name="kill_switch_status_always_on_only">Parcialmente activado. La VPN siempre activa está activada, pero Bloquear conexiones sin VPN está desactivada.</string>
+    <string name="kill_switch_status_off">Desactivado. La VPN siempre activa está desactivada.</string>
+    <string name="kill_switch_status_unknown">No se puede confirmar mientras está desconectado. Revisa los ajustes de VPN de Android.</string>
+    <string name="kill_switch_always_on_label">VPN siempre activa: %1$s</string>
+    <string name="kill_switch_lockdown_label">Bloquear conexiones sin VPN: %1$s</string>
+    <string name="kill_switch_switch_on">Activada</string>
+    <string name="kill_switch_switch_off">Desactivada</string>
+    <string name="kill_switch_switch_unknown">Revisar en ajustes</string>
+    <string name="kill_switch_setup_steps">Para activarlo: abre los ajustes de VPN, toca el engranaje junto a VeritasVPN y activa VPN siempre activa y Bloquear conexiones sin VPN.</string>
+    <string name="kill_switch_open_settings_failed">No se pudieron abrir los ajustes de VPN de Android. Abre Ajustes y luego VPN en este teléfono.</string>
+    <string name="action_open_vpn_settings">Abrir ajustes de VPN</string>
+    <string name="tile_label">VeritasVPN</string>
+    <string name="tile_state_connected">Conectado</string>
+    <string name="tile_state_disconnected">Desconectado</string>
 </resources>
