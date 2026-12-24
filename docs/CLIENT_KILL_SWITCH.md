@@ -39,3 +39,7 @@ Auto-reconnect stays always on for an established session (sticky restore + Alwa
 ## Chrome extension
 
 The extension can only protect Chrome traffic. If the authenticated proxy reports an error, it installs a local discard proxy and shows BROWSER TRAFFIC BLOCKED instead of falling back to a direct browser connection. Other applications on the device are outside its scope.
+
+## Android kill-switch status row
+
+Settings → Connection shows Always-on VPN and Block connections without VPN from the live service read (`readServiceLockdown`) and the settings sight. A null service read means the service is not running, not that the switches are off, so the row then says "Can't confirm while disconnected. Check Android VPN settings." unless settings prove both are on. The row opens `Settings.ACTION_VPN_SETTINGS`.

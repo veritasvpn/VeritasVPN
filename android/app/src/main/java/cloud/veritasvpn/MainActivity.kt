@@ -45,6 +45,7 @@ import cloud.veritasvpn.support.DiagnosticLog
 import cloud.veritasvpn.support.SupportLinks
 import cloud.veritasvpn.support.isRecordableError
 import cloud.veritasvpn.support.sanitizeError
+import cloud.veritasvpn.ui.ConnectionSettingsScreen
 import cloud.veritasvpn.ui.AuthScreen
 import cloud.veritasvpn.ui.CircleDisconnect
 import cloud.veritasvpn.ui.SignInAgainSignal
@@ -220,6 +221,7 @@ class MainActivity : ComponentActivity() {
                 var showStealthSettings by remember { mutableStateOf(false) }
                 var showShieldSettings by remember { mutableStateOf(false) }
                 var showTunnelSettings by remember { mutableStateOf(false) }
+                var showConnectionSettings by remember { mutableStateOf(false) }
                 var showHelp by remember { mutableStateOf(false) }
                 var showDiagnostics by remember { mutableStateOf(false) }
                 var shareDiagnostics by remember { mutableStateOf(VpnSettings.shareDiagnostics(context)) }
@@ -470,6 +472,7 @@ class MainActivity : ComponentActivity() {
                     showStealthSettings = false
                     showShieldSettings = false
                     showTunnelSettings = false
+                    showConnectionSettings = false
                     showHelp = false
                     showDiagnostics = false
                     user = null
@@ -1167,6 +1170,14 @@ class MainActivity : ComponentActivity() {
                                     val svcSignInAgain =
                                         intent.getBooleanExtra(VeritasVpnService.EXTRA_SIGN_IN_AGAIN, false)
                                     if (nowConnected) {
+                                        if (!userWantsConnected &&
+                                            intent.getBooleanExtra(VeritasVpnService.EXTRA_AUTO_CONNECTED, false) &&
+                                            VeritasVpnService.hasSavedSession(context)
+                                        ) {
+                                            // Wi-Fi auto-connect or the Quick Settings tile started
+                                            // a new session after Disconnect. Accept it.
+                                            userWantsConnected = true
+                                        }
                                         if (!userWantsConnected) {
                                             // User already tapped Disconnect; ignore a late
                                             // service broadcast that would re-arm the session.
@@ -1212,6 +1223,19 @@ class MainActivity : ComponentActivity() {
                                             )
                                         }
                                         rememberStealthDetail(context, stealthDetail, lastError) { lastError = it }
+                                    } else if (!nowConnected &&
+                                        intent.getBooleanExtra(VeritasVpnService.EXTRA_USER_ENDED, false) &&
+                                        userWantsConnected &&
+                                        !VeritasVpnService.hasSavedSession(context)
+                                    ) {
+                                        // Disconnected from the Quick Settings tile.
+                                        connected = false
+                                        connecting = false
+                                        reconnecting = false
+                                        userWantsConnected = false
+                                        hadEstablishedSession = false
+                                        transport = ""
+                                        statusMsg = null
                                     } else if (error != null && error.contains("revoked", ignoreCase = true)) {
                                         connected = false
                                         connecting = false
@@ -1382,6 +1406,7 @@ class MainActivity : ComponentActivity() {
                     showPlans = false
                     showStealthSettings = false
                     showTunnelSettings = false
+                    showConnectionSettings = false
                     showHelp = false
                     showDiagnostics = false
                     showVpnDisclosure = false
@@ -1794,6 +1819,10 @@ class MainActivity : ComponentActivity() {
                         },
                         onBack = { showStealthSettings = false }
                     )
+                } else if (showConnectionSettings) {
+                    ConnectionSettingsScreen(
+                        onBack = { showConnectionSettings = false },
+                    )
                 } else if (showTunnelSettings) {
                     TunnelSettingsScreen(
                         excludeLan = excludeLan,
@@ -1933,6 +1962,7 @@ class MainActivity : ComponentActivity() {
                         onStealthSettings = { showStealthSettings = true },
                         onShieldSettings = { showShieldSettings = true },
                         onTunnelSettings = { showTunnelSettings = true },
+                        onConnectionSettings = { showConnectionSettings = true },
                         onHelp = { showHelp = true },
                         onOpenKillSwitchSettings = {
                             val opened = runCatching {

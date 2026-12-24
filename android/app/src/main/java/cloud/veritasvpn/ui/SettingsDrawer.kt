@@ -87,6 +87,7 @@ fun SettingsDrawer(
     onStealthSettings: () -> Unit,
     onShieldSettings: () -> Unit,
     onTunnelSettings: () -> Unit,
+    onConnectionSettings: () -> Unit,
     onHelp: () -> Unit,
     onSignOut: () -> Unit,
     onSignOutEverywhere: () -> Unit,
@@ -238,6 +239,13 @@ fun SettingsDrawer(
                             note = "Exclude LAN · per-app bypass",
                             icon = Icons.AutoMirrored.Rounded.CallSplit,
                             onClick = { navigate(onTunnelSettings) },
+                        )
+                        SettingsDrawerNavItem(
+                            label = androidx.compose.ui.res.stringResource(cloud.veritasvpn.R.string.connection_settings_title),
+                            note = androidx.compose.ui.res.stringResource(cloud.veritasvpn.R.string.wifi_auto_connect_title) +
+                                " · " + androidx.compose.ui.res.stringResource(cloud.veritasvpn.R.string.kill_switch_status_title),
+                            icon = Icons.Rounded.Public,
+                            onClick = { navigate(onConnectionSettings) },
                         )
                     }
 
