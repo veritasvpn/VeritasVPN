@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode, type
 import { bt, getBillingLang, setBillingLang, subscribeBillingLang, type BillingLang } from "./billingCopy";
 import type { ShieldFlags, ShieldNoticePrefs } from "./shield";
 import type { ShieldCategoryRow } from "./shieldNotices";
+import { formatRemaining, type ShieldMode } from "./shieldControl";
+import { shieldControlCopy } from "./shieldControlCopy";
 
 export type StealthChoice = "auto" | "udp" | "stealth";
 
@@ -439,6 +441,68 @@ export function StealthSettingsScreen({
   );
 }
 
+function ShieldMasterCard({
+  mode,
+  pausedUntilEpochMs,
+  nowMs,
+  onMasterChange,
+  onPause,
+  onResume,
+}: {
+  mode: ShieldMode;
+  pausedUntilEpochMs: number;
+  nowMs?: number;
+  onMasterChange?: (on: boolean) => void;
+  onPause?: () => void;
+  onResume?: () => void;
+}) {
+  const lang = useSyncExternalStore(subscribeBillingLang, getBillingLang, getBillingLang);
+  const copy = shieldControlCopy(lang);
+  const on = mode === "on";
+  const remaining = Math.max(0, pausedUntilEpochMs - (nowMs ?? Date.now()));
+  return (
+    <div className={`shield-master-card${on ? " is-on" : ""}`}>
+      <div className="shield-master-head">
+        <div className="tunnel-toggle-copy">
+          <strong>{copy.masterTitle}</strong>
+          <span className={`shield-master-state${on ? " is-on" : ""}`}>{copy.state[mode]}</span>
+          <span>{copy.masterSubtitle}</span>
+        </div>
+        <button
+          type="button"
+          className="shield-switch"
+          aria-pressed={on}
+          aria-label={copy.masterTitle}
+          onClick={() => onMasterChange?.(!on)}
+        >
+          <i className={on ? "on" : ""} aria-hidden="true" />
+        </button>
+      </div>
+      {mode === "on" && (
+        <div className="shield-master-actions">
+          <button type="button" className="shield-pill" onClick={() => onPause?.()}>
+            {copy.pause}
+          </button>
+        </div>
+      )}
+      {mode === "paused" && (
+        <div className="shield-master-actions">
+          <p className="shield-paused-countdown" role="status">{copy.pausedCountdown(formatRemaining(remaining))}</p>
+          <p className="shield-protection-notice">{copy.pausedNotice}</p>
+          <button type="button" className="shield-pill is-primary" onClick={() => onResume?.()}>
+            {copy.resumeNow}
+          </button>
+        </div>
+      )}
+      {mode === "off" && (
+        <div className="shield-master-actions">
+          <p className="shield-protection-notice">{copy.offNotice}</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function ShieldSettingsScreen({
   flags,
   noticePrefs,
@@ -446,6 +510,12 @@ export function ShieldSettingsScreen({
   isPremium,
   connected,
   error,
+  shieldMode = "on",
+  pausedUntilEpochMs = 0,
+  nowMs,
+  onMasterChange,
+  onPause,
+  onResume,
   onChange,
   onNoticeChange,
   onUpgrade,
@@ -457,11 +527,18 @@ export function ShieldSettingsScreen({
   isPremium: boolean;
   connected: boolean;
   error: string;
+  shieldMode?: ShieldMode;
+  pausedUntilEpochMs?: number;
+  nowMs?: number;
+  onMasterChange?: (on: boolean) => void;
+  onPause?: () => void;
+  onResume?: () => void;
   onChange: (next: ShieldFlags) => void;
   onNoticeChange: (next: ShieldNoticePrefs) => void;
   onUpgrade: () => void;
   onBack: () => void;
 }) {
+  useSyncExternalStore(subscribeBillingLang, getBillingLang, getBillingLang);
   const toggles: { key: keyof ShieldFlags; title: string; subtitle: string }[] = [
     {
       key: "block_ads",
@@ -499,6 +576,17 @@ export function ShieldSettingsScreen({
             : "Saved on this device. Applied the next time you connect."}
       </p>
       {error && <p className="shield-error" role="alert">{error}</p>}
+      {isPremium && (
+        <ShieldMasterCard
+          mode={shieldMode}
+          pausedUntilEpochMs={pausedUntilEpochMs}
+          nowMs={nowMs}
+          onMasterChange={onMasterChange}
+          onPause={onPause}
+          onResume={onResume}
+        />
+      )}
+      {isPremium && <p className="tunnel-section-label">{shieldControlCopy().advanced}</p>}
       {toggles.map((row) => (
         <div key={row.key} className={`tunnel-toggle-card${flags[row.key] && isPremium ? " is-on" : ""}`}>
           <div className="tunnel-toggle-copy">

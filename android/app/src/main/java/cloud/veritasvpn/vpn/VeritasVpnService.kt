@@ -292,6 +292,7 @@ class VeritasVpnService : GoBackend.VpnService(), Tunnel {
         active = this
         createNotificationChannel()
         registerVpnNetworkWatch()
+        startShieldPauseWatch()
         scope.launch {
             while (isActive) {
                 defaultNetworkSignals.receive()
@@ -1052,6 +1053,58 @@ class VeritasVpnService : GoBackend.VpnService(), Tunnel {
                     }
                 }
             }
+        }
+    }
+
+    private var shieldPauseJob: Job? = null
+
+    /**
+     * Ends a 10-minute Shield pause on time while the VPN service runs, even if
+     * the app screen is closed. The deadline is stored, so a restarted process
+     * picks it up here too. A failed PATCH leaves syncPending set and is retried.
+     */
+    private fun startShieldPauseWatch() {
+        if (shieldPauseJob?.isActive == true) return
+        shieldPauseJob = scope.launch {
+            while (isActive) {
+                var waitMs = 30_000L
+                try {
+                    val now = System.currentTimeMillis()
+                    ShieldControlStore.reconcile(this@VeritasVpnService, now)
+                    var state = ShieldControlStore.read(this@VeritasVpnService)
+                    if (state.syncPending && sessionIntended() && !controlSignedOut) {
+                        syncShieldPauseRestore()
+                        state = ShieldControlStore.read(this@VeritasVpnService)
+                    }
+                    if (state.pausedUntilEpochMs > now) {
+                        waitMs = (state.pausedUntilEpochMs - now).coerceIn(500L, 30_000L)
+                    } else if (state.syncPending) {
+                        waitMs = 30_000L
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.i(TAG, "shield pause watch: ${e.javaClass.simpleName}")
+                }
+                delay(waitMs)
+            }
+        }
+    }
+
+    private suspend fun syncShieldPauseRestore() {
+        val peerId = VpnSettings.currentPeerId(this) ?: return
+        val policy = VpnSettings.shieldPolicy(this)
+        try {
+            val ok = AuthenticatedApi.execute(authRepo, { token ->
+                ApiClient.patch("/api/v1/wg/peers/$peerId", policy.wireBody(), token)
+            }) { res -> res.isSuccessful }
+            if (ok && VpnSettings.shieldPolicy(this) == policy) {
+                ShieldControlStore.setSyncPending(this, false)
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.i(TAG, "shield restore sync deferred: ${e.javaClass.simpleName}")
         }
     }
 
@@ -4911,6 +4964,8 @@ class VeritasVpnService : GoBackend.VpnService(), Tunnel {
                     .apply()
             }
             VpnSettings.setCurrentPeerId(this, peer.peerId)
+            // The new peer was created with the stored Shield policy.
+            ShieldControlStore.setSyncPending(this, false)
 
             if (freshInterface) nextTunnelIsFresh = true
             val state = try {

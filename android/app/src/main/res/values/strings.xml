@@ -27,4 +27,19 @@
     <string name="verify_email_open_app">Open email app</string>
     <string name="verify_email_no_app">No email app found on this device.</string>
     <string name="verify_email_back">Back to sign in</string>
+
+    <!-- Veritas Shield master switch and 10-minute pause -->
+    <string name="shield_master_title">Veritas Shield</string>
+    <string name="shield_master_subtitle">Turn all Shield protection off or back on. Your category choices are remembered.</string>
+    <string name="shield_master_state_on">On</string>
+    <string name="shield_master_state_off">Off</string>
+    <string name="shield_master_state_paused">Paused</string>
+    <string name="shield_advanced">ADVANCED</string>
+    <string name="shield_pause_action">Pause for 10 minutes</string>
+    <string name="shield_paused_countdown">Paused — resumes in %1$s</string>
+    <string name="shield_resume_now">Resume now</string>
+    <string name="shield_off_notice">Veritas Shield is off. Malware and phishing protection is also off until you turn Shield back on.</string>
+    <string name="shield_paused_notice">Veritas Shield is paused. Malware and phishing protection is also paused until Shield resumes.</string>
+    <string name="shield_update_failed">Could not update Veritas Shield. Try again.</string>
+    <string name="shield_sync_pending">Saved on this device, but Veritas Shield could not reach the server yet. It will try again automatically.</string>
 </resources>

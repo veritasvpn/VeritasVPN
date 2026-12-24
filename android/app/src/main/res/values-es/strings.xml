@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Veritas Shield master switch and 10-minute pause -->
+    <string name="shield_master_title">Veritas Shield</string>
+    <string name="shield_master_subtitle">Desactiva o vuelve a activar toda la protección de Shield. Se recuerdan tus categorías elegidas.</string>
+    <string name="shield_master_state_on">Activado</string>
+    <string name="shield_master_state_off">Desactivado</string>
+    <string name="shield_master_state_paused">En pausa</string>
+    <string name="shield_advanced">AVANZADO</string>
+    <string name="shield_pause_action">Pausar por 10 minutos</string>
+    <string name="shield_paused_countdown">En pausa — se reanuda en %1$s</string>
+    <string name="shield_resume_now">Reanudar ahora</string>
+    <string name="shield_off_notice">Veritas Shield está desactivado. La protección contra malware y phishing también está desactivada hasta que vuelvas a activar Shield.</string>
+    <string name="shield_paused_notice">Veritas Shield está en pausa. La protección contra malware y phishing también está en pausa hasta que Shield se reanude.</string>
+    <string name="shield_update_failed">No se pudo actualizar Veritas Shield. Inténtalo de nuevo.</string>
+    <string name="shield_sync_pending">Guardado en este dispositivo, pero Veritas Shield aún no pudo comunicarse con el servidor. Lo intentará de nuevo automáticamente.</string>
+</resources>

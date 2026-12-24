@@ -47,7 +47,23 @@ import { SettingsDrawer, ShieldSettingsScreen, StealthSettingsScreen, TunnelSett
 import { modeAfterStealthTap, transportsForChoice } from "./stealthChoice";
 import { HelpSupport } from "./HelpSupport";
 import { choosePublicEndpoint, isRecordableError, readStoredLastError, sanitizeError, writeStoredLastError } from "./support";
-import { readShieldFlags, readShieldNoticePrefs, shieldRequest, writeShieldFlags, writeShieldNoticePrefs, type ShieldFlags } from "./shield";
+import {
+  applyShieldControl,
+  pauseShield,
+  readShieldControl,
+  reconcileShieldExpiry,
+  resumeShield,
+  setCategories,
+  setMaster,
+  setShieldSyncPending,
+  shieldFlagsForConnect,
+  shieldMode,
+  writeShieldControl,
+  type ShieldControlState,
+  type ShieldTransition,
+} from "./shieldControl";
+import { shieldControlCopy } from "./shieldControlCopy";
+import { readShieldFlags, readShieldNoticePrefs, shieldRequest, writeShieldNoticePrefs, type ShieldFlags } from "./shield";
 import { planShieldNotices, readBlocks, readNotices, shieldCategoryRows, type ShieldBlocks } from "./shieldNotices";
 import { listenForShieldNotification, sendShieldNotification } from "./shieldNotify";
 import { HeroConnectControl, SERVICE_CARD_ID, type HeroPhase } from "./HeroConnect";
@@ -1077,7 +1093,13 @@ function App() {
   const [showSignOutConfirm, setShowSignOutConfirm] = useState(false);
   const [showTunnelSettings, setShowTunnelSettings] = useState(false);
   const [showShieldSettings, setShowShieldSettings] = useState(false);
-  const [shieldFlags, setShieldFlags] = useState<ShieldFlags>(() => readShieldFlags());
+  const [shieldFlags, setShieldFlags] = useState<ShieldFlags>(() => {
+    reconcileShieldExpiry();
+    return readShieldFlags();
+  });
+  const [shieldControl, setShieldControl] = useState<ShieldControlState>(() => readShieldControl());
+  const [shieldClockMs, setShieldClockMs] = useState(() => Date.now());
+  const shieldSyncInFlight = useRef(false);
   const [shieldNoticePrefs, setShieldNoticePrefs] = useState(() => readShieldNoticePrefs());
   const [shieldBlocks, setShieldBlocks] = useState<ShieldBlocks | null>(null);
   const [shieldBanner, setShieldBanner] = useState("");
@@ -1901,7 +1923,7 @@ function App() {
           device_model: metadata.device_model,
           device_os_version: metadata.device_os_version,
           client_version: metadata.client_version,
-          ...shieldRequest(shieldFlagsRef.current),
+          ...shieldRequest(shieldFlagsForConnect()),
         }),
       };
       const res = recover
@@ -1916,6 +1938,8 @@ function App() {
       }
       createdPeerId = peer.peer_id;
       connectPeerRef.current = peer.peer_id;
+      // The new peer was created with the stored Shield policy.
+      setShieldSyncPending(false);
 
       const allowedRaw = peer.client_allowed_ips || peer.allowed_ips || ["0.0.0.0/0", "::/0"];
       const allowed = applyExcludeLan(allowedRaw, excludeLanRef.current);
@@ -2721,31 +2745,105 @@ function App() {
     };
   }, [openShieldSettings]);
 
-  const applyShieldFlags = useCallback(async (next: ShieldFlags) => {
-    const previous = shieldFlagsRef.current;
-    const generation = ++shieldWriteGen.current;
-    setShieldFlags(next);
-    writeShieldFlags(next);
-    setShieldError("");
+  const syncShieldLive = useCallback(async (target: ShieldFlags, generation: number, rollback: ShieldControlState | null) => {
     const id = peerIdRef.current;
-    if (!connectedRef.current || !id) return;
+    if (!connectedRef.current || !id) {
+      // Saved on this device. Peer create sends it on the next connect.
+      setShieldSyncPending(false);
+      setShieldControl(readShieldControl());
+      return;
+    }
+    let failed = false;
+    let rejected = false;
     try {
       const res = await fetchWithAuth(`${AUTH_API}/api/v1/wg/peers/${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(shieldRequest(next)),
+        body: JSON.stringify(shieldRequest(target)),
       });
       if (!res.ok) {
-        const body = await readApiJson<{ error?: string }>(res);
-        throw new Error(body.error || "Could not update Veritas Shield. Try again.");
+        failed = true;
+        rejected = res.status >= 400 && res.status < 500;
       }
     } catch (err) {
-      if (generation !== shieldWriteGen.current || err instanceof SessionExpiredError) return;
-      writeShieldFlags(previous);
-      setShieldFlags(previous);
-      setShieldError(toUserMessage(err));
+      if (err instanceof SessionExpiredError) return;
+      failed = true;
     }
+    if (generation !== shieldWriteGen.current) return;
+    if (failed && rejected && rollback) {
+      // The server refused the change: put the previous state back.
+      writeShieldControl({ ...rollback, syncPending: false });
+      const restored = readShieldControl();
+      shieldFlagsRef.current = restored.live;
+      setShieldFlags(restored.live);
+      setShieldControl(restored);
+      setShieldError(shieldControlCopy().updateFailed);
+      return;
+    }
+    // Offline or the server did not answer: keep the saved change and retry later.
+    setShieldSyncPending(failed);
+    setShieldControl(readShieldControl());
+    if (failed) setShieldError(shieldControlCopy().syncPending);
   }, []);
+
+  const applyShieldTransition = useCallback((
+    action: (state: ShieldControlState, nowMs: number) => ShieldTransition,
+    userInitiated = true,
+  ) => {
+    const rollback = readShieldControl();
+    const t = applyShieldControl(action);
+    const generation = ++shieldWriteGen.current;
+    shieldFlagsRef.current = t.state.live;
+    setShieldFlags(t.state.live);
+    setShieldControl(t.state);
+    setShieldClockMs(Date.now());
+    if (userInitiated) setShieldError("");
+    if (!t.changed) return;
+    void syncShieldLive(t.state.live, generation, userInitiated ? rollback : null);
+  }, [syncShieldLive]);
+
+  const applyShieldFlags = useCallback(async (next: ShieldFlags) => {
+    applyShieldTransition((state, now) => setCategories(state, next, now));
+  }, [applyShieldTransition]);
+
+  // Pause timer, startup check and retry of a Shield change the server has not received.
+  useEffect(() => {
+    let cancelled = false;
+    let lastRetryAt = 0;
+    const tick = () => {
+      if (cancelled) return;
+      const now = Date.now();
+      setShieldClockMs(now);
+      const restored = reconcileShieldExpiry(now);
+      const state = readShieldControl();
+      if (restored) {
+        shieldFlagsRef.current = state.live;
+        setShieldFlags(state.live);
+      }
+      setShieldControl((prev) => (JSON.stringify(prev) === JSON.stringify(state) ? prev : state));
+      if (state.syncPending) {
+        if (connectedRef.current && peerIdRef.current && !shieldSyncInFlight.current && now - lastRetryAt >= 15_000) {
+          lastRetryAt = now;
+          shieldSyncInFlight.current = true;
+          const generation = ++shieldWriteGen.current;
+          void syncShieldLive(state.live, generation, null).finally(() => { shieldSyncInFlight.current = false; });
+        }
+        // While disconnected the pending flag stays set. It is cleared when a new
+        // peer is created with the stored policy, or when a retry PATCH succeeds.
+      }
+    };
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    const onVisible = () => { if (document.visibilityState === "visible") tick(); };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", tick);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", tick);
+    };
+  }, [syncShieldLive, connected, peerId]);
 
   const setExcludeLanValue = useCallback((next: boolean) => {
     if (excludeLan === next) return;
@@ -3203,6 +3301,12 @@ function App() {
             isPremium={subscriptionActive}
             connected={connected}
             error={shieldError}
+            shieldMode={shieldMode(shieldControl, shieldClockMs)}
+            pausedUntilEpochMs={shieldControl.pausedUntilEpochMs}
+            nowMs={shieldClockMs}
+            onMasterChange={(on) => applyShieldTransition((state, now) => setMaster(state, on, now))}
+            onPause={() => applyShieldTransition((state, now) => pauseShield(state, now))}
+            onResume={() => applyShieldTransition((state, now) => resumeShield(state, now))}
             onChange={(next) => { void applyShieldFlags(next); }}
             onNoticeChange={(next) => {
               setShieldNoticePrefs(next);

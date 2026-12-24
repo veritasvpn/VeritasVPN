@@ -2550,3 +2550,128 @@ button.hero-circle.is-static { cursor: default; }
 .settings-language-switch button { min-width: 44px; padding: 6px 12px; border: 0; border-radius: 999px; background: transparent; color: inherit; font: inherit; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; cursor: pointer; }
 .settings-language-switch button.is-active { background: rgba(0, 210, 255, 0.14); box-shadow: inset 0 0 0 1px rgba(0, 210, 255, 0.35); }
 .settings-language-switch button:focus-visible { outline: 2px solid #00d2ff; outline-offset: 2px; }
+
+/* Veritas Shield master switch and 10-minute pause */
+.shield-master-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  margin-top: 14px;
+  padding: 16px;
+  border: 1px solid rgba(64, 143, 212, 0.34);
+  border-radius: 18px;
+  background: linear-gradient(180deg, var(--card-elevated), var(--ink2));
+  box-shadow: 0 14px 28px rgba(7, 86, 217, 0.16);
+  color: var(--paper);
+}
+
+.shield-master-card.is-on {
+  border-color: rgba(64, 196, 255, 0.55);
+}
+
+.shield-master-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.shield-master-head strong {
+  font-size: 16px;
+}
+
+.shield-master-state {
+  color: var(--paper-dim);
+  font-weight: 600;
+}
+
+.shield-master-state.is-on {
+  color: var(--cyan);
+}
+
+.shield-master-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.shield-paused-countdown {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.shield-protection-notice {
+  margin: 0;
+  color: var(--cyan-hover);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.shield-pill {
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink3);
+  color: var(--paper);
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1;
+  padding: 9px 14px;
+  cursor: pointer;
+}
+
+.shield-pill.is-primary {
+  background: var(--cyan);
+  color: var(--ink);
+}
+
+.shield-master-card .shield-switch i {
+  display: block;
+  position: relative;
+  width: 52px;
+  height: 32px;
+  border-radius: 999px;
+  background: var(--ink3);
+}
+
+.shield-master-card .shield-switch i::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--paper-dim);
+  transition: transform 0.15s ease;
+}
+
+.shield-master-card .shield-switch i.on {
+  background: var(--cyan);
+}
+
+.shield-master-card .shield-switch i.on::after {
+  background: #fff;
+  transform: translateX(20px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shield-master-card .shield-switch i::after,
+  .shield-master-card .shield-switch i,
+  .shield-pill {
+    transition: none;
+  }
+}
+
+.shield-master-head .tunnel-toggle-copy strong,
+.shield-master-head .tunnel-toggle-copy span {
+  display: block;
+}
+
+.shield-master-head .tunnel-toggle-copy span {
+  margin-top: 4px;
+}
