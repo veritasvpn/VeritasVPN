@@ -13,16 +13,16 @@ images:
     digest: sha256:248dbfffe55eca060324ed97e1e3a68e5c25c4e8720fb1683cfd7255102fe3cd
   - name: localhost:31500/wg-manager
     newName: localhost:31500/wg-manager
-    # pgx 5.13.0 from e169ab48.
-    digest: sha256:ea3a8a77343627f67905891ebaa4f25ad3c0e89c72580c6f2d713f220b019495
+    # Persistent router peers exempt from stale expiry (migration 011) from 447affb (#427), built from master 7ff3349, running on the Dell.
+    digest: sha256:d3e37a08bc0a589360de1452a451d677f8255a6bd2fe3f355ebdc5b6dd112f83
   - name: localhost:31500/billing-svc
     newName: localhost:31500/billing-svc
-    # B7 MoonPay backend (inert until keys are set) from e3ec53a (#408) + B8 webhook infra (#409), running on the Dell.
-    digest: sha256:38f91171ff897e7656f7ae5cdb69dd3be7a162624a83844f2bcd7a989cc3c2df
+    # Stablecoin checkout unavailable copy from 3fb8ebe (#423), built from master 7ff3349 on top of the previously running 11e1ce5 (#415) image, running on the Dell.
+    digest: sha256:dba712b7d2bcf5899c0e43647a81187b282cc3e844dcbd411e258cb9e3b9ad2a
   - name: localhost:31500/veritas-agent
     newName: localhost:31500/veritas-agent
-    # Shield malware feed with disk-backed per-feed cache under 512Mi (5486bb8).
-    digest: sha256:743398ebb8880ede76c7d91b832c5f0730942c37d5a3c356783f726afd922a21
+    # Persistent router peers skipped in stale reporting from 447affb (#427), built from master 7ff3349, running on the Dell.
+    digest: sha256:177351b508d450ceda0d409f264f34a9f9e58dc5b14440fc6eb9186b79d9d640
   - name: localhost:31500/wstunnel
     newName: localhost:31500/wstunnel
     # Stealth tunnel image running on the Dell.
