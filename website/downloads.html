@@ -1,17 +1,20 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Get VeritasVPN for Android, Linux, and Windows. macOS and the Chrome extension are not yet available.">
-    <title>Download VeritasVPN</title>
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="css/style-typography1.css?v=speed9">
-    <link rel="stylesheet" href="css/page-utilities.css">
-    <link rel="stylesheet" href="/css/motion.css?v=motion1">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Get VeritasVPN for Android, Linux, and Windows. macOS and the Chrome extension are not yet available.">
+  <title>Download VeritasVPN</title>
+  <link rel="stylesheet" href="/css/style-typography1.css?v=speed9">
+  <link rel="stylesheet" href="/css/page-utilities.css">
+  <link rel="stylesheet" href="/css/motion.css?v=motion1">
+  <link rel="stylesheet" href="/css/premium-pages.css?v=pp3b">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="/assets/favicon.png">
   <link rel="canonical" href="https://veritasvpn.cloud/downloads">
+  <link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/downloads">
+  <link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/downloads">
+  <link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/downloads">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="VeritasVPN">
   <meta property="og:locale" content="en_US">
@@ -27,7 +30,7 @@
   <meta name="twitter:description" content="Get VeritasVPN for Android, Linux, and Windows. macOS and the Chrome extension are not yet available.">
   <meta name="twitter:image" content="https://veritasvpn.cloud/assets/og-image.png">
   <meta name="twitter:image:alt" content="VeritasVPN">
-  <script type="application/ld+json">
+<script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@graph": [
@@ -108,52 +111,83 @@
     </div>
   </nav>
 
-    <main class="downloads-page">
-        <section class="downloads-hero">
-            <div class="container">
-                <span class="downloads-hero-emblem" aria-hidden="true"><img src="assets/logo-mark.png" alt=""></span>
-                <h1>Choose your VeritasVPN app</h1>
-                <p>One private account across Android, Linux, and Windows today. macOS remains in active development. The Chrome extension is not yet available.</p>
-            </div>
-        </section>
+  <div class="pp-progress" aria-hidden="true"></div>
+  <main class="pp-main dl-main">
+  <div class="pp-backdrop" aria-hidden="true">
+    <div class="pp-aurora"></div>
+    <div class="pp-grid"></div>
+  </div>
+  <div class="pp-wrap">
+    <div class="pp-lang">
+      <nav class="pp-lang-switch" aria-label="Language">
+        <a href="/downloads" hreflang="en" lang="en" aria-current="true">EN</a>
+        <a href="/es/downloads" hreflang="es" lang="es">ES</a>
+      </nav>
+    </div>
+    <header class="pp-hero pp-hero-in dl-hero">
+      <span class="dl-hero-emblem" aria-hidden="true"><img src="/assets/logo-mark-v2.webp" alt="" width="44" height="44"></span>
+      <p class="pp-kicker">Downloads</p>
+      <h1 class="pp-title pp-sheen">Choose your VeritasVPN app</h1>
+      <p class="pp-lede">One private account across Android, Linux, and Windows today. macOS remains in active development. The Chrome extension is not yet available.</p>
+    </header>
 
-        <section class="downloads platform-catalog" id="downloads">
-            <div class="container">
-                <div class="platform-grid" aria-label="VeritasVPN apps">
-                    <article class="platform-card is-available">
-                        <span class="platform-badge">Available now</span>
-                        <span class="platform-icon" aria-hidden="true"><img src="assets/icon-android-veritas.svg" alt=""></span>
-                        <div><h2>Android</h2><p>Full-device WireGuard with Veritas Shield, live world map, and private account support. Google Play installs get automatic updates and Play billing.</p></div>
-                        <span class="platform-action platform-action--play"><a class="play-badge" href="https://play.google.com/store/apps/details?id=cloud.veritasvpn" target="_blank" rel="noopener"><img src="assets/google-play-badge.png" alt="Get it on Google Play" width="646" height="250"></a><a class="install-notes-link" href="/install/android">Installation steps</a><span class="apk-mini"><a href="/install/android#apk">Download the .apk</a><span>For phones without Google Play, or to pay privately with Bitcoin. Signed by VeritasVPN; the Play version uses Google Play subscriptions instead. Switching between the Google Play version and this APK requires uninstalling the other one first.</span></span></span>
-                    </article>
+    <section class="dl-grid" aria-label="VeritasVPN apps" data-stagger>
+      <article class="pp-card pp-card--lift pp-border pp-tilt dl-card is-available" data-spotlight data-reveal>
+        <span class="dl-badge">Available now</span>
+        <span class="dl-icon" aria-hidden="true"><img src="/assets/icon-android-veritas.svg" alt=""></span>
+        <div><h2>Android</h2><p>Full-device WireGuard with Veritas Shield, live world map, and private account support. Google Play installs get automatic updates and Play billing.</p></div>
+        <div class="dl-android-actions"><a class="play-badge" href="https://play.google.com/store/apps/details?id=cloud.veritasvpn" target="_blank" rel="noopener"><img src="/assets/google-play-badge.png" alt="Get it on Google Play" width="646" height="250"></a><a class="install-notes-link" href="/install/android">Installation steps</a><span class="apk-mini"><a href="/install/android#apk">Download the .apk</a><span>For phones without Google Play, or to pay privately with Bitcoin. Signed by VeritasVPN; the Play version uses Google Play subscriptions instead. Switching between the Google Play version and this APK requires uninstalling the other one first.</span></span></div>
+      </article>
 
-                    <a class="platform-card is-available" href="/install/linux">
-                        <span class="platform-badge">Available now</span>
-                        <span class="platform-icon platform-icon--linux" aria-hidden="true"><img src="assets/icon-linux-veritas.svg" alt=""></span>
-                        <div><h2>Linux</h2><p>Native WireGuard desktop client with Premium Veritas Shield toggles for malicious sites, trackers, ads, and adult sites.</p></div>
-                        <span class="platform-action">Download for Linux <b>→</b></span>
-                    </a>
+      <a class="pp-card pp-card--lift pp-border pp-tilt dl-card is-available" data-spotlight data-reveal href="/install/linux">
+        <span class="dl-badge">Available now</span>
+        <span class="dl-icon" aria-hidden="true"><img src="/assets/icon-linux-veritas.svg" alt=""></span>
+        <div><h2>Linux</h2><p>Native WireGuard desktop client with Premium Veritas Shield toggles for malicious sites, trackers, ads, and adult sites.</p></div>
+        <span class="dl-action">Download for Linux <b aria-hidden="true">→</b></span>
+      </a>
 
-                    <a class="platform-card is-available" href="/install/windows">
-                        <span class="platform-badge">Available now</span>
-                        <span class="platform-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12V6.5l8-1.1V12H3Zm9 0h9V4.2L12 2.9V12ZM3 13h8v6.6l-8-1.1V13Zm9 0h9v6.8l-9 1.3V13Z"/></svg></span>
-                        <div><h2>Windows</h2><p>Per-machine setup with one administrator prompt. Windows 11 is the target; Windows 10 version 22H2 is best effort.</p></div>
-                        <span class="platform-action">Download for Windows <b>→</b></span>
-                    </a>
-                    <article class="platform-card is-coming" aria-disabled="true"><span class="platform-badge">Coming soon…</span><span class="platform-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 15 2.94 8.53 4.7 5.41c.87-1.56 2.43-2.55 4.12-2.58 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.88M13 3.5c.73-.83 1.22-1.98 1.08-3.13-1.05.04-2.31.7-3.06 1.58-.67.78-1.26 2.03-1.1 3.22 1.16.09 2.35-.59 3.08-1.67Z"/></svg></span><div><h2>macOS</h2><p>A signed and notarized Apple Silicon release is on the roadmap.</p></div><span class="platform-action">Coming soon…</span></article>
-                    <article class="platform-card is-coming" aria-disabled="true"><span class="platform-badge">Coming soon…</span><span class="platform-icon"><strong>iOS</strong></span><div><h2>iPhone &amp; iPad</h2><p>Private mobile protection designed for Apple devices.</p></div><span class="platform-action">Coming soon…</span></article>
-                    <article class="platform-card is-coming" aria-disabled="true"><span class="platform-badge">Coming soon…</span><span class="platform-icon" aria-hidden="true"><img src="assets/icon-chrome-veritas.svg" alt=""></span><div><h2>Chrome</h2><p>The Chrome extension is not yet available. It is not on the Chrome Web Store.</p></div><span class="platform-action">Coming soon…</span></article>
+      <a class="pp-card pp-card--lift pp-border pp-tilt dl-card is-available" data-spotlight data-reveal href="/install/windows">
+        <span class="dl-badge">Available now</span>
+        <span class="dl-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12V6.5l8-1.1V12H3Zm9 0h9V4.2L12 2.9V12ZM3 13h8v6.6l-8-1.1V13Zm9 0h9v6.8l-9 1.3V13Z"/></svg></span>
+        <div><h2>Windows</h2><p>Per-machine setup with one administrator prompt. Windows 11 is the target; Windows 10 version 22H2 is best effort.</p></div>
+        <span class="dl-action">Download for Windows <b aria-hidden="true">→</b></span>
+      </a>
 
-                </div>
-                <p class="platform-note"><span></span> Available apps are maintained for the current 64-bit platform versions.</p>
-                <p class="platform-note"><span></span> Android, Linux, and Windows can use Stealth when a network blocks plain WireGuard UDP. <a href="/support#stealth">Connection modes</a>.</p>
-                <p class="platform-note"><span></span> Verify what you downloaded against <a href="/downloads/SHA256SUMS">SHA256SUMS</a> with <code>sha256sum --check --ignore-missing SHA256SUMS</code>. The same checksums are published on the <a href="https://github.com/veritasvpn/VeritasVPN/releases" rel="noopener">GitHub release</a> alongside build provenance attestation, so you can cross-check both sources.</p>
-                <p class="installer-unsigned-note">Windows may show “Windows protected your PC” because the app is new and not yet signed. Click <strong>More info</strong>, then <strong>Run anyway</strong>. <span lang="es">Windows puede mostrar “Windows protegió tu PC” porque la app es nueva y todavía no está firmada. Haz clic en <strong>Más información</strong> y luego en <strong>Ejecutar de todos modos</strong>.</span></p>
-            </div>
-        </section>
-    </main>
+      <article class="pp-card dl-card is-coming" aria-disabled="true" data-reveal>
+        <span class="dl-badge">Coming soon…</span>
+        <span class="dl-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 15 2.94 8.53 4.7 5.41c.87-1.56 2.43-2.55 4.12-2.58 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.88M13 3.5c.73-.83 1.22-1.98 1.08-3.13-1.05.04-2.31.7-3.06 1.58-.67.78-1.26 2.03-1.1 3.22 1.16.09 2.35-.59 3.08-1.67Z"/></svg></span>
+        <div><h2>macOS</h2><p>A signed and notarized Apple Silicon release is on the roadmap.</p></div>
+        <span class="dl-action">Coming soon…</span>
+      </article>
+      <article class="pp-card dl-card is-coming" aria-disabled="true" data-reveal>
+        <span class="dl-badge">Coming soon…</span>
+        <span class="dl-icon" aria-hidden="true"><strong>iOS</strong></span>
+        <div><h2>iPhone &amp; iPad</h2><p>Private mobile protection designed for Apple devices.</p></div>
+        <span class="dl-action">Coming soon…</span>
+      </article>
+      <article class="pp-card dl-card is-coming" aria-disabled="true" data-reveal>
+        <span class="dl-badge">Coming soon…</span>
+        <span class="dl-icon" aria-hidden="true"><img src="/assets/icon-chrome-veritas.svg" alt=""></span>
+        <div><h2>Chrome</h2><p>The Chrome extension is not yet available. It is not on the Chrome Web Store.</p></div>
+        <span class="dl-action">Coming soon…</span>
+      </article>
+    </section>
 
-    <footer class="footer">
+    <div class="dl-notes" data-reveal>
+      <p class="dl-note">Available apps are maintained for the current 64-bit platform versions.</p>
+      <p class="dl-note">Android, Linux, and Windows can use Stealth when a network blocks plain WireGuard UDP. <a href="/support#stealth">Connection modes</a>.</p>
+    </div>
+
+    <section class="pp-card pp-panel dl-panel" data-reveal aria-labelledby="dl-verify">
+      <h2 id="dl-verify">Verify your download</h2>
+      <p>Check what you downloaded against <a href="/downloads/SHA256SUMS">SHA256SUMS</a>. The same checksums are published on the <a href="https://github.com/veritasvpn/VeritasVPN/releases" rel="noopener">GitHub release</a> alongside build provenance attestation, so you can cross-check both sources.</p>
+      <div class="dl-cmd"><code>sha256sum --check --ignore-missing SHA256SUMS</code><button type="button" class="dl-copy" data-pp-copy data-dl-copy="sha256sum --check --ignore-missing SHA256SUMS" aria-label="Copy to clipboard: sha256sum --check --ignore-missing SHA256SUMS"><svg class="pp-copied-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="pp-swap"><span data-pp-swap-idle>Copy</span><span data-pp-swap-done>Copied</span></span></button><span class="dl-copy-status" role="status" aria-live="polite"></span></div>
+    </section>
+    <p class="dl-unsigned" data-reveal>Windows may show “Windows protected your PC” because the app is new and not yet signed. Click <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
+  </div>
+  </main>
+
+  <footer class="footer">
     <div class="container">
         <div class="footer-grid">
             <div class="footer-brand">
@@ -208,9 +242,11 @@
     </div>
 </footer>
 
-    <div class="auth-modal is-hidden" id="authModal" aria-hidden="true"></div>
 
-    <script type="module" src="./js/downloads-page.js?v=turnstileall1"></script>
+    <div class="auth-modal is-hidden" id="authModal" aria-hidden="true"></div>
+  <script type="module" src="/js/downloads-page.js?v=turnstileall1"></script>
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+  <script type="module" src="/js/premium-pages.js?v=pp3"></script>
+  <script type="module" src="/js/downloads-pages.js?v=pp3"></script>
 </body>
 </html>

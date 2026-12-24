@@ -1,20 +1,25 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VeritasVPN downloads</title>
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="../css/style-typography1.css?v=speed9">
-    <link rel="stylesheet" href="/css/motion.css?v=motion1">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="VeritasVPN is available for Android, Linux, and Windows. The Chrome extension is not yet available.">
+  <title>VeritasVPN downloads</title>
+  <link rel="stylesheet" href="/css/style-typography1.css?v=speed9">
+  <link rel="stylesheet" href="/css/page-utilities.css">
+  <link rel="stylesheet" href="/css/motion.css?v=motion1">
+  <link rel="stylesheet" href="/css/premium-pages.css?v=pp3b">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="/assets/favicon.png">
   <link rel="canonical" href="https://veritasvpn.cloud/install/chrome">
+  <link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/install/chrome">
+  <link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/install/chrome">
+  <link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/install/chrome">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="VeritasVPN">
   <meta property="og:locale" content="en_US">
   <meta property="og:title" content="VeritasVPN downloads">
-  <meta property="og:description" content="VeritasVPN — WireGuard from Paraguay plus Veritas Shield DNS security.">
+  <meta property="og:description" content="VeritasVPN is available for Android, Linux, and Windows. The Chrome extension is not yet available.">
   <meta property="og:url" content="https://veritasvpn.cloud/install/chrome">
   <meta property="og:image" content="https://veritasvpn.cloud/assets/og-image.png">
   <meta property="og:image:width" content="1200">
@@ -22,10 +27,10 @@
   <meta property="og:image:alt" content="VeritasVPN">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="VeritasVPN downloads">
-  <meta name="twitter:description" content="VeritasVPN — WireGuard from Paraguay plus Veritas Shield DNS security.">
+  <meta name="twitter:description" content="VeritasVPN is available for Android, Linux, and Windows. The Chrome extension is not yet available.">
   <meta name="twitter:image" content="https://veritasvpn.cloud/assets/og-image.png">
   <meta name="twitter:image:alt" content="VeritasVPN">
-  <script type="application/ld+json">
+<script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@graph": [
@@ -112,67 +117,38 @@
     </div>
   </nav>
 
-    <main class="downloads-page">
-        <section class="downloads-hero">
-            <div class="container">
-                <h1>Android and Linux</h1>
-                <p>Those are the VeritasVPN clients offered on this site. The Chrome extension is not yet available (coming soon) and is not on the Chrome Web Store.</p>
-                <div class="hero-actions installer-hero-action"><a class="btn btn-outline btn-lg" href="/downloads">View available apps</a></div>
-            </div>
-        </section>
-
-        <section class="downloads install-section">
-            <div class="container install-steps">
-                <h2>Available now</h2>
-                <p class="downloads-note">Android and Linux use the production WireGuard tunnel. Windows and macOS are still in development.</p>
-                <div class="hero-actions"><a class="play-badge" href="https://play.google.com/store/apps/details?id=cloud.veritasvpn" target="_blank" rel="noopener"><img src="../assets/google-play-badge.png" alt="Get it on Google Play" width="646" height="250"></a></div>
-                <p class="downloads-note"><a class="install-notes-link" href="/install/android">Installation steps</a> · <a href="/install/linux">Download for Linux</a></p>
-            </div>
-        </section>
-    </main>
-
-    <div class="auth-modal" id="authModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="authTitle">
-        <div class="auth-dialog">
-            <button type="button" class="auth-close" data-auth-close aria-label="Close">&times;</button>
-            <div class="auth-brand">
-                <img src="../assets/logo-mark.png" alt="" width="48" height="48">
-                <p class="auth-brand-name">Veritas<span>VPN</span></p>
-            </div>
-            <div class="auth-tabs" role="tablist">
-                <button type="button" class="auth-tab is-active" data-auth-tab="signin" role="tab" aria-selected="true">Sign in</button>
-                <button type="button" class="auth-tab" data-auth-tab="signup" role="tab" aria-selected="false">Sign up</button>
-            </div>
-            <h2 id="authTitle" class="auth-title">Sign in</h2>
-            <p id="authError" class="auth-error" hidden></p>
-            <form id="authForm" class="auth-form" novalidate>
-                <div id="authFormFields">
-                <label class="auth-field"><span>Email</span><input type="email" id="authEmail" required></label>
-                <label class="auth-field"><span>Password</span><input type="password" id="authPassword" required minlength="10"></label>
-                </div>
-                <div id="authTurnstile" class="auth-turnstile" hidden></div>
-                <button type="button" class="auth-reset" id="authReset">Forgot password?</button>
-                <button type="submit" class="btn btn-primary btn-block" id="authSubmit">Sign in</button>
-                <p class="auth-note is-hidden" id="authAnonNote">This account ID will be shown only once. A .txt file will download automatically.</p>
-            </form>
-            <div id="authForgot" class="auth-forgot" hidden>
-                <label class="auth-field"><span>Email</span><input type="email" id="authForgotEmail" required></label>
-                <button type="button" class="btn btn-primary btn-block" id="authForgotSubmit">Send reset link</button>
-                <button type="button" class="auth-forgot-back" id="authForgotBack">Back to sign in</button>
-            </div>
-            <div id="authVerifyPending" class="auth-forgot" hidden>
-                <p class="auth-verify-copy">We sent a verification link to <strong id="authVerifyEmail"></strong>. Open it to confirm your account before signing in.</p>
-                <button type="button" class="btn btn-primary btn-block" id="authVerifyResend">Resend verification email</button>
-                <button type="button" class="auth-forgot-back" id="authVerifyBack">← Back to sign in</button>
-            </div>
-            <button type="button" class="auth-anon-link" id="authAnonSignup">Skip email — create anonymous account</button>
-            <button type="button" class="auth-anon-link" id="authAnonSignin" hidden>Sign in with Account ID instead</button>
-            <div class="auth-divider"><span>or</span></div>
-            <button type="button" class="auth-switch" id="authSwitchHint">Don't have an account? Sign up</button>
-        </div>
+  <div class="pp-progress" aria-hidden="true"></div>
+  <main class="pp-main dl-main">
+  <div class="pp-backdrop" aria-hidden="true">
+    <div class="pp-aurora"></div>
+    <div class="pp-grid"></div>
+  </div>
+  <div class="pp-wrap">
+    <div class="pp-lang">
+      <nav class="pp-lang-switch" aria-label="Language">
+        <a href="/install/chrome" hreflang="en" lang="en" aria-current="true">EN</a>
+        <a href="/es/install/chrome" hreflang="es" lang="es">ES</a>
+      </nav>
     </div>
-    <script type="module" src="../js/main-install.js?v=auth23"></script>
-  <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
-<footer class="footer">
+    <header class="pp-hero pp-hero-in dl-hero">
+      <a class="dl-back" href="/downloads">← All downloads</a>
+      <span class="dl-hero-emblem" aria-hidden="true"><img src="/assets/icon-chrome-veritas.svg" alt=""></span>
+      
+      <h1 class="pp-title pp-sheen">Android, Linux, and Windows</h1>
+      <p class="pp-lede">Those are the VeritasVPN clients offered on this site. The Chrome extension is not yet available (coming soon) and is not on the Chrome Web Store.</p>
+      <div class="dl-hero-actions installer-hero-action"><a class="pp-btn pp-btn--ghost pp-shine" href="/downloads">View available apps</a></div>
+      
+    </header>
+    <section class="pp-card pp-panel dl-panel" data-reveal>
+      <h2>Available now</h2>
+      <p class="dl-info">Android, Linux, and Windows use the production WireGuard tunnel. macOS is still in development.</p>
+      <div class="hero-actions"><a class="play-badge" href="https://play.google.com/store/apps/details?id=cloud.veritasvpn" target="_blank" rel="noopener"><img src="/assets/google-play-badge.png" alt="Get it on Google Play" width="646" height="250"></a></div>
+      <p class="dl-note"><a class="install-notes-link" href="/install/android">Installation steps</a> · <a href="/install/linux">Download for Linux</a> · <a href="/install/windows">Download for Windows</a></p>
+    </section>
+  </div>
+  </main>
+
+  <footer class="footer">
     <div class="container">
         <div class="footer-grid">
             <div class="footer-brand">
@@ -226,5 +202,52 @@
         </div>
     </div>
 </footer>
+
+    <div class="auth-modal" id="authModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+        <div class="auth-dialog">
+            <button type="button" class="auth-close" data-auth-close aria-label="Close">&times;</button>
+            <div class="auth-brand">
+                <img src="/assets/logo-mark.png" alt="" width="48" height="48">
+                <p class="auth-brand-name">Veritas<span>VPN</span></p>
+            </div>
+            <div class="auth-tabs" role="tablist">
+                <button type="button" class="auth-tab is-active" data-auth-tab="signin" role="tab" aria-selected="true">Sign in</button>
+                <button type="button" class="auth-tab" data-auth-tab="signup" role="tab" aria-selected="false">Sign up</button>
+            </div>
+            <h2 id="authTitle" class="auth-title">Sign in</h2>
+            <p id="authError" class="auth-error" hidden></p>
+            <form id="authForm" class="auth-form" novalidate>
+                <div id="authFormFields">
+                <label class="auth-field"><span>Email</span><input type="email" id="authEmail" required></label>
+                <label class="auth-field"><span>Password</span><input type="password" id="authPassword" required minlength="10"></label>
+                </div>
+                <div id="authTurnstile" class="auth-turnstile" hidden></div>
+                <button type="button" class="auth-reset" id="authReset">Forgot password?</button>
+                <button type="submit" class="btn btn-primary btn-block" id="authSubmit">Sign in</button>
+                <p class="auth-note is-hidden" id="authAnonNote">This account ID will be shown only once. A .txt file will download automatically.</p>
+            </form>
+            <div id="authForgot" class="auth-forgot" hidden>
+                <label class="auth-field"><span>Email</span><input type="email" id="authForgotEmail" required></label>
+                <button type="button" class="btn btn-primary btn-block" id="authForgotSubmit">Send reset link</button>
+                <button type="button" class="auth-forgot-back" id="authForgotBack">Back to sign in</button>
+            </div>
+            <div id="authVerifyPending" class="auth-forgot" hidden>
+                <p class="auth-verify-copy">We sent a verification link to <strong id="authVerifyEmail"></strong>. Open it to confirm your account before signing in.</p>
+                <button type="button" class="btn btn-primary btn-block" id="authVerifyResend">Resend verification email</button>
+                <button type="button" class="auth-forgot-back" id="authVerifyBack">← Back to sign in</button>
+            </div>
+            <button type="button" class="auth-anon-link" id="authAnonSignup">Skip email — create anonymous account</button>
+            <button type="button" class="auth-anon-link" id="authAnonSignin" hidden>Sign in with Account ID instead</button>
+            <div class="auth-divider"><span>or</span></div>
+            <button type="button" class="auth-switch" id="authSwitchHint">Don't have an account? Sign up</button>
+        </div>
+    </div>
+
+
+
+  <script type="module" src="/js/main-install.js?v=auth23"></script>
+  <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+  <script type="module" src="/js/premium-pages.js?v=pp3"></script>
+  <script type="module" src="/js/downloads-pages.js?v=pp3"></script>
 </body>
 </html>
