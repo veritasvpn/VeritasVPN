@@ -972,3 +972,125 @@ html.motion-lite .pp-learn .learn-list a.pp-learn-topic:hover { transform: none;
 @keyframes pp-learn-rise { from { transform: translateY(18px); } }
 html.motion-ok .pp-learn .pp-hero-in > * { animation-name: pp-learn-rise; }
 html.motion-ok .pp-learn .pp-hero-in > .pp-sheen { animation-name: pp-learn-rise, pp-sheen; }
+
+/* ======================================================================
+   PR 5: SEO landing pages (anonymous, crypto, Paraguay) and comparisons,
+   EN + ES. Opt-in pp-seo- hooks. Body prose stays calm.
+   ====================================================================== */
+
+.pp-seo { position: relative; isolation: isolate; overflow-x: clip; }
+.pp-seo > .pp-backdrop { height: min(820px, 110vh); }
+.pp-seo .learn-article { position: relative; }
+
+/* Compare hubs: the hero glow pseudo-element used to stick out past 390 px phones (404 px scroll width). */
+.pp-seo-hub .learn-hero::before { left: 0; right: 0; }
+.pp-seo-hub .learn-hero.pp-seo-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, .7fr);
+  align-items: center;
+  gap: clamp(16px, 4vw, 40px);
+}
+.pp-seo-hero-copy { position: relative; z-index: 1; min-width: 0; }
+.pp-seo-art { display: block; width: 100%; max-width: 260px; height: auto; margin-top: 22px; opacity: .92; }
+.pp-seo-art--hub { max-width: 300px; margin-top: 0; justify-self: end; }
+.pp-seo-head h1, .pp-seo-hero h1 { overflow-wrap: anywhere; }
+
+/* Top bar: back link and language switch stay apart */
+.pp-seo .niche-top-bar { gap: 12px 16px; }
+.pp-seo .niche-top-bar .learn-back { margin-bottom: 0; }
+
+/* Fact cards */
+.pp-seo .niche-facts.pp-seo-facts > li.pp-seo-fact { border-radius: 16px; min-width: 0; }
+
+/* Comparison hub list as cards */
+.pp-seo .learn-list.pp-seo-list { display: grid; gap: 14px; }
+.pp-seo .learn-list a.pp-seo-topic {
+  border: 1px solid var(--pp-glass-border);
+  border-radius: 16px;
+  background: var(--pp-glass);
+}
+.pp-seo .learn-list a.pp-seo-topic:hover { transform: translateY(-3px); background: var(--pp-glass); }
+.pp-seo-arrow { display: inline-block; transition: transform .25s var(--ease-out, ease-out); }
+.pp-seo-topic:hover .pp-seo-arrow { transform: translateX(4px); }
+
+/* Comparison tables: scroll inside the wrapper, never the page; highlight the VeritasVPN column */
+.pp-seo .compare-table-wrap.pp-seo-table { max-width: 100%; overflow-x: auto; border-radius: 16px; -webkit-overflow-scrolling: touch; }
+.pp-seo .compare-table th:nth-child(2),
+.pp-seo .compare-table td:nth-child(2) { background: rgba(0, 210, 255, .06); }
+.pp-seo .compare-table thead th:nth-child(2) { color: #8fe6ff; box-shadow: inset 0 -2px 0 rgba(0, 210, 255, .55); }
+@media (max-width: 640px) {
+  .pp-seo .compare-table tbody th { white-space: normal; }
+  .pp-seo .compare-table th, .pp-seo .compare-table td { padding: 11px 12px; }
+}
+
+/* Comparison split cards */
+.pp-seo .compare-card.pp-seo-card { position: relative; border-radius: 16px; min-width: 0; }
+.pp-seo .compare-card.pp-seo-card--ours { border-color: rgba(0, 210, 255, .28); }
+.pp-seo .compare-split > * { min-width: 0; }
+
+/* FAQ accordions: rotating chevron, smooth open where the browser supports it */
+.pp-seo .niche-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 14px; list-style: none; }
+.pp-seo .niche-faq summary::-webkit-details-marker { display: none; }
+.pp-seo .niche-faq summary::after {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid #8fe6ff;
+  border-bottom: 2px solid #8fe6ff;
+  transform: rotate(45deg);
+  transition: transform .25s var(--ease-out, ease-out);
+}
+.pp-seo .niche-faq details[open] > summary::after { transform: rotate(-135deg); }
+.pp-seo .niche-faq summary:focus-visible { outline: 2px solid var(--pp-accent); outline-offset: 3px; border-radius: 4px; }
+@supports (interpolate-size: allow-keywords) {
+  :root { interpolate-size: allow-keywords; }
+  html.motion-ok .pp-seo .niche-faq details::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition: block-size .3s var(--ease-out, ease-out), content-visibility .3s allow-discrete;
+  }
+  html.motion-ok .pp-seo .niche-faq details[open]::details-content { block-size: auto; }
+}
+
+/* Related links as chips */
+.pp-seo .learn-related.pp-seo-related ul { display: flex; flex-wrap: wrap; gap: 10px; padding-left: 0; list-style: none; }
+.pp-seo .learn-related.pp-seo-related li a {
+  display: inline-flex;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--pp-glass-border);
+  background: rgba(10, 20, 38, .5);
+  text-decoration: none;
+}
+
+/* CTA */
+.pp-seo .learn-cta.pp-seo-cta { position: relative; overflow: hidden; isolation: isolate; }
+.pp-seo-cta::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(50% 80% at 90% 0%, rgba(0, 210, 255, .14), transparent 70%),
+    radial-gradient(40% 70% at 0% 100%, rgba(47, 107, 255, .16), transparent 70%);
+}
+
+@media (max-width: 860px) {
+  .pp-seo-hub .learn-hero.pp-seo-hero { grid-template-columns: minmax(0, 1fr); }
+  .pp-seo-art--hub { max-width: 240px; justify-self: center; }
+}
+@media (max-width: 520px) {
+  .pp-seo-art { max-width: 200px; }
+}
+
+/* Hero entrance on SEO pages slides without fading, so hero text (LCP) paints on the first frame. */
+@keyframes pp-seo-rise { from { transform: translateY(18px); } }
+html.motion-ok .pp-seo .pp-hero-in > * { animation-name: pp-seo-rise; }
+html.motion-ok .pp-seo .pp-hero-in > .pp-sheen,
+html.motion-ok .pp-seo .pp-hero-in h1.pp-sheen { animation-name: pp-seo-rise, pp-sheen; }
+
+/* Lite tier: no decorative hover movement */
+html.motion-lite .pp-seo-arrow { transition: none; }
+html.motion-lite .pp-seo .learn-list a.pp-seo-topic:hover { transform: none; }

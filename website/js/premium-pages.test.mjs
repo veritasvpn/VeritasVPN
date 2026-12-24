@@ -132,7 +132,7 @@ test("kit is first-party, uses no inline styles, and stays small", () => {
   assert.ok(jsGz <= 6 * 1024, "premium-pages.js is " + jsGz + " bytes gzipped (limit 6 KB)");
 });
 
-test("only the PR 2, PR 3 and PR 4 pages load the kit, and each loads both kit files; CSP is unchanged", () => {
+test("only the PR 2, PR 3, PR 4 and PR 5 pages load the kit, and each loads both kit files; CSP is unchanged", () => {
   const users = walk(website.pathname, ".html").filter((p) => /premium-pages\.(css|js)/.test(readFileSync(p, "utf8"))).map((p) => p.slice(website.pathname.length).replace(/^\//, "")).sort();
   const expected = [
     "404.html", "status.html", "verify-email.html", "reset-password.html",
@@ -191,8 +191,22 @@ test("only the PR 2, PR 3 and PR 4 pages load the kit, and each loads both kit f
     "es/learn/vpn-vs-proxy.html",
     "es/learn/vpn-vs-tor.html",
     "es/learn/what-can-wifi-owner-see.html",
+    "anonymous-vpn.html",
+    "crypto-vpn.html",
+    "paraguay-vpn.html",
+    "es/vpn-sin-correo.html",
+    "es/vpn-bitcoin.html",
+    "es/vpn-paraguay.html",
+    "compare/index.html",
+    "compare/mullvad.html",
+    "compare/ivpn.html",
+    "compare/proton.html",
+    "es/comparar/index.html",
+    "es/comparar/mullvad.html",
+    "es/comparar/ivpn.html",
+    "es/comparar/proton.html",
   ].sort();
-  assert.deepEqual(users, expected, "PR 2, PR 3 and PR 4 opt in the legacy, billing, downloads, install and Learn pages, EN + ES");
+  assert.deepEqual(users, expected, "PR 2 to PR 5 opt in the legacy, billing, downloads, install, Learn and SEO pages, EN + ES");
   for (const rel of users) {
     const html = readFileSync(new URL(rel, website), "utf8");
     assert.match(html, /\/css\/premium-pages\.css/, rel + " loads premium-pages.css");

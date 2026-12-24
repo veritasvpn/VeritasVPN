@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="/css/style-typography1.css?v=speed9">
   <link rel="stylesheet" href="/css/learn.css">
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
+  <link rel="stylesheet" href="/css/premium-pages.css?v=pp5">
   <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
   <script type="application/ld+json">
@@ -105,9 +106,15 @@
       </button>
     </div>
   </nav>
-  <main id="main" class="learn-page">
+  <div class="pp-progress" aria-hidden="true"></div>
+  <main id="main" class="learn-page pp-seo pp-seo-hub">
+  <div class="pp-backdrop" aria-hidden="true">
+    <div class="pp-aurora"></div>
+    <div class="pp-grid"></div>
+  </div>
     <div class="container">
-      <header class="learn-hero">
+      <header class="learn-hero pp-seo-hero">
+        <div class="pp-seo-hero-copy pp-hero-in">
         <div class="niche-top-bar">
           <p class="learn-brand">Veritas<span class="logo-highlight">VPN</span> Comparar</p>
           <nav class="niche-lang" aria-label="Language">
@@ -115,30 +122,32 @@
             <a href="/es/comparar/" hreflang="es" lang="es" aria-current="true">ES</a>
           </nav>
         </div>
-        <h1>Comparativas sin maquillaje</h1>
+        <h1 class="pp-sheen">Comparativas sin maquillaje</h1>
         <p class="learn-lede">Decimos abiertamente dónde ganan los proveedores grandes (más países, apps de Apple, auditorías previas) y dónde destaca VeritasVPN ($3/mes, nodo físico en Paraguay, USDC/USDT en Solana y pruebas gratis).</p>
+              </div>
+        <svg class="pp-draw pp-seo-art pp-seo-art--hub" data-reveal viewBox="0 0 260 120" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="26" y="24" width="92" height="72" rx="12" stroke="#38dcff" stroke-width="2"/><rect x="142" y="24" width="92" height="72" rx="12" stroke="#8f9dff" stroke-width="2"/><path d="M42 46h60M42 62h44M42 78h52M158 46h60M158 62h44M158 78h52" stroke="#cfefff" stroke-width="1.6"/><circle cx="130" cy="60" r="13" stroke="rgba(0,210,255,.6)" stroke-width="1.6"/><path d="M124 60h12M130 54v12" stroke="#cfefff" stroke-width="1.6"/></svg>
       </header>
       <section class="learn-section" aria-label="Comparar">
-        <ul class="learn-list">
-        <li>
-          <a href="/es/comparar/mullvad">
+        <ul class="learn-list pp-seo-list" data-stagger>
+        <li data-reveal>
+          <a class="pp-card pp-card--lift pp-seo-topic" data-spotlight href="/es/comparar/mullvad">
             <span class="learn-list-title">VeritasVPN vs Mullvad VPN</span>
             <span class="learn-list-desc">Comparativa honesta 2026 entre VeritasVPN y Mullvad VPN: precio ($3/mes vs €5/mes), servidores (Paraguay vs 50 países), auditorías, cripto y plataformas.</span>
-            <span class="learn-list-meta">Leer</span>
+            <span class="learn-list-meta">Leer <span class="pp-seo-arrow" aria-hidden="true">→</span></span>
           </a>
         </li>
-        <li>
-          <a href="/es/comparar/ivpn">
+        <li data-reveal>
+          <a class="pp-card pp-card--lift pp-seo-topic" data-spotlight href="/es/comparar/ivpn">
             <span class="learn-list-title">VeritasVPN vs IVPN</span>
             <span class="learn-list-desc">Comparativa honesta 2026 entre VeritasVPN e IVPN: precio ($3/mes vs $6–$10/mes), servidores físicos (Paraguay vs 42 países), auditorías y cripto.</span>
-            <span class="learn-list-meta">Leer</span>
+            <span class="learn-list-meta">Leer <span class="pp-seo-arrow" aria-hidden="true">→</span></span>
           </a>
         </li>
-        <li>
-          <a href="/es/comparar/proton">
+        <li data-reveal>
+          <a class="pp-card pp-card--lift pp-seo-topic" data-spotlight href="/es/comparar/proton">
             <span class="learn-list-title">VeritasVPN vs Proton VPN</span>
             <span class="learn-list-desc">Comparativa honesta 2026 entre VeritasVPN y Proton VPN: precio ($3/mes prepago vs $9.99/mes o planes de 2 años), cuentas sin correo, servidores y cripto.</span>
-            <span class="learn-list-meta">Leer</span>
+            <span class="learn-list-meta">Leer <span class="pp-seo-arrow" aria-hidden="true">→</span></span>
           </a>
         </li>
         </ul>
@@ -200,5 +209,6 @@
     </div>
 </footer>
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+  <script type="module" src="/js/premium-pages.js?v=pp5"></script>
 </body>
 </html>

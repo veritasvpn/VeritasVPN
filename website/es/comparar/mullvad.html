@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="/css/style-typography1.css?v=speed9">
   <link rel="stylesheet" href="/css/learn.css">
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
+  <link rel="stylesheet" href="/css/premium-pages.css?v=pp5">
   <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
   <script type="application/ld+json">
@@ -148,9 +149,15 @@
       </button>
     </div>
   </nav>
-  <main id="main" class="learn-page">
+  <div class="pp-progress" aria-hidden="true"></div>
+  <main id="main" class="learn-page pp-seo">
+  <div class="pp-backdrop" aria-hidden="true">
+    <div class="pp-aurora"></div>
+    <div class="pp-grid"></div>
+  </div>
     <div class="container">
       <article class="learn-article">
+        <header class="pp-seo-head pp-hero-in">
         <div class="niche-top-bar">
           <a class="learn-back" href="/es/comparar/">← Todas las comparativas</a>
           <nav class="niche-lang" aria-label="Language">
@@ -159,9 +166,11 @@
           </nav>
         </div>
         <span class="learn-kicker">Comparativa honesta · Verificada dic. 2026</span>
-        <h1>VeritasVPN vs Mullvad VPN</h1>
+        <h1 class="pp-sheen">VeritasVPN vs Mullvad VPN</h1>
         <p class="learn-lede">Mullvad es uno de los referentes mundiales en VPN de privacidad: red mucho más grande, apps para iOS y macOS, y auditorías externas frecuentes. VeritasVPN cuesta menos ($3/mes o $30/año), opera un nodo físico WireGuard real en Asunción, Paraguay, y acepta USDC/USDT en Solana además de Bitcoin.</p>
-        <div class="compare-table-wrap">
+          <svg class="pp-draw pp-seo-art" data-reveal viewBox="0 0 260 120" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="26" y="24" width="92" height="72" rx="12" stroke="#38dcff" stroke-width="2"/><rect x="142" y="24" width="92" height="72" rx="12" stroke="#8f9dff" stroke-width="2"/><path d="M42 46h60M42 62h44M42 78h52M158 46h60M158 62h44M158 78h52" stroke="#cfefff" stroke-width="1.6"/><circle cx="130" cy="60" r="13" stroke="rgba(0,210,255,.6)" stroke-width="1.6"/><path d="M124 60h12M130 54v12" stroke="#cfefff" stroke-width="1.6"/></svg>
+        </header>
+        <div class="compare-table-wrap pp-seo-table pp-border" data-reveal>
           <table class="compare-table">
             <thead>
               <tr><th scope="col">Característica</th><th scope="col">VeritasVPN</th><th scope="col">Mullvad VPN</th></tr>
@@ -178,8 +187,8 @@
             </tbody>
           </table>
         </div>
-        <div class="compare-split">
-          <section class="compare-card">
+        <div class="compare-split pp-seo-split" data-stagger>
+          <section class="compare-card pp-card pp-card--lift pp-seo-card" data-spotlight data-reveal>
             <h2>Dónde gana Mullvad VPN hoy</h2>
             <ul>
               <li><strong>Red global mucho más grande:</strong> 576 servidores en 50 países y 93 ciudades, además de multi-hop y defensas DAITA.</li>
@@ -187,7 +196,7 @@
               <li><strong>Apple, efectivo y Monero:</strong> Apps maduras para iOS y macOS hoy mismo, además de pagos en efectivo por correo postal y Monero.</li>
             </ul>
           </section>
-          <section class="compare-card">
+          <section class="compare-card pp-card pp-card--lift pp-seo-card pp-border pp-seo-card--ours" data-spotlight data-reveal>
             <h2>Dónde gana VeritasVPN hoy</h2>
             <ul>
               <li><strong>Menor precio:</strong> $3 USD/mes o $30 USD/año prepago (casi la mitad en plan anual frente a €5/mes).</li>
@@ -196,11 +205,11 @@
             </ul>
           </section>
         </div>
-        <div class="learn-prose">
+        <div class="learn-prose" data-reveal>
           <h2>¿Cuál conviene elegir?</h2>
           <p><strong>Elige Mullvad</strong> si necesitas iOS o macOS hoy, servidores en 50 países, pago en efectivo o Monero, o un historial consolidado de auditorías externas.</p><p><strong>Elige VeritasVPN</strong> si buscas una salida física real de <a href="/es/vpn-paraguay">VPN en Paraguay</a>, prefieres $3/mes ($30/año) prepago con <a href="/es/vpn-bitcoin">Bitcoin o USDC/USDT en Solana</a>, usas Android, Linux o Windows y valoras una VPN independiente y transparente con <a href="/es/learn/que-es-veritas-shield">Veritas Shield</a>.</p>
         </div>
-        <section class="niche-faq" aria-labelledby="faqHeading">
+        <section class="niche-faq pp-seo-faq" data-reveal aria-labelledby="faqHeading">
           <h2 id="faqHeading">Preguntas frecuentes</h2>
           <details>
             <summary>¿Mullvad tiene servidor en Paraguay?</summary>
@@ -219,7 +228,7 @@
             <p>Sí. Tanto Mullvad (número de cuenta) como VeritasVPN (ID de cuenta aleatorio) permiten registrarse sin correo electrónico.</p>
           </details>
         </section>
-        <nav class="learn-related" aria-label="Otras comparativas y pruebas">
+        <nav class="learn-related pp-seo-related" data-reveal aria-label="Otras comparativas y pruebas">
           <h2>Otras comparativas y pruebas</h2>
           <ul>
           <li><a href="/es/comparar/ivpn">VeritasVPN vs Ivpn</a></li>
@@ -229,12 +238,12 @@
           <li><a href="/es/check/vpn">Prueba de fugas VPN</a></li>
           </ul>
         </nav>
-        <aside class="learn-cta" aria-label="Prueba tu conexión o descarga VeritasVPN">
+        <aside class="learn-cta pp-border pp-seo-cta" data-reveal aria-label="Prueba tu conexión o descarga VeritasVPN">
           <h2>Prueba tu conexión o descarga VeritasVPN</h2>
           <p>WireGuard real desde Paraguay, seguridad DNS Veritas Shield y pagos prepagos con Bitcoin o USDC/USDT en Solana desde $3/mes.</p>
           <div class="cta-row">
-            <a class="btn btn-primary" href="/downloads">Descargar VeritasVPN</a>
-            <a class="btn btn-outline" href="/es/check/">Comprobación de privacidad gratis</a>
+            <a class="btn btn-primary pp-magnetic pp-shine" href="/downloads">Descargar VeritasVPN</a>
+            <a class="btn btn-outline pp-shine" href="/es/check/">Comprobación de privacidad gratis</a>
           </div>
         </aside>
       </article>
@@ -295,5 +304,6 @@
     </div>
 </footer>
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+  <script type="module" src="/js/premium-pages.js?v=pp5"></script>
 </body>
 </html>

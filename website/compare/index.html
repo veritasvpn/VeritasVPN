@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="/css/style-typography1.css?v=speed9">
   <link rel="stylesheet" href="/css/learn.css">
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
+  <link rel="stylesheet" href="/css/premium-pages.css?v=pp5">
   <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
   <script type="application/ld+json">
@@ -105,9 +106,15 @@
       </button>
     </div>
   </nav>
-  <main id="main" class="learn-page">
+  <div class="pp-progress" aria-hidden="true"></div>
+  <main id="main" class="learn-page pp-seo pp-seo-hub">
+  <div class="pp-backdrop" aria-hidden="true">
+    <div class="pp-aurora"></div>
+    <div class="pp-grid"></div>
+  </div>
     <div class="container">
-      <header class="learn-hero">
+      <header class="learn-hero pp-seo-hero">
+        <div class="pp-seo-hero-copy pp-hero-in">
         <div class="niche-top-bar">
           <p class="learn-brand">Veritas<span class="logo-highlight">VPN</span> Compare</p>
           <nav class="niche-lang" aria-label="Language">
@@ -115,30 +122,32 @@
             <a href="/es/comparar/" hreflang="es" lang="es">ES</a>
           </nav>
         </div>
-        <h1>VPN comparisons without marketing spin</h1>
+        <h1 class="pp-sheen">VPN comparisons without marketing spin</h1>
         <p class="learn-lede">We state openly where established privacy VPNs win today (more countries, Apple apps, audit history) and where VeritasVPN wins ($3/mo prepaid, physical Paraguay egress, Solana USDC/USDT, and free privacy tools).</p>
+              </div>
+        <svg class="pp-draw pp-seo-art pp-seo-art--hub" data-reveal viewBox="0 0 260 120" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="26" y="24" width="92" height="72" rx="12" stroke="#38dcff" stroke-width="2"/><rect x="142" y="24" width="92" height="72" rx="12" stroke="#8f9dff" stroke-width="2"/><path d="M42 46h60M42 62h44M42 78h52M158 46h60M158 62h44M158 78h52" stroke="#cfefff" stroke-width="1.6"/><circle cx="130" cy="60" r="13" stroke="rgba(0,210,255,.6)" stroke-width="1.6"/><path d="M124 60h12M130 54v12" stroke="#cfefff" stroke-width="1.6"/></svg>
       </header>
-      <section class="learn-section" aria-label="Compare">
-        <ul class="learn-list">
-        <li>
-          <a href="/compare/mullvad">
+      <section class="learn-section pp-seo-section" aria-label="Compare" data-reveal>
+        <ul class="learn-list pp-seo-list" data-stagger>
+        <li data-reveal>
+          <a class="pp-card pp-card--lift pp-seo-topic" data-spotlight href="/compare/mullvad">
             <span class="learn-list-title">VeritasVPN vs Mullvad VPN</span>
             <span class="learn-list-desc">Honest 2026 comparison of VeritasVPN vs Mullvad VPN: pricing ($3/mo vs €5/mo), servers (Paraguay vs 50 countries), audits, crypto payments, and platforms.</span>
-            <span class="learn-list-meta">Read</span>
+            <span class="learn-list-meta">Read <span class="pp-seo-arrow" aria-hidden="true">→</span></span>
           </a>
         </li>
-        <li>
-          <a href="/compare/ivpn">
+        <li data-reveal>
+          <a class="pp-card pp-card--lift pp-seo-topic" data-spotlight href="/compare/ivpn">
             <span class="learn-list-title">VeritasVPN vs IVPN</span>
             <span class="learn-list-desc">Honest 2026 comparison of VeritasVPN vs IVPN: pricing ($3/mo vs $6–$10/mo), bare-metal servers (Paraguay vs 42 countries), audits, and crypto payments.</span>
-            <span class="learn-list-meta">Read</span>
+            <span class="learn-list-meta">Read <span class="pp-seo-arrow" aria-hidden="true">→</span></span>
           </a>
         </li>
-        <li>
-          <a href="/compare/proton">
+        <li data-reveal>
+          <a class="pp-card pp-card--lift pp-seo-topic" data-spotlight href="/compare/proton">
             <span class="learn-list-title">VeritasVPN vs Proton VPN</span>
             <span class="learn-list-desc">Honest 2026 comparison of VeritasVPN vs Proton VPN: pricing ($3/mo prepaid vs $9.99/mo or 2-year promos), no-email Account IDs, servers, audits, and crypto.</span>
-            <span class="learn-list-meta">Read</span>
+            <span class="learn-list-meta">Read <span class="pp-seo-arrow" aria-hidden="true">→</span></span>
           </a>
         </li>
         </ul>
@@ -200,5 +209,6 @@
     </div>
 </footer>
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+  <script type="module" src="/js/premium-pages.js?v=pp5"></script>
 </body>
 </html>
