@@ -27,4 +27,52 @@
     <string name="verify_email_open_app">Open email app</string>
     <string name="verify_email_no_app">No email app found on this device.</string>
     <string name="verify_email_back">Back to sign in</string>
+
+    <!-- Veritas Shield master switch and 10-minute pause -->
+    <string name="shield_master_title">Veritas Shield</string>
+    <string name="shield_master_subtitle">Turn all Shield protection off or back on. Your category choices are remembered.</string>
+    <string name="shield_master_state_on">On</string>
+    <string name="shield_master_state_off">Off</string>
+    <string name="shield_master_state_paused">Paused</string>
+    <string name="shield_advanced">ADVANCED</string>
+    <string name="shield_pause_action">Pause for 10 minutes</string>
+    <string name="shield_paused_countdown">Paused — resumes in %1$s</string>
+    <string name="shield_resume_now">Resume now</string>
+    <string name="shield_off_notice">Veritas Shield is off. Malware and phishing protection is also off until you turn Shield back on.</string>
+    <string name="shield_paused_notice">Veritas Shield is paused. Malware and phishing protection is also paused until Shield resumes.</string>
+    <string name="shield_update_failed">Could not update Veritas Shield. Try again.</string>
+    <string name="shield_sync_pending">Saved on this device, but Veritas Shield could not reach the server yet. It will try again automatically.</string>
+    <!-- Wi-Fi auto-connect, kill-switch status row, Quick Settings tile -->
+    <string name="connection_settings_title">Connection</string>
+    <string name="wifi_auto_connect_title">Auto-connect on Wi-Fi</string>
+    <string name="wifi_auto_connect_subtitle">Connects VeritasVPN when this phone joins a new Wi-Fi network, even after you tap Disconnect. It won\'t reconnect on the Wi-Fi you disconnected from while that Wi-Fi stays connected. Uses your saved server and Direct/Stealth choice.</string>
+    <string name="wifi_auto_connect_note">Works while VeritasVPN is running in the background. Always-on VPN keeps it most reliable.</string>
+    <string name="kill_switch_status_title">Kill switch</string>
+    <string name="kill_switch_status_on">On. Always-on VPN and Block connections without VPN are on.</string>
+    <string name="kill_switch_status_always_on_only">Partly on. Always-on VPN is on, but Block connections without VPN is off.</string>
+    <string name="kill_switch_status_off">Off. Always-on VPN is off.</string>
+    <string name="kill_switch_status_unknown">Can\'t confirm while disconnected. Check Android VPN settings.</string>
+    <string name="kill_switch_always_on_label">Always-on VPN: %1$s</string>
+    <string name="kill_switch_lockdown_label">Block connections without VPN: %1$s</string>
+    <string name="kill_switch_switch_on">On</string>
+    <string name="kill_switch_switch_off">Off</string>
+    <string name="kill_switch_switch_unknown">Check in settings</string>
+    <string name="kill_switch_setup_steps">To turn it on: open VPN settings, tap the gear next to VeritasVPN, then turn on Always-on VPN and Block connections without VPN.</string>
+    <string name="kill_switch_open_settings_failed">Could not open Android VPN settings. Open Settings, then VPN, on this phone.</string>
+    <string name="tile_label">VeritasVPN</string>
+    <string name="tile_state_connected">Connected</string>
+    <string name="tile_state_disconnected">Disconnected</string>
+    <!-- Split tunnel: exclude / include-only modes -->
+    <string name="split_tunnel_mode_label">MODE</string>
+    <string name="split_tunnel_mode_exclude_title">Bypass selected apps</string>
+    <string name="split_tunnel_mode_exclude_subtitle">All apps use the VPN except the apps you select.</string>
+    <string name="split_tunnel_mode_include_title">Only selected apps use the VPN</string>
+    <string name="split_tunnel_mode_include_subtitle">Only the apps you select use the VPN. Every other app uses your regular connection.</string>
+    <string name="split_tunnel_include_section">APPS THAT USE THE VPN</string>
+    <string name="split_tunnel_include_description">Choose the apps that should use VeritasVPN. Apps you don\'t select use your regular internet connection and show your normal network IP address.</string>
+    <string name="split_tunnel_include_empty_prompt">Select at least one app. Until you do, every app keeps using the VPN, the same as if split tunneling were off.</string>
+    <string name="split_tunnel_include_row_detail">Uses VeritasVPN</string>
+    <string name="split_tunnel_include_picker_title">Choose apps that use the VPN</string>
+    <string name="split_tunnel_include_picker_description">Only selected apps will use VeritasVPN. Other apps will use your regular connection.</string>
+    <string name="split_tunnel_lockdown_notice">If Android\'s "Block connections without VPN" is on, apps outside the VPN may have no internet access. This depends on your phone and Android version.</string>
 </resources>

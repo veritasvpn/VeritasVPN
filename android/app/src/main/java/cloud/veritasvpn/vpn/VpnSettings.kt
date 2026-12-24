@@ -14,6 +14,8 @@ object VpnSettings {
     private const val PREFS = "veritas_vpn_settings"
     private const val KEY_EXCLUDE_LAN = "exclude_lan"
     private const val KEY_BYPASS_APPS = "bypass_apps"
+    private const val KEY_SPLIT_MODE = "split_mode"
+    private const val KEY_INCLUDE_APPS = "include_apps"
     private const val KEY_CURRENT_PEER_ID = "current_peer_id"
     private const val KEY_DEVICE_ID = "device_id"
     private const val KEY_STEALTH_MODE = "stealth_mode"
@@ -90,8 +92,13 @@ object VpnSettings {
         prefs(context).edit().putString(KEY_STEALTH_MODE, mode.stored()).apply()
     }
 
-    /** Premium DNS filters. Malicious and trackers default on; ads and adult default off. */
+    /**
+     * Premium DNS filters. Malicious and trackers default on; ads and adult default off.
+     * A pause that has ended is restored first, so peer create and the service
+     * never send the paused (all off) policy after the 10 minutes are over.
+     */
     fun shieldPolicy(context: Context): ShieldPolicy {
+        ShieldControlStore.reconcile(context, System.currentTimeMillis())
         val stored = prefs(context)
         return ShieldPolicy(
             blockMalicious = stored.getBoolean(KEY_SHIELD_MALICIOUS, true),
@@ -185,6 +192,54 @@ object VpnSettings {
             .joinToString("\n")
         prefs(context).edit().putString(KEY_BYPASS_APPS, text).apply()
     }
+
+    /**
+     * Split tunnel mode. Existing installs have no stored value and stay in
+     * exclude mode with their saved bypass list unchanged.
+     */
+    fun splitTunnelMode(context: Context): SplitTunnelMode =
+        SplitTunnelMode.fromStored(prefs(context).getString(KEY_SPLIT_MODE, null))
+
+    fun setSplitTunnelMode(context: Context, mode: SplitTunnelMode) {
+        prefs(context).edit().putString(KEY_SPLIT_MODE, mode.stored()).apply()
+    }
+
+    /** Apps that use the VPN in include-only mode. Separate from [bypassApps]. */
+    fun includeApps(context: Context): Set<String> {
+        val raw = prefs(context).getString(KEY_INCLUDE_APPS, "") ?: ""
+        return raw.lineSequence()
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .toSet()
+    }
+
+    fun setIncludeApps(context: Context, packages: Collection<String>) {
+        val text = packages
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .distinct()
+            .joinToString("\n")
+        prefs(context).edit().putString(KEY_INCLUDE_APPS, text).apply()
+    }
+
+    /** Package is installed and visible to this app. */
+    fun isPackageInstalled(context: Context, packageName: String): Boolean = try {
+        context.packageManager.getPackageInfo(packageName, 0)
+        true
+    } catch (_: android.content.pm.PackageManager.NameNotFoundException) {
+        false
+    } catch (_: Exception) {
+        false
+    }
+
+    /** Split tunnel rules for the real tun, from the saved settings. */
+    fun splitTunnelRules(context: Context): SplitTunnelRules = SplitTunnelPolicy.tunnelRules(
+        mode = splitTunnelMode(context),
+        bypassApps = bypassApps(context),
+        includeApps = includeApps(context),
+        ownPackage = context.packageName,
+        isInstalled = { isPackageInstalled(context, it) },
+    )
 
     fun currentPeerId(context: Context): String? =
         prefs(context).getString(KEY_CURRENT_PEER_ID, null)

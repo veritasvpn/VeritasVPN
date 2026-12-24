@@ -45,12 +45,14 @@ import cloud.veritasvpn.support.DiagnosticLog
 import cloud.veritasvpn.support.SupportLinks
 import cloud.veritasvpn.support.isRecordableError
 import cloud.veritasvpn.support.sanitizeError
+import cloud.veritasvpn.ui.ConnectionSettingsScreen
 import cloud.veritasvpn.ui.AuthScreen
 import cloud.veritasvpn.ui.CircleDisconnect
 import cloud.veritasvpn.ui.SignInAgainSignal
 import cloud.veritasvpn.vpn.BlockedNetworkNotice
 import cloud.veritasvpn.vpn.ControlPlane
 import cloud.veritasvpn.vpn.MobileDataSettings
+import cloud.veritasvpn.vpn.SplitTunnelPolicy
 import cloud.veritasvpn.vpn.StealthApply
 import cloud.veritasvpn.vpn.StealthDial
 import cloud.veritasvpn.vpn.StealthMode
@@ -220,6 +222,7 @@ class MainActivity : ComponentActivity() {
                 var showStealthSettings by remember { mutableStateOf(false) }
                 var showShieldSettings by remember { mutableStateOf(false) }
                 var showTunnelSettings by remember { mutableStateOf(false) }
+                var showConnectionSettings by remember { mutableStateOf(false) }
                 var showHelp by remember { mutableStateOf(false) }
                 var showDiagnostics by remember { mutableStateOf(false) }
                 var shareDiagnostics by remember { mutableStateOf(VpnSettings.shareDiagnostics(context)) }
@@ -250,12 +253,81 @@ class MainActivity : ComponentActivity() {
                 var dnsGateway by remember { mutableStateOf<String?>(null) }
                 var excludeLan by remember { mutableStateOf(VpnSettings.excludeLan(context)) }
                 var bypassApps by remember { mutableStateOf(VpnSettings.bypassApps(context)) }
+                var splitMode by remember { mutableStateOf(VpnSettings.splitTunnelMode(context)) }
+                var includeApps by remember { mutableStateOf(VpnSettings.includeApps(context)) }
                 var stealthMode by remember { mutableStateOf(VpnSettings.stealthMode(context)) }
                 var shieldPolicy by remember { mutableStateOf(VpnSettings.shieldPolicy(context)) }
+                var shieldControl by remember {
+                    mutableStateOf(cloud.veritasvpn.vpn.ShieldControlStore.current(context, System.currentTimeMillis()))
+                }
+                var shieldPauseRetryTick by remember { mutableIntStateOf(0) }
                 var shieldError by remember { mutableStateOf<String?>(null) }
+                val shieldPauseLoopReady = true
+                val shieldLastSyncRetryAt = remember { longArrayOf(0L) }
+                // Shield pause: follow changes made by VeritasVpnService, end an
+                // expired pause on start / foreground / each second while paused,
+                // and retry a Shield change that has not reached the server yet.
+                DisposableEffect(Unit) {
+                    val listener: () -> Unit = {
+                        scope.launch(Dispatchers.Main) {
+                            val st = cloud.veritasvpn.vpn.ShieldControlStore.read(context)
+                            shieldControl = st
+                            shieldPolicy = st.live
+                        }
+                    }
+                    cloud.veritasvpn.vpn.ShieldControlStore.addListener(listener)
+                    onDispose { cloud.veritasvpn.vpn.ShieldControlStore.removeListener(listener) }
+                }
+                LaunchedEffect(shieldPauseLoopReady, shieldControl.pausedUntilEpochMs, shieldControl.syncPending, connected) {
+                    while (true) {
+                        val nowMs = System.currentTimeMillis()
+                        val store = cloud.veritasvpn.vpn.ShieldControlStore
+                        val before = store.read(context)
+                        val restored = store.reconcile(context, nowMs)
+                        val st = store.read(context)
+                        if (st != shieldControl) {
+                            shieldControl = st
+                            shieldPolicy = st.live
+                        }
+                        shieldPauseRetryTick += 1
+                        if (st.syncPending && connected && !currentPeerId.isNullOrBlank() &&
+                            nowMs - shieldLastSyncRetryAt[0] >= 15_000L &&
+                            (restored || before.syncPending)
+                        ) {
+                            shieldLastSyncRetryAt[0] = nowMs
+                            val peerId = currentPeerId
+                            val target = VpnSettings.shieldPolicy(context)
+                            scope.launch(Dispatchers.IO) {
+                                val ok = try {
+                                    AuthenticatedApi.execute(authRepo, { token ->
+                                        ApiClient.patch("/api/v1/wg/peers/$peerId", target.wireBody(), token)
+                                    }) { res -> res.isSuccessful }
+                                } catch (e: Exception) {
+                                    if (e is kotlinx.coroutines.CancellationException) throw e
+                                    false
+                                }
+                                if (ok && VpnSettings.shieldPolicy(context) == target) {
+                                    store.setSyncPending(context, false)
+                                    withContext(Dispatchers.Main) {
+                                        shieldControl = store.read(context)
+                                        if (shieldError == context.getString(R.string.shield_sync_pending)) shieldError = null
+                                    }
+                                }
+                            }
+                        }
+                        // While disconnected the pending flag stays set until peer create
+                        // sends the stored policy, or a retry PATCH succeeds.
+                        
+                        delay(if (st.pausedUntilEpochMs > 0L) 1_000L else 30_000L)
+                        if (st.pausedUntilEpochMs <= 0L && !st.syncPending) break
+                    }
+                }
+
                 val shieldWriteGeneration = remember { intArrayOf(0) }
                 var appliedExcludeLan by remember { mutableStateOf(VpnSettings.excludeLan(context)) }
                 var appliedBypassApps by remember { mutableStateOf(VpnSettings.bypassApps(context)) }
+                var appliedSplitMode by remember { mutableStateOf(VpnSettings.splitTunnelMode(context)) }
+                var appliedIncludeApps by remember { mutableStateOf(VpnSettings.includeApps(context)) }
                 var appliedStealthMode by remember { mutableStateOf(VpnSettings.stealthMode(context)) }
                 var transport by remember { mutableStateOf("") }
                 var blockedClock by remember { mutableStateOf(BlockedNetworkNotice.Clock()) }
@@ -405,6 +477,7 @@ class MainActivity : ComponentActivity() {
                     showStealthSettings = false
                     showShieldSettings = false
                     showTunnelSettings = false
+                    showConnectionSettings = false
                     showHelp = false
                     showDiagnostics = false
                     user = null
@@ -506,6 +579,70 @@ class MainActivity : ComponentActivity() {
                 fun handleSessionExpired() {
                     performLocalSignOut()
                 }
+
+                fun applyShieldControlChange(
+                    userInitiated: Boolean,
+                    action: (cloud.veritasvpn.vpn.ShieldControlState, Long) -> cloud.veritasvpn.vpn.ShieldTransition,
+                ) {
+                    val store = cloud.veritasvpn.vpn.ShieldControlStore
+                    val before = store.current(context, System.currentTimeMillis())
+                    val transition = store.apply(context, System.currentTimeMillis(), action)
+                    val gen = ++shieldWriteGeneration[0]
+                    shieldControl = transition.state
+                    shieldPolicy = transition.state.live
+                    shieldError = null
+                    if (!transition.changed && transition.syncPolicy == null) return
+                    val target = transition.state.live
+                    val peerId = currentPeerId
+                    if (peerId.isNullOrBlank() || !connected) {
+                        // Saved on this device. Peer create sends it on the next connect.
+                        store.setSyncPending(context, false)
+                        shieldControl = store.read(context)
+                        return
+                    }
+                    scope.launch(Dispatchers.IO) {
+                        var rejected = false
+                        var failed = false
+                        try {
+                            val ok = AuthenticatedApi.execute(authRepo, { token ->
+                                ApiClient.patch("/api/v1/wg/peers/$peerId", target.wireBody(), token)
+                            }) { res ->
+                                if (!res.isSuccessful && res.code in 400..499) rejected = true
+                                res.isSuccessful
+                            }
+                            failed = !ok
+                        } catch (e: Exception) {
+                            if (e is kotlinx.coroutines.CancellationException) throw e
+                            if (e is SessionExpiredException) {
+                                withContext(Dispatchers.Main) { handleSessionExpired() }
+                                return@launch
+                            }
+                            failed = true
+                        }
+                        if (gen != shieldWriteGeneration[0]) return@launch
+                        if (failed && rejected && userInitiated) {
+                            // The server refused the change: put the previous state back.
+                            store.apply(context, System.currentTimeMillis()) { _, _ ->
+                                cloud.veritasvpn.vpn.ShieldTransition(before.copy(syncPending = false), null, true)
+                            }
+                            withContext(Dispatchers.Main) {
+                                val restored = store.read(context)
+                                shieldControl = restored
+                                shieldPolicy = restored.live
+                                shieldError = context.getString(R.string.shield_update_failed)
+                            }
+                            return@launch
+                        }
+                        // Offline or the server did not answer: keep the saved change and
+                        // retry on the next foreground, timer tick or connect.
+                        store.setSyncPending(context, failed)
+                        withContext(Dispatchers.Main) {
+                            shieldControl = store.read(context)
+                            if (failed) shieldError = context.getString(R.string.shield_sync_pending)
+                        }
+                    }
+                }
+
 
                 fun ensureSessionFresh() {
                     scope.launch(Dispatchers.IO) {
@@ -1038,6 +1175,14 @@ class MainActivity : ComponentActivity() {
                                     val svcSignInAgain =
                                         intent.getBooleanExtra(VeritasVpnService.EXTRA_SIGN_IN_AGAIN, false)
                                     if (nowConnected) {
+                                        if (!userWantsConnected &&
+                                            intent.getBooleanExtra(VeritasVpnService.EXTRA_AUTO_CONNECTED, false) &&
+                                            VeritasVpnService.hasSavedSession(context)
+                                        ) {
+                                            // Wi-Fi auto-connect or the Quick Settings tile started
+                                            // a new session after Disconnect. Accept it.
+                                            userWantsConnected = true
+                                        }
                                         if (!userWantsConnected) {
                                             // User already tapped Disconnect; ignore a late
                                             // service broadcast that would re-arm the session.
@@ -1066,6 +1211,8 @@ class MainActivity : ComponentActivity() {
                                         // and freezes the hero pulse until Protected paints.
                                         appliedExcludeLan = excludeLan
                                         appliedBypassApps = bypassApps
+                                        appliedSplitMode = splitMode
+                                        appliedIncludeApps = includeApps
                                         appliedStealthMode = stealthMode
                                         intent.getStringExtra(VeritasVpnService.EXTRA_TRANSPORT)
                                             ?.let { transport = it }
@@ -1083,6 +1230,19 @@ class MainActivity : ComponentActivity() {
                                             )
                                         }
                                         rememberStealthDetail(context, stealthDetail, lastError) { lastError = it }
+                                    } else if (!nowConnected &&
+                                        intent.getBooleanExtra(VeritasVpnService.EXTRA_USER_ENDED, false) &&
+                                        userWantsConnected &&
+                                        !VeritasVpnService.hasSavedSession(context)
+                                    ) {
+                                        // Disconnected from the Quick Settings tile.
+                                        connected = false
+                                        connecting = false
+                                        reconnecting = false
+                                        userWantsConnected = false
+                                        hadEstablishedSession = false
+                                        transport = ""
+                                        statusMsg = null
                                     } else if (error != null && error.contains("revoked", ignoreCase = true)) {
                                         connected = false
                                         connecting = false
@@ -1253,6 +1413,7 @@ class MainActivity : ComponentActivity() {
                     showPlans = false
                     showStealthSettings = false
                     showTunnelSettings = false
+                    showConnectionSettings = false
                     showHelp = false
                     showDiagnostics = false
                     showVpnDisclosure = false
@@ -1458,8 +1619,16 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
-                val splitTunnelDirty =
-                    excludeLan != appliedExcludeLan || bypassApps != appliedBypassApps
+                val splitTunnelDirty = SplitTunnelPolicy.settingsDirty(
+                    excludeLan = excludeLan,
+                    appliedExcludeLan = appliedExcludeLan,
+                    bypassApps = bypassApps,
+                    appliedBypassApps = appliedBypassApps,
+                    mode = splitMode,
+                    appliedMode = appliedSplitMode,
+                    includeApps = includeApps,
+                    appliedIncludeApps = appliedIncludeApps,
+                )
                 val stealthDirty = stealthMode != appliedStealthMode
 
                 LaunchedEffect(statusMsg) {
@@ -1635,44 +1804,19 @@ class MainActivity : ComponentActivity() {
                             shieldNoticePrefs = next
                             VpnSettings.setShieldNoticePrefs(context, next)
                         },
+                        shieldMode = shieldControl.mode(System.currentTimeMillis() + shieldPauseRetryTick * 0L),
+                        pausedUntilEpochMs = shieldControl.pausedUntilEpochMs,
+                        onMasterChange = { on ->
+                            applyShieldControlChange(userInitiated = true) { st, now -> cloud.veritasvpn.vpn.ShieldControl.setMaster(st, on, now) }
+                        },
+                        onPause = {
+                            applyShieldControlChange(userInitiated = true) { st, now -> cloud.veritasvpn.vpn.ShieldControl.pause(st, now) }
+                        },
+                        onResume = {
+                            applyShieldControlChange(userInitiated = true) { st, now -> cloud.veritasvpn.vpn.ShieldControl.resume(st, now) }
+                        },
                         onPolicyChange = { next ->
-                            val previous = shieldPolicy
-                            val generation = ++shieldWriteGeneration[0]
-                            shieldPolicy = next
-                            shieldError = null
-                            VpnSettings.setShieldPolicy(context, next)
-                            val peerId = currentPeerId
-                            if (peerId.isNullOrBlank() || !connected) return@ShieldSettingsScreen
-                            scope.launch(Dispatchers.IO) {
-                                try {
-                                    val failure = AuthenticatedApi.execute(authRepo, { token ->
-                                        ApiClient.patch("/api/v1/wg/peers/$peerId", next.wireBody(), token)
-                                    }) { res ->
-                                        if (res.isSuccessful) null
-                                        else ApiClient.parse<PeerResponse>(res)?.error?.takeIf { it.isNotBlank() }
-                                            ?: "Could not update Veritas Shield. Try again."
-                                    }
-                                    if (failure != null && generation == shieldWriteGeneration[0]) {
-                                        withContext(Dispatchers.Main) {
-                                            shieldPolicy = previous
-                                            VpnSettings.setShieldPolicy(context, previous)
-                                            shieldError = failure
-                                        }
-                                    }
-                                } catch (e: Exception) {
-                                    if (e is kotlinx.coroutines.CancellationException) throw e
-                                    if (generation != shieldWriteGeneration[0]) return@launch
-                                    withContext(Dispatchers.Main) {
-                                        shieldPolicy = previous
-                                        VpnSettings.setShieldPolicy(context, previous)
-                                        if (e is SessionExpiredException) {
-                                            handleSessionExpired()
-                                        } else {
-                                            shieldError = cloud.veritasvpn.api.UserFacingError.toUserMessage(e, context)
-                                        }
-                                    }
-                                }
-                            }
+                            applyShieldControlChange(userInitiated = true) { st, now -> cloud.veritasvpn.vpn.ShieldControl.setCategories(st, next, now) }
                         },
                         onUpgrade = {
                             showShieldSettings = false
@@ -1690,6 +1834,10 @@ class MainActivity : ComponentActivity() {
                         },
                         onBack = { showStealthSettings = false }
                     )
+                } else if (showConnectionSettings) {
+                    ConnectionSettingsScreen(
+                        onBack = { showConnectionSettings = false },
+                    )
                 } else if (showTunnelSettings) {
                     TunnelSettingsScreen(
                         excludeLan = excludeLan,
@@ -1703,7 +1851,17 @@ class MainActivity : ComponentActivity() {
                             bypassApps = it
                             VpnSettings.setBypassApps(context, it)
                         },
-                        onBack = { showTunnelSettings = false }
+                        onBack = { showTunnelSettings = false },
+                        splitMode = splitMode,
+                        includeApps = includeApps,
+                        onSplitModeChange = {
+                            splitMode = it
+                            VpnSettings.setSplitTunnelMode(context, it)
+                        },
+                        onIncludeAppsChange = {
+                            includeApps = it
+                            VpnSettings.setIncludeApps(context, it)
+                        },
                     )
                 } else if (showDiagnostics) {
                     DiagnosticsScreen(
@@ -1829,6 +1987,7 @@ class MainActivity : ComponentActivity() {
                         onStealthSettings = { showStealthSettings = true },
                         onShieldSettings = { showShieldSettings = true },
                         onTunnelSettings = { showTunnelSettings = true },
+                        onConnectionSettings = { showConnectionSettings = true },
                         onHelp = { showHelp = true },
                         onOpenKillSwitchSettings = {
                             val opened = runCatching {
@@ -1920,6 +2079,12 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * Master switch, pause, resume and category changes on the Shield screen.
+     * The new state is saved first. A user change that the connected peer rejects
+     * is rolled back with a plain message. When the peer cannot be reached, the
+     * change stays saved, is marked to sync later, and a plain message says so.
+     */
     private var currentPeerId: String? = null
     private var connectJob: Job? = null
 
@@ -2104,6 +2269,8 @@ class MainActivity : ComponentActivity() {
                     if (!shouldContinue()) return@withContext
                     currentPeerId = peer.peerId
                     VpnSettings.setCurrentPeerId(context, peer.peerId)
+                    // The new peer was created with the stored Shield policy.
+                    cloud.veritasvpn.vpn.ShieldControlStore.setSyncPending(context, false)
                     peer.dnsServer?.trim()?.takeIf { it.isNotEmpty() }?.let { onDnsGateway?.invoke(it) }
                     context.startForegroundService(intent)
                 }

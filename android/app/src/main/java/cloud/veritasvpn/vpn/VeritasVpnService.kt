@@ -292,6 +292,8 @@ class VeritasVpnService : GoBackend.VpnService(), Tunnel {
         active = this
         createNotificationChannel()
         registerVpnNetworkWatch()
+        startShieldPauseWatch()
+        WifiAutoConnectMonitor.onServiceCreated(this)
         scope.launch {
             while (isActive) {
                 defaultNetworkSignals.receive()
@@ -354,6 +356,16 @@ class VeritasVpnService : GoBackend.VpnService(), Tunnel {
                 }
                 return START_STICKY
             }
+            ACTION_WIFI_AUTO_CONNECT, ACTION_TILE_CONNECT -> {
+                val fromTile = intent?.action == ACTION_TILE_CONNECT
+                // An intended session belongs to sticky restore / recovery, not here.
+                if (sessionIntended()) return START_STICKY
+                if (!WifiAutoConnect.enabled(this) && !fromTile) {
+                    return if (sessionIntended() || lockdownHoldActive || holdInterface) START_STICKY else START_NOT_STICKY
+                }
+                startProvisionedConnect(fromTile)
+                return START_STICKY
+            }
             ACTION_ENSURE_LOCKDOWN_HOLD -> {
                 if (!sessionIntended()) {
                     openLockdownHold(sessionGeneration, alreadyLockdown = false)
@@ -361,6 +373,7 @@ class VeritasVpnService : GoBackend.VpnService(), Tunnel {
                 return if (sessionIntended() || lockdownHoldActive) START_STICKY else START_NOT_STICKY
             }
             ACTION_CONNECT -> {
+                WifiAutoConnectMonitor.onSessionStarted(this)
                 userAskedStealth = false
                 markSessionStarted()
                 tunnelReleased = false
@@ -583,12 +596,14 @@ class VeritasVpnService : GoBackend.VpnService(), Tunnel {
                 return START_STICKY
             }
             ACTION_DISCONNECT -> {
+                autoConnectBroadcast = false
                 // Leave the process and the activity up. stopSelf while Always-on
                 // is set restarts this service and, on some builds, takes the
                 // task off screen. The tunnel and the notification still go away.
                 // enterForeground already ran. Framework calls here must not
                 // escape onto the main thread.
                 val disconnectGen = ++sessionGeneration
+                runCatching { WifiAutoConnectMonitor.onUserDisconnect(this) }
                 // Snapshot before any cancel nulls the job fields. wgTurnOff
                 // while a roam rebuild is inside wgTurnOn kills the process.
                 val pendingTunnelJobs = tunnelJobs()
@@ -686,8 +701,13 @@ class VeritasVpnService : GoBackend.VpnService(), Tunnel {
                             keepBestMatchingWatch()
                             enterForeground("Disconnected")
                         } else {
-                            DiagnosticLog.record("disconnect interface=closed")
-                            leaveForeground()
+                            if (WifiAutoConnect.enabled(this@VeritasVpnService)) {
+                                DiagnosticLog.record("disconnect interface=closed auto-connect-watch")
+                                enterForeground("Disconnected")
+                            } else {
+                                DiagnosticLog.record("disconnect interface=closed")
+                                leaveForeground()
+                            }
                         }
                     } catch (e: CancellationException) {
                         // The click path and this scope must not surface
@@ -707,6 +727,9 @@ class VeritasVpnService : GoBackend.VpnService(), Tunnel {
                     }
                 }
                 transitionJob = disconnectJob
+                // Wi-Fi auto-connect keeps watching after Disconnect, so let the
+                // system recreate the service if it kills the process.
+                if (WifiAutoConnect.enabled(this) && WifiAutoConnect.signedIn(this)) return START_STICKY
                 return START_NOT_STICKY
             }
             else -> {
@@ -715,10 +738,125 @@ class VeritasVpnService : GoBackend.VpnService(), Tunnel {
                 // missing startForeground. Keep the last approved configuration.
                 if (!sessionIntended()) {
                     openLockdownHold(sessionGeneration, alreadyLockdown = false)
-                    return if (lockdownHoldActive) START_STICKY else START_NOT_STICKY
+                    if (lockdownHoldActive) return START_STICKY
+                    return if (keepWatchForWifiAutoConnect()) START_STICKY else START_NOT_STICKY
                 }
                 restoreSavedSessionIfNeeded()
                 return START_STICKY
+            }
+        }
+    }
+
+    /**
+     * After Disconnect with lockdown off the interface is closed. When Wi-Fi
+     * auto-connect is on and the user is signed in, keep this foreground
+     * service so the Wi-Fi watch survives with the screen off.
+     */
+    private fun keepWatchForWifiAutoConnect(): Boolean {
+        if (!WifiAutoConnect.enabled(this) || !WifiAutoConnect.signedIn(this)) return false
+        enterForeground("Disconnected")
+        return true
+    }
+
+    @Volatile private var provisionedConnectJob: Job? = null
+
+    /**
+     * Connect from Wi-Fi auto-connect or the Quick Settings tile. Disconnect
+     * deletes the peer and clears the saved config, so this provisions a fresh
+     * peer the same way the connect circle does, then runs the normal
+     * ACTION_CONNECT path. The transport is the saved Stealth preference; it is
+     * never switched between Direct and Stealth here.
+     */
+    private fun startProvisionedConnect(fromTile: Boolean) {
+        if (provisionedConnectJob?.isActive == true) return
+        provisionedConnectJob = scope.launch(Dispatchers.IO) {
+            val gen = sessionGeneration
+            try {
+                if (!WifiAutoConnect.signedIn(this@VeritasVpnService)) return@launch
+                if (!WifiAutoConnect.vpnConsentGranted(this@VeritasVpnService)) return@launch
+                val serviceLockdown = readServiceLockdown()
+                val killSwitch = VpnKillSwitch.lockdownFromSources(
+                    settingsOn = VpnKillSwitch.isLockdownEnabled(
+                        this@VeritasVpnService,
+                        vpnPrepared = true,
+                        allowPrepare = false,
+                    ),
+                    serviceAlwaysOn = serviceLockdown?.first,
+                    serviceLockdown = serviceLockdown?.second,
+                )
+                if (!killSwitch) return@launch
+                if (gen != sessionGeneration) return@launch
+
+                val healthy = false
+                val underlying = underlyingControlClient()
+                val http = ControlPlane.selectClient(
+                    tunnelHealthy = healthy,
+                    underlying = underlying,
+                    normal = ApiClient.sharedClient(),
+                )
+                val access = try {
+                    authRepo.accessForControl(underlying, tunnelHealthy = healthy)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    ControlAccess.Unavailable
+                }
+                if (access !is ControlAccess.Ready) {
+                    Log.i(TAG, "auto-connect: account not ready")
+                    return@launch
+                }
+                val keyPair = KeyPair()
+                val deviceId = VpnSettings.deviceId(this@VeritasVpnService)
+                val body = mapOf<String, Any>(
+                    "public_key" to keyPair.publicKey.toBase64(),
+                    "device_id" to deviceId,
+                ) + WireGuardSession.deviceMetadata(this@VeritasVpnService) +
+                    VpnSettings.shieldPolicy(this@VeritasVpnService).wireBody()
+                var res = ApiClient.post("/api/v1/wg/peers", body, access.token, httpClient = http)
+                if (res.code == 401) {
+                    res.close()
+                    when (authRepo.refreshForControl(http, force = true)) {
+                        ControlRefresh.Refreshed -> {
+                            val next = authRepo.getAccessToken()?.takeIf { it.isNotBlank() } ?: return@launch
+                            res = ApiClient.post("/api/v1/wg/peers", body, next, httpClient = http)
+                        }
+                        else -> return@launch
+                    }
+                }
+                val peer = res.use { r ->
+                    if (!r.isSuccessful) null else ApiClient.parse<PeerResponse>(r)
+                } ?: run {
+                    Log.i(TAG, "auto-connect: peer not created")
+                    return@launch
+                }
+                if (gen != sessionGeneration) return@launch
+                if (!fromTile && !WifiAutoConnect.enabled(this@VeritasVpnService)) return@launch
+                val config = WireGuardSession.buildConfig(this@VeritasVpnService, peer, keyPair)
+                VpnSettings.setCurrentPeerId(this@VeritasVpnService, peer.peerId)
+                ShieldControlStore.setSyncPending(this@VeritasVpnService, false)
+                markSessionStarted()
+                autoConnectBroadcast = true
+                onStartCommand(
+                    Intent(this@VeritasVpnService, VeritasVpnService::class.java).apply {
+                        action = ACTION_CONNECT
+                        putExtra(EXTRA_CONFIG, config)
+                        putExtra(EXTRA_ENDPOINT_LAN, peer.serverEndpointLan?.trim().orEmpty())
+                        putExtra(EXTRA_ENDPOINT_WAN, peer.serverEndpointWan?.trim().orEmpty())
+                        putExtra(EXTRA_STEALTH_ENDPOINT, peer.stealthEndpoint?.trim().orEmpty())
+                        putExtra(EXTRA_STEALTH_PREFIX, peer.stealthPathPrefix?.trim().orEmpty())
+                        putExtra(
+                            EXTRA_STEALTH_MODE,
+                            WifiAutoConnect.transportForAutoConnect(VpnSettings.stealthMode(this@VeritasVpnService)),
+                        )
+                        putExtra(EXTRA_STEALTH_AVAILABLE, peer.stealthAvailable)
+                    },
+                    0,
+                    0,
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "auto-connect failed: ${e.javaClass.simpleName}")
             }
         }
     }
@@ -901,6 +1039,7 @@ class VeritasVpnService : GoBackend.VpnService(), Tunnel {
     override fun onDestroy() {
         if (active === this) active = null
         unregisterVpnNetworkWatch()
+        WifiAutoConnectMonitor.onServiceDestroyed()
         adaptJob?.cancel()
         cancelPeerRecovery()
         unregisterUnderlayWatch()
@@ -1052,6 +1191,58 @@ class VeritasVpnService : GoBackend.VpnService(), Tunnel {
                     }
                 }
             }
+        }
+    }
+
+    private var shieldPauseJob: Job? = null
+
+    /**
+     * Ends a 10-minute Shield pause on time while the VPN service runs, even if
+     * the app screen is closed. The deadline is stored, so a restarted process
+     * picks it up here too. A failed PATCH leaves syncPending set and is retried.
+     */
+    private fun startShieldPauseWatch() {
+        if (shieldPauseJob?.isActive == true) return
+        shieldPauseJob = scope.launch {
+            while (isActive) {
+                var waitMs = 30_000L
+                try {
+                    val now = System.currentTimeMillis()
+                    ShieldControlStore.reconcile(this@VeritasVpnService, now)
+                    var state = ShieldControlStore.read(this@VeritasVpnService)
+                    if (state.syncPending && sessionIntended() && !controlSignedOut) {
+                        syncShieldPauseRestore()
+                        state = ShieldControlStore.read(this@VeritasVpnService)
+                    }
+                    if (state.pausedUntilEpochMs > now) {
+                        waitMs = (state.pausedUntilEpochMs - now).coerceIn(500L, 30_000L)
+                    } else if (state.syncPending) {
+                        waitMs = 30_000L
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.i(TAG, "shield pause watch: ${e.javaClass.simpleName}")
+                }
+                delay(waitMs)
+            }
+        }
+    }
+
+    private suspend fun syncShieldPauseRestore() {
+        val peerId = VpnSettings.currentPeerId(this) ?: return
+        val policy = VpnSettings.shieldPolicy(this)
+        try {
+            val ok = AuthenticatedApi.execute(authRepo, { token ->
+                ApiClient.patch("/api/v1/wg/peers/$peerId", policy.wireBody(), token)
+            }) { res -> res.isSuccessful }
+            if (ok && VpnSettings.shieldPolicy(this) == policy) {
+                ShieldControlStore.setSyncPending(this, false)
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.i(TAG, "shield restore sync deferred: ${e.javaClass.simpleName}")
         }
     }
 
@@ -1388,6 +1579,8 @@ class VeritasVpnService : GoBackend.VpnService(), Tunnel {
         if (activeTransport.isNotEmpty()) intent.putExtra(EXTRA_TRANSPORT, activeTransport)
         intent.putExtra(EXTRA_RECONNECTING, isReconnecting)
         intent.putExtra(EXTRA_HANDSHAKE_OK, handshakeOk())
+        if (connected && autoConnectBroadcast) intent.putExtra(EXTRA_AUTO_CONNECTED, true)
+        if (!connected && sessionEndedByUser) intent.putExtra(EXTRA_USER_ENDED, true)
         sendBroadcast(intent)
     }
 
@@ -3548,8 +3741,19 @@ class VeritasVpnService : GoBackend.VpnService(), Tunnel {
             val builder = getBuilder()
             builder.setSession(TUNNEL_NAME)
             val iface = parsed.getInterface()
-            for (app in iface.excludedApplications) {
-                builder.addDisallowedApplication(app)
+            val excluded = iface.excludedApplications
+            val included = iface.includedApplications
+            if (included.isNotEmpty() && excluded.isNotEmpty()) {
+                // Never mix the two lists on one builder. A config from this
+                // app never has both; keep the exclude list if one ever does.
+                Log.w(TAG, "split tunnel: config has both app lists; using exclude list")
+            }
+            if (included.isNotEmpty() && excluded.isEmpty()) {
+                applyIncludeOnly(builder, included)
+            } else {
+                for (app in excluded) {
+                    builder.addDisallowedApplication(app)
+                }
             }
             // Stealth's WireGuard endpoint is 127.0.0.1. The TLS carrier is
             // pinned to the underlay, re-pinned the moment this tun exists,
@@ -3560,9 +3764,6 @@ class VeritasVpnService : GoBackend.VpnService(), Tunnel {
                 TunnelRebuild.loopbackRelay(peer.endpoint.orElse(null)?.toString())
             }
             if (loopback) traceStealth("stealth iface self=0")
-            for (app in iface.includedApplications) {
-                builder.addAllowedApplication(app)
-            }
             for (addr in iface.addresses) {
                 builder.addAddress(addr.address, addr.mask)
             }
@@ -3614,6 +3815,42 @@ class VeritasVpnService : GoBackend.VpnService(), Tunnel {
      * Other apps stay on the tun. WireGuard stays off, so their packets are
      * discarded. A failed establish leaves the previous tun in place.
      */
+    /**
+     * Include-only mode: only [included] may use the tun. Packages that were
+     * uninstalled since the config was written are skipped. This app is kept
+     * in the list (WireGuardSession adds it) so the egress check can bind to
+     * the VPN network.
+     *
+     * Safety guard: if no app other than this one ends up allowed, the builder
+     * is left with no app list, which is the normal full tunnel. Calling
+     * addAllowedApplication for this app alone would push every other app
+     * outside the VPN, and a builder that already has allowed apps cannot be
+     * reset, so the installed check happens before the first call.
+     */
+    private fun applyIncludeOnly(builder: Builder, included: Set<String>) {
+        val own = packageName
+        val others = included.map { it.trim() }
+            .filter { it.isNotEmpty() && it != own }
+            .filter { VpnSettings.isPackageInstalled(this, it) }
+            .distinct()
+        if (others.isEmpty()) {
+            Log.w(TAG, "split tunnel: include-only has no installed apps; using the full tunnel")
+            return
+        }
+        // Selected apps first. This app is added only after at least one selected
+        // app was allowed, so this app alone is never the only allowed app.
+        val applied = SplitTunnelPolicy.apply(
+            SplitTunnelRules(allowed = others),
+            allow = { builder.addAllowedApplication(it) },
+            disallow = { builder.addDisallowedApplication(it) },
+        )
+        if (applied.isEmpty()) {
+            Log.w(TAG, "split tunnel: include-only applied no selected apps; using the full tunnel")
+            return
+        }
+        runCatching { builder.addAllowedApplication(own) }
+    }
+
     private fun openLockdownHold(expectedGen: Long, alreadyLockdown: Boolean) {
         synchronized(tunnelOpLock) {
             if (expectedGen != sessionGeneration || sessionIntended()) return
@@ -3638,10 +3875,25 @@ class VeritasVpnService : GoBackend.VpnService(), Tunnel {
             val builder = getBuilder()
             builder.setSession(TUNNEL_NAME)
             val own = packageName
-            builder.addDisallowedApplication(own)
-            for (app in LockdownHold.disallowedPackages(own, VpnSettings.bypassApps(this))) {
-                if (app == own) continue
-                runCatching { builder.addDisallowedApplication(app) }
+            val hold = SplitTunnelPolicy.holdRules(
+                mode = VpnSettings.splitTunnelMode(this),
+                ownPackage = own,
+                bypassApps = VpnSettings.bypassApps(this),
+                includeApps = VpnSettings.includeApps(this),
+                isInstalled = { VpnSettings.isPackageInstalled(this, it) },
+            )
+            if (hold.allowed.isNotEmpty()) {
+                // Include-only: only the selected apps enter the discard tun.
+                // This app is not allowed, so the sign-up WebView keeps network.
+                for (app in hold.allowed) {
+                    runCatching { builder.addAllowedApplication(app) }
+                }
+            } else {
+                builder.addDisallowedApplication(own)
+                for (app in hold.disallowed) {
+                    if (app == own) continue
+                    runCatching { builder.addDisallowedApplication(app) }
+                }
             }
             builder.addAddress(LockdownHold.IPV4_ADDRESS, LockdownHold.IPV4_PREFIX)
             builder.addRoute(LockdownHold.IPV4_ROUTE, 0)
@@ -4911,6 +5163,8 @@ class VeritasVpnService : GoBackend.VpnService(), Tunnel {
                     .apply()
             }
             VpnSettings.setCurrentPeerId(this, peer.peerId)
+            // The new peer was created with the stored Shield policy.
+            ShieldControlStore.setSyncPending(this, false)
 
             if (freshInterface) nextTunnelIsFresh = true
             val state = try {
@@ -5222,6 +5476,27 @@ class VeritasVpnService : GoBackend.VpnService(), Tunnel {
         @Volatile
         private var active: VeritasVpnService? = null
 
+        /** Next connected state broadcast came from auto-connect or the tile. */
+        @Volatile
+        private var autoConnectBroadcast = false
+
+        fun autoConnectHostAlive(): Boolean = active != null
+
+        /** True while the user intends a session (connected, connecting, or restoring). */
+        fun autoConnectSessionActive(): Boolean {
+            val service = active ?: return false
+            return runCatching { service.sessionIntended() }.getOrDefault(false)
+        }
+
+        fun requestWifiAutoConnect(context: Context) {
+            val service = active ?: return
+            service.onStartCommand(
+                Intent(context, VeritasVpnService::class.java).apply { action = ACTION_WIFI_AUTO_CONNECT },
+                0,
+                0,
+            )
+        }
+
         /** True while this process still holds the VPN interface. */
         fun interfaceHeld(): Boolean = active?.tunKeeper != null
 
@@ -5282,6 +5557,10 @@ class VeritasVpnService : GoBackend.VpnService(), Tunnel {
         const val ACTION_AUTH_RESTORED = "cloud.veritasvpn.AUTH_RESTORED"
         const val ACTION_QUERY_STATE = "cloud.veritasvpn.QUERY_STATE"
         const val ACTION_ENSURE_LOCKDOWN_HOLD = "cloud.veritasvpn.ENSURE_LOCKDOWN_HOLD"
+        const val ACTION_WIFI_AUTO_CONNECT = "cloud.veritasvpn.WIFI_AUTO_CONNECT"
+        const val ACTION_TILE_CONNECT = "cloud.veritasvpn.TILE_CONNECT"
+        const val EXTRA_AUTO_CONNECTED = "auto_connected"
+        const val EXTRA_USER_ENDED = "user_ended"
         const val ACTION_STATE = "cloud.veritasvpn.STATE"
         const val ACTION_STATS = "cloud.veritasvpn.STATS"
         const val ACTION_SHIELD = "cloud.veritasvpn.SHIELD"

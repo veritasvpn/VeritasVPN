@@ -43,7 +43,7 @@ object WireGuardSession {
         }
         val serverAllowed = peer.clientAllowedIps ?: peer.allowedIps ?: listOf("0.0.0.0/0", "::/0")
         val allowed = VpnSettings.resolveAllowedIps(context, serverAllowed).joinToString(",")
-        val bypassApps = VpnSettings.bypassApps(context)
+        val splitRules = VpnSettings.splitTunnelRules(context)
         return buildString {
             appendLine("[Interface]")
             appendLine("PrivateKey = ${keyPair.privateKey.toBase64()}")
@@ -51,10 +51,10 @@ object WireGuardSession {
             appendLine("DNS = $dns")
             // Product default MTU 1280 (reliability on mobile/hostile paths); see docs/MTU_STRATEGY.md
             appendLine("MTU = 1280")
-            if (bypassApps.isNotEmpty()) {
-                // GoBackend maps ExcludedApplications → VpnService.Builder.addDisallowedApplication
-                appendLine("ExcludedApplications = ${bypassApps.joinToString(", ")}")
-            }
+            // Exclude mode writes ExcludedApplications (→ addDisallowedApplication),
+            // include-only writes IncludedApplications (→ addAllowedApplication).
+            // Never both: wireguard-android rejects a config that has both.
+            SplitTunnelPolicy.configLine(splitRules)?.let { appendLine(it) }
             appendLine()
             appendLine("[Peer]")
             appendLine("PublicKey = ${peer.serverPublicKey}")

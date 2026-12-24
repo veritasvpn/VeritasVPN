@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Veritas Shield master switch and 10-minute pause -->
+    <string name="shield_master_title">Veritas Shield</string>
+    <string name="shield_master_subtitle">Desactiva o vuelve a activar toda la protección de Shield. Se recuerdan tus categorías elegidas.</string>
+    <string name="shield_master_state_on">Activado</string>
+    <string name="shield_master_state_off">Desactivado</string>
+    <string name="shield_master_state_paused">En pausa</string>
+    <string name="shield_advanced">AVANZADO</string>
+    <string name="shield_pause_action">Pausar por 10 minutos</string>
+    <string name="shield_paused_countdown">En pausa — se reanuda en %1$s</string>
+    <string name="shield_resume_now">Reanudar ahora</string>
+    <string name="shield_off_notice">Veritas Shield está desactivado. La protección contra malware y phishing también está desactivada hasta que vuelvas a activar Shield.</string>
+    <string name="shield_paused_notice">Veritas Shield está en pausa. La protección contra malware y phishing también está en pausa hasta que Shield se reanude.</string>
+    <string name="shield_update_failed">No se pudo actualizar Veritas Shield. Inténtalo de nuevo.</string>
+    <string name="shield_sync_pending">Guardado en este dispositivo, pero Veritas Shield aún no pudo comunicarse con el servidor. Lo intentará de nuevo automáticamente.</string>
+    <!-- Wi-Fi auto-connect, kill-switch status row, Quick Settings tile -->
+    <string name="connection_settings_title">Conexión</string>
+    <string name="wifi_auto_connect_title">Conexión automática en Wi-Fi</string>
+    <string name="wifi_auto_connect_subtitle">Conecta VeritasVPN cuando este teléfono se une a una red Wi-Fi nueva, incluso después de tocar Desconectar. No se volverá a conectar en la red Wi-Fi de la que te desconectaste mientras esa red siga conectada. Usa tu servidor guardado y tu elección de Directo/Stealth.</string>
+    <string name="wifi_auto_connect_note">Funciona mientras VeritasVPN está en segundo plano. La VPN siempre activa lo hace más fiable.</string>
+    <string name="kill_switch_status_title">Kill switch</string>
+    <string name="kill_switch_status_on">Activado. La VPN siempre activa y Bloquear conexiones sin VPN están activadas.</string>
+    <string name="kill_switch_status_always_on_only">Parcialmente activado. La VPN siempre activa está activada, pero Bloquear conexiones sin VPN está desactivada.</string>
+    <string name="kill_switch_status_off">Desactivado. La VPN siempre activa está desactivada.</string>
+    <string name="kill_switch_status_unknown">No se puede confirmar mientras está desconectado. Revisa los ajustes de VPN de Android.</string>
+    <string name="kill_switch_always_on_label">VPN siempre activa: %1$s</string>
+    <string name="kill_switch_lockdown_label">Bloquear conexiones sin VPN: %1$s</string>
+    <string name="kill_switch_switch_on">Activada</string>
+    <string name="kill_switch_switch_off">Desactivada</string>
+    <string name="kill_switch_switch_unknown">Revisar en ajustes</string>
+    <string name="kill_switch_setup_steps">Para activarlo: abre los ajustes de VPN, toca el engranaje junto a VeritasVPN y activa VPN siempre activa y Bloquear conexiones sin VPN.</string>
+    <string name="kill_switch_open_settings_failed">No se pudieron abrir los ajustes de VPN de Android. Abre Ajustes y luego VPN en este teléfono.</string>
+    <string name="action_open_vpn_settings">Abrir ajustes de VPN</string>
+    <string name="tile_label">VeritasVPN</string>
+    <string name="tile_state_connected">Conectado</string>
+    <string name="tile_state_disconnected">Desconectado</string>
+    <!-- Split tunnel: exclude / include-only modes -->
+    <string name="split_tunnel_mode_label">MODO</string>
+    <string name="split_tunnel_mode_exclude_title">Excluir las apps seleccionadas</string>
+    <string name="split_tunnel_mode_exclude_subtitle">Todas las apps usan la VPN excepto las que selecciones.</string>
+    <string name="split_tunnel_mode_include_title">Solo las apps seleccionadas usan la VPN</string>
+    <string name="split_tunnel_mode_include_subtitle">Solo las apps que selecciones usan la VPN. Todas las demás apps usan tu conexión normal.</string>
+    <string name="split_tunnel_include_section">APPS QUE USAN LA VPN</string>
+    <string name="split_tunnel_include_description">Elige las apps que deben usar VeritasVPN. Las apps que no selecciones usan tu conexión a internet normal y muestran la IP normal de tu red.</string>
+    <string name="split_tunnel_include_empty_prompt">Selecciona al menos una app. Hasta que lo hagas, todas las apps siguen usando la VPN, igual que si el túnel dividido estuviera desactivado.</string>
+    <string name="split_tunnel_include_row_detail">Usa VeritasVPN</string>
+    <string name="split_tunnel_include_picker_title">Elige las apps que usan la VPN</string>
+    <string name="split_tunnel_include_picker_description">Solo las apps seleccionadas usarán VeritasVPN. Las demás apps usarán tu conexión normal.</string>
+    <string name="split_tunnel_lockdown_notice">Si la opción "Bloquear conexiones sin VPN" de Android está activada, las apps fuera de la VPN pueden quedarse sin acceso a internet. Depende de tu teléfono y de la versión de Android.</string>
+</resources>
