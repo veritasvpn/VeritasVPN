@@ -1,0 +1,376 @@
+/* VeritasVPN shared premium kit (old-pages rework, PR 1). First-party, no library.
+   Opt-in only: every rule targets a "pp-" class or a data-pp-* attribute, so a page
+   that does not use them looks exactly as before, even if it loads this file.
+   Load after /css/motion.css. Motion tokens (--dur-*, --ease-*, --stagger) come from there.
+
+   Motion gating (same contract as motion.css):
+   - Hidden or animated start states exist only under html.motion-ok, which
+     /js/motion.js sets when motion is allowed. Without JavaScript, or with
+     prefers-reduced-motion, every element shows its final state.
+   - Ambient loops pause off-screen ([data-offscreen], set by motion.js) and in the
+     lite tier (html.motion-lite). Lite also drops blur, parallax, tilt and magnetism.
+   - Only transform, opacity, stroke-dashoffset and background-position animate. */
+
+:root {
+  --pp-accent: #00d2ff;
+  --pp-accent-2: #2f6bff;
+  --pp-line: rgba(174, 185, 201, .16);
+  --pp-glass: rgba(10, 20, 38, .62);
+  --pp-glass-border: rgba(150, 190, 230, .16);
+  --pp-radius: 18px;
+}
+
+/* —— 1. Aurora hero backdrop ——
+   <div class="pp-backdrop" aria-hidden="true"><div class="pp-aurora"></div></div>
+   The host needs position: relative (or use .pp-stage). */
+.pp-stage { position: relative; isolation: isolate; }
+.pp-backdrop {
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(1100px, 140vh);
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.pp-aurora {
+  position: absolute;
+  inset: -20% -15% 0;
+  background:
+    radial-gradient(38% 30% at 72% 22%, rgba(0, 210, 255, .16), transparent 70%),
+    radial-gradient(34% 28% at 22% 12%, rgba(0, 71, 255, .20), transparent 72%),
+    radial-gradient(30% 24% at 58% 62%, rgba(120, 90, 255, .10), transparent 70%);
+}
+html.motion-ok .pp-aurora { animation: pp-aurora-drift 26s ease-in-out infinite alternate; }
+@keyframes pp-aurora-drift {
+  from { transform: translate3d(0, 0, 0) rotate(0deg); }
+  to { transform: translate3d(-4%, 3%, 0) rotate(6deg); }
+}
+
+/* —— 2. Grid / dot backdrop with a soft moving light sweep —— */
+.pp-grid {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(174, 185, 201, .16) 1px, transparent 1.2px);
+  background-size: 26px 26px;
+  -webkit-mask-image: radial-gradient(70% 55% at 60% 20%, #000 0%, transparent 78%);
+  mask-image: radial-gradient(70% 55% at 60% 20%, #000 0%, transparent 78%);
+}
+.pp-grid--lines {
+  background-image:
+    linear-gradient(var(--pp-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--pp-line) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+.pp-grid::after {
+  content: "";
+  position: absolute;
+  inset: -30% -60%;
+  background: linear-gradient(105deg, transparent 42%, rgba(0, 210, 255, .10) 50%, transparent 58%);
+  transform: translate3d(-40%, 0, 0);
+  opacity: 0;
+}
+html.motion-ok .pp-grid::after { opacity: 1; animation: pp-sweep 14s var(--ease-standard) infinite; }
+@keyframes pp-sweep {
+  0% { transform: translate3d(-40%, 0, 0); }
+  60%, 100% { transform: translate3d(40%, 0, 0); }
+}
+
+/* —— 3. Gradient headline sheen (runs once) —— */
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  .pp-sheen {
+    background-image: linear-gradient(100deg, #f4f8ff 0%, #f4f8ff 38%, #8fe6ff 50%, #f4f8ff 62%, #f4f8ff 100%);
+    background-size: 250% 100%;
+    background-position: 100% 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+  html.motion-ok .pp-sheen { animation: pp-sheen 1.8s var(--ease-out) .25s both; }
+}
+@keyframes pp-sheen { from { background-position: 0% 0; } to { background-position: 100% 0; } }
+
+/* —— 4. Hero entrance choreography: children rise in sequence —— */
+html.motion-ok .pp-hero-in > * {
+  animation: pp-rise var(--dur-hero, 900ms) var(--ease-out, ease-out) both;
+}
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  html.motion-ok .pp-hero-in > .pp-sheen {
+    animation:
+      pp-rise var(--dur-hero, 900ms) var(--ease-out, ease-out) both,
+      pp-sheen 1.8s var(--ease-out, ease-out) .25s both;
+  }
+}
+html.motion-ok .pp-hero-in > :nth-child(2) { animation-delay: calc(1 * var(--stagger, 60ms)); }
+html.motion-ok .pp-hero-in > :nth-child(3) { animation-delay: calc(2 * var(--stagger, 60ms)); }
+html.motion-ok .pp-hero-in > :nth-child(4) { animation-delay: calc(3 * var(--stagger, 60ms)); }
+html.motion-ok .pp-hero-in > :nth-child(5) { animation-delay: calc(4 * var(--stagger, 60ms)); }
+html.motion-ok .pp-hero-in > :nth-child(n + 6) { animation-delay: calc(5 * var(--stagger, 60ms)); }
+@keyframes pp-rise { from { opacity: 0; transform: translateY(18px); } }
+
+/* —— 5. Scroll reveals: use [data-reveal] / [data-stagger] from motion.css. —— */
+
+/* —— 6. Spotlight glass cards —— */
+.pp-card {
+  position: relative;
+  border: 1px solid var(--pp-glass-border);
+  border-radius: var(--pp-radius);
+  background: var(--pp-glass);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  transition: transform var(--dur-medium, 360ms) var(--ease-out, ease-out), border-color var(--dur-small, 200ms) ease, box-shadow var(--dur-medium, 360ms) ease;
+}
+.pp-card[data-spotlight]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(0, 210, 255, .14), transparent 70%);
+  transition: opacity var(--dur-medium, 360ms) ease;
+}
+.pp-card[data-spotlight]:hover::before { opacity: 1; }
+@media (hover: hover) and (pointer: fine) {
+  html.motion-ok .pp-card--lift:hover { transform: translateY(-5px); border-color: rgba(0, 210, 255, .32); box-shadow: 0 18px 40px -24px rgba(0, 140, 255, .55); }
+}
+
+/* —— 7. Animated gradient border on featured cards / CTAs —— */
+@property --pp-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.pp-border { position: relative; }
+.pp-border::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: conic-gradient(from var(--pp-angle), rgba(0, 210, 255, .0), rgba(0, 210, 255, .75), rgba(80, 110, 255, .55), rgba(0, 210, 255, .0) 60%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+html.motion-ok .pp-border::after { animation: pp-angle 9s linear infinite; }
+@keyframes pp-angle { to { --pp-angle: 360deg; } }
+
+/* —— 8. Scroll progress bar (top of long reading pages) ——
+   <div class="pp-progress" aria-hidden="true"></div> */
+.pp-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 1200;
+  pointer-events: none;
+  transform: scaleX(var(--pp-progress, 0));
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, var(--pp-accent-2), var(--pp-accent));
+  box-shadow: 0 0 12px rgba(0, 210, 255, .45);
+}
+@supports (animation-timeline: scroll()) {
+  .pp-progress { animation: pp-progress linear both; animation-timeline: scroll(root block); }
+}
+@keyframes pp-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* —— 9. Table of contents with active-section highlight ——
+   Desktop: <nav class="pp-toc" data-pp-toc aria-label="On this page"><ol>…</ol></nav>
+   Phone: wrap the same list in <details class="pp-toc-mobile"><summary>On this page</summary>…</details>. */
+.pp-toc { font-size: .92rem; }
+.pp-toc ol { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 1px solid var(--pp-glass-border); }
+.pp-toc li + li { margin-top: 6px; }
+.pp-toc a {
+  display: block;
+  padding: 3px 0;
+  color: #9fb0c4;
+  text-decoration: none;
+  transition: color var(--dur-small, 200ms) ease;
+}
+.pp-toc a:hover { color: #e6eef8; }
+.pp-toc a[aria-current="location"] { color: #fff; }
+.pp-toc li:has(> a[aria-current="location"]) { position: relative; }
+.pp-toc li:has(> a[aria-current="location"])::before {
+  content: "";
+  position: absolute;
+  left: -15px;
+  top: 4px;
+  bottom: 4px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--pp-accent);
+  box-shadow: 0 0 10px rgba(0, 210, 255, .7);
+}
+.pp-toc-mobile summary { cursor: pointer; }
+@media (min-width: 1100px) {
+  .pp-toc--sticky { position: sticky; top: 96px; align-self: start; max-height: calc(100vh - 120px); overflow: auto; }
+  .pp-toc-mobile > summary { display: none; }
+  .pp-toc-mobile::details-content { content-visibility: visible; display: block; }
+}
+
+/* —— 10. SVG line-draw illustrations ——
+   <svg class="pp-draw" data-reveal> with stroked shapes. JS sets --pp-len per shape. */
+.pp-draw :is(path, line, polyline, polygon, circle, ellipse, rect) { vector-effect: non-scaling-stroke; }
+html.motion-ok .pp-draw[data-pp-draw-ready] :is(path, line, polyline, polygon, circle, ellipse, rect) {
+  stroke-dasharray: var(--pp-len, 1);
+  stroke-dashoffset: var(--pp-len, 1);
+  transition: stroke-dashoffset 1.4s var(--ease-out, ease-out);
+  transition-delay: calc(var(--pp-draw-i, 0) * 90ms);
+}
+html.motion-ok .pp-draw[data-pp-draw-ready].is-in :is(path, line, polyline, polygon, circle, ellipse, rect),
+html.motion-ok .pp-draw[data-pp-draw-ready].is-drawn :is(path, line, polyline, polygon, circle, ellipse, rect) {
+  stroke-dashoffset: 0;
+}
+
+/* —— 11. Counters: <span data-pp-count="128">128</span>. JS uses countUp() from motion.js. —— */
+[data-pp-count] { font-variant-numeric: tabular-nums; }
+
+/* —— 12. Step timeline with a progress line —— */
+.pp-steps { position: relative; list-style: none; margin: 0; padding: 0; counter-reset: pp-step; }
+.pp-steps::before,
+.pp-steps::after {
+  content: "";
+  position: absolute;
+  left: 17px;
+  top: 18px;
+  bottom: 18px;
+  width: 2px;
+  border-radius: 2px;
+}
+.pp-steps::before { background: var(--pp-glass-border); }
+.pp-steps::after {
+  background: linear-gradient(180deg, var(--pp-accent), var(--pp-accent-2));
+  transform: scaleY(var(--pp-steps, 1));
+  transform-origin: 50% 0;
+}
+html.motion-ok .pp-steps::after { transition: transform var(--dur-large, 600ms) var(--ease-out, ease-out); }
+.pp-step { position: relative; padding-left: 54px; counter-increment: pp-step; }
+.pp-step + .pp-step { margin-top: 28px; }
+.pp-step::before {
+  content: counter(pp-step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-weight: 700;
+  color: #cfe6f5;
+  background: #0a1426;
+  border: 1px solid var(--pp-glass-border);
+  transition: border-color var(--dur-medium, 360ms) ease, box-shadow var(--dur-medium, 360ms) ease, color var(--dur-medium, 360ms) ease;
+}
+.pp-step.is-active::before { color: #fff; border-color: var(--pp-accent); box-shadow: 0 0 0 4px rgba(0, 210, 255, .12), 0 0 18px rgba(0, 210, 255, .35); }
+
+/* —— 13. Status pulse dots —— */
+.pp-pulse { position: relative; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #2ee59d; }
+.pp-pulse--warn { background: #ffc857; }
+.pp-pulse--down { background: #ff5d73; }
+.pp-pulse::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2px solid currentColor;
+  color: inherit;
+  opacity: 0;
+}
+html.motion-ok .pp-pulse::after { animation: pp-pulse 2.4s var(--ease-out, ease-out) infinite; }
+@keyframes pp-pulse {
+  0% { transform: scale(1); opacity: .7; }
+  70%, 100% { transform: scale(2.8); opacity: 0; }
+}
+.pp-pulse, .pp-pulse::after { color: inherit; }
+.pp-pulse::after { border-color: #2ee59d; }
+.pp-pulse--warn::after { border-color: #ffc857; }
+.pp-pulse--down::after { border-color: #ff5d73; }
+
+/* —— 14. Copy / success micro-interactions ——
+   Button gets .is-copied (from premium-pages.js or the page's own copy code). */
+.pp-copied-check { width: 1em; height: 1em; vertical-align: -.12em; }
+.pp-copied-check path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+html.motion-ok .is-copied .pp-copied-check path { stroke-dasharray: 24; animation: pp-check .45s var(--ease-out, ease-out) both; }
+@keyframes pp-check { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+.pp-swap { display: inline-grid; }
+.pp-swap > * { grid-area: 1 / 1; transition: opacity var(--dur-small, 200ms) ease, transform var(--dur-small, 200ms) var(--ease-out, ease-out); }
+.pp-swap > [data-pp-swap-done] { opacity: 0; transform: translateY(6px); }
+.is-copied .pp-swap > [data-pp-swap-idle],
+.is-done .pp-swap > [data-pp-swap-idle] { opacity: 0; transform: translateY(-6px); }
+.is-copied .pp-swap > [data-pp-swap-done],
+.is-done .pp-swap > [data-pp-swap-done] { opacity: 1; transform: none; }
+html:not(.motion-ok) .pp-swap > * { transition: none; transform: none; }
+
+/* —— 15. Magnetic / shine buttons —— */
+.pp-magnetic { transition: transform .25s var(--ease-out, ease-out), box-shadow .2s ease; }
+html.motion-ok:not(.motion-lite) .pp-magnetic { transform: translate(var(--pp-mag-x, 0px), var(--pp-mag-y, 0px)); }
+.pp-shine { position: relative; overflow: hidden; isolation: isolate; }
+.pp-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .28) 50%, transparent 70%);
+  transform: translateX(-120%);
+}
+@media (hover: hover) and (pointer: fine) {
+  html.motion-ok .pp-shine:hover::after { animation: pp-shine .9s var(--ease-out, ease-out) both; }
+}
+@keyframes pp-shine { to { transform: translateX(120%); } }
+
+/* —— 16. 3D tilt on cards (fine pointer, full tier; JS sets the angles) —— */
+.pp-tilt { transform-style: preserve-3d; }
+html.motion-ok:not(.motion-lite) .pp-tilt {
+  transition: transform var(--dur-medium, 360ms) var(--ease-out, ease-out);
+  transform: perspective(900px) rotateX(var(--pp-tilt-x, 0deg)) rotateY(var(--pp-tilt-y, 0deg));
+}
+
+/* —— 17. 404 illustration: shield draws itself, dot orbits, gradient "404" —— */
+.pp-404-code {
+  background-image: linear-gradient(120deg, #f4f8ff, #7fdcff 45%, #6f7dff 80%, #f4f8ff);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+html.motion-ok .pp-404-code { animation: pp-404-shift 12s ease-in-out infinite alternate; }
+@keyframes pp-404-shift { to { background-position: 100% 0; } }
+.pp-404-orbit { transform-box: view-box; transform-origin: center; }
+html.motion-ok .pp-404-orbit { animation: pp-orbit 18s linear infinite; }
+@keyframes pp-orbit { to { transform: rotate(360deg); } }
+
+/* —— Ambient loops: pause off-screen and in the lite tier ——
+   Pseudo-elements are listed outside :is(), which cannot match them. */
+:is([data-offscreen], html.motion-lite) :is(.pp-aurora, .pp-404-orbit, .pp-404-code),
+:is([data-offscreen], html.motion-lite) :is(.pp-pulse, .pp-border)::after,
+:is([data-offscreen], html.motion-lite) .pp-grid::after {
+  animation-play-state: paused;
+}
+html.motion-lite :is(.pp-aurora, .pp-card) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.motion-lite .pp-grid::after { opacity: 0; }
+
+/* —— Reduced motion (OS setting, even before or without JS) and the JS "reduced" tier —— */
+@media (prefers-reduced-motion: reduce) {
+  :is(.pp-aurora, .pp-grid::after, .pp-sheen, .pp-border::after, .pp-pulse::after, .pp-404-code, .pp-404-orbit, .pp-shine::after),
+  .pp-hero-in > * {
+    animation: none !important;
+  }
+  .pp-grid::after, .pp-shine::after { opacity: 0; }
+  .pp-sheen { background-position: 100% 0; }
+  :is(.pp-card, .pp-magnetic, .pp-tilt, .pp-steps::after, .pp-swap > *, .pp-toc a) { transition: none !important; }
+  .pp-card--lift:hover, .pp-magnetic, .pp-tilt { transform: none !important; }
+  html.motion-ok .pp-draw[data-pp-draw-ready] :is(path, line, polyline, polygon, circle, ellipse, rect) { stroke-dashoffset: 0; transition: none; }
+}
+html.motion-reduced :is(.pp-aurora, .pp-grid::after, .pp-sheen, .pp-border::after, .pp-pulse::after, .pp-404-code, .pp-404-orbit, .pp-shine::after),
+html.motion-reduced .pp-hero-in > * { animation: none !important; }
+html.motion-reduced :is(.pp-card, .pp-magnetic, .pp-tilt, .pp-steps::after, .pp-swap > *) { transition: none !important; }
+
+/* Keyboard focus stays visible on kit links. */
+.pp-toc a:focus-visible, .pp-toc-mobile > summary:focus-visible { outline: 2px solid var(--pp-accent); outline-offset: 2px; border-radius: 4px; }
