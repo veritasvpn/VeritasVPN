@@ -3741,8 +3741,19 @@ class VeritasVpnService : GoBackend.VpnService(), Tunnel {
             val builder = getBuilder()
             builder.setSession(TUNNEL_NAME)
             val iface = parsed.getInterface()
-            for (app in iface.excludedApplications) {
-                builder.addDisallowedApplication(app)
+            val excluded = iface.excludedApplications
+            val included = iface.includedApplications
+            if (included.isNotEmpty() && excluded.isNotEmpty()) {
+                // Never mix the two lists on one builder. A config from this
+                // app never has both; keep the exclude list if one ever does.
+                Log.w(TAG, "split tunnel: config has both app lists; using exclude list")
+            }
+            if (included.isNotEmpty() && excluded.isEmpty()) {
+                applyIncludeOnly(builder, included)
+            } else {
+                for (app in excluded) {
+                    builder.addDisallowedApplication(app)
+                }
             }
             // Stealth's WireGuard endpoint is 127.0.0.1. The TLS carrier is
             // pinned to the underlay, re-pinned the moment this tun exists,
@@ -3753,9 +3764,6 @@ class VeritasVpnService : GoBackend.VpnService(), Tunnel {
                 TunnelRebuild.loopbackRelay(peer.endpoint.orElse(null)?.toString())
             }
             if (loopback) traceStealth("stealth iface self=0")
-            for (app in iface.includedApplications) {
-                builder.addAllowedApplication(app)
-            }
             for (addr in iface.addresses) {
                 builder.addAddress(addr.address, addr.mask)
             }
@@ -3807,6 +3815,42 @@ class VeritasVpnService : GoBackend.VpnService(), Tunnel {
      * Other apps stay on the tun. WireGuard stays off, so their packets are
      * discarded. A failed establish leaves the previous tun in place.
      */
+    /**
+     * Include-only mode: only [included] may use the tun. Packages that were
+     * uninstalled since the config was written are skipped. This app is kept
+     * in the list (WireGuardSession adds it) so the egress check can bind to
+     * the VPN network.
+     *
+     * Safety guard: if no app other than this one ends up allowed, the builder
+     * is left with no app list, which is the normal full tunnel. Calling
+     * addAllowedApplication for this app alone would push every other app
+     * outside the VPN, and a builder that already has allowed apps cannot be
+     * reset, so the installed check happens before the first call.
+     */
+    private fun applyIncludeOnly(builder: Builder, included: Set<String>) {
+        val own = packageName
+        val others = included.map { it.trim() }
+            .filter { it.isNotEmpty() && it != own }
+            .filter { VpnSettings.isPackageInstalled(this, it) }
+            .distinct()
+        if (others.isEmpty()) {
+            Log.w(TAG, "split tunnel: include-only has no installed apps; using the full tunnel")
+            return
+        }
+        // Selected apps first. This app is added only after at least one selected
+        // app was allowed, so this app alone is never the only allowed app.
+        val applied = SplitTunnelPolicy.apply(
+            SplitTunnelRules(allowed = others),
+            allow = { builder.addAllowedApplication(it) },
+            disallow = { builder.addDisallowedApplication(it) },
+        )
+        if (applied.isEmpty()) {
+            Log.w(TAG, "split tunnel: include-only applied no selected apps; using the full tunnel")
+            return
+        }
+        runCatching { builder.addAllowedApplication(own) }
+    }
+
     private fun openLockdownHold(expectedGen: Long, alreadyLockdown: Boolean) {
         synchronized(tunnelOpLock) {
             if (expectedGen != sessionGeneration || sessionIntended()) return
@@ -3831,10 +3875,25 @@ class VeritasVpnService : GoBackend.VpnService(), Tunnel {
             val builder = getBuilder()
             builder.setSession(TUNNEL_NAME)
             val own = packageName
-            builder.addDisallowedApplication(own)
-            for (app in LockdownHold.disallowedPackages(own, VpnSettings.bypassApps(this))) {
-                if (app == own) continue
-                runCatching { builder.addDisallowedApplication(app) }
+            val hold = SplitTunnelPolicy.holdRules(
+                mode = VpnSettings.splitTunnelMode(this),
+                ownPackage = own,
+                bypassApps = VpnSettings.bypassApps(this),
+                includeApps = VpnSettings.includeApps(this),
+                isInstalled = { VpnSettings.isPackageInstalled(this, it) },
+            )
+            if (hold.allowed.isNotEmpty()) {
+                // Include-only: only the selected apps enter the discard tun.
+                // This app is not allowed, so the sign-up WebView keeps network.
+                for (app in hold.allowed) {
+                    runCatching { builder.addAllowedApplication(app) }
+                }
+            } else {
+                builder.addDisallowedApplication(own)
+                for (app in hold.disallowed) {
+                    if (app == own) continue
+                    runCatching { builder.addDisallowedApplication(app) }
+                }
             }
             builder.addAddress(LockdownHold.IPV4_ADDRESS, LockdownHold.IPV4_PREFIX)
             builder.addRoute(LockdownHold.IPV4_ROUTE, 0)

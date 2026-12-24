@@ -52,6 +52,7 @@ import cloud.veritasvpn.ui.SignInAgainSignal
 import cloud.veritasvpn.vpn.BlockedNetworkNotice
 import cloud.veritasvpn.vpn.ControlPlane
 import cloud.veritasvpn.vpn.MobileDataSettings
+import cloud.veritasvpn.vpn.SplitTunnelPolicy
 import cloud.veritasvpn.vpn.StealthApply
 import cloud.veritasvpn.vpn.StealthDial
 import cloud.veritasvpn.vpn.StealthMode
@@ -252,6 +253,8 @@ class MainActivity : ComponentActivity() {
                 var dnsGateway by remember { mutableStateOf<String?>(null) }
                 var excludeLan by remember { mutableStateOf(VpnSettings.excludeLan(context)) }
                 var bypassApps by remember { mutableStateOf(VpnSettings.bypassApps(context)) }
+                var splitMode by remember { mutableStateOf(VpnSettings.splitTunnelMode(context)) }
+                var includeApps by remember { mutableStateOf(VpnSettings.includeApps(context)) }
                 var stealthMode by remember { mutableStateOf(VpnSettings.stealthMode(context)) }
                 var shieldPolicy by remember { mutableStateOf(VpnSettings.shieldPolicy(context)) }
                 var shieldControl by remember {
@@ -323,6 +326,8 @@ class MainActivity : ComponentActivity() {
                 val shieldWriteGeneration = remember { intArrayOf(0) }
                 var appliedExcludeLan by remember { mutableStateOf(VpnSettings.excludeLan(context)) }
                 var appliedBypassApps by remember { mutableStateOf(VpnSettings.bypassApps(context)) }
+                var appliedSplitMode by remember { mutableStateOf(VpnSettings.splitTunnelMode(context)) }
+                var appliedIncludeApps by remember { mutableStateOf(VpnSettings.includeApps(context)) }
                 var appliedStealthMode by remember { mutableStateOf(VpnSettings.stealthMode(context)) }
                 var transport by remember { mutableStateOf("") }
                 var blockedClock by remember { mutableStateOf(BlockedNetworkNotice.Clock()) }
@@ -1206,6 +1211,8 @@ class MainActivity : ComponentActivity() {
                                         // and freezes the hero pulse until Protected paints.
                                         appliedExcludeLan = excludeLan
                                         appliedBypassApps = bypassApps
+                                        appliedSplitMode = splitMode
+                                        appliedIncludeApps = includeApps
                                         appliedStealthMode = stealthMode
                                         intent.getStringExtra(VeritasVpnService.EXTRA_TRANSPORT)
                                             ?.let { transport = it }
@@ -1612,8 +1619,16 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
-                val splitTunnelDirty =
-                    excludeLan != appliedExcludeLan || bypassApps != appliedBypassApps
+                val splitTunnelDirty = SplitTunnelPolicy.settingsDirty(
+                    excludeLan = excludeLan,
+                    appliedExcludeLan = appliedExcludeLan,
+                    bypassApps = bypassApps,
+                    appliedBypassApps = appliedBypassApps,
+                    mode = splitMode,
+                    appliedMode = appliedSplitMode,
+                    includeApps = includeApps,
+                    appliedIncludeApps = appliedIncludeApps,
+                )
                 val stealthDirty = stealthMode != appliedStealthMode
 
                 LaunchedEffect(statusMsg) {
@@ -1836,7 +1851,17 @@ class MainActivity : ComponentActivity() {
                             bypassApps = it
                             VpnSettings.setBypassApps(context, it)
                         },
-                        onBack = { showTunnelSettings = false }
+                        onBack = { showTunnelSettings = false },
+                        splitMode = splitMode,
+                        includeApps = includeApps,
+                        onSplitModeChange = {
+                            splitMode = it
+                            VpnSettings.setSplitTunnelMode(context, it)
+                        },
+                        onIncludeAppsChange = {
+                            includeApps = it
+                            VpnSettings.setIncludeApps(context, it)
+                        },
                     )
                 } else if (showDiagnostics) {
                     DiagnosticsScreen(

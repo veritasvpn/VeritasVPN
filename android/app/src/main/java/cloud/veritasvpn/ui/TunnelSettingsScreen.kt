@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -20,6 +21,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import cloud.veritasvpn.R
+import cloud.veritasvpn.vpn.SplitTunnelMode
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -35,21 +39,36 @@ fun TunnelSettingsScreen(
     showReconnectBanner: Boolean,
     onExcludeLanChange: (Boolean) -> Unit,
     onBypassAppsChange: (Set<String>) -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    splitMode: SplitTunnelMode = SplitTunnelMode.EXCLUDE,
+    includeApps: Set<String> = emptySet(),
+    onSplitModeChange: (SplitTunnelMode) -> Unit = {},
+    onIncludeAppsChange: (Set<String>) -> Unit = {},
 ) {
     val context = LocalContext.current
     val installedApps = remember(context) { launchableApps(context) }
     var showAppPicker by remember { mutableStateOf(false) }
-    val selectedApps = installedApps.filter { it.packageName in bypassApps }
-    val missingApps = bypassApps - installedApps.mapTo(mutableSetOf()) { it.packageName }
+    val includeOnly = splitMode == SplitTunnelMode.INCLUDE
+    val activeApps = if (includeOnly) includeApps else bypassApps
+    val onActiveAppsChange: (Set<String>) -> Unit = if (includeOnly) onIncludeAppsChange else onBypassAppsChange
+    val selectedApps = installedApps.filter { it.packageName in activeApps }
+    val missingApps = activeApps - installedApps.mapTo(mutableSetOf()) { it.packageName }
+    // Selected apps that are still installed. Uninstalled ones don't count.
+    val installedSelectedCount = activeApps.count { pkg ->
+        pkg != context.packageName && runCatching {
+            context.packageManager.getPackageInfo(pkg, 0)
+            true
+        }.getOrDefault(false)
+    }
 
     if (showAppPicker) {
         AppBypassPicker(
             apps = installedApps,
-            selectedPackages = bypassApps,
+            selectedPackages = activeApps,
+            includeOnly = includeOnly,
             onDismiss = { showAppPicker = false },
             onApply = {
-                onBypassAppsChange(it)
+                onActiveAppsChange(it)
                 showAppPicker = false
             }
         )
@@ -99,39 +118,111 @@ fun TunnelSettingsScreen(
         )
 
         Spacer(Modifier.height(24.dp))
-        Text("PER-APP BYPASS", style = MaterialTheme.typography.labelSmall, color = PaperDim)
+        Text(stringResource(R.string.split_tunnel_mode_label), style = MaterialTheme.typography.labelSmall, color = PaperDim)
+        Spacer(Modifier.height(8.dp))
+        SplitModeOption(
+            title = stringResource(R.string.split_tunnel_mode_exclude_title),
+            subtitle = stringResource(R.string.split_tunnel_mode_exclude_subtitle),
+            selected = !includeOnly,
+            onClick = { onSplitModeChange(SplitTunnelMode.EXCLUDE) },
+        )
+        Spacer(Modifier.height(8.dp))
+        SplitModeOption(
+            title = stringResource(R.string.split_tunnel_mode_include_title),
+            subtitle = stringResource(R.string.split_tunnel_mode_include_subtitle),
+            selected = includeOnly,
+            onClick = { onSplitModeChange(SplitTunnelMode.INCLUDE) },
+        )
+
+        Spacer(Modifier.height(24.dp))
+        Text(
+            if (includeOnly) stringResource(R.string.split_tunnel_include_section) else "PER-APP BYPASS",
+            style = MaterialTheme.typography.labelSmall,
+            color = PaperDim,
+        )
         Spacer(Modifier.height(7.dp))
         Text(
-            "Choose apps that should use your regular internet connection instead of the VPN. Those apps expose your normal network IP address.",
+            if (includeOnly) {
+                stringResource(R.string.split_tunnel_include_description)
+            } else {
+                "Choose apps that should use your regular internet connection instead of the VPN. Those apps expose your normal network IP address."
+            },
             color = PaperMuted, fontSize = 13.sp, lineHeight = 18.sp
         )
+        if (includeOnly && installedSelectedCount == 0) {
+            Spacer(Modifier.height(10.dp))
+            SplitNotice(stringResource(R.string.split_tunnel_include_empty_prompt), warning = true)
+        }
         Spacer(Modifier.height(10.dp))
         OutlinedButton(
             onClick = { showAppPicker = true }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(13.dp),
             colors = ButtonDefaults.outlinedButtonColors(contentColor = CyanHover),
             border = BorderStroke(1.dp, Brush.horizontalGradient(listOf(CyanHover, RoyalHover)))
         ) {
-            Text(if (bypassApps.isEmpty()) "Choose apps" else "Manage ${bypassApps.size} selected app${if (bypassApps.size == 1) "" else "s"}")
+            Text(if (activeApps.isEmpty()) "Choose apps" else "Manage ${activeApps.size} selected app${if (activeApps.size == 1) "" else "s"}")
         }
 
-        if (bypassApps.isNotEmpty()) {
+        if (activeApps.isNotEmpty()) {
             Spacer(Modifier.height(10.dp))
             Column(
                 Modifier.fillMaxWidth().glassSurface(RoundedCornerShape(18.dp))
             ) {
                 selectedApps.forEachIndexed { index, app ->
-                    BypassAppRow(app.label, "Uses your regular connection") { onBypassAppsChange(bypassApps - app.packageName) }
+                    BypassAppRow(
+                        app.label,
+                        if (includeOnly) stringResource(R.string.split_tunnel_include_row_detail) else "Uses your regular connection",
+                    ) { onActiveAppsChange(activeApps - app.packageName) }
                     if (index != selectedApps.lastIndex || missingApps.isNotEmpty()) HorizontalDivider(color = LineStrong)
                 }
                 missingApps.sorted().forEachIndexed { index, packageName ->
-                    BypassAppRow("Unavailable app", packageName) { onBypassAppsChange(bypassApps - packageName) }
+                    BypassAppRow("Unavailable app", packageName) { onActiveAppsChange(activeApps - packageName) }
                     if (index != missingApps.sorted().lastIndex) HorizontalDivider(color = LineStrong)
                 }
             }
         }
+        Spacer(Modifier.height(20.dp))
+        SplitNotice(stringResource(R.string.split_tunnel_lockdown_notice), warning = false)
         Spacer(Modifier.height(28.dp))
     }
     }
+    }
+}
+
+@Composable
+private fun SplitModeOption(title: String, subtitle: String, selected: Boolean, onClick: () -> Unit) {
+    val border = if (selected) CyanHover.copy(alpha = 0.55f) else LineStrong.copy(alpha = 0.85f)
+    Row(
+        Modifier.fillMaxWidth()
+            .glassSurface(RoundedCornerShape(18.dp), borderColor = border)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(
+            selected = selected,
+            onClick = onClick,
+            colors = RadioButtonDefaults.colors(selectedColor = Cyan, unselectedColor = PaperDim),
+        )
+        Spacer(Modifier.width(6.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, color = Paper, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+            Spacer(Modifier.height(3.dp))
+            Text(subtitle, color = PaperMuted, fontSize = 12.sp, lineHeight = 16.sp)
+        }
+    }
+}
+
+@Composable
+private fun SplitNotice(text: String, warning: Boolean) {
+    val accent = if (warning) WarningOrange else PaperMuted
+    Row(
+        Modifier.fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .border(1.dp, accent.copy(alpha = 0.42f), RoundedCornerShape(16.dp))
+            .background(accent.copy(alpha = 0.08f))
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+    ) {
+        Text(text, color = if (warning) WarningOrange else PaperMuted, fontSize = 13.sp, lineHeight = 18.sp)
     }
 }
 
@@ -152,7 +243,11 @@ private fun BypassAppRow(label: String, detail: String, onRemove: () -> Unit) {
 
 @Composable
 private fun AppBypassPicker(
-    apps: List<LaunchableApp>, selectedPackages: Set<String>, onDismiss: () -> Unit, onApply: (Set<String>) -> Unit
+    apps: List<LaunchableApp>,
+    selectedPackages: Set<String>,
+    onDismiss: () -> Unit,
+    onApply: (Set<String>) -> Unit,
+    includeOnly: Boolean = false,
 ) {
     var query by remember { mutableStateOf("") }
     var selected by remember(selectedPackages) { mutableStateOf(selectedPackages) }
@@ -167,10 +262,18 @@ private fun AppBypassPicker(
         shape = RoundedCornerShape(28.dp),
         titleContentColor = Paper,
         textContentColor = PaperMuted,
-        title = { Text("Choose apps to bypass") },
+        title = { Text(if (includeOnly) stringResource(R.string.split_tunnel_include_picker_title) else "Choose apps to bypass") },
         text = {
             Column {
-                Text("Selected apps will use your regular connection instead of VeritasVPN.", fontSize = 13.sp, lineHeight = 18.sp)
+                Text(
+                    if (includeOnly) {
+                        stringResource(R.string.split_tunnel_include_picker_description)
+                    } else {
+                        "Selected apps will use your regular connection instead of VeritasVPN."
+                    },
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp,
+                )
                 Spacer(Modifier.height(12.dp))
                 OutlinedTextField(
                     value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(), singleLine = true,
