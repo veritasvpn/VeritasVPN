@@ -17,23 +17,23 @@ const MAX_ASSET_BYTES = 100 * 1024 * 1024;
 
 export const DOWNLOADS = {
   "veritasvpn-android.apk": {
-    // android-v0.2.100 is the signed website APK (versionName 0.2.100, versionCode 84).
+    // android-v0.2.101 is the signed website APK (versionName 0.2.101, versionCode 85).
     // Digest is the veritasvpn-android.apk line from that release's SHA256SUMS.
-    tag: "android-v0.2.100",
-    sha256: "fa35911058e4db426fb58d587a9d4fc7194d326b194c0d3a3f88e87e18880599",
+    tag: "android-v0.2.101",
+    sha256: "0c9c79ed2133df17e6582d380572494e0c539c14950e51a82cafe9c0904cc4ba",
     contentType: "application/vnd.android.package-archive",
     unavailable: "Android APK is temporarily unavailable.",
   },
   "veritasvpn-linux.deb": {
-    // linux-v0.2.99: reconnect after network changes, long sessions, and Stealth roaming (#261).
-    tag: "linux-v0.2.99",
-    sha256: "c253eb4fe8902c38b52f35c8e6bcea9b38d9599fb8fcec65a96633923169fe4e",
+    // linux-v0.2.109: reconnect after network changes, long sessions, and Stealth roaming (#261).
+    tag: "linux-v0.2.109",
+    sha256: "c185c4ee8a7613b134c3bc1ff58b1188d65215b777889cf0ee9c52a52c95620d",
     contentType: "application/vnd.debian.binary-package",
     unavailable: "Linux .deb is temporarily unavailable.",
   },
   "veritasvpn-linux.AppImage": {
-    tag: "linux-v0.2.99",
-    sha256: "2e09ab5213c35adb42676fd80f3b9b8455fe646053abafc8b5b48f0766a91b02",
+    tag: "linux-v0.2.109",
+    sha256: "99e3194021601302a1e123e9c0ae8e75330462001cd5b30292190fbf737691bb",
     contentType: "application/octet-stream",
     unavailable: "Linux AppImage is temporarily unavailable.",
   },
@@ -46,8 +46,8 @@ export const DOWNLOADS = {
 export const WINDOWS_INSTALLER = {
   filename: "veritasvpn-windows-setup.exe",
   published: true,
-  tag: "windows-v0.2.108",
-  sha256: "2867ab1e50f77adf93287489e4fa1bcf59b9f6da1b438041c43681dbbfe83888",
+  tag: "windows-v0.2.109",
+  sha256: "4f14a9529e5bcb4d32ef5edc1771755d259e75cf9db682de40a26c88e1f1a921",
   contentType: "application/vnd.microsoft.portable-executable",
   unavailable: "Windows installer is temporarily unavailable.",
 };
