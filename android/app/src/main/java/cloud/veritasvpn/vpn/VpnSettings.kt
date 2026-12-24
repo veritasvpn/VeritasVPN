@@ -90,8 +90,13 @@ object VpnSettings {
         prefs(context).edit().putString(KEY_STEALTH_MODE, mode.stored()).apply()
     }
 
-    /** Premium DNS filters. Malicious and trackers default on; ads and adult default off. */
+    /**
+     * Premium DNS filters. Malicious and trackers default on; ads and adult default off.
+     * A pause that has ended is restored first, so peer create and the service
+     * never send the paused (all off) policy after the 10 minutes are over.
+     */
     fun shieldPolicy(context: Context): ShieldPolicy {
+        ShieldControlStore.reconcile(context, System.currentTimeMillis())
         val stored = prefs(context)
         return ShieldPolicy(
             blockMalicious = stored.getBoolean(KEY_SHIELD_MALICIOUS, true),

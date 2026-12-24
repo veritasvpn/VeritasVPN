@@ -2,6 +2,7 @@ package cloud.veritasvpn.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -18,6 +19,16 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
+import kotlinx.coroutines.delay
+import cloud.veritasvpn.R
+import cloud.veritasvpn.vpn.ShieldControl
+import cloud.veritasvpn.vpn.ShieldMode
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -48,6 +59,11 @@ fun ShieldSettingsScreen(
     isPremium: Boolean,
     connected: Boolean,
     error: String?,
+    shieldMode: ShieldMode = ShieldMode.ON,
+    pausedUntilEpochMs: Long = 0L,
+    onMasterChange: (Boolean) -> Unit = {},
+    onPause: () -> Unit = {},
+    onResume: () -> Unit = {},
     onPolicyChange: (ShieldPolicy) -> Unit,
     onNoticePrefsChange: (ShieldNoticePrefs) -> Unit,
     onUpgrade: () -> Unit,
@@ -85,6 +101,19 @@ fun ShieldSettingsScreen(
         if (!error.isNullOrBlank()) {
             Spacer(Modifier.height(10.dp))
             Text(error, color = CyanHover, fontSize = 12.sp, lineHeight = 16.sp)
+        }
+
+        if (isPremium) {
+            Spacer(Modifier.height(14.dp))
+            ShieldMasterCard(
+                mode = shieldMode,
+                pausedUntilEpochMs = pausedUntilEpochMs,
+                onMasterChange = onMasterChange,
+                onPause = onPause,
+                onResume = onResume,
+            )
+            Spacer(Modifier.height(18.dp))
+            Text(stringResource(R.string.shield_advanced), style = MaterialTheme.typography.labelSmall, color = PaperDim)
         }
 
         Spacer(Modifier.height(14.dp))
@@ -170,6 +199,102 @@ fun ShieldSettingsScreen(
         Spacer(Modifier.height(28.dp))
     }
     }
+    }
+}
+
+@Composable
+private fun ShieldMasterCard(
+    mode: ShieldMode,
+    pausedUntilEpochMs: Long,
+    onMasterChange: (Boolean) -> Unit,
+    onPause: () -> Unit,
+    onResume: () -> Unit,
+) {
+    var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(mode, pausedUntilEpochMs) {
+        while (mode == ShieldMode.PAUSED) {
+            nowMs = System.currentTimeMillis()
+            delay(1_000L)
+        }
+    }
+    val on = mode == ShieldMode.ON
+    val border = if (on) CyanHover.copy(alpha = 0.55f) else LineStrong.copy(alpha = 0.85f)
+    Column(
+        Modifier.fillMaxWidth()
+            .glassSurface(RoundedCornerShape(18.dp), borderColor = border)
+            .padding(16.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f).padding(end = 10.dp)) {
+                Text(stringResource(R.string.shield_master_title), color = Paper, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    stringResource(
+                        when (mode) {
+                            ShieldMode.ON -> R.string.shield_master_state_on
+                            ShieldMode.OFF -> R.string.shield_master_state_off
+                            ShieldMode.PAUSED -> R.string.shield_master_state_paused
+                        }
+                    ),
+                    color = if (on) Cyan else PaperDim,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(stringResource(R.string.shield_master_subtitle), color = PaperMuted, fontSize = 12.sp, lineHeight = 16.sp)
+            }
+            Switch(
+                checked = on,
+                onCheckedChange = onMasterChange,
+                colors = SwitchDefaults.colors(
+                    checkedThumbColor = Color.White,
+                    checkedTrackColor = Cyan,
+                    uncheckedThumbColor = PaperDim,
+                    uncheckedTrackColor = Ink3,
+                ),
+            )
+        }
+        when (mode) {
+            ShieldMode.ON -> {
+                Spacer(Modifier.height(12.dp))
+                ShieldPillButton(stringResource(R.string.shield_pause_action), filled = false, onClick = onPause)
+            }
+            ShieldMode.PAUSED -> {
+                Spacer(Modifier.height(12.dp))
+                val remaining = (pausedUntilEpochMs - nowMs).coerceAtLeast(0L)
+                Text(
+                    stringResource(R.string.shield_paused_countdown, ShieldControl.formatRemaining(remaining)),
+                    color = Paper,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 14.sp,
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(stringResource(R.string.shield_paused_notice), color = CyanHover, fontSize = 12.sp, lineHeight = 16.sp)
+                Spacer(Modifier.height(10.dp))
+                ShieldPillButton(stringResource(R.string.shield_resume_now), filled = true, onClick = onResume)
+            }
+            ShieldMode.OFF -> {
+                Spacer(Modifier.height(12.dp))
+                Text(stringResource(R.string.shield_off_notice), color = CyanHover, fontSize = 12.sp, lineHeight = 16.sp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ShieldPillButton(label: String, filled: Boolean, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
+        Text(
+            label,
+            modifier = Modifier
+                .clip(RoundedCornerShape(999.dp))
+                .background(if (filled) Cyan else Ink3)
+                .clickable(onClick = onClick)
+                .padding(horizontal = 14.dp, vertical = 8.dp),
+            color = if (filled) Ink else Paper,
+            fontWeight = FontWeight.Bold,
+            fontSize = 13.sp,
+        )
     }
 }
 
