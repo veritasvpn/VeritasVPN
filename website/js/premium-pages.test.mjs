@@ -65,7 +65,8 @@ test("kit CSS only styles opt-in pp- hooks, so existing pages cannot change", ()
   assert.ok(selectors.length > 40, "expected the kit selectors, found " + selectors.length);
   for (const sel of selectors) {
     if (sel === ":root") continue; // only defines --pp-* custom properties
-    assert.match(sel, /\.pp-|\[data-pp-/, "kit selector is not opt-in: " + sel);
+    // PR 3 adds dl- hooks, used only by the downloads and install pages (checked below).
+    assert.match(sel, /\.pp-|\[data-pp-|\.dl-/, "kit selector is not opt-in: " + sel);
   }
 });
 
@@ -131,15 +132,19 @@ test("kit is first-party, uses no inline styles, and stays small", () => {
   assert.ok(jsGz <= 6 * 1024, "premium-pages.js is " + jsGz + " bytes gzipped (limit 6 KB)");
 });
 
-test("only the PR 2 pages load the kit, and each loads both kit files; CSP is unchanged", () => {
+test("only the PR 2 and PR 3 pages load the kit, and each loads both kit files; CSP is unchanged", () => {
   const users = walk(website.pathname, ".html").filter((p) => /premium-pages\.(css|js)/.test(readFileSync(p, "utf8"))).map((p) => p.slice(website.pathname.length).replace(/^\//, "")).sort();
   const expected = [
     "404.html", "status.html", "verify-email.html", "reset-password.html",
     "billing/success.html", "billing/cancel.html", "billing/app-return.html",
     "es/status.html", "es/verify-email.html", "es/reset-password.html",
     "es/billing/success.html", "es/billing/cancel.html", "es/billing/app-return.html",
+    "downloads.html", "install/android.html", "install/linux.html", "install/windows.html",
+    "install/macos.html", "install/chrome.html",
+    "es/downloads.html", "es/install/android.html", "es/install/linux.html", "es/install/windows.html",
+    "es/install/macos.html", "es/install/chrome.html",
   ].sort();
-  assert.deepEqual(users, expected, "PR 2 opts in the legacy utility and billing pages, EN + ES");
+  assert.deepEqual(users, expected, "PR 2 and PR 3 opt in the legacy, billing, downloads and install pages, EN + ES");
   for (const rel of users) {
     const html = readFileSync(new URL(rel, website), "utf8");
     assert.match(html, /\/css\/premium-pages\.css/, rel + " loads premium-pages.css");
@@ -149,4 +154,19 @@ test("only the PR 2 pages load the kit, and each loads both kit files; CSP is un
   const headers = readFileSync(new URL("_headers", website), "utf8");
   assert.match(headers, /style-src 'self';/);
   assert.doesNotMatch(headers, /unsafe-inline/);
+});
+
+test("PR 3 dl- hooks appear only on the downloads and install pages", () => {
+  const allowed = new Set([
+    "downloads.html", "install/android.html", "install/linux.html", "install/windows.html",
+    "install/macos.html", "install/chrome.html",
+    "es/downloads.html", "es/install/android.html", "es/install/linux.html", "es/install/windows.html",
+    "es/install/macos.html", "es/install/chrome.html",
+  ]);
+  for (const p of walk(website.pathname, ".html")) {
+    const rel = p.slice(website.pathname.length).replace(/^\//, "");
+    if (allowed.has(rel)) continue;
+    const html = readFileSync(p, "utf8");
+    assert.doesNotMatch(html, /class="[^"]*\bdl-/, rel + " must not use the PR 3 dl- hooks");
+  }
 });

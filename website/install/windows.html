@@ -5,13 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Download VeritasVPN for Windows. Per-machine installer with Direct and Stealth. Unsigned v0.2.109 setup.">
   <title>VeritasVPN for Windows</title>
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="../css/style-typography1.css?v=speed9">
-  <link rel="stylesheet" href="../css/page-utilities.css">
+  <link rel="stylesheet" href="/css/style-typography1.css?v=speed9">
+  <link rel="stylesheet" href="/css/page-utilities.css">
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
+  <link rel="stylesheet" href="/css/premium-pages.css?v=pp3b">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="/assets/favicon.png">
   <link rel="canonical" href="https://veritasvpn.cloud/install/windows">
+  <link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/install/windows">
+  <link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/install/windows">
+  <link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/install/windows">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="VeritasVPN">
   <meta property="og:locale" content="en_US">
@@ -27,7 +30,7 @@
   <meta name="twitter:description" content="Download VeritasVPN for Windows. Per-machine installer with Direct and Stealth. Unsigned v0.2.109 setup.">
   <meta name="twitter:image" content="https://veritasvpn.cloud/assets/og-image.png">
   <meta name="twitter:image:alt" content="VeritasVPN">
-  <script type="application/ld+json">
+<script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@graph": [
@@ -113,29 +116,44 @@
       </button>
     </div>
   </nav>
-  <main class="downloads-page">
-    <section class="downloads-hero downloads-hero--installer">
-      <div class="container">
-        <span class="downloads-hero-emblem" aria-hidden="true"><img src="../assets/logo-mark.png" alt=""></span>
-        <span class="downloads-kicker">Windows desktop release v0.2.109</span>
-        <h1>VeritasVPN for Windows</h1>
-        <p>A per-machine setup file for Windows 11 (Windows 10 version 22H2 is best effort). One administrator prompt installs the app and a background service that starts with Windows. You choose Direct or Stealth in the app.</p>
-        <div class="hero-actions installer-hero-action">
-          <a class="btn btn-primary btn-lg" href="/downloads/veritasvpn-windows-setup.exe?v=0.2.109" download>Download for Windows</a>
-        </div>
-        <p class="installer-unsigned-note">Windows may show “Windows protected your PC” because the app is new and not yet signed. Click <strong>More info</strong>, then <strong>Run anyway</strong>. <span lang="es">Windows puede mostrar “Windows protegió tu PC” porque la app es nueva y todavía no está firmada. Haz clic en <strong>Más información</strong> y luego en <strong>Ejecutar de todos modos</strong>.</span></p>
-      </div>
+
+  <div class="pp-progress" aria-hidden="true"></div>
+  <main class="pp-main dl-main">
+  <div class="pp-backdrop" aria-hidden="true">
+    <div class="pp-aurora"></div>
+    <div class="pp-grid"></div>
+  </div>
+  <div class="pp-wrap">
+    <div class="pp-lang">
+      <nav class="pp-lang-switch" aria-label="Language">
+        <a href="/install/windows" hreflang="en" lang="en" aria-current="true">EN</a>
+        <a href="/es/install/windows" hreflang="es" lang="es">ES</a>
+      </nav>
+    </div>
+    <header class="pp-hero pp-hero-in dl-hero">
+      <a class="dl-back" href="/downloads">← All downloads</a>
+      <span class="dl-hero-emblem" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12V6.5l8-1.1V12H3Zm9 0h9V4.2L12 2.9V12ZM3 13h8v6.6l-8-1.1V13Zm9 0h9v6.8l-9 1.3V13Z"/></svg></span>
+      <p class="pp-kicker">Windows desktop release v0.2.109</p>
+      <h1 class="pp-title pp-sheen">VeritasVPN for Windows</h1>
+      <p class="pp-lede">A per-machine setup file for Windows 11 (Windows 10 version 22H2 is best effort). One administrator prompt installs the app and a background service that starts with Windows. You choose Direct or Stealth in the app.</p>
+      <div class="dl-hero-actions installer-hero-action"><a class="pp-btn pp-btn--primary pp-magnetic pp-shine" href="/downloads/veritasvpn-windows-setup.exe?v=0.2.109" download>Download for Windows</a></div>
+      <p class="dl-unsigned installer-unsigned-note">Windows may show “Windows protected your PC” because the app is new and not yet signed. Click <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
+    </header>
+    <section class="pp-card pp-panel dl-panel" data-reveal aria-labelledby="dl-win-steps">
+      <h2 id="dl-win-steps">Install notes</h2>
+      <ol class="pp-steps dl-steps">
+        <li class="pp-step dl-step"><strong>Run the setup file</strong><p>Open <code>veritasvpn-windows-setup.exe</code> and approve the administrator prompt. It installs the app and a background service that starts with Windows.</p></li>
+        <li class="pp-step dl-step"><strong>If SmartScreen appears</strong><p>Click <strong>More info</strong>, then <strong>Run anyway</strong>. The app is new and not yet signed.</p></li>
+        <li class="pp-step dl-step"><strong>Sign in &amp; connect</strong><p>Open VeritasVPN, sign in, and connect. Choose Direct or Stealth in the app.</p></li>
+      </ol>
+      <p class="dl-info">The file name is <code>veritasvpn-windows-setup.exe</code>. Check it against <a href="/downloads/SHA256SUMS">SHA256SUMS</a> (SHA-256 <code>4f14a9529e5bcb4d32ef5edc1771755d259e75cf9db682de40a26c88e1f1a921</code>). Closing the window while connected leaves the tunnel running. Windows on ARM is not supported by this installer.</p>
+      <div class="dl-cmd dl-cmd--hash"><span class="dl-sha-name">SHA-256</span><code>4f14a9529e5bcb4d32ef5edc1771755d259e75cf9db682de40a26c88e1f1a921</code><button type="button" class="dl-copy" data-pp-copy data-dl-copy="4f14a9529e5bcb4d32ef5edc1771755d259e75cf9db682de40a26c88e1f1a921" aria-label="Copy to clipboard: 4f14a9529e5bcb4d32ef5edc1771755d259e75cf9db682de40a26c88e1f1a921"><svg class="pp-copied-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="pp-swap"><span data-pp-swap-idle>Copy</span><span data-pp-swap-done>Copied</span></span></button><span class="dl-copy-status" role="status" aria-live="polite"></span></div>
+      <p>This build is unsigned. After a certificate exists, the same release lane will sign the setup file.</p>
     </section>
-    <section class="downloads install-section">
-      <div class="container install-steps">
-        <h2>Install notes</h2>
-        <p>The file name is <code>veritasvpn-windows-setup.exe</code>. Check it against <a href="/downloads/SHA256SUMS">SHA256SUMS</a> (SHA-256 <code>4f14a9529e5bcb4d32ef5edc1771755d259e75cf9db682de40a26c88e1f1a921</code>). Closing the window while connected leaves the tunnel running. Windows on ARM is not supported by this installer.</p>
-        <p>This build is unsigned. After a certificate exists, the same release lane will sign the setup file.</p>
-      </div>
-    </section>
+  </div>
   </main>
-  <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
-<footer class="footer">
+
+  <footer class="footer">
     <div class="container">
         <div class="footer-grid">
             <div class="footer-brand">
@@ -189,5 +207,9 @@
         </div>
     </div>
 </footer>
+
+  <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+  <script type="module" src="/js/premium-pages.js?v=pp3"></script>
+  <script type="module" src="/js/downloads-pages.js?v=pp3"></script>
 </body>
 </html>
