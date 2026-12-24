@@ -283,7 +283,17 @@ test("JSON-LD blocks are data and match the visible questions", () => {
       const faq = graph.find((node) => node["@type"] === "FAQPage");
       if (!faq) continue;
       const fromLd = faq.mainEntity.map((q) => [q.name, q.acceptedAnswer.text]);
-      assert.deepEqual(visibleFaq(html), fromLd, path);
+      // Compare decoded text: pages may write an apostrophe as &#x27; in HTML while the
+      // JSON-LD holds the plain character. Both render as the same visible question.
+      const decodeEntities = (text) => text
+        .replace(/&#x27;/gi, "'")
+        .replace(/&#39;/g, "'")
+        .replace(/&quot;/g, '"')
+        .replace(/&lt;/g, "<")
+        .replace(/&gt;/g, ">")
+        .replace(/&amp;/g, "&");
+      const decodePairs = (pairs) => pairs.map((pair) => pair.map(decodeEntities));
+      assert.deepEqual(decodePairs(visibleFaq(html)), decodePairs(fromLd), path);
     }
   }
   assert.ok(jsonLd >= 8, "expected JSON-LD on the English and Spanish check tools");
@@ -508,6 +518,33 @@ test("LatAm privacy mini-study: EN/ES pages, hreflang, sitemap, Learn hubs, and 
   }
   assert.ok(read("website/learn/content/latam-website-privacy-study-2026.md").includes("latam-website-privacy-study-2026"));
   assert.ok(read("website/learn/content/es/estudio-privacidad-web-latam-2026.md").includes("en_slug: latam-website-privacy-study-2026"));
+});
+
+test("HTML pages never escape a closing tag, so every script element ends and the page body renders", () => {
+  // SEO Phase 2/3 pages shipped a literal "<\/script>" (backslash before the slash).
+  // In HTML that does not close a <script> element, so the JSON-LD block swallowed the
+  // whole <body> and 14 landing/comparison pages rendered blank. Catch it for every tag.
+  const pages = walk(website.pathname);
+  assert.ok(pages.length > 20);
+  const escapedClosingTag = /<\\\/[a-zA-Z]/;
+  for (const path of pages) {
+    const html = readFileSync(path, "utf8");
+    assert.equal(escapedClosingTag.test(html), false, path + " contains an escaped closing tag such as <\\/script>");
+  }
+  // Every <script> element that opens must be closed by a real </script>, and no
+  // <script> in <head> may stay open, which would hide the page body.
+  for (const path of pages) {
+    const html = readFileSync(path, "utf8");
+    const opens = (html.match(/<script\b/gi) || []).length;
+    const closes = (html.match(/<\/script\s*>/gi) || []).length;
+    assert.equal(closes, opens, path + " has " + opens + " <script> openings but " + closes + " </script> closings");
+    const body = html.search(/<body\b/i);
+    if (body < 0) continue; // verification files without a body
+    const head = html.slice(0, body);
+    const headOpens = (head.match(/<script\b/gi) || []).length;
+    const headCloses = (head.match(/<\/script\s*>/gi) || []).length;
+    assert.equal(headCloses, headOpens, path + " leaves a <script> open in <head>, which hides the page body");
+  }
 });
 
 test("API edge CORS preflight allows PATCH for device Shield edits", () => {
