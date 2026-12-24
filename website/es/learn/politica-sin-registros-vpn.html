@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="/css/style-typography1.css?v=speed9">
   <link rel="stylesheet" href="/css/learn.css">
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
+  <link rel="stylesheet" href="/css/premium-pages.css?v=pp4">
   <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
   <script type="application/ld+json">
@@ -124,43 +125,95 @@
       </button>
     </div>
   </nav>
-  <main id="main" class="learn-page">
-    <div class="container">
-      <article class="learn-article">
-        <a class="learn-back" href="/es/learn/">← Todos los temas</a>
-        <span class="learn-kicker">Conceptos</span>
-        <h1>Política sin registros en una VPN: qué es real y qué es marketing</h1>
-        <p class="learn-meta">Actualizado 2026-12-21</p>
-        <p class="learn-lede">Casi todas las VPN prometen &quot;cero registros&quot;, pero operar una red siempre requiere algún estado en memoria o datos de cuenta. La diferencia real está en qué se guarda en disco y si puedes verificarlo.</p>
+  <div class="pp-progress" aria-hidden="true"></div>
+  <main id="main" class="learn-page pp-learn pp-learn-article-page">
+  <div class="pp-backdrop" aria-hidden="true">
+    <div class="pp-aurora"></div>
+    <div class="pp-grid"></div>
+  </div>
+    <div class="pp-learn-wrap">
+    <div class="pp-lang pp-learn-lang">
+      <nav class="pp-lang-switch" aria-label="Idioma">
+        <a href="/learn/vpn-logging-explained" hreflang="en" lang="en">EN</a>
+        <a href="/es/learn/politica-sin-registros-vpn" hreflang="es" lang="es" aria-current="true">ES</a>
+      </nav>
+    </div>
+      <div class="pp-learn-layout">
+      <aside class="pp-learn-aside">
+        <nav class="pp-toc pp-toc--sticky pp-learn-toc" data-pp-toc aria-label="En esta página">
+          <details class="pp-toc-mobile pp-learn-toc-box">
+            <summary>En esta página</summary>
+            <p class="pp-learn-toc-title" aria-hidden="true">En esta página</p>
+            <ol>
+            <li><a href="#que-no-deberia-guardar-una-vpn-privada">Qué NO debería guardar una VPN privada</a></li>
+            <li><a href="#que-datos-tecnicos-suelen-existir-de-verdad">Qué datos técnicos suelen existir de verdad</a></li>
+            <li><a href="#como-evaluar-una-afirmacion-sin-registros">Cómo evaluar una afirmación &quot;sin registros&quot;</a></li>
+            </ol>
+          </details>
+        </nav>
+      </aside>
+      <article class="learn-article pp-learn-article">
+        <header class="pp-learn-head pp-hero-in">
+          <div class="pp-learn-crumbs">
+            <a class="learn-back pp-learn-back" href="/es/learn/">← Todos los temas</a>
+            <span class="learn-kicker pp-learn-kicker">Conceptos</span>
+          </div>
+          <h1 class="pp-sheen">Política sin registros en una VPN: qué es real y qué es marketing</h1>
+          <p class="learn-meta">Actualizado <time datetime="2026-12-21">2026-12-21</time></p>
+          <p class="learn-lede">Casi todas las VPN prometen &quot;cero registros&quot;, pero operar una red siempre requiere algún estado en memoria o datos de cuenta. La diferencia real está en qué se guarda en disco y si puedes verificarlo.</p>
+          <svg class="pp-draw pp-learn-art pp-learn-art--article" data-reveal viewBox="0 0 260 120" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="40" cy="60" r="18" stroke="#38dcff" stroke-width="2"/><path d="M58 60h44" stroke="#8fe6ff" stroke-width="1.8"/><rect x="102" y="42" width="56" height="36" rx="8" stroke="#8fe6ff" stroke-width="1.8"/><path d="M158 60h42" stroke="#8fe6ff" stroke-width="1.8"/><circle cx="220" cy="60" r="18" stroke="#38dcff" stroke-width="2"/><path d="M32 60h16M212 60h16" stroke="#cfefff" stroke-width="1.6"/></svg>
+        </header>
         <div class="learn-prose">
-<h2>Qué NO debería guardar una VPN privada</h2>
+<h2 id="que-no-deberia-guardar-una-vpn-privada">Qué NO debería guardar una VPN privada</h2>
 <p>Una VPN centrada en privacidad no debe registrar ni conservar:</p>
 <ul><li>Tu historial de navegación ni los sitios o direcciones IP de destino que visitas.</li><li>Un registro de tus consultas DNS.</li><li>El contenido de tu tráfico.</li><li>Tu dirección IP pública real asociada a tus sesiones de navegación.</li></ul>
-<h2>Qué datos técnicos suelen existir de verdad</h2>
+<h2 id="que-datos-tecnicos-suelen-existir-de-verdad">Qué datos técnicos suelen existir de verdad</h2>
 <p>Ser honestos implica explicar también lo que sí existe:</p>
 <ul><li><strong>Datos de cuenta y facturación:</strong> si te registras con correo, ese correo se guarda; si eliges una <a href="/es/vpn-sin-correo">VPN sin correo</a> con ID de cuenta y pagas con <a href="/es/vpn-bitcoin">Bitcoin o USDC/USDT</a>, reduces al mínimo los datos vinculados a tu identidad.</li><li><strong>Metadatos mínimos de pares WireGuard:</strong> clave pública del dispositivo, IP interna del túnel y última hora de handshake para mantener los límites de dispositivos activos.</li><li><strong>Estado temporal en memoria:</strong> necesario para enrutar paquetes mientras estás conectado.</li></ul>
-<h2>Cómo evaluar una afirmación &quot;sin registros&quot;</h2>
+<h2 id="como-evaluar-una-afirmacion-sin-registros">Cómo evaluar una afirmación &quot;sin registros&quot;</h2>
 <ol><li>Lee la <a href="/transparency">página de Transparencia</a> y la <a href="/privacy">Política de Privacidad</a> — desconfía de textos vagos que dicen &quot;no guardamos nada&quot; sin explicar qué ocurre con pagos o soporte.</li><li>Revisa si el código de los clientes y del agente del servidor es público para inspeccionar.</li><li>Comprueba si publican un warrant canary actualizado y reconocen abiertamente si aún no tienen una auditoría externa (en VeritasVPN declaramos claramente que todavía no hay una auditoría independiente publicada).</li></ol>
         </div>
-      <nav class="learn-related" aria-label="Artículos relacionados">
-        <h2>Sigue leyendo</h2>
-        <ul>
-        <li><a href="/es/learn/que-es-wireguard">Qué es WireGuard y por qué es más rápido y simple</a></li>
-        <li><a href="/es/learn/que-es-una-fuga-dns">Qué es una fuga DNS y cómo comprobarla</a></li>
-        <li><a href="/es/learn/que-es-una-direccion-ip">Qué es una dirección IP y qué revela realmente</a></li>
-        </ul>
-      </nav>
-        <aside class="learn-cta" aria-label="Hace falta protección">
+        <nav class="learn-related pp-learn-related" aria-label="Artículos relacionados" aria-labelledby="learn-related-title">
+          <h2 id="learn-related-title">Sigue leyendo</h2>
+          <ul class="pp-learn-related-grid" data-stagger>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/es/learn/que-es-wireguard">
+              <span class="pp-learn-related-cat">Conceptos</span>
+              <span class="pp-learn-related-title">Qué es WireGuard y por qué es más rápido y simple</span>
+              <span class="pp-learn-related-desc">Cómo funciona el protocolo WireGuard, por qué tiene menos código que OpenVPN o IPsec y qué cambia en velocidad y batería.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/es/learn/que-es-una-fuga-dns">
+              <span class="pp-learn-related-cat">Riesgos y fugas</span>
+              <span class="pp-learn-related-title">Qué es una fuga DNS y cómo comprobarla</span>
+              <span class="pp-learn-related-desc">Qué ocurre cuando tus consultas DNS salen fuera del túnel VPN, por qué HTTPS no las oculta y cómo probar tu conexión gratis.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/es/learn/que-es-una-direccion-ip">
+              <span class="pp-learn-related-cat">Conceptos</span>
+              <span class="pp-learn-related-title">Qué es una dirección IP y qué revela realmente</span>
+              <span class="pp-learn-related-desc">Qué información contiene tu IP pública, por qué la geolocalización solo acierta a nivel de ciudad y qué cambia al usar una VPN.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          </ul>
+        </nav>
+        <aside class="learn-cta pp-border pp-learn-cta" aria-label="Hace falta protección" data-reveal>
           <h2>¿Quieres aplicar esto en el dispositivo?</h2>
           <p>Cuando quieras llevar estos conceptos al dispositivo: túnel WireGuard, Veritas Shield y límites claros. Sin promesas infladas.</p>
           <div class="cta-row">
-            <a class="btn btn-primary" href="/downloads">Descargar VeritasVPN</a>
-            <a class="btn btn-outline" href="/#pricing">Precios</a>
-            <a class="btn btn-outline" href="/es/check/">Ejecutar una comprobación</a>
+            <a class="btn btn-primary pp-magnetic pp-shine" href="/downloads">Descargar VeritasVPN</a>
+            <a class="btn btn-outline pp-shine" href="/#pricing">Precios</a>
+            <a class="btn btn-outline pp-shine" href="/es/check/">Ejecutar una comprobación</a>
           </div>
         </aside>
         <p class="learn-footer-note">Parte de <a href="/es/learn/">VeritasVPN Aprender</a>. Solo es material educativo. No es asesoría legal.</p>
       </article>
+      </div>
     </div>
   </main>
 <footer class="footer">
@@ -218,5 +271,6 @@
     </div>
 </footer>
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+  <script type="module" src="/js/premium-pages.js?v=pp4"></script>
 </body>
 </html>

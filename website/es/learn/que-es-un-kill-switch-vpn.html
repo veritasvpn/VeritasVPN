@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="/css/style-typography1.css?v=speed9">
   <link rel="stylesheet" href="/css/learn.css">
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
+  <link rel="stylesheet" href="/css/premium-pages.css?v=pp4">
   <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
   <script type="application/ld+json">
@@ -124,41 +125,93 @@
       </button>
     </div>
   </nav>
-  <main id="main" class="learn-page">
-    <div class="container">
-      <article class="learn-article">
-        <a class="learn-back" href="/es/learn/">← Todos los temas</a>
-        <span class="learn-kicker">Proteger</span>
-        <h1>Qué es un kill switch en una VPN y cómo evita fugas</h1>
-        <p class="learn-meta">Actualizado 2026-12-21</p>
-        <p class="learn-lede">Un kill switch bloquea automáticamente el acceso a internet si el túnel VPN se interrumpe, evitando que tus aplicaciones continúen enviando tráfico por tu conexión normal sin avisarte.</p>
+  <div class="pp-progress" aria-hidden="true"></div>
+  <main id="main" class="learn-page pp-learn pp-learn-article-page">
+  <div class="pp-backdrop" aria-hidden="true">
+    <div class="pp-aurora"></div>
+    <div class="pp-grid"></div>
+  </div>
+    <div class="pp-learn-wrap">
+    <div class="pp-lang pp-learn-lang">
+      <nav class="pp-lang-switch" aria-label="Idioma">
+        <a href="/learn/what-is-a-kill-switch" hreflang="en" lang="en">EN</a>
+        <a href="/es/learn/que-es-un-kill-switch-vpn" hreflang="es" lang="es" aria-current="true">ES</a>
+      </nav>
+    </div>
+      <div class="pp-learn-layout">
+      <aside class="pp-learn-aside">
+        <nav class="pp-toc pp-toc--sticky pp-learn-toc" data-pp-toc aria-label="En esta página">
+          <details class="pp-toc-mobile pp-learn-toc-box">
+            <summary>En esta página</summary>
+            <p class="pp-learn-toc-title" aria-hidden="true">En esta página</p>
+            <ol>
+            <li><a href="#por-que-una-desconexion-breve-importa">Por qué una desconexión breve importa</a></li>
+            <li><a href="#como-funciona-en-cada-plataforma">Cómo funciona en cada plataforma</a></li>
+            <li><a href="#como-comprobar-tu-proteccion">Cómo comprobar tu protección</a></li>
+            </ol>
+          </details>
+        </nav>
+      </aside>
+      <article class="learn-article pp-learn-article">
+        <header class="pp-learn-head pp-hero-in">
+          <div class="pp-learn-crumbs">
+            <a class="learn-back pp-learn-back" href="/es/learn/">← Todos los temas</a>
+            <span class="learn-kicker pp-learn-kicker">Proteger</span>
+          </div>
+          <h1 class="pp-sheen">Qué es un kill switch en una VPN y cómo evita fugas</h1>
+          <p class="learn-meta">Actualizado <time datetime="2026-12-21">2026-12-21</time></p>
+          <p class="learn-lede">Un kill switch bloquea automáticamente el acceso a internet si el túnel VPN se interrumpe, evitando que tus aplicaciones continúen enviando tráfico por tu conexión normal sin avisarte.</p>
+          <svg class="pp-draw pp-learn-art pp-learn-art--article" data-reveal viewBox="0 0 260 120" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M130 20l46 17v27c0 25-19 42-46 50-27-8-46-25-46-50V37z" stroke="#38dcff" stroke-width="2"/><path d="M112 66l13 13 25-27" stroke="#7dffc4" stroke-width="2.6"/><path d="M40 60h36M184 60h36" stroke="rgba(0,210,255,.5)" stroke-width="1.6" stroke-dasharray="3 5"/></svg>
+        </header>
         <div class="learn-prose">
-<h2>Por qué una desconexión breve importa</h2>
+<h2 id="por-que-una-desconexion-breve-importa">Por qué una desconexión breve importa</h2>
 <p>Cuando cambias de Wi-Fi a datos móviles, el equipo sale de suspensión o hay un microcorte en la red, el túnel VPN puede tardar unos segundos en restablecerse. Sin un kill switch, el sistema operativo reenvía ese tráfico directamente por tu proveedor local, exponiendo tu IP real y tus consultas DNS durante esa ventana.</p>
-<h2>Cómo funciona en cada plataforma</h2>
+<h2 id="como-funciona-en-cada-plataforma">Cómo funciona en cada plataforma</h2>
 <ul><li><strong>Linux (firewall fail-closed):</strong> VeritasVPN aplica reglas de firewall mientras estás conectado para que ningún paquete salga fuera de la interfaz WireGuard (salvo la red local si habilitas split tunnel).</li><li><strong>Android (VPN siempre activa + bloquear sin VPN):</strong> el cliente exige activar en el sistema *VPN siempre activa* y *Bloquear conexiones sin VPN* antes de levantar el túnel, de modo que el propio sistema operativo impide fugas fuera de la VPN.</li><li><strong>Bloqueo de IPv6:</strong> como nuestra salida actual es IPv4, los clientes bloquean el tráfico IPv6 mientras estás conectado para impedir que escape por fuera del túnel.</li></ul>
-<h2>Cómo comprobar tu protección</h2>
+<h2 id="como-comprobar-tu-proteccion">Cómo comprobar tu protección</h2>
 <p>Conéctate a la VPN y ejecuta nuestra <a href="/es/check/vpn">prueba de fugas VPN</a> para verificar tu IP pública, DNS, WebRTC e IPv6 en una sola comprobación.</p>
         </div>
-      <nav class="learn-related" aria-label="Artículos relacionados">
-        <h2>Sigue leyendo</h2>
-        <ul>
-        <li><a href="/es/learn/que-es-wireguard">Qué es WireGuard y por qué es más rápido y simple</a></li>
-        <li><a href="/es/learn/que-es-una-fuga-dns">Qué es una fuga DNS y cómo comprobarla</a></li>
-        <li><a href="/es/learn/que-es-una-fuga-webrtc">Qué es una fuga WebRTC y cómo probarla</a></li>
-        </ul>
-      </nav>
-        <aside class="learn-cta" aria-label="Hace falta protección">
+        <nav class="learn-related pp-learn-related" aria-label="Artículos relacionados" aria-labelledby="learn-related-title">
+          <h2 id="learn-related-title">Sigue leyendo</h2>
+          <ul class="pp-learn-related-grid" data-stagger>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/es/learn/que-es-wireguard">
+              <span class="pp-learn-related-cat">Conceptos</span>
+              <span class="pp-learn-related-title">Qué es WireGuard y por qué es más rápido y simple</span>
+              <span class="pp-learn-related-desc">Cómo funciona el protocolo WireGuard, por qué tiene menos código que OpenVPN o IPsec y qué cambia en velocidad y batería.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/es/learn/que-es-una-fuga-dns">
+              <span class="pp-learn-related-cat">Riesgos y fugas</span>
+              <span class="pp-learn-related-title">Qué es una fuga DNS y cómo comprobarla</span>
+              <span class="pp-learn-related-desc">Qué ocurre cuando tus consultas DNS salen fuera del túnel VPN, por qué HTTPS no las oculta y cómo probar tu conexión gratis.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/es/learn/que-es-una-fuga-webrtc">
+              <span class="pp-learn-related-cat">Riesgos y fugas</span>
+              <span class="pp-learn-related-title">Qué es una fuga WebRTC y cómo probarla</span>
+              <span class="pp-learn-related-desc">Cómo WebRTC puede exponer tu IP real aunque uses VPN, qué significan las direcciones mDNS .local y cómo comprobar tu navegador.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          </ul>
+        </nav>
+        <aside class="learn-cta pp-border pp-learn-cta" aria-label="Hace falta protección" data-reveal>
           <h2>¿Quieres aplicar esto en el dispositivo?</h2>
           <p>Cuando quieras llevar estos conceptos al dispositivo: túnel WireGuard, Veritas Shield y límites claros. Sin promesas infladas.</p>
           <div class="cta-row">
-            <a class="btn btn-primary" href="/downloads">Descargar VeritasVPN</a>
-            <a class="btn btn-outline" href="/#pricing">Precios</a>
-            <a class="btn btn-outline" href="/es/check/">Ejecutar una comprobación</a>
+            <a class="btn btn-primary pp-magnetic pp-shine" href="/downloads">Descargar VeritasVPN</a>
+            <a class="btn btn-outline pp-shine" href="/#pricing">Precios</a>
+            <a class="btn btn-outline pp-shine" href="/es/check/">Ejecutar una comprobación</a>
           </div>
         </aside>
         <p class="learn-footer-note">Parte de <a href="/es/learn/">VeritasVPN Aprender</a>. Solo es material educativo. No es asesoría legal.</p>
       </article>
+      </div>
     </div>
   </main>
 <footer class="footer">
@@ -216,5 +269,6 @@
     </div>
 </footer>
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+  <script type="module" src="/js/premium-pages.js?v=pp4"></script>
 </body>
 </html>

@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="/css/style-typography1.css?v=speed9">
   <link rel="stylesheet" href="/css/learn.css">
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
+  <link rel="stylesheet" href="/css/premium-pages.css?v=pp4">
   <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
   <script type="application/ld+json">
@@ -124,43 +125,95 @@
       </button>
     </div>
   </nav>
-  <main id="main" class="learn-page">
-    <div class="container">
-      <article class="learn-article">
-        <a class="learn-back" href="/learn/">← All topics</a>
-        <span class="learn-kicker">Threats &amp; leaks</span>
-        <h1>What is a WebRTC leak?</h1>
-        <p class="learn-meta">Updated 2026-09-04</p>
-        <p class="learn-lede">WebRTC helps real-time audio and video in browsers—and its connection setup can expose addresses outside your VPN path.</p>
+  <div class="pp-progress" aria-hidden="true"></div>
+  <main id="main" class="learn-page pp-learn pp-learn-article-page">
+  <div class="pp-backdrop" aria-hidden="true">
+    <div class="pp-aurora"></div>
+    <div class="pp-grid"></div>
+  </div>
+    <div class="pp-learn-wrap">
+    <div class="pp-lang pp-learn-lang">
+      <nav class="pp-lang-switch" aria-label="Language">
+        <a href="/learn/what-is-webrtc-leak" hreflang="en" lang="en" aria-current="true">EN</a>
+        <a href="/es/learn/que-es-una-fuga-webrtc" hreflang="es" lang="es">ES</a>
+      </nav>
+    </div>
+      <div class="pp-learn-layout">
+      <aside class="pp-learn-aside">
+        <nav class="pp-toc pp-toc--sticky pp-learn-toc" data-pp-toc aria-label="On this page">
+          <details class="pp-toc-mobile pp-learn-toc-box">
+            <summary>On this page</summary>
+            <p class="pp-learn-toc-title" aria-hidden="true">On this page</p>
+            <ol>
+            <li><a href="#what-webrtc-is-for">What WebRTC is for</a></li>
+            <li><a href="#how-that-becomes-a-leak">How that becomes a leak</a></li>
+            <li><a href="#what-to-do">What to do</a></li>
+            </ol>
+          </details>
+        </nav>
+      </aside>
+      <article class="learn-article pp-learn-article">
+        <header class="pp-learn-head pp-hero-in">
+          <div class="pp-learn-crumbs">
+            <a class="learn-back pp-learn-back" href="/learn/">← All topics</a>
+            <span class="learn-kicker pp-learn-kicker">Threats &amp; leaks</span>
+          </div>
+          <h1 class="pp-sheen">What is a WebRTC leak?</h1>
+          <p class="learn-meta">Updated <time datetime="2026-09-04">2026-09-04</time></p>
+          <p class="learn-lede">WebRTC helps real-time audio and video in browsers—and its connection setup can expose addresses outside your VPN path.</p>
+          <svg class="pp-draw pp-learn-art pp-learn-art--article" data-reveal viewBox="0 0 260 120" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M130 22l44 16v26c0 24-18 40-44 48-26-8-44-24-44-48V38z" stroke="#38dcff" stroke-width="2"/><path d="M130 50v20M130 80v2" stroke="#cfefff" stroke-width="2.4"/><path d="M30 96c30-30 60 30 90 0" stroke="rgba(255,120,140,.7)" stroke-width="1.6" stroke-dasharray="4 5"/><path d="M140 96c30-30 60 30 90 0" stroke="rgba(255,120,140,.7)" stroke-width="1.6" stroke-dasharray="4 5"/></svg>
+        </header>
         <div class="learn-prose">
-<h2>What WebRTC is for</h2>
+<h2 id="what-webrtc-is-for">What WebRTC is for</h2>
 <p>WebRTC lets browsers talk peer-to-peer for calls, meetings, and some interactive apps. To punch through NATs, it gathers <strong>ICE candidates</strong>: possible addresses the browser might use, including local LAN addresses and sometimes reflexive public addresses.</p>
-<h2>How that becomes a leak</h2>
+<h2 id="how-that-becomes-a-leak">How that becomes a leak</h2>
 <p>JavaScript on a page can often read those candidates. If your VPN does not cover every path the browser probes, a site may learn an address you intended to hide—classic “VPN connected, IP still visible” reports.</p>
 <p>This is separate from a <a href="/learn/what-is-dns-leak">DNS leak</a>, though both undermine the mental model of “the VPN hides me.”</p>
-<h2>What to do</h2>
+<h2 id="what-to-do">What to do</h2>
 <ul><li>Test with a <a href="/check/vpn">VPN leak check</a> while connected</li><li>Prefer full-tunnel modes and OS-level kill switches where available</li><li>Understand that disabling WebRTC entirely can break legitimate apps—tradeoffs are real</li></ul>
 <p>Browser extensions that “force WebRTC through proxy” vary in quality; treat them as helpers, not guarantees.</p>
         </div>
-      <nav class="learn-related" aria-label="Related articles">
-        <h2>Keep learning</h2>
-        <ul>
-        <li><a href="/learn/what-is-dns-leak">What is a DNS leak?</a></li>
-        <li><a href="/learn/what-is-an-ip-address">What is an IP address?</a></li>
-        <li><a href="/learn/what-is-a-kill-switch">What is a VPN kill switch?</a></li>
-        </ul>
-      </nav>
-        <aside class="learn-cta" aria-label="Need protection">
+        <nav class="learn-related pp-learn-related" aria-label="Related articles" aria-labelledby="learn-related-title">
+          <h2 id="learn-related-title">Keep learning</h2>
+          <ul class="pp-learn-related-grid" data-stagger>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/learn/what-is-dns-leak">
+              <span class="pp-learn-related-cat">Threats &amp; leaks</span>
+              <span class="pp-learn-related-title">What is a DNS leak?</span>
+              <span class="pp-learn-related-desc">When your VPN tunnel is up but DNS queries still go to another resolver—and how to catch it.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/learn/what-is-an-ip-address">
+              <span class="pp-learn-related-cat">Basics</span>
+              <span class="pp-learn-related-title">What is an IP address?</span>
+              <span class="pp-learn-related-desc">Public vs private IPs, what they reveal, and why VPN exits change the address sites see.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/learn/what-is-a-kill-switch">
+              <span class="pp-learn-related-cat">Protect</span>
+              <span class="pp-learn-related-title">What is a VPN kill switch?</span>
+              <span class="pp-learn-related-desc">Fail-closed networking that blocks cleartext paths when the tunnel drops unexpectedly.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          </ul>
+        </nav>
+        <aside class="learn-cta pp-border pp-learn-cta" aria-label="Need protection" data-reveal>
           <h2>Need protection? Try VeritasVPN</h2>
           <p>When you want the concepts on this page applied on your device: WireGuard tunnel, Veritas Shield, and clear limits—not inflated claims.</p>
           <div class="cta-row">
-            <a class="btn btn-primary" href="/downloads">Download VeritasVPN</a>
-            <a class="btn btn-outline" href="/#pricing">Pricing</a>
-            <a class="btn btn-outline" href="/check/">Run a privacy check</a>
+            <a class="btn btn-primary pp-magnetic pp-shine" href="/downloads">Download VeritasVPN</a>
+            <a class="btn btn-outline pp-shine" href="/#pricing">Pricing</a>
+            <a class="btn btn-outline pp-shine" href="/check/">Run a privacy check</a>
           </div>
         </aside>
         <p class="learn-footer-note">Part of <a href="/learn/">VeritasVPN Learn</a>. Educational only—not legal advice.</p>
       </article>
+      </div>
     </div>
   </main>
 <footer class="footer">
@@ -218,5 +271,6 @@
     </div>
 </footer>
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+  <script type="module" src="/js/premium-pages.js?v=pp4"></script>
 </body>
 </html>

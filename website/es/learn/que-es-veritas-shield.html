@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="/css/style-typography1.css?v=speed9">
   <link rel="stylesheet" href="/css/learn.css">
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
+  <link rel="stylesheet" href="/css/premium-pages.css?v=pp4">
   <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
   <script type="application/ld+json">
@@ -124,42 +125,94 @@
       </button>
     </div>
   </nav>
-  <main id="main" class="learn-page">
-    <div class="container">
-      <article class="learn-article">
-        <a class="learn-back" href="/es/learn/">← Todos los temas</a>
-        <span class="learn-kicker">Proteger</span>
-        <h1>Qué es Veritas Shield: seguridad DNS dentro del túnel</h1>
-        <p class="learn-meta">Actualizado 2026-12-21</p>
-        <p class="learn-lede">Veritas Shield es la capa de seguridad DNS integrada en VeritasVPN que filtra dominios maliciosos y rastreadores dentro del túnel WireGuard antes de que tu navegador establezca la conexión.</p>
+  <div class="pp-progress" aria-hidden="true"></div>
+  <main id="main" class="learn-page pp-learn pp-learn-article-page">
+  <div class="pp-backdrop" aria-hidden="true">
+    <div class="pp-aurora"></div>
+    <div class="pp-grid"></div>
+  </div>
+    <div class="pp-learn-wrap">
+    <div class="pp-lang pp-learn-lang">
+      <nav class="pp-lang-switch" aria-label="Idioma">
+        <a href="/learn/what-is-veritas-shield" hreflang="en" lang="en">EN</a>
+        <a href="/es/learn/que-es-veritas-shield" hreflang="es" lang="es" aria-current="true">ES</a>
+      </nav>
+    </div>
+      <div class="pp-learn-layout">
+      <aside class="pp-learn-aside">
+        <nav class="pp-toc pp-toc--sticky pp-learn-toc" data-pp-toc aria-label="En esta página">
+          <details class="pp-toc-mobile pp-learn-toc-box">
+            <summary>En esta página</summary>
+            <p class="pp-learn-toc-title" aria-hidden="true">En esta página</p>
+            <ol>
+            <li><a href="#como-funciona-dentro-del-tunel">Cómo funciona dentro del túnel</a></li>
+            <li><a href="#controles-claros-y-sin-registros-de-consultas">Controles claros y sin registros de consultas</a></li>
+            <li><a href="#limites-honestos">Límites honestos</a></li>
+            </ol>
+          </details>
+        </nav>
+      </aside>
+      <article class="learn-article pp-learn-article">
+        <header class="pp-learn-head pp-hero-in">
+          <div class="pp-learn-crumbs">
+            <a class="learn-back pp-learn-back" href="/es/learn/">← Todos los temas</a>
+            <span class="learn-kicker pp-learn-kicker">Proteger</span>
+          </div>
+          <h1 class="pp-sheen">Qué es Veritas Shield: seguridad DNS dentro del túnel</h1>
+          <p class="learn-meta">Actualizado <time datetime="2026-12-21">2026-12-21</time></p>
+          <p class="learn-lede">Veritas Shield es la capa de seguridad DNS integrada en VeritasVPN que filtra dominios maliciosos y rastreadores dentro del túnel WireGuard antes de que tu navegador establezca la conexión.</p>
+          <svg class="pp-draw pp-learn-art pp-learn-art--article" data-reveal viewBox="0 0 260 120" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M130 20l46 17v27c0 25-19 42-46 50-27-8-46-25-46-50V37z" stroke="#38dcff" stroke-width="2"/><path d="M112 66l13 13 25-27" stroke="#7dffc4" stroke-width="2.6"/><path d="M40 60h36M184 60h36" stroke="rgba(0,210,255,.5)" stroke-width="1.6" stroke-dasharray="3 5"/></svg>
+        </header>
         <div class="learn-prose">
-<h2>Cómo funciona dentro del túnel</h2>
+<h2 id="como-funciona-dentro-del-tunel">Cómo funciona dentro del túnel</h2>
 <p>Mientras estás conectado en Android o Linux, tu dispositivo envía sus consultas DNS a nuestra puerta de enlace interna (<code>10.0.0.1</code>).</p>
 <ul><li>Si el dominio figura en las listas activas (malware, phishing, estafas, criptominería o rastreadores —y opcionalmente anuncios o sitios para adultos en Premium—), Veritas Shield responde <code>NXDOMAIN</code> y la conexión nunca sale.</li><li>Si está permitido, la consulta se resuelve mediante <strong>DNS-over-HTTPS</strong> en lugar de DNS sin cifrar hacia el Wi-Fi local.</li></ul>
-<h2>Controles claros y sin registros de consultas</h2>
+<h2 id="controles-claros-y-sin-registros-de-consultas">Controles claros y sin registros de consultas</h2>
 <ul><li><strong>Sitios maliciosos y rastreadores</strong> vienen activados por defecto.</li><li><strong>Anuncios y sitios para adultos</strong> permanecen apagados hasta que los actives en los ajustes de la app.</li><li><strong>Sin historial DNS:</strong> no guardamos un registro de consultas DNS. Solo conservamos conteos agregados por categoría y retenemos temporalmente (unos dos minutos) un dominio bloqueado asociado a la IP interna del túnel para mostrar el aviso en la app.</li></ul>
-<h2>Límites honestos</h2>
+<h2 id="limites-honestos">Límites honestos</h2>
 <p>Veritas Shield es filtrado DNS, no un antivirus ni un bloqueador cosmético dentro de la página. Si un anuncio o rastreador se sirve desde el mismo dominio que el contenido principal, el bloqueo DNS no puede separarlos sin romper el sitio. También puedes comprobar un enlace sospechoso antes de abrirlo con nuestro <a href="/es/check/phishing">comprobador de enlaces de phishing</a> o revisar los rastreadores de una web con el <a href="/es/check/site">escáner de rastreadores</a>.</p>
         </div>
-      <nav class="learn-related" aria-label="Artículos relacionados">
-        <h2>Sigue leyendo</h2>
-        <ul>
-        <li><a href="/es/learn/que-es-una-fuga-dns">Qué es una fuga DNS y cómo comprobarla</a></li>
-        <li><a href="/es/learn/es-seguro-el-wifi-publico">¿Es seguro el Wi-Fi público? Riesgos reales y cómo protegerte</a></li>
-        <li><a href="/es/learn/politica-sin-registros-vpn">Política sin registros en una VPN: qué es real y qué es marketing</a></li>
-        </ul>
-      </nav>
-        <aside class="learn-cta" aria-label="Hace falta protección">
+        <nav class="learn-related pp-learn-related" aria-label="Artículos relacionados" aria-labelledby="learn-related-title">
+          <h2 id="learn-related-title">Sigue leyendo</h2>
+          <ul class="pp-learn-related-grid" data-stagger>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/es/learn/que-es-una-fuga-dns">
+              <span class="pp-learn-related-cat">Riesgos y fugas</span>
+              <span class="pp-learn-related-title">Qué es una fuga DNS y cómo comprobarla</span>
+              <span class="pp-learn-related-desc">Qué ocurre cuando tus consultas DNS salen fuera del túnel VPN, por qué HTTPS no las oculta y cómo probar tu conexión gratis.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/es/learn/es-seguro-el-wifi-publico">
+              <span class="pp-learn-related-cat">Riesgos y fugas</span>
+              <span class="pp-learn-related-title">¿Es seguro el Wi-Fi público? Riesgos reales y cómo protegerte</span>
+              <span class="pp-learn-related-desc">Qué puede ver un Wi-Fi de café, hotel o aeropuerto, qué protege HTTPS hoy y cuándo conviene usar una VPN con seguridad DNS.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/es/learn/politica-sin-registros-vpn">
+              <span class="pp-learn-related-cat">Conceptos</span>
+              <span class="pp-learn-related-title">Política sin registros en una VPN: qué es real y qué es marketing</span>
+              <span class="pp-learn-related-desc">Qué significa realmente no guardar logs en una VPN, qué metadatos técnicos existen siempre y cómo verificar las promesas de un proveedor.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          </ul>
+        </nav>
+        <aside class="learn-cta pp-border pp-learn-cta" aria-label="Hace falta protección" data-reveal>
           <h2>¿Quieres aplicar esto en el dispositivo?</h2>
           <p>Cuando quieras llevar estos conceptos al dispositivo: túnel WireGuard, Veritas Shield y límites claros. Sin promesas infladas.</p>
           <div class="cta-row">
-            <a class="btn btn-primary" href="/downloads">Descargar VeritasVPN</a>
-            <a class="btn btn-outline" href="/#pricing">Precios</a>
-            <a class="btn btn-outline" href="/es/check/">Ejecutar una comprobación</a>
+            <a class="btn btn-primary pp-magnetic pp-shine" href="/downloads">Descargar VeritasVPN</a>
+            <a class="btn btn-outline pp-shine" href="/#pricing">Precios</a>
+            <a class="btn btn-outline pp-shine" href="/es/check/">Ejecutar una comprobación</a>
           </div>
         </aside>
         <p class="learn-footer-note">Parte de <a href="/es/learn/">VeritasVPN Aprender</a>. Solo es material educativo. No es asesoría legal.</p>
       </article>
+      </div>
     </div>
   </main>
 <footer class="footer">
@@ -217,5 +270,6 @@
     </div>
 </footer>
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+  <script type="module" src="/js/premium-pages.js?v=pp4"></script>
 </body>
 </html>

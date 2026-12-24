@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="/css/style-typography1.css?v=speed9">
   <link rel="stylesheet" href="/css/learn.css">
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
+  <link rel="stylesheet" href="/css/premium-pages.css?v=pp4">
   <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
   <script type="application/ld+json">
@@ -124,47 +125,101 @@
       </button>
     </div>
   </nav>
-  <main id="main" class="learn-page">
-    <div class="container">
-      <article class="learn-article">
-        <a class="learn-back" href="/es/learn/">← Todos los temas</a>
-        <span class="learn-kicker">Riesgos y fugas</span>
-        <h1>Qué puede y qué no puede ver el dueño de un Wi-Fi</h1>
-        <p class="learn-meta">Actualizado 2026-12-09</p>
-        <p class="learn-lede">El dueño del Wi-Fi, o el proveedor que está detrás, ve una parte de la conexión. No la ve toda. Esta página traza ese límite sin repetir la guía del café ni la del router de casa.</p>
+  <div class="pp-progress" aria-hidden="true"></div>
+  <main id="main" class="learn-page pp-learn pp-learn-article-page">
+  <div class="pp-backdrop" aria-hidden="true">
+    <div class="pp-aurora"></div>
+    <div class="pp-grid"></div>
+  </div>
+    <div class="pp-learn-wrap">
+    <div class="pp-lang pp-learn-lang">
+      <nav class="pp-lang-switch" aria-label="Idioma">
+        <a href="/learn/what-can-wifi-owner-see" hreflang="en" lang="en">EN</a>
+        <a href="/es/learn/what-can-wifi-owner-see" hreflang="es" lang="es" aria-current="true">ES</a>
+      </nav>
+    </div>
+      <div class="pp-learn-layout">
+      <aside class="pp-learn-aside">
+        <nav class="pp-toc pp-toc--sticky pp-learn-toc" data-pp-toc aria-label="En esta página">
+          <details class="pp-toc-mobile pp-learn-toc-box">
+            <summary>En esta página</summary>
+            <p class="pp-learn-toc-title" aria-hidden="true">En esta página</p>
+            <ol>
+            <li><a href="#quien-es-el-dueno-del-wi-fi">Quién es &quot;el dueño del Wi-Fi&quot;</a></li>
+            <li><a href="#que-pueden-ver">Qué pueden ver</a></li>
+            <li><a href="#que-no-pueden-ver">Qué no pueden ver</a></li>
+            <li><a href="#que-cambia-una-vpn">Qué cambia una VPN</a></li>
+            <li><a href="#que-no-puede-saber-nuestra-prueba">Qué no puede saber nuestra prueba</a></li>
+            </ol>
+          </details>
+        </nav>
+      </aside>
+      <article class="learn-article pp-learn-article">
+        <header class="pp-learn-head pp-hero-in">
+          <div class="pp-learn-crumbs">
+            <a class="learn-back pp-learn-back" href="/es/learn/">← Todos los temas</a>
+            <span class="learn-kicker pp-learn-kicker">Riesgos y fugas</span>
+          </div>
+          <h1 class="pp-sheen">Qué puede y qué no puede ver el dueño de un Wi-Fi</h1>
+          <p class="learn-meta">Actualizado <time datetime="2026-12-09">2026-12-09</time></p>
+          <p class="learn-lede">El dueño del Wi-Fi, o el proveedor que está detrás, ve una parte de la conexión. No la ve toda. Esta página traza ese límite sin repetir la guía del café ni la del router de casa.</p>
+          <svg class="pp-draw pp-learn-art pp-learn-art--article" data-reveal viewBox="0 0 260 120" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M130 22l44 16v26c0 24-18 40-44 48-26-8-44-24-44-48V38z" stroke="#38dcff" stroke-width="2"/><path d="M130 50v20M130 80v2" stroke="#cfefff" stroke-width="2.4"/><path d="M30 96c30-30 60 30 90 0" stroke="rgba(255,120,140,.7)" stroke-width="1.6" stroke-dasharray="4 5"/><path d="M140 96c30-30 60 30 90 0" stroke="rgba(255,120,140,.7)" stroke-width="1.6" stroke-dasharray="4 5"/></svg>
+        </header>
         <div class="learn-prose">
-<h2>Quién es &quot;el dueño del Wi-Fi&quot;</h2>
+<h2 id="quien-es-el-dueno-del-wi-fi">Quién es &quot;el dueño del Wi-Fi&quot;</h2>
 <p>Es quien transporta los paquetes: el hotspot de un café, un hotel, el router de una casa o el proveedor de ese enlace. No es lo mismo que los sitios que abres. Esos sitios ven otras cosas, como el idioma del navegador y el tamaño de la pantalla. La <a href="/es/check/wifi">prueba de Wi-Fi</a> separa las dos.</p>
 <p>Para el riesgo extra de una red compartida, lee <a href="/es/learn/es-seguro-el-wifi-publico">¿Es seguro el Wi-Fi público?</a>. Si administras el router, lee <a href="/es/learn/como-proteger-tu-wifi">Cómo proteger tu Wi-Fi</a>. Este artículo no repite esos pasos.</p>
-<h2>Qué pueden ver</h2>
+<h2 id="que-pueden-ver">Qué pueden ver</h2>
 <ul><li>Las direcciones con las que habla tu dispositivo, más los tiempos y cuántos datos se mueven</li><li>El nombre del sitio, cuando el saludo TLS lo manda en texto plano (SNI). El contenido de la página sigue cifrado</li><li>Las consultas DNS, cuando el resolver habla DNS en claro y ellos pueden leerlo. El resolver del proveedor suele funcionar así. Un resolver público puede ir cifrado. &quot;Puede&quot; es la palabra honesta</li><li>Que hay una VPN, porque el tráfico es un túnel hacia el servidor de la VPN, con la dirección de ese servidor y el volumen del túnel</li><li>Los dispositivos que se unen a una red que ellos operan. Los teléfonos suelen aleatorizar la dirección de hardware. Este sitio no puede ver esa lista</li></ul>
-<h2>Qué no pueden ver</h2>
+<h2 id="que-no-pueden-ver">Qué no pueden ver</h2>
 <ul><li>Contraseñas, mensajes y el contenido de una página HTTPS</li><li>Consultas que de verdad van cifradas hacia un resolver que ellos no operan. Igual pueden ver que se contactó un resolver</li><li>El nombre de cada sitio, si el navegador y el sitio usan Client Hello cifrado. Eso no es universal, y este sitio no lo afirma para el resto de tus visitas</li><li>Lo que haces dentro del túnel de una VPN, más allá de la dirección del servidor, los tiempos y la cantidad de datos</li><li>Una dirección de calle precisa a partir solo de la señal Wi-Fi. La ubicación por IP es aproximada</li></ul>
-<h2>Qué cambia una VPN</h2>
+<h2 id="que-cambia-una-vpn">Qué cambia una VPN</h2>
 <p>Una VPN traslada lo que el dueño del Wi-Fi podía ver hacia el proveedor de la VPN. No borra el hecho de que una red transportó un túnel. Lee <a href="/es/learn/politica-sin-registros-vpn">qué significa el registro de una VPN</a> y la <a href="/privacy">política de privacidad</a> para ver qué dice VeritasVPN que guarda.</p>
 <p>VeritasVPN tiene una salida, en Paraguay. Conectarte no abre el catálogo de otro país, y este artículo no afirma que cubra todas las aplicaciones.</p>
-<h2>Qué no puede saber nuestra prueba</h2>
+<h2 id="que-no-puede-saber-nuestra-prueba">Qué no puede saber nuestra prueba</h2>
 <p><a href="/es/check/wifi">¿Qué puede saber esta red Wi-Fi?</a> lee este navegador y esta conexión. No puede saber el nombre de la red, quién más está conectado, ni qué registró el router. Esos registros, si existen, se quedan en equipos que esta página no ve.</p>
         </div>
-      <nav class="learn-related" aria-label="Artículos relacionados">
-        <h2>Sigue leyendo</h2>
-        <ul>
-        <li><a href="/es/learn/es-seguro-el-wifi-publico">¿Es seguro el Wi-Fi público? Riesgos reales y cómo protegerte</a></li>
-        <li><a href="/es/learn/como-proteger-tu-wifi">Cómo proteger tu Wi-Fi</a></li>
-        <li><a href="/es/learn/politica-sin-registros-vpn">Política sin registros en una VPN: qué es real y qué es marketing</a></li>
-        </ul>
-      </nav>
-        <aside class="learn-cta" aria-label="Hace falta protección">
+        <nav class="learn-related pp-learn-related" aria-label="Artículos relacionados" aria-labelledby="learn-related-title">
+          <h2 id="learn-related-title">Sigue leyendo</h2>
+          <ul class="pp-learn-related-grid" data-stagger>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/es/learn/es-seguro-el-wifi-publico">
+              <span class="pp-learn-related-cat">Riesgos y fugas</span>
+              <span class="pp-learn-related-title">¿Es seguro el Wi-Fi público? Riesgos reales y cómo protegerte</span>
+              <span class="pp-learn-related-desc">Qué puede ver un Wi-Fi de café, hotel o aeropuerto, qué protege HTTPS hoy y cuándo conviene usar una VPN con seguridad DNS.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/es/learn/como-proteger-tu-wifi">
+              <span class="pp-learn-related-cat">Proteger</span>
+              <span class="pp-learn-related-title">Cómo proteger tu Wi-Fi</span>
+              <span class="pp-learn-related-desc">Pasos prácticos para reforzar la seguridad de una red inalámbrica doméstica sin convertir tu router en un proyecto de ingeniería.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/es/learn/politica-sin-registros-vpn">
+              <span class="pp-learn-related-cat">Conceptos</span>
+              <span class="pp-learn-related-title">Política sin registros en una VPN: qué es real y qué es marketing</span>
+              <span class="pp-learn-related-desc">Qué significa realmente no guardar logs en una VPN, qué metadatos técnicos existen siempre y cómo verificar las promesas de un proveedor.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          </ul>
+        </nav>
+        <aside class="learn-cta pp-border pp-learn-cta" aria-label="Hace falta protección" data-reveal>
           <h2>¿Quieres aplicar esto en el dispositivo?</h2>
           <p>Cuando quieras llevar estos conceptos al dispositivo: túnel WireGuard, Veritas Shield y límites claros. Sin promesas infladas.</p>
           <div class="cta-row">
-            <a class="btn btn-primary" href="/downloads">Descargar VeritasVPN</a>
-            <a class="btn btn-outline" href="/#pricing">Precios</a>
-            <a class="btn btn-outline" href="/es/check/">Ejecutar una comprobación</a>
+            <a class="btn btn-primary pp-magnetic pp-shine" href="/downloads">Descargar VeritasVPN</a>
+            <a class="btn btn-outline pp-shine" href="/#pricing">Precios</a>
+            <a class="btn btn-outline pp-shine" href="/es/check/">Ejecutar una comprobación</a>
           </div>
         </aside>
         <p class="learn-footer-note">Parte de <a href="/es/learn/">VeritasVPN Aprender</a>. Solo es material educativo. No es asesoría legal.</p>
       </article>
+      </div>
     </div>
   </main>
 <footer class="footer">
@@ -222,5 +277,6 @@
     </div>
 </footer>
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+  <script type="module" src="/js/premium-pages.js?v=pp4"></script>
 </body>
 </html>

@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="/css/style-typography1.css?v=speed9">
   <link rel="stylesheet" href="/css/learn.css">
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
+  <link rel="stylesheet" href="/css/premium-pages.css?v=pp4">
   <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
   <script type="application/ld+json">
@@ -124,43 +125,96 @@
       </button>
     </div>
   </nav>
-  <main id="main" class="learn-page">
-    <div class="container">
-      <article class="learn-article">
-        <a class="learn-back" href="/es/learn/">← Todos los temas</a>
-        <span class="learn-kicker">Riesgos y fugas</span>
-        <h1>Qué es una fuga WebRTC y cómo probarla</h1>
-        <p class="learn-meta">Actualizado 2026-12-21</p>
-        <p class="learn-lede">WebRTC permite llamadas de audio y video directo en el navegador, pero al negociar la conexión puede consultar servidores STUN y revelar una IP pública distinta a la de tu VPN.</p>
+  <div class="pp-progress" aria-hidden="true"></div>
+  <main id="main" class="learn-page pp-learn pp-learn-article-page">
+  <div class="pp-backdrop" aria-hidden="true">
+    <div class="pp-aurora"></div>
+    <div class="pp-grid"></div>
+  </div>
+    <div class="pp-learn-wrap">
+    <div class="pp-lang pp-learn-lang">
+      <nav class="pp-lang-switch" aria-label="Idioma">
+        <a href="/learn/what-is-webrtc-leak" hreflang="en" lang="en">EN</a>
+        <a href="/es/learn/que-es-una-fuga-webrtc" hreflang="es" lang="es" aria-current="true">ES</a>
+      </nav>
+    </div>
+      <div class="pp-learn-layout">
+      <aside class="pp-learn-aside">
+        <nav class="pp-toc pp-toc--sticky pp-learn-toc" data-pp-toc aria-label="En esta página">
+          <details class="pp-toc-mobile pp-learn-toc-box">
+            <summary>En esta página</summary>
+            <p class="pp-learn-toc-title" aria-hidden="true">En esta página</p>
+            <ol>
+            <li><a href="#por-que-webrtc-puede-filtrar-tu-ip">Por qué WebRTC puede filtrar tu IP</a></li>
+            <li><a href="#que-es-normal-y-que-es-una-fuga-real">Qué es normal y qué es una fuga real</a></li>
+            <li><a href="#como-probar-webrtc-en-segundos">Cómo probar WebRTC en segundos</a></li>
+            <li><a href="#como-reducir-el-riesgo">Cómo reducir el riesgo</a></li>
+            </ol>
+          </details>
+        </nav>
+      </aside>
+      <article class="learn-article pp-learn-article">
+        <header class="pp-learn-head pp-hero-in">
+          <div class="pp-learn-crumbs">
+            <a class="learn-back pp-learn-back" href="/es/learn/">← Todos los temas</a>
+            <span class="learn-kicker pp-learn-kicker">Riesgos y fugas</span>
+          </div>
+          <h1 class="pp-sheen">Qué es una fuga WebRTC y cómo probarla</h1>
+          <p class="learn-meta">Actualizado <time datetime="2026-12-21">2026-12-21</time></p>
+          <p class="learn-lede">WebRTC permite llamadas de audio y video directo en el navegador, pero al negociar la conexión puede consultar servidores STUN y revelar una IP pública distinta a la de tu VPN.</p>
+          <svg class="pp-draw pp-learn-art pp-learn-art--article" data-reveal viewBox="0 0 260 120" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M130 22l44 16v26c0 24-18 40-44 48-26-8-44-24-44-48V38z" stroke="#38dcff" stroke-width="2"/><path d="M130 50v20M130 80v2" stroke="#cfefff" stroke-width="2.4"/><path d="M30 96c30-30 60 30 90 0" stroke="rgba(255,120,140,.7)" stroke-width="1.6" stroke-dasharray="4 5"/><path d="M140 96c30-30 60 30 90 0" stroke="rgba(255,120,140,.7)" stroke-width="1.6" stroke-dasharray="4 5"/></svg>
+        </header>
         <div class="learn-prose">
-<h2>Por qué WebRTC puede filtrar tu IP</h2>
+<h2 id="por-que-webrtc-puede-filtrar-tu-ip">Por qué WebRTC puede filtrar tu IP</h2>
 <p>Para establecer conexiones rápidas entre navegadores, WebRTC recopila &quot;candidatos ICE&quot; (direcciones de red locales y públicas) usando servidores STUN. Si el navegador logra contactar un servidor STUN fuera del túnel VPN —o por una ruta IPv6 sin proteger— un sitio web puede leer esa dirección con unas pocas líneas de JavaScript.</p>
-<h2>Qué es normal y qué es una fuga real</h2>
+<h2 id="que-es-normal-y-que-es-una-fuga-real">Qué es normal y qué es una fuga real</h2>
 <ul><li><strong>Candidatos <code>mDNS .local</code>:</strong> los navegadores modernos ocultan tu IP local detrás de un nombre aleatorio terminado en <code>.local</code>. Eso no es una fuga.</li><li><strong>Dirección server-reflexive igual a tu IP VPN:</strong> si la dirección que devuelve STUN coincide con la salida de tu VPN, el tráfico STUN también fue por el túnel.</li><li><strong>Dirección server-reflexive diferente a la IP VPN:</strong> esa sí es una fuga WebRTC y puede exponer tu conexión real.</li></ul>
-<h2>Cómo probar WebRTC en segundos</h2>
+<h2 id="como-probar-webrtc-en-segundos">Cómo probar WebRTC en segundos</h2>
 <p>Abre nuestra <a href="/es/check/vpn">prueba de fugas VPN</a> con la VPN conectada. La herramienta compara tu IP pública HTTP, el resultado de IPv6, los resolutores DNS y los candidatos WebRTC en una sola pasada.</p>
-<h2>Cómo reducir el riesgo</h2>
+<h2 id="como-reducir-el-riesgo">Cómo reducir el riesgo</h2>
 <ol><li>Usa un cliente VPN de túnel completo a nivel de sistema (en lugar de un simple proxy de navegador) con bloqueo de IPv6 cuando el túnel es IPv4 — así operan los clientes de VeritasVPN.</li><li>En Firefox puedes restringir WebRTC desde <code>about:config</code>, y en navegadores basados en Chromium puedes limitar la política de rutas de WebRTC a la interfaz predeterminada.</li></ol>
         </div>
-      <nav class="learn-related" aria-label="Artículos relacionados">
-        <h2>Sigue leyendo</h2>
-        <ul>
-        <li><a href="/es/learn/que-es-una-fuga-dns">Qué es una fuga DNS y cómo comprobarla</a></li>
-        <li><a href="/es/learn/que-es-una-direccion-ip">Qué es una dirección IP y qué revela realmente</a></li>
-        <li><a href="/es/learn/que-es-un-kill-switch-vpn">Qué es un kill switch en una VPN y cómo evita fugas</a></li>
-        </ul>
-      </nav>
-        <aside class="learn-cta" aria-label="Hace falta protección">
+        <nav class="learn-related pp-learn-related" aria-label="Artículos relacionados" aria-labelledby="learn-related-title">
+          <h2 id="learn-related-title">Sigue leyendo</h2>
+          <ul class="pp-learn-related-grid" data-stagger>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/es/learn/que-es-una-fuga-dns">
+              <span class="pp-learn-related-cat">Riesgos y fugas</span>
+              <span class="pp-learn-related-title">Qué es una fuga DNS y cómo comprobarla</span>
+              <span class="pp-learn-related-desc">Qué ocurre cuando tus consultas DNS salen fuera del túnel VPN, por qué HTTPS no las oculta y cómo probar tu conexión gratis.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/es/learn/que-es-una-direccion-ip">
+              <span class="pp-learn-related-cat">Conceptos</span>
+              <span class="pp-learn-related-title">Qué es una dirección IP y qué revela realmente</span>
+              <span class="pp-learn-related-desc">Qué información contiene tu IP pública, por qué la geolocalización solo acierta a nivel de ciudad y qué cambia al usar una VPN.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/es/learn/que-es-un-kill-switch-vpn">
+              <span class="pp-learn-related-cat">Proteger</span>
+              <span class="pp-learn-related-title">Qué es un kill switch en una VPN y cómo evita fugas</span>
+              <span class="pp-learn-related-desc">Cómo funciona un kill switch cuando se cae la VPN, en qué se diferencia en Linux y Android y por qué evita que tu IP real quede expuesta.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          </ul>
+        </nav>
+        <aside class="learn-cta pp-border pp-learn-cta" aria-label="Hace falta protección" data-reveal>
           <h2>¿Quieres aplicar esto en el dispositivo?</h2>
           <p>Cuando quieras llevar estos conceptos al dispositivo: túnel WireGuard, Veritas Shield y límites claros. Sin promesas infladas.</p>
           <div class="cta-row">
-            <a class="btn btn-primary" href="/downloads">Descargar VeritasVPN</a>
-            <a class="btn btn-outline" href="/#pricing">Precios</a>
-            <a class="btn btn-outline" href="/es/check/">Ejecutar una comprobación</a>
+            <a class="btn btn-primary pp-magnetic pp-shine" href="/downloads">Descargar VeritasVPN</a>
+            <a class="btn btn-outline pp-shine" href="/#pricing">Precios</a>
+            <a class="btn btn-outline pp-shine" href="/es/check/">Ejecutar una comprobación</a>
           </div>
         </aside>
         <p class="learn-footer-note">Parte de <a href="/es/learn/">VeritasVPN Aprender</a>. Solo es material educativo. No es asesoría legal.</p>
       </article>
+      </div>
     </div>
   </main>
 <footer class="footer">
@@ -218,5 +272,6 @@
     </div>
 </footer>
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+  <script type="module" src="/js/premium-pages.js?v=pp4"></script>
 </body>
 </html>

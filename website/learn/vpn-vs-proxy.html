@@ -6,6 +6,9 @@
   <title>VPN vs proxy — VeritasVPN Learn</title>
   <meta name="description" content="How VPNs and proxies differ in scope, encryption, and the threats they actually address.">
   <link rel="canonical" href="https://veritasvpn.cloud/learn/vpn-vs-proxy">
+  <link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/learn/vpn-vs-proxy">
+  <link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/learn/vpn-vs-proxy">
+  <link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/learn/vpn-vs-proxy">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="VeritasVPN">
   <meta property="og:locale" content="en_US">
@@ -24,6 +27,7 @@
   <link rel="stylesheet" href="/css/style-typography1.css?v=speed9">
   <link rel="stylesheet" href="/css/learn.css">
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
+  <link rel="stylesheet" href="/css/premium-pages.css?v=pp4">
   <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
   <script type="application/ld+json">
@@ -121,44 +125,97 @@
       </button>
     </div>
   </nav>
-  <main id="main" class="learn-page">
-    <div class="container">
-      <article class="learn-article">
-        <a class="learn-back" href="/learn/">← All topics</a>
-        <span class="learn-kicker">Compare</span>
-        <h1>VPN vs proxy</h1>
-        <p class="learn-meta">Updated 2026-09-04</p>
-        <p class="learn-lede">A proxy forwards some application traffic; a VPN typically protects the whole device path to a tunnel endpoint with encryption.</p>
+  <div class="pp-progress" aria-hidden="true"></div>
+  <main id="main" class="learn-page pp-learn pp-learn-article-page">
+  <div class="pp-backdrop" aria-hidden="true">
+    <div class="pp-aurora"></div>
+    <div class="pp-grid"></div>
+  </div>
+    <div class="pp-learn-wrap">
+    <div class="pp-lang pp-learn-lang">
+      <nav class="pp-lang-switch" aria-label="Language">
+        <a href="/learn/vpn-vs-proxy" hreflang="en" lang="en" aria-current="true">EN</a>
+        <a href="/es/learn/vpn-vs-proxy" hreflang="es" lang="es">ES</a>
+      </nav>
+    </div>
+      <div class="pp-learn-layout">
+      <aside class="pp-learn-aside">
+        <nav class="pp-toc pp-toc--sticky pp-learn-toc" data-pp-toc aria-label="On this page">
+          <details class="pp-toc-mobile pp-learn-toc-box">
+            <summary>On this page</summary>
+            <p class="pp-learn-toc-title" aria-hidden="true">On this page</p>
+            <ol>
+            <li><a href="#proxy-in-one-minute">Proxy in one minute</a></li>
+            <li><a href="#vpn-in-one-minute">VPN in one minute</a></li>
+            <li><a href="#comparison-table-mental-model">Comparison table (mental model)</a></li>
+            <li><a href="#when-a-proxy-is-enough">When a proxy is enough</a></li>
+            </ol>
+          </details>
+        </nav>
+      </aside>
+      <article class="learn-article pp-learn-article">
+        <header class="pp-learn-head pp-hero-in">
+          <div class="pp-learn-crumbs">
+            <a class="learn-back pp-learn-back" href="/learn/">← All topics</a>
+            <span class="learn-kicker pp-learn-kicker">Compare</span>
+          </div>
+          <h1 class="pp-sheen">VPN vs proxy</h1>
+          <p class="learn-meta">Updated <time datetime="2026-09-04">2026-09-04</time></p>
+          <p class="learn-lede">A proxy forwards some application traffic; a VPN typically protects the whole device path to a tunnel endpoint with encryption.</p>
+          <svg class="pp-draw pp-learn-art pp-learn-art--article" data-reveal viewBox="0 0 260 120" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="26" y="26" width="92" height="68" rx="12" stroke="#38dcff" stroke-width="2"/><rect x="142" y="26" width="92" height="68" rx="12" stroke="#8f9dff" stroke-width="2"/><path d="M46 50h52M46 68h36M162 50h52M162 68h36" stroke="#cfefff" stroke-width="1.6"/><path d="M124 60h12" stroke="rgba(150,190,230,.5)" stroke-width="1.6"/></svg>
+        </header>
         <div class="learn-prose">
-<h2>Proxy in one minute</h2>
+<h2 id="proxy-in-one-minute">Proxy in one minute</h2>
 <p>An HTTP or SOCKS proxy accepts connections from an app and relays them. Only apps configured to use the proxy send traffic that way. Encryption to the proxy depends on the protocol (HTTPS proxies differ from plain HTTP proxies).</p>
 <p>Browser extensions that “change your IP” are often proxies.</p>
-<h2>VPN in one minute</h2>
+<h2 id="vpn-in-one-minute">VPN in one minute</h2>
 <p>A VPN installs a virtual network interface and routes matching traffic through an encrypted tunnel—usually <strong>all apps</strong> unless you split-tunnel. See <a href="/learn/what-is-a-vpn">What is a VPN?</a>.</p>
-<h2>Comparison table (mental model)</h2>
+<h2 id="comparison-table-mental-model">Comparison table (mental model)</h2>
 <ul><li><strong>Scope</strong> — proxy: per app; VPN: system-wide (typical)</li><li><strong>Encryption</strong> — proxy: optional/variable; VPN: core feature to the provider</li><li><strong>DNS</strong> — easy to get wrong with proxies; VPNs should force resolvers</li><li><strong>Kill switch</strong> — uncommon for proxies; expected for serious VPN clients</li></ul>
-<h2>When a proxy is enough</h2>
+<h2 id="when-a-proxy-is-enough">When a proxy is enough</h2>
 <p>Narrow cases: one browser, low stakes, you understand the trust model. For travel Wi‑Fi and whole-device protection, a VPN is the stronger default.</p>
         </div>
-      <nav class="learn-related" aria-label="Related articles">
-        <h2>Keep learning</h2>
-        <ul>
-        <li><a href="/learn/what-is-a-vpn">What is a VPN?</a></li>
-        <li><a href="/learn/vpn-vs-tor">VPN vs Tor</a></li>
-        <li><a href="/learn/how-to-choose-a-vpn">How to choose a VPN</a></li>
-        </ul>
-      </nav>
-        <aside class="learn-cta" aria-label="Need protection">
+        <nav class="learn-related pp-learn-related" aria-label="Related articles" aria-labelledby="learn-related-title">
+          <h2 id="learn-related-title">Keep learning</h2>
+          <ul class="pp-learn-related-grid" data-stagger>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/learn/what-is-a-vpn">
+              <span class="pp-learn-related-cat">Basics</span>
+              <span class="pp-learn-related-title">What is a VPN?</span>
+              <span class="pp-learn-related-desc">A plain-language explanation of virtual private networks, what they protect, and what they do not.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/learn/vpn-vs-tor">
+              <span class="pp-learn-related-cat">Compare</span>
+              <span class="pp-learn-related-title">VPN vs Tor</span>
+              <span class="pp-learn-related-desc">Speed and convenience versus multi-hop anonymity—different tools for different adversaries.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/learn/how-to-choose-a-vpn">
+              <span class="pp-learn-related-cat">Protect</span>
+              <span class="pp-learn-related-title">How to choose a VPN</span>
+              <span class="pp-learn-related-desc">A skepticism checklist for logging claims, jurisdiction, protocols, and independent verification.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          </ul>
+        </nav>
+        <aside class="learn-cta pp-border pp-learn-cta" aria-label="Need protection" data-reveal>
           <h2>Need protection? Try VeritasVPN</h2>
           <p>When you want the concepts on this page applied on your device: WireGuard tunnel, Veritas Shield, and clear limits—not inflated claims.</p>
           <div class="cta-row">
-            <a class="btn btn-primary" href="/downloads">Download VeritasVPN</a>
-            <a class="btn btn-outline" href="/#pricing">Pricing</a>
-            <a class="btn btn-outline" href="/check/">Run a privacy check</a>
+            <a class="btn btn-primary pp-magnetic pp-shine" href="/downloads">Download VeritasVPN</a>
+            <a class="btn btn-outline pp-shine" href="/#pricing">Pricing</a>
+            <a class="btn btn-outline pp-shine" href="/check/">Run a privacy check</a>
           </div>
         </aside>
         <p class="learn-footer-note">Part of <a href="/learn/">VeritasVPN Learn</a>. Educational only—not legal advice.</p>
       </article>
+      </div>
     </div>
   </main>
 <footer class="footer">
@@ -216,5 +273,6 @@
     </div>
 </footer>
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+  <script type="module" src="/js/premium-pages.js?v=pp4"></script>
 </body>
 </html>

@@ -6,6 +6,9 @@
   <title>What is protected DNS? — VeritasVPN Learn</title>
   <meta name="description" content="Filtering and encrypting DNS inside a VPN so malware and phishing names fail closed while you are connected.">
   <link rel="canonical" href="https://veritasvpn.cloud/learn/what-is-protected-dns">
+  <link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/learn/what-is-protected-dns">
+  <link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/learn/que-es-dns-protegido">
+  <link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/learn/what-is-protected-dns">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="VeritasVPN">
   <meta property="og:locale" content="en_US">
@@ -24,6 +27,7 @@
   <link rel="stylesheet" href="/css/style-typography1.css?v=speed9">
   <link rel="stylesheet" href="/css/learn.css">
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
+  <link rel="stylesheet" href="/css/premium-pages.css?v=pp4">
   <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
   <script type="application/ld+json">
@@ -121,44 +125,104 @@
       </button>
     </div>
   </nav>
-  <main id="main" class="learn-page">
-    <div class="container">
-      <article class="learn-article">
-        <a class="learn-back" href="/learn/">← All topics</a>
-        <span class="learn-kicker">Protect</span>
-        <h1>What is protected DNS?</h1>
-        <p class="learn-meta">Updated 2026-10-05</p>
-        <p class="learn-lede">Protected DNS means your VPN resolves names through a controlled gateway—often with threat feeds—so lookups are not left to a random café resolver.</p>
+  <div class="pp-progress" aria-hidden="true"></div>
+  <main id="main" class="learn-page pp-learn pp-learn-article-page">
+  <div class="pp-backdrop" aria-hidden="true">
+    <div class="pp-aurora"></div>
+    <div class="pp-grid"></div>
+  </div>
+    <div class="pp-learn-wrap">
+    <div class="pp-lang pp-learn-lang">
+      <nav class="pp-lang-switch" aria-label="Language">
+        <a href="/learn/what-is-protected-dns" hreflang="en" lang="en" aria-current="true">EN</a>
+        <a href="/es/learn/que-es-dns-protegido" hreflang="es" lang="es">ES</a>
+      </nav>
+    </div>
+      <div class="pp-learn-layout">
+      <aside class="pp-learn-aside">
+        <nav class="pp-toc pp-toc--sticky pp-learn-toc" data-pp-toc aria-label="On this page">
+          <details class="pp-toc-mobile pp-learn-toc-box">
+            <summary>On this page</summary>
+            <p class="pp-learn-toc-title" aria-hidden="true">On this page</p>
+            <ol>
+            <li><a href="#pieces-of-the-feature">Pieces of the feature</a></li>
+            <li><a href="#what-it-is-not">What it is not</a></li>
+            <li><a href="#how-to-verify">How to verify</a></li>
+            <li><a href="#veritasvpn">VeritasVPN</a></li>
+            </ol>
+          </details>
+        </nav>
+      </aside>
+      <article class="learn-article pp-learn-article">
+        <header class="pp-learn-head pp-hero-in">
+          <div class="pp-learn-crumbs">
+            <a class="learn-back pp-learn-back" href="/learn/">← All topics</a>
+            <span class="learn-kicker pp-learn-kicker">Protect</span>
+          </div>
+          <h1 class="pp-sheen">What is protected DNS?</h1>
+          <p class="learn-meta">Updated <time datetime="2026-10-05">2026-10-05</time></p>
+          <p class="learn-lede">Protected DNS means your VPN resolves names through a controlled gateway—often with threat feeds—so lookups are not left to a random café resolver.</p>
+          <svg class="pp-draw pp-learn-art pp-learn-art--article" data-reveal viewBox="0 0 260 120" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M130 20l46 17v27c0 25-19 42-46 50-27-8-46-25-46-50V37z" stroke="#38dcff" stroke-width="2"/><path d="M112 66l13 13 25-27" stroke="#7dffc4" stroke-width="2.6"/><path d="M40 60h36M184 60h36" stroke="rgba(0,210,255,.5)" stroke-width="1.6" stroke-dasharray="3 5"/></svg>
+        </header>
         <div class="learn-prose">
-<h2>Pieces of the feature</h2>
+<h2 id="pieces-of-the-feature">Pieces of the feature</h2>
 <ol><li><strong>Force DNS into the tunnel</strong> so the ISP’s resolver is not the default path</li><li><strong>Encrypt upstream</strong> (DoH/DoT) between the gateway and recursive resolvers</li><li><strong>Block known-bad names</strong> (malware, phishing) with NXDOMAIN or sinkholes</li><li><strong>Reduce bypasses</strong> — drop plain DNS/DoT and well-known public DoH targets from peers</li></ol>
-<h2>What it is not</h2>
+<h2 id="what-it-is-not">What it is not</h2>
 <p>It is not a substitute for browser security updates or common sense. It does not see inside HTTPS bodies. Custom app DoH to unknown endpoints can still residual-bypass curated blocks.</p>
-<h2>How to verify</h2>
+<h2 id="how-to-verify">How to verify</h2>
 <p>Disconnect vs connect and run a <a href="/check/dns">DNS leak test</a>. Resolvers should change to the provider path when the tunnel is healthy.</p>
-<h2>VeritasVPN</h2>
+<h2 id="veritasvpn">VeritasVPN</h2>
 <p>On VeritasVPN this capability is productized as <strong><a href="/learn/what-is-veritas-shield">Veritas Shield</a></strong>: categorized feeds, Premium toggles for malicious sites, trackers, ads, and adult sites, and honesty about upstream DoH visibility. Filtering is DNS NXDOMAIN, not page rewriting. While connected, Android and Linux peers use <code>10.0.0.1</code> as DNS. Custom DoH can still bypass the lists.</p>
         </div>
-      <nav class="learn-related" aria-label="Related articles">
-        <h2>Keep learning</h2>
-        <ul>
-        <li><a href="/learn/what-is-veritas-shield">What is Veritas Shield?</a></li>
-        <li><a href="/learn/what-is-dns">What is DNS?</a></li>
-        <li><a href="/learn/what-is-dns-leak">What is a DNS leak?</a></li>
-        <li><a href="/learn/vpn-logging-explained">VPN logging explained</a></li>
-        </ul>
-      </nav>
-        <aside class="learn-cta" aria-label="Need protection">
+        <nav class="learn-related pp-learn-related" aria-label="Related articles" aria-labelledby="learn-related-title">
+          <h2 id="learn-related-title">Keep learning</h2>
+          <ul class="pp-learn-related-grid" data-stagger>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/learn/what-is-veritas-shield">
+              <span class="pp-learn-related-cat">Protect</span>
+              <span class="pp-learn-related-title">What is Veritas Shield?</span>
+              <span class="pp-learn-related-desc">DNS security layered on VeritasVPN. Premium toggles for malicious sites, trackers, ads, and adult sites. Blocking is DNS NXDOMAIN only.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/learn/what-is-dns">
+              <span class="pp-learn-related-cat">Basics</span>
+              <span class="pp-learn-related-title">What is DNS?</span>
+              <span class="pp-learn-related-desc">How the Domain Name System turns names into addresses—and who learns what you look up.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/learn/what-is-dns-leak">
+              <span class="pp-learn-related-cat">Threats &amp; leaks</span>
+              <span class="pp-learn-related-title">What is a DNS leak?</span>
+              <span class="pp-learn-related-desc">When your VPN tunnel is up but DNS queries still go to another resolver—and how to catch it.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/learn/vpn-logging-explained">
+              <span class="pp-learn-related-cat">Protect</span>
+              <span class="pp-learn-related-title">VPN logging explained</span>
+              <span class="pp-learn-related-desc">Connection logs, metadata, and destination history—how to read privacy policies without wishful parsing.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          </ul>
+        </nav>
+        <aside class="learn-cta pp-border pp-learn-cta" aria-label="Need protection" data-reveal>
           <h2>Need protection? Try VeritasVPN</h2>
           <p>When you want the concepts on this page applied on your device: WireGuard tunnel, Veritas Shield, and clear limits—not inflated claims.</p>
           <div class="cta-row">
-            <a class="btn btn-primary" href="/downloads">Download VeritasVPN</a>
-            <a class="btn btn-outline" href="/#pricing">Pricing</a>
-            <a class="btn btn-outline" href="/check/">Run a privacy check</a>
+            <a class="btn btn-primary pp-magnetic pp-shine" href="/downloads">Download VeritasVPN</a>
+            <a class="btn btn-outline pp-shine" href="/#pricing">Pricing</a>
+            <a class="btn btn-outline pp-shine" href="/check/">Run a privacy check</a>
           </div>
         </aside>
         <p class="learn-footer-note">Part of <a href="/learn/">VeritasVPN Learn</a>. Educational only—not legal advice.</p>
       </article>
+      </div>
     </div>
   </main>
 <footer class="footer">
@@ -216,5 +280,6 @@
     </div>
 </footer>
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+  <script type="module" src="/js/premium-pages.js?v=pp4"></script>
 </body>
 </html>

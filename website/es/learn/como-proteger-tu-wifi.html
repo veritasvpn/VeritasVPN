@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="/css/style-typography1.css?v=speed9">
   <link rel="stylesheet" href="/css/learn.css">
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
+  <link rel="stylesheet" href="/css/premium-pages.css?v=pp4">
   <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
   <script type="application/ld+json">
@@ -124,43 +125,96 @@
       </button>
     </div>
   </nav>
-  <main id="main" class="learn-page">
-    <div class="container">
-      <article class="learn-article">
-        <a class="learn-back" href="/es/learn/">← Todos los temas</a>
-        <span class="learn-kicker">Proteger</span>
-        <h1>Cómo proteger tu Wi-Fi</h1>
-        <p class="learn-meta">Actualizado 2026-12-22</p>
-        <p class="learn-lede">Una buena higiene del Wi-Fi reduce los ataques desde la red local y los abusos de paso. Complementa el uso de una VPN en redes que no controlas.</p>
+  <div class="pp-progress" aria-hidden="true"></div>
+  <main id="main" class="learn-page pp-learn pp-learn-article-page">
+  <div class="pp-backdrop" aria-hidden="true">
+    <div class="pp-aurora"></div>
+    <div class="pp-grid"></div>
+  </div>
+    <div class="pp-learn-wrap">
+    <div class="pp-lang pp-learn-lang">
+      <nav class="pp-lang-switch" aria-label="Idioma">
+        <a href="/learn/how-to-secure-your-wifi" hreflang="en" lang="en">EN</a>
+        <a href="/es/learn/como-proteger-tu-wifi" hreflang="es" lang="es" aria-current="true">ES</a>
+      </nav>
+    </div>
+      <div class="pp-learn-layout">
+      <aside class="pp-learn-aside">
+        <nav class="pp-toc pp-toc--sticky pp-learn-toc" data-pp-toc aria-label="En esta página">
+          <details class="pp-toc-mobile pp-learn-toc-box">
+            <summary>En esta página</summary>
+            <p class="pp-learn-toc-title" aria-hidden="true">En esta página</p>
+            <ol>
+            <li><a href="#lista-basica">Lista básica</a></li>
+            <li><a href="#dns-y-filtrado-en-la-red-local">DNS y filtrado en la red local</a></li>
+            <li><a href="#administracion-remota">Administración remota</a></li>
+            <li><a href="#cuando-sigue-haciendo-falta-una-vpn">Cuándo sigue haciendo falta una VPN</a></li>
+            </ol>
+          </details>
+        </nav>
+      </aside>
+      <article class="learn-article pp-learn-article">
+        <header class="pp-learn-head pp-hero-in">
+          <div class="pp-learn-crumbs">
+            <a class="learn-back pp-learn-back" href="/es/learn/">← Todos los temas</a>
+            <span class="learn-kicker pp-learn-kicker">Proteger</span>
+          </div>
+          <h1 class="pp-sheen">Cómo proteger tu Wi-Fi</h1>
+          <p class="learn-meta">Actualizado <time datetime="2026-12-22">2026-12-22</time></p>
+          <p class="learn-lede">Una buena higiene del Wi-Fi reduce los ataques desde la red local y los abusos de paso. Complementa el uso de una VPN en redes que no controlas.</p>
+          <svg class="pp-draw pp-learn-art pp-learn-art--article" data-reveal viewBox="0 0 260 120" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M130 20l46 17v27c0 25-19 42-46 50-27-8-46-25-46-50V37z" stroke="#38dcff" stroke-width="2"/><path d="M112 66l13 13 25-27" stroke="#7dffc4" stroke-width="2.6"/><path d="M40 60h36M184 60h36" stroke="rgba(0,210,255,.5)" stroke-width="1.6" stroke-dasharray="3 5"/></svg>
+        </header>
         <div class="learn-prose">
-<h2>Lista básica</h2>
+<h2 id="lista-basica">Lista básica</h2>
 <ol><li><strong>Cambia las contraseñas de administrador</strong> que trae el router de fábrica.</li><li>Usa <strong>WPA3</strong> si todos tus dispositivos lo admiten; si no, WPA2-AES con una frase larga.</li><li>Desactiva <strong>WPS</strong> (el emparejamiento por PIN es un punto débil frecuente).</li><li>Mantén actualizado el firmware del router.</li><li>Si puedes, usa una <strong>red de invitados</strong> para visitas y dispositivos del hogar conectado (IoT).</li></ol>
-<h2>DNS y filtrado en la red local</h2>
+<h2 id="dns-y-filtrado-en-la-red-local">DNS y filtrado en la red local</h2>
 <p>Apuntar toda la casa a un resolutor con filtrado puede bloquear dominios de malware en dispositivos que nunca usan una VPN. Eso es distinto de <a href="/es/learn/que-es-veritas-shield">Veritas Shield dentro de VeritasVPN</a>, que actúa mientras el túnel está activo.</p>
-<h2>Administración remota</h2>
+<h2 id="administracion-remota">Administración remota</h2>
 <p>Desactiva el acceso de administración desde internet (lado WAN) salvo que de verdad lo necesites. Los routers gestionados desde la nube añaden comodidad y también otra relación de confianza con un proveedor; decide a conciencia.</p>
-<h2>Cuándo sigue haciendo falta una VPN</h2>
+<h2 id="cuando-sigue-haciendo-falta-una-vpn">Cuándo sigue haciendo falta una VPN</h2>
 <p>Reforzar el Wi-Fi de casa no oculta tu tráfico a tu proveedor de internet. Para esa amenaza, usa una VPN. En el Wi-Fi de un café, da por hecho que la red local no es de fiar, sin importar cómo tengas configurada tu casa; lee <a href="/es/learn/es-seguro-el-wifi-publico">¿Es seguro el Wi-Fi público?</a>. También puedes ver <a href="/es/learn/what-can-wifi-owner-see">qué puede y qué no puede ver el dueño de un Wi-Fi</a>.</p>
         </div>
-      <nav class="learn-related" aria-label="Artículos relacionados">
-        <h2>Sigue leyendo</h2>
-        <ul>
-        <li><a href="/es/learn/es-seguro-el-wifi-publico">¿Es seguro el Wi-Fi público? Riesgos reales y cómo protegerte</a></li>
-        <li><a href="/es/learn/what-can-wifi-owner-see">Qué puede y qué no puede ver el dueño de un Wi-Fi</a></li>
-        <li><a href="/es/learn/que-es-dns">Qué es el DNS y quién ve lo que consultas</a></li>
-        </ul>
-      </nav>
-        <aside class="learn-cta" aria-label="Hace falta protección">
+        <nav class="learn-related pp-learn-related" aria-label="Artículos relacionados" aria-labelledby="learn-related-title">
+          <h2 id="learn-related-title">Sigue leyendo</h2>
+          <ul class="pp-learn-related-grid" data-stagger>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/es/learn/es-seguro-el-wifi-publico">
+              <span class="pp-learn-related-cat">Riesgos y fugas</span>
+              <span class="pp-learn-related-title">¿Es seguro el Wi-Fi público? Riesgos reales y cómo protegerte</span>
+              <span class="pp-learn-related-desc">Qué puede ver un Wi-Fi de café, hotel o aeropuerto, qué protege HTTPS hoy y cuándo conviene usar una VPN con seguridad DNS.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/es/learn/what-can-wifi-owner-see">
+              <span class="pp-learn-related-cat">Riesgos y fugas</span>
+              <span class="pp-learn-related-title">Qué puede y qué no puede ver el dueño de un Wi-Fi</span>
+              <span class="pp-learn-related-desc">Qué puede leer quien opera la red, qué cambian HTTPS y una VPN, y qué no puede saber la prueba de este sitio.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/es/learn/que-es-dns">
+              <span class="pp-learn-related-cat">Conceptos</span>
+              <span class="pp-learn-related-title">Qué es el DNS y quién ve lo que consultas</span>
+              <span class="pp-learn-related-desc">Cómo el sistema de nombres de dominio (DNS) convierte nombres en direcciones IP y quién se entera de los sitios que buscas.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          </ul>
+        </nav>
+        <aside class="learn-cta pp-border pp-learn-cta" aria-label="Hace falta protección" data-reveal>
           <h2>¿Quieres aplicar esto en el dispositivo?</h2>
           <p>Cuando quieras llevar estos conceptos al dispositivo: túnel WireGuard, Veritas Shield y límites claros. Sin promesas infladas.</p>
           <div class="cta-row">
-            <a class="btn btn-primary" href="/downloads">Descargar VeritasVPN</a>
-            <a class="btn btn-outline" href="/#pricing">Precios</a>
-            <a class="btn btn-outline" href="/es/check/">Ejecutar una comprobación</a>
+            <a class="btn btn-primary pp-magnetic pp-shine" href="/downloads">Descargar VeritasVPN</a>
+            <a class="btn btn-outline pp-shine" href="/#pricing">Precios</a>
+            <a class="btn btn-outline pp-shine" href="/es/check/">Ejecutar una comprobación</a>
           </div>
         </aside>
         <p class="learn-footer-note">Parte de <a href="/es/learn/">VeritasVPN Aprender</a>. Solo es material educativo. No es asesoría legal.</p>
       </article>
+      </div>
     </div>
   </main>
 <footer class="footer">
@@ -218,5 +272,6 @@
     </div>
 </footer>
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+  <script type="module" src="/js/premium-pages.js?v=pp4"></script>
 </body>
 </html>

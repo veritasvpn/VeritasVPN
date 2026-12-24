@@ -238,6 +238,113 @@ def _hub_json_ld(title: str, description: str, url: str, lang: str) -> str:
     return _json_ld_tag(graph)
 
 
+# —— PR 4: premium Learn shell (EN + ES) ————————————————————————————————
+import unicodedata
+
+UI = {
+    "en": {
+        "lang_label": "Language", "toc": "On this page", "read": "Read",
+        "topics": "Topics", "guides": "Guides",
+    },
+    "es": {
+        "lang_label": "Idioma", "toc": "En esta página", "read": "Leer",
+        "topics": "Temas", "guides": "Guías",
+    },
+}
+
+
+def _slugify(text: str) -> str:
+    text = html.unescape(re.sub(r"<[^>]+>", "", text)).lower()
+    text = unicodedata.normalize("NFKD", text)
+    text = "".join(c for c in text if not unicodedata.combining(c))
+    text = re.sub(r"[^a-z0-9]+", "-", text).strip("-")
+    return text or "section"
+
+
+def add_heading_ids(body_html: str) -> tuple[str, list[tuple[str, str]]]:
+    """Give every body <h2> a stable id and return the (id, text) list for the TOC."""
+    toc: list[tuple[str, str]] = []
+    used: dict[str, int] = {}
+
+    def repl(m: re.Match) -> str:
+        inner = m.group(1)
+        base = _slugify(inner)
+        n = used.get(base, 0)
+        used[base] = n + 1
+        hid = base if n == 0 else f"{base}-{n + 1}"
+        label = html.unescape(re.sub(r"<[^>]+>", "", inner)).strip()
+        toc.append((hid, label))
+        return f'<h2 id="{hid}">{inner}</h2>'
+
+    return re.sub(r"<h2>(.*?)</h2>", repl, body_html, flags=re.S), toc
+
+
+def lang_switch(lang: str, en_href: str, es_href: str) -> str:
+    cur_en = ' aria-current="true"' if lang == "en" else ""
+    cur_es = ' aria-current="true"' if lang == "es" else ""
+    return f"""    <div class="pp-lang pp-learn-lang">
+      <nav class="pp-lang-switch" aria-label="{UI[lang]['lang_label']}">
+        <a href="{en_href}" hreflang="en" lang="en"{cur_en}>EN</a>
+        <a href="{es_href}" hreflang="es" lang="es"{cur_es}>ES</a>
+      </nav>
+    </div>"""
+
+
+BACKDROP = """  <div class="pp-backdrop" aria-hidden="true">
+    <div class="pp-aurora"></div>
+    <div class="pp-grid"></div>
+  </div>"""
+
+HUB_ART = """        <svg class="pp-draw pp-learn-art pp-learn-art--hub" data-reveal viewBox="0 0 360 240" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <circle class="pp-learn-orbit" cx="180" cy="120" r="96" stroke="rgba(0,210,255,.28)" stroke-width="1.2" stroke-dasharray="3 7"/>
+          <circle class="pp-learn-orbit pp-learn-orbit--inner" cx="180" cy="120" r="62" stroke="rgba(120,150,255,.28)" stroke-width="1.2" stroke-dasharray="2 6"/>
+          <path d="M180 120 84 62M180 120 276 58M180 120 300 150M180 120 246 204M180 120 104 196M180 120 58 128" stroke="rgba(0,210,255,.55)" stroke-width="1.6"/>
+          <path d="M84 62 276 58 300 150 246 204 104 196 58 128Z" stroke="rgba(150,190,230,.22)" stroke-width="1"/>
+          <circle cx="180" cy="120" r="26" stroke="#38dcff" stroke-width="2"/>
+          <path d="M180 106l12 5v9c0 8-5 13-12 16-7-3-12-8-12-16v-9z" stroke="#cfefff" stroke-width="1.8"/>
+          <circle cx="84" cy="62" r="11" stroke="#8fe6ff" stroke-width="1.8"/>
+          <circle cx="276" cy="58" r="11" stroke="#8fe6ff" stroke-width="1.8"/>
+          <circle cx="300" cy="150" r="11" stroke="#8fe6ff" stroke-width="1.8"/>
+          <circle cx="246" cy="204" r="11" stroke="#8fe6ff" stroke-width="1.8"/>
+          <circle cx="104" cy="196" r="11" stroke="#8fe6ff" stroke-width="1.8"/>
+          <circle cx="58" cy="128" r="11" stroke="#8fe6ff" stroke-width="1.8"/>
+        </svg>"""
+
+ARTICLE_ART = {
+    "basics": """<circle cx="40" cy="60" r="18" stroke="#38dcff" stroke-width="2"/><path d="M58 60h44" stroke="#8fe6ff" stroke-width="1.8"/><rect x="102" y="42" width="56" height="36" rx="8" stroke="#8fe6ff" stroke-width="1.8"/><path d="M158 60h42" stroke="#8fe6ff" stroke-width="1.8"/><circle cx="220" cy="60" r="18" stroke="#38dcff" stroke-width="2"/><path d="M32 60h16M212 60h16" stroke="#cfefff" stroke-width="1.6"/>""",
+    "threats": """<path d="M130 22l44 16v26c0 24-18 40-44 48-26-8-44-24-44-48V38z" stroke="#38dcff" stroke-width="2"/><path d="M130 50v20M130 80v2" stroke="#cfefff" stroke-width="2.4"/><path d="M30 96c30-30 60 30 90 0" stroke="rgba(255,120,140,.7)" stroke-width="1.6" stroke-dasharray="4 5"/><path d="M140 96c30-30 60 30 90 0" stroke="rgba(255,120,140,.7)" stroke-width="1.6" stroke-dasharray="4 5"/>""",
+    "compare": """<rect x="26" y="26" width="92" height="68" rx="12" stroke="#38dcff" stroke-width="2"/><rect x="142" y="26" width="92" height="68" rx="12" stroke="#8f9dff" stroke-width="2"/><path d="M46 50h52M46 68h36M162 50h52M162 68h36" stroke="#cfefff" stroke-width="1.6"/><path d="M124 60h12" stroke="rgba(150,190,230,.5)" stroke-width="1.6"/>""",
+    "protect": """<path d="M130 20l46 17v27c0 25-19 42-46 50-27-8-46-25-46-50V37z" stroke="#38dcff" stroke-width="2"/><path d="M112 66l13 13 25-27" stroke="#7dffc4" stroke-width="2.6"/><path d="M40 60h36M184 60h36" stroke="rgba(0,210,255,.5)" stroke-width="1.6" stroke-dasharray="3 5"/>""",
+}
+
+
+def article_art(category: str) -> str:
+    shapes = ARTICLE_ART.get(category, ARTICLE_ART["basics"])
+    return (
+        '<svg class="pp-draw pp-learn-art pp-learn-art--article" data-reveal viewBox="0 0 260 120" '
+        'aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round">'
+        + shapes + "</svg>"
+    )
+
+
+def render_toc(toc: list[tuple[str, str]], lang: str) -> str:
+    if len(toc) < 2:
+        return ""
+    label = UI[lang]["toc"]
+    items = "\n".join(f'            <li><a href="#{hid}">{html.escape(text)}</a></li>' for hid, text in toc)
+    return f"""      <aside class="pp-learn-aside">
+        <nav class="pp-toc pp-toc--sticky pp-learn-toc" data-pp-toc aria-label="{label}">
+          <details class="pp-toc-mobile pp-learn-toc-box">
+            <summary>{label}</summary>
+            <p class="pp-learn-toc-title" aria-hidden="true">{label}</p>
+            <ol>
+{items}
+            </ol>
+          </details>
+        </nav>
+      </aside>"""
+
+
 def page_shell(title: str, description: str, canonical: str, body: str, active: str = "learn", lang: str = "en", extra_head: str = "", og_type: str = "article", json_ld: str = "") -> str:
     brand = "VeritasVPN Aprender" if lang == "es" else "VeritasVPN Learn"
     skip = "Saltar al contenido" if lang == "es" else "Skip to content"
@@ -272,6 +379,7 @@ def page_shell(title: str, description: str, canonical: str, body: str, active: 
   <link rel="stylesheet" href="/css/style-typography1.css?v=speed9">
   <link rel="stylesheet" href="/css/learn.css">
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
+  <link rel="stylesheet" href="/css/premium-pages.css?v=pp4">
   {ICON_LINKS}{ld_block}
 </head>
 <body>
@@ -280,6 +388,7 @@ def page_shell(title: str, description: str, canonical: str, body: str, active: 
 {body}
 {footer_html(lang)}
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+  <script type="module" src="/js/premium-pages.js?v=pp4"></script>
 </body>
 </html>
 """
@@ -330,64 +439,114 @@ def alternate_head(en_slug: str, es_slug: str | None = None) -> str:
     )
 
 
-def render_hub(articles: list[dict], lang: str = "en") -> str:
-    if lang == "es":
-        return _render_hub_es(articles)
+CATEGORY_LABEL_ES = {
+    "basics": "Conceptos",
+    "threats": "Riesgos y fugas",
+    "compare": "Comparar",
+    "protect": "Proteger",
+}
+
+
+def _hub_sections(articles: list[dict], lang: str) -> str:
     by_cat: dict[str, list] = defaultdict(list)
     for a in articles:
         by_cat[a["category"]].append(a)
-
+    if lang == "es":
+        labels = {
+            "basics": ("Conceptos", "Ideas de base, en castellano."),
+            "threats": ("Riesgos y fugas", "Qué se ve en la red y qué no."),
+            "compare": ("Comparar", "Cómo se comparan las herramientas."),
+            "protect": ("Proteger", "Pasos prácticos."),
+        }
+        cats = [(k, *labels[k]) for k, _, _ in CATEGORIES]
+        prefix = "/es/learn/"
+    else:
+        cats = list(CATEGORIES)
+        prefix = "/learn/"
+    read = UI[lang]["read"]
     sections = []
-    for key, label, blurb in CATEGORIES:
+    for key, label, blurb in cats:
         items = by_cat.get(key) or []
         if not items:
             continue
         links = []
         for a in items:
             links.append(
-                f"""        <li>
-          <a href="/learn/{html.escape(a['slug'])}">
-            <span class="learn-list-title">{html.escape(a['title'])}</span>
-            <span class="learn-list-desc">{html.escape(a['description'])}</span>
-            <span class="learn-list-meta">Read</span>
-          </a>
-        </li>"""
+                f"""          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-topic" data-spotlight href="{prefix}{html.escape(a['slug'])}">
+              <span class="learn-list-title">{html.escape(a['title'])}</span>
+              <span class="learn-list-desc">{html.escape(a['description'])}</span>
+              <span class="learn-list-meta">{read} <span class="pp-learn-arrow" aria-hidden="true">→</span></span>
+            </a>
+          </li>"""
             )
         sections.append(
-            f"""      <section class="learn-section" id="{html.escape(key)}" aria-labelledby="learn-{html.escape(key)}">
-        <div class="learn-section-head">
+            f"""      <section class="learn-section pp-learn-section" id="{html.escape(key)}" aria-labelledby="learn-{html.escape(key)}" data-reveal>
+        <div class="learn-section-head pp-learn-section-head">
           <h2 id="learn-{html.escape(key)}">{html.escape(label)}</h2>
           <p>{html.escape(blurb)}</p>
+          <span class="pp-learn-count" aria-hidden="true">{len(items)}</span>
         </div>
-        <ul class="learn-list">
+        <ul class="learn-list pp-learn-topics" data-stagger>
 {chr(10).join(links)}
         </ul>
       </section>"""
         )
+    return chr(10).join(sections)
 
-    body = f"""  <main id="main" class="learn-page">
-    <div class="container">
-      <header class="learn-hero">
-        <p class="learn-brand">Veritas<span class="logo-highlight">VPN</span> Learn</p>
-        <h1>Cybersecurity, explained without the spin</h1>
-        <p class="learn-lede">Clear guides on VPNs, DNS, leaks, and everyday privacy—so you can understand the risks before you buy protection.</p>
-        <div class="learn-hero-actions">
-          <a class="btn btn-primary" href="#basics">Browse topics</a>
-          <a class="btn btn-outline" href="/downloads">Get VeritasVPN</a>
+
+def _hub_chips(articles: list[dict], lang: str) -> str:
+    present = {a["category"] for a in articles}
+    if lang == "es":
+        names = CATEGORY_LABEL_ES
+    else:
+        names = CATEGORY_LABEL
+    chips = [
+        f'          <li><a href="#{k}">{html.escape(names[k])}</a></li>'
+        for k, _, _ in CATEGORIES
+        if k in present
+    ]
+    label = UI[lang]["topics"]
+    return f"""        <nav class="pp-learn-chips" aria-label="{label}">
+          <ul>
+{chr(10).join(chips)}
+          </ul>
+        </nav>"""
+
+
+def render_hub(articles: list[dict], lang: str = "en") -> str:
+    if lang == "es":
+        return _render_hub_es(articles)
+    body = f"""  <div class="pp-progress" aria-hidden="true"></div>
+  <main id="main" class="learn-page pp-learn pp-learn-hub">
+{BACKDROP}
+    <div class="pp-learn-wrap">
+{lang_switch("en", "/learn/", "/es/learn/")}
+      <header class="learn-hero pp-learn-hero">
+        <div class="pp-learn-hero-copy pp-hero-in">
+          <p class="learn-brand">Veritas<span class="logo-highlight">VPN</span> Learn</p>
+          <h1 class="pp-sheen">Cybersecurity, explained without the spin</h1>
+          <p class="learn-lede">Clear guides on VPNs, DNS, leaks, and everyday privacy—so you can understand the risks before you buy protection.</p>
+          <div class="learn-hero-actions">
+            <a class="btn btn-primary pp-magnetic pp-shine" href="#basics">Browse topics</a>
+            <a class="btn btn-outline pp-shine" href="/downloads">Get VeritasVPN</a>
+          </div>
+{_hub_chips(articles, "en")}
         </div>
+{HUB_ART}
       </header>
-{chr(10).join(sections)}
-      <aside class="learn-cta" aria-label="Try VeritasVPN">
+{_hub_sections(articles, "en")}
+      <aside class="learn-cta pp-border pp-learn-cta" aria-label="Try VeritasVPN" data-reveal>
         <h2>Need protection on the next hop?</h2>
         <p>VeritasVPN is WireGuard from Paraguay plus Veritas Shield DNS security while connected. Honest docs. Source on GitHub.</p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="/downloads">Download VeritasVPN</a>
-          <a class="btn btn-outline" href="/check/">Privacy check</a>
-          <a class="btn btn-outline" href="/#pricing">Pricing</a>
-          <a class="btn btn-outline" href="/anonymous-vpn">No-email VPN</a>
-          <a class="btn btn-outline" href="/crypto-vpn">Bitcoin &amp; USDC VPN</a>
-          <a class="btn btn-outline" href="/paraguay-vpn">Paraguay VPN</a>
-          <a class="btn btn-outline" href="/compare/">Compare VPNs</a>
+          <a class="btn btn-primary pp-magnetic pp-shine" href="/downloads">Download VeritasVPN</a>
+          <a class="btn btn-outline pp-shine" href="/check/">Privacy check</a>
+          <a class="btn btn-outline pp-shine" href="/#pricing">Pricing</a>
+          <a class="btn btn-outline pp-shine" href="/anonymous-vpn">No-email VPN</a>
+          <a class="btn btn-outline pp-shine" href="/crypto-vpn">Bitcoin &amp; USDC VPN</a>
+          <a class="btn btn-outline pp-shine" href="/paraguay-vpn">Paraguay VPN</a>
+          <a class="btn btn-outline pp-shine" href="/compare/">Compare VPNs</a>
         </div>
       </aside>
     </div>
@@ -406,120 +565,37 @@ def render_hub(articles: list[dict], lang: str = "en") -> str:
     )
 
 
-def render_article(a: dict, lang: str = "en", extra_head: str = "") -> str:
-    if lang == "es":
-        return _render_article_es(a, extra_head)
-    related = ""
-    if a["related_resolved"]:
-        links = "\n".join(
-            f'        <li><a href="/learn/{html.escape(r["slug"])}">{html.escape(r["title"])}</a></li>'
-            for r in a["related_resolved"]
-        )
-        related = f"""      <nav class="learn-related" aria-label="Related articles">
-        <h2>Keep learning</h2>
-        <ul>
-{links}
-        </ul>
-      </nav>"""
-
-    cat_label = CATEGORY_LABEL[a["category"]]
-    body = f"""  <main id="main" class="learn-page">
-    <div class="container">
-      <article class="learn-article">
-        <a class="learn-back" href="/learn/">← All topics</a>
-        <span class="learn-kicker">{html.escape(cat_label)}</span>
-        <h1>{html.escape(a['title'])}</h1>
-        <p class="learn-meta">Updated {html.escape(a['updated'])}</p>
-        <p class="learn-lede">{html.escape(a['lede'])}</p>
-        <div class="learn-prose">
-{a['body_html']}
-        </div>
-{related}
-        <aside class="learn-cta" aria-label="Need protection">
-          <h2>Need protection? Try VeritasVPN</h2>
-          <p>When you want the concepts on this page applied on your device: WireGuard tunnel, Veritas Shield, and clear limits—not inflated claims.</p>
-          <div class="cta-row">
-            <a class="btn btn-primary" href="/downloads">Download VeritasVPN</a>
-            <a class="btn btn-outline" href="/#pricing">Pricing</a>
-            <a class="btn btn-outline" href="/check/">Run a privacy check</a>
-          </div>
-        </aside>
-        <p class="learn-footer-note">Part of <a href="/learn/">VeritasVPN Learn</a>. Educational only—not legal advice.</p>
-      </article>
-    </div>
-  </main>"""
-    url = f"{SITE}/learn/{a['slug']}"
-    return page_shell(a["title"], a["description"], url, body, extra_head=extra_head, og_type="article", json_ld=_article_json_ld(a, url, "en"))
-
-
-CATEGORY_LABEL_ES = {
-    "basics": "Conceptos",
-    "threats": "Riesgos y fugas",
-    "compare": "Comparar",
-    "protect": "Proteger",
-}
-
-
 def _render_hub_es(articles: list[dict]) -> str:
-    by_cat: dict[str, list] = defaultdict(list)
-    for a in articles:
-        by_cat[a["category"]].append(a)
-    labels = {
-        "basics": ("Conceptos", "Ideas de base, en castellano."),
-        "threats": ("Riesgos y fugas", "Qué se ve en la red y qué no."),
-        "compare": ("Comparar", "Cómo se comparan las herramientas."),
-        "protect": ("Proteger", "Pasos prácticos."),
-    }
-    sections = []
-    for key, label, blurb in ((k, *labels[k]) for k, _, _ in CATEGORIES):
-        items = by_cat.get(key) or []
-        if not items:
-            continue
-        links = []
-        for a in items:
-            links.append(
-                f"""        <li>
-          <a href="/es/learn/{html.escape(a['slug'])}">
-            <span class="learn-list-title">{html.escape(a['title'])}</span>
-            <span class="learn-list-desc">{html.escape(a['description'])}</span>
-            <span class="learn-list-meta">Leer</span>
-          </a>
-        </li>"""
-            )
-        sections.append(
-            f"""      <section class="learn-section" id="{html.escape(key)}" aria-labelledby="learn-{html.escape(key)}">
-        <div class="learn-section-head">
-          <h2 id="learn-{html.escape(key)}">{html.escape(label)}</h2>
-          <p>{html.escape(blurb)}</p>
+    body = f"""  <div class="pp-progress" aria-hidden="true"></div>
+  <main id="main" class="learn-page pp-learn pp-learn-hub">
+{BACKDROP}
+    <div class="pp-learn-wrap">
+{lang_switch("es", "/learn/", "/es/learn/")}
+      <header class="learn-hero pp-learn-hero">
+        <div class="pp-learn-hero-copy pp-hero-in">
+          <p class="learn-brand">Veritas<span class="logo-highlight">VPN</span> Aprender</p>
+          <h1 class="pp-sheen">Privacidad, sin letra chica</h1>
+          <p class="learn-lede">Guías claras en castellano sobre VPN, fugas DNS, WebRTC, Wi-Fi público, WireGuard y privacidad en red — sin letra chica ni promesas infladas.</p>
+          <div class="learn-hero-actions">
+            <a class="btn btn-primary pp-magnetic pp-shine" href="#basics">Ver temas</a>
+            <a class="btn btn-outline pp-shine" href="/downloads">Obtener VeritasVPN</a>
+          </div>
+{_hub_chips(articles, "es")}
         </div>
-        <ul class="learn-list">
-{chr(10).join(links)}
-        </ul>
-      </section>"""
-        )
-    body = f"""  <main id="main" class="learn-page">
-    <div class="container">
-      <header class="learn-hero">
-        <p class="learn-brand">Veritas<span class="logo-highlight">VPN</span> Aprender</p>
-        <h1>Privacidad, sin letra chica</h1>
-        <p class="learn-lede">Guías claras en castellano sobre VPN, fugas DNS, WebRTC, Wi-Fi público, WireGuard y privacidad en red — sin letra chica ni promesas infladas.</p>
-        <div class="learn-hero-actions">
-          <a class="btn btn-primary" href="#basics">Ver temas</a>
-          <a class="btn btn-outline" href="/downloads">Obtener VeritasVPN</a>
-        </div>
+{HUB_ART}
       </header>
-{chr(10).join(sections)}
-      <aside class="learn-cta" aria-label="Probar VeritasVPN">
+{_hub_sections(articles, "es")}
+      <aside class="learn-cta pp-border pp-learn-cta" aria-label="Probar VeritasVPN" data-reveal>
         <h2>¿Quieres protección en el siguiente salto?</h2>
         <p>VeritasVPN es WireGuard desde Paraguay, más la seguridad DNS de Veritas Shield mientras estás conectado. Documentación honesta. Código en GitHub.</p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="/downloads">Descargar VeritasVPN</a>
-          <a class="btn btn-outline" href="/es/check/">Comprobación de privacidad</a>
-          <a class="btn btn-outline" href="/es/#pricing">Precios</a>
-          <a class="btn btn-outline" href="/es/vpn-sin-correo">VPN sin correo</a>
-          <a class="btn btn-outline" href="/es/vpn-bitcoin">VPN con Bitcoin y USDC</a>
-          <a class="btn btn-outline" href="/es/vpn-paraguay">VPN en Paraguay</a>
-          <a class="btn btn-outline" href="/es/comparar/">Comparar VPNs</a>
+          <a class="btn btn-primary pp-magnetic pp-shine" href="/downloads">Descargar VeritasVPN</a>
+          <a class="btn btn-outline pp-shine" href="/es/check/">Comprobación de privacidad</a>
+          <a class="btn btn-outline pp-shine" href="/es/#pricing">Precios</a>
+          <a class="btn btn-outline pp-shine" href="/es/vpn-sin-correo">VPN sin correo</a>
+          <a class="btn btn-outline pp-shine" href="/es/vpn-bitcoin">VPN con Bitcoin y USDC</a>
+          <a class="btn btn-outline pp-shine" href="/es/vpn-paraguay">VPN en Paraguay</a>
+          <a class="btn btn-outline pp-shine" href="/es/comparar/">Comparar VPNs</a>
         </div>
       </aside>
     </div>
@@ -539,45 +615,111 @@ def _render_hub_es(articles: list[dict]) -> str:
     )
 
 
-def _render_article_es(a: dict, extra_head: str) -> str:
-    related = ""
-    if a["related_resolved"]:
-        links = "\n".join(
-            f'        <li><a href="{html.escape(r.get("href") or "/learn/" + r["slug"])}">{html.escape(r["title"])}</a></li>'
-            for r in a["related_resolved"]
+def _related_cards(items: list[dict], lang: str) -> str:
+    if not items:
+        return ""
+    if lang == "es":
+        nav_label, heading = "Artículos relacionados", "Sigue leyendo"
+    else:
+        nav_label, heading = "Related articles", "Keep learning"
+    cards = []
+    for r in items:
+        href = r.get("href") or "/learn/" + r["slug"]
+        cat = r.get("category", "")
+        cat_label = (CATEGORY_LABEL_ES if lang == "es" else CATEGORY_LABEL).get(cat, "")
+        cards.append(
+            f"""          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="{html.escape(href)}">
+              <span class="pp-learn-related-cat">{html.escape(cat_label)}</span>
+              <span class="pp-learn-related-title">{html.escape(r["title"])}</span>
+              <span class="pp-learn-related-desc">{html.escape(r["description"])}</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>"""
         )
-        related = f"""      <nav class="learn-related" aria-label="Artículos relacionados">
-        <h2>Sigue leyendo</h2>
-        <ul>
-{links}
-        </ul>
-      </nav>"""
-    cat_label = CATEGORY_LABEL_ES.get(a["category"], a["category"])
-    body = f"""  <main id="main" class="learn-page">
-    <div class="container">
-      <article class="learn-article">
-        <a class="learn-back" href="/es/learn/">← Todos los temas</a>
-        <span class="learn-kicker">{html.escape(cat_label)}</span>
-        <h1>{html.escape(a['title'])}</h1>
-        <p class="learn-meta">Actualizado {html.escape(a['updated'])}</p>
-        <p class="learn-lede">{html.escape(a['lede'])}</p>
-        <div class="learn-prose">
-{a['body_html']}
-        </div>
-{related}
-        <aside class="learn-cta" aria-label="Hace falta protección">
+    return f"""        <nav class="learn-related pp-learn-related" aria-label="{nav_label}" aria-labelledby="learn-related-title">
+          <h2 id="learn-related-title">{heading}</h2>
+          <ul class="pp-learn-related-grid" data-stagger>
+{chr(10).join(cards)}
+          </ul>
+        </nav>"""
+
+
+def _article_body(a: dict, lang: str, es_href: str | None) -> str:
+    prose, toc = add_heading_ids(a["body_html"])
+    toc_html = render_toc(toc, lang)
+    if lang == "es":
+        back_href, back_text = "/es/learn/", "← Todos los temas"
+        cat_label = CATEGORY_LABEL_ES.get(a["category"], a["category"])
+        meta = "Actualizado"
+        en_href = f"/learn/{a['en_slug']}"
+        switch = lang_switch("es", en_href, f"/es/learn/{a['slug']}")
+        cta = """        <aside class="learn-cta pp-border pp-learn-cta" aria-label="Hace falta protección" data-reveal>
           <h2>¿Quieres aplicar esto en el dispositivo?</h2>
           <p>Cuando quieras llevar estos conceptos al dispositivo: túnel WireGuard, Veritas Shield y límites claros. Sin promesas infladas.</p>
           <div class="cta-row">
-            <a class="btn btn-primary" href="/downloads">Descargar VeritasVPN</a>
-            <a class="btn btn-outline" href="/#pricing">Precios</a>
-            <a class="btn btn-outline" href="/es/check/">Ejecutar una comprobación</a>
+            <a class="btn btn-primary pp-magnetic pp-shine" href="/downloads">Descargar VeritasVPN</a>
+            <a class="btn btn-outline pp-shine" href="/#pricing">Precios</a>
+            <a class="btn btn-outline pp-shine" href="/es/check/">Ejecutar una comprobación</a>
           </div>
-        </aside>
-        <p class="learn-footer-note">Parte de <a href="/es/learn/">VeritasVPN Aprender</a>. Solo es material educativo. No es asesoría legal.</p>
+        </aside>"""
+        note = '<p class="learn-footer-note">Parte de <a href="/es/learn/">VeritasVPN Aprender</a>. Solo es material educativo. No es asesoría legal.</p>'
+    else:
+        back_href, back_text = "/learn/", "← All topics"
+        cat_label = CATEGORY_LABEL[a["category"]]
+        meta = "Updated"
+        switch = lang_switch("en", f"/learn/{a['slug']}", es_href) if es_href else ""
+        cta = """        <aside class="learn-cta pp-border pp-learn-cta" aria-label="Need protection" data-reveal>
+          <h2>Need protection? Try VeritasVPN</h2>
+          <p>When you want the concepts on this page applied on your device: WireGuard tunnel, Veritas Shield, and clear limits—not inflated claims.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary pp-magnetic pp-shine" href="/downloads">Download VeritasVPN</a>
+            <a class="btn btn-outline pp-shine" href="/#pricing">Pricing</a>
+            <a class="btn btn-outline pp-shine" href="/check/">Run a privacy check</a>
+          </div>
+        </aside>"""
+        note = '<p class="learn-footer-note">Part of <a href="/learn/">VeritasVPN Learn</a>. Educational only—not legal advice.</p>'
+    layout_class = "pp-learn-layout" if toc_html else "pp-learn-layout pp-learn-layout--solo"
+    return f"""  <div class="pp-progress" aria-hidden="true"></div>
+  <main id="main" class="learn-page pp-learn pp-learn-article-page">
+{BACKDROP}
+    <div class="pp-learn-wrap">
+{switch}
+      <div class="{layout_class}">
+{toc_html}
+      <article class="learn-article pp-learn-article">
+        <header class="pp-learn-head pp-hero-in">
+          <div class="pp-learn-crumbs">
+            <a class="learn-back pp-learn-back" href="{back_href}">{back_text}</a>
+            <span class="learn-kicker pp-learn-kicker">{html.escape(cat_label)}</span>
+          </div>
+          <h1 class="pp-sheen">{html.escape(a['title'])}</h1>
+          <p class="learn-meta">{meta} <time datetime="{html.escape(a['updated'])}">{html.escape(a['updated'])}</time></p>
+          <p class="learn-lede">{html.escape(a['lede'])}</p>
+          {article_art(a['category'])}
+        </header>
+        <div class="learn-prose">
+{prose}
+        </div>
+{_related_cards(a["related_resolved"], lang)}
+{cta}
+        {note}
       </article>
+      </div>
     </div>
   </main>"""
+
+
+def render_article(a: dict, lang: str = "en", extra_head: str = "", es_slug: str | None = None) -> str:
+    if lang == "es":
+        return _render_article_es(a, extra_head)
+    body = _article_body(a, "en", f"/es/learn/{es_slug}" if es_slug else None)
+    url = f"{SITE}/learn/{a['slug']}"
+    return page_shell(a["title"], a["description"], url, body, extra_head=extra_head, og_type="article", json_ld=_article_json_ld(a, url, "en"))
+
+
+def _render_article_es(a: dict, extra_head: str) -> str:
+    body = _article_body(a, "es", None)
     url = f"{SITE}/es/learn/{a['slug']}"
     return page_shell(
         a["title"],
@@ -701,7 +843,7 @@ def main() -> int:
     (OUT_DIR / "index.html").write_text(render_hub(articles), encoding="utf-8")
     for a in articles:
         extra = alternate_head(a["slug"], en_to_es[a["slug"]]) if a["slug"] in en_to_es else ""
-        (OUT_DIR / f"{a['slug']}.html").write_text(render_article(a, extra_head=extra), encoding="utf-8")
+        (OUT_DIR / f"{a['slug']}.html").write_text(render_article(a, extra_head=extra, es_slug=en_to_es.get(a["slug"])), encoding="utf-8")
 
     if es_articles:
         es_out = ROOT / "website" / "es" / "learn"

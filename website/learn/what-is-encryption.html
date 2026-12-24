@@ -6,6 +6,9 @@
   <title>What is encryption? — VeritasVPN Learn</title>
   <meta name="description" content="Confidentiality, integrity, and authenticity—without the buzzwords that obscure the tradeoffs.">
   <link rel="canonical" href="https://veritasvpn.cloud/learn/what-is-encryption">
+  <link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/learn/what-is-encryption">
+  <link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/learn/que-es-el-cifrado">
+  <link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/learn/what-is-encryption">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="VeritasVPN">
   <meta property="og:locale" content="en_US">
@@ -24,6 +27,7 @@
   <link rel="stylesheet" href="/css/style-typography1.css?v=speed9">
   <link rel="stylesheet" href="/css/learn.css">
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
+  <link rel="stylesheet" href="/css/premium-pages.css?v=pp4">
   <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
   <script type="application/ld+json">
@@ -121,45 +125,98 @@
       </button>
     </div>
   </nav>
-  <main id="main" class="learn-page">
-    <div class="container">
-      <article class="learn-article">
-        <a class="learn-back" href="/learn/">← All topics</a>
-        <span class="learn-kicker">Basics</span>
-        <h1>What is encryption?</h1>
-        <p class="learn-meta">Updated 2026-09-04</p>
-        <p class="learn-lede">Encryption transforms data so only parties with the right keys can read or verify it—protecting traffic in motion and files at rest.</p>
+  <div class="pp-progress" aria-hidden="true"></div>
+  <main id="main" class="learn-page pp-learn pp-learn-article-page">
+  <div class="pp-backdrop" aria-hidden="true">
+    <div class="pp-aurora"></div>
+    <div class="pp-grid"></div>
+  </div>
+    <div class="pp-learn-wrap">
+    <div class="pp-lang pp-learn-lang">
+      <nav class="pp-lang-switch" aria-label="Language">
+        <a href="/learn/what-is-encryption" hreflang="en" lang="en" aria-current="true">EN</a>
+        <a href="/es/learn/que-es-el-cifrado" hreflang="es" lang="es">ES</a>
+      </nav>
+    </div>
+      <div class="pp-learn-layout">
+      <aside class="pp-learn-aside">
+        <nav class="pp-toc pp-toc--sticky pp-learn-toc" data-pp-toc aria-label="On this page">
+          <details class="pp-toc-mobile pp-learn-toc-box">
+            <summary>On this page</summary>
+            <p class="pp-learn-toc-title" aria-hidden="true">On this page</p>
+            <ol>
+            <li><a href="#three-properties-people-mix-up">Three properties people mix up</a></li>
+            <li><a href="#symmetric-vs-public-key">Symmetric vs public-key</a></li>
+            <li><a href="#what-encryption-does-not-magically-fix">What encryption does not magically fix</a></li>
+            <li><a href="#algorithms-vs-marketing">Algorithms vs marketing</a></li>
+            </ol>
+          </details>
+        </nav>
+      </aside>
+      <article class="learn-article pp-learn-article">
+        <header class="pp-learn-head pp-hero-in">
+          <div class="pp-learn-crumbs">
+            <a class="learn-back pp-learn-back" href="/learn/">← All topics</a>
+            <span class="learn-kicker pp-learn-kicker">Basics</span>
+          </div>
+          <h1 class="pp-sheen">What is encryption?</h1>
+          <p class="learn-meta">Updated <time datetime="2026-09-04">2026-09-04</time></p>
+          <p class="learn-lede">Encryption transforms data so only parties with the right keys can read or verify it—protecting traffic in motion and files at rest.</p>
+          <svg class="pp-draw pp-learn-art pp-learn-art--article" data-reveal viewBox="0 0 260 120" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="40" cy="60" r="18" stroke="#38dcff" stroke-width="2"/><path d="M58 60h44" stroke="#8fe6ff" stroke-width="1.8"/><rect x="102" y="42" width="56" height="36" rx="8" stroke="#8fe6ff" stroke-width="1.8"/><path d="M158 60h42" stroke="#8fe6ff" stroke-width="1.8"/><circle cx="220" cy="60" r="18" stroke="#38dcff" stroke-width="2"/><path d="M32 60h16M212 60h16" stroke="#cfefff" stroke-width="1.6"/></svg>
+        </header>
         <div class="learn-prose">
-<h2>Three properties people mix up</h2>
+<h2 id="three-properties-people-mix-up">Three properties people mix up</h2>
 <ul><li><strong>Confidentiality</strong> — outsiders cannot read the content.</li><li><strong>Integrity</strong> — tampering is detectable.</li><li><strong>Authenticity</strong> — you know whom you are talking to (within the trust model).</li></ul>
 <p>TLS in your browser and modern VPN tunnels aim at all three for the segments they cover.</p>
-<h2>Symmetric vs public-key</h2>
+<h2 id="symmetric-vs-public-key">Symmetric vs public-key</h2>
 <ul><li><strong>Symmetric</strong> algorithms use the same key to encrypt and decrypt (fast for bulk data).</li><li><strong>Public-key</strong> cryptography uses key pairs to establish trust and share secrets without a pre-shared password on every packet.</li></ul>
 <p>VPNs typically use public-key handshakes, then symmetric encryption for the stream.</p>
-<h2>What encryption does not magically fix</h2>
+<h2 id="what-encryption-does-not-magically-fix">What encryption does not magically fix</h2>
 <p>Encrypted pipes can still leak <strong>timing, size, and destination metadata</strong> to some observers. Endpoints (apps, accounts, malware) can betray you after decryption. A VPN encrypts the path to its server; it does not encrypt the entire internet beyond that server.</p>
-<h2>Algorithms vs marketing</h2>
+<h2 id="algorithms-vs-marketing">Algorithms vs marketing</h2>
 <p>“Military-grade” is not a specification. Prefer named, reviewed protocols (WireGuard, TLS 1.3) and clear key management over adjectives. VeritasVPN uses WireGuard for the tunnel—see <a href="/learn/what-is-wireguard">What is WireGuard?</a>.</p>
         </div>
-      <nav class="learn-related" aria-label="Related articles">
-        <h2>Keep learning</h2>
-        <ul>
-        <li><a href="/learn/how-does-a-vpn-work">How does a VPN work?</a></li>
-        <li><a href="/learn/what-is-wireguard">What is WireGuard?</a></li>
-        <li><a href="/learn/vpn-logging-explained">VPN logging explained</a></li>
-        </ul>
-      </nav>
-        <aside class="learn-cta" aria-label="Need protection">
+        <nav class="learn-related pp-learn-related" aria-label="Related articles" aria-labelledby="learn-related-title">
+          <h2 id="learn-related-title">Keep learning</h2>
+          <ul class="pp-learn-related-grid" data-stagger>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/learn/how-does-a-vpn-work">
+              <span class="pp-learn-related-cat">Basics</span>
+              <span class="pp-learn-related-title">How does a VPN work?</span>
+              <span class="pp-learn-related-desc">Step-by-step look at tunnels, encryption, handshakes, and how traffic exits to the internet.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/learn/what-is-wireguard">
+              <span class="pp-learn-related-cat">Basics</span>
+              <span class="pp-learn-related-title">What is WireGuard?</span>
+              <span class="pp-learn-related-desc">Why WireGuard became the default modern VPN protocol—and what “simple” really buys you.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="pp-card pp-card--lift pp-learn-related-card" data-spotlight href="/learn/vpn-logging-explained">
+              <span class="pp-learn-related-cat">Protect</span>
+              <span class="pp-learn-related-title">VPN logging explained</span>
+              <span class="pp-learn-related-desc">Connection logs, metadata, and destination history—how to read privacy policies without wishful parsing.</span>
+              <span class="pp-learn-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          </ul>
+        </nav>
+        <aside class="learn-cta pp-border pp-learn-cta" aria-label="Need protection" data-reveal>
           <h2>Need protection? Try VeritasVPN</h2>
           <p>When you want the concepts on this page applied on your device: WireGuard tunnel, Veritas Shield, and clear limits—not inflated claims.</p>
           <div class="cta-row">
-            <a class="btn btn-primary" href="/downloads">Download VeritasVPN</a>
-            <a class="btn btn-outline" href="/#pricing">Pricing</a>
-            <a class="btn btn-outline" href="/check/">Run a privacy check</a>
+            <a class="btn btn-primary pp-magnetic pp-shine" href="/downloads">Download VeritasVPN</a>
+            <a class="btn btn-outline pp-shine" href="/#pricing">Pricing</a>
+            <a class="btn btn-outline pp-shine" href="/check/">Run a privacy check</a>
           </div>
         </aside>
         <p class="learn-footer-note">Part of <a href="/learn/">VeritasVPN Learn</a>. Educational only—not legal advice.</p>
       </article>
+      </div>
     </div>
   </main>
 <footer class="footer">
@@ -217,5 +274,6 @@
     </div>
 </footer>
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+  <script type="module" src="/js/premium-pages.js?v=pp4"></script>
 </body>
 </html>
