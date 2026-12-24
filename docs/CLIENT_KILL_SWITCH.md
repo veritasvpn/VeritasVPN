@@ -43,3 +43,7 @@ The extension can only protect Chrome traffic. If the authenticated proxy report
 ## Android kill-switch status row
 
 Settings → Connection shows Always-on VPN and Block connections without VPN from the live service read (`readServiceLockdown`) and the settings sight. A null service read means the service is not running, not that the switches are off, so the row then says "Can't confirm while disconnected. Check Android VPN settings." unless settings prove both are on. The row opens `Settings.ACTION_VPN_SETTINGS`.
+
+## Android split tunnel and lockdown
+
+Android lockdown ("Block connections without VPN") limits apps to the VPN. Apps that split tunneling keeps outside the VPN, bypassed apps in exclude mode or unselected apps in include-only mode, may have no internet while lockdown is on, depending on the phone and Android version. Settings → Split tunnel shows this notice in English and Spanish. Include-only mode with no installed selected app falls back to the normal full tunnel.

@@ -62,4 +62,17 @@
     <string name="tile_label">VeritasVPN</string>
     <string name="tile_state_connected">Connected</string>
     <string name="tile_state_disconnected">Disconnected</string>
+    <!-- Split tunnel: exclude / include-only modes -->
+    <string name="split_tunnel_mode_label">MODE</string>
+    <string name="split_tunnel_mode_exclude_title">Bypass selected apps</string>
+    <string name="split_tunnel_mode_exclude_subtitle">All apps use the VPN except the apps you select.</string>
+    <string name="split_tunnel_mode_include_title">Only selected apps use the VPN</string>
+    <string name="split_tunnel_mode_include_subtitle">Only the apps you select use the VPN. Every other app uses your regular connection.</string>
+    <string name="split_tunnel_include_section">APPS THAT USE THE VPN</string>
+    <string name="split_tunnel_include_description">Choose the apps that should use VeritasVPN. Apps you don\'t select use your regular internet connection and show your normal network IP address.</string>
+    <string name="split_tunnel_include_empty_prompt">Select at least one app. Until you do, every app keeps using the VPN, the same as if split tunneling were off.</string>
+    <string name="split_tunnel_include_row_detail">Uses VeritasVPN</string>
+    <string name="split_tunnel_include_picker_title">Choose apps that use the VPN</string>
+    <string name="split_tunnel_include_picker_description">Only selected apps will use VeritasVPN. Other apps will use your regular connection.</string>
+    <string name="split_tunnel_lockdown_notice">If Android\'s "Block connections without VPN" is on, apps outside the VPN may have no internet access. This depends on your phone and Android version.</string>
 </resources>
