@@ -74,7 +74,11 @@ async function authApiFetch(url, options = {}) {
   const response = await apiFetch(url, options);
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new Error(data.error || `Request failed (${response.status})`);
+    const failure = new Error(data.error || `Request failed (${response.status})`);
+    // Kept for callers that map failures to plain sentences; never displayed.
+    failure.status = response.status;
+    failure.code = typeof data.code === 'string' ? data.code : '';
+    throw failure;
   }
   return data;
 }
@@ -186,6 +190,36 @@ async function confirmSensitiveAction(label) {
 }
 
 let peersCache = [];
+
+// Router / manual WireGuard config generator (Devices page).
+// The generator (and its key and QR code modules) loads only when Devices opens.
+let routerConfig = null;
+let routerConfigLoading = null;
+function ensureRouterConfig() {
+  if (routerConfig || routerConfigLoading) return;
+  routerConfigLoading = import('/account/js/router-config.js?v=1').then(({ createRouterConfigController }) => {
+    routerConfig = createRouterConfigController({
+      t,
+      escapeHtml,
+      apiFetch,
+      fetchPeers: () => fetchPeers(),
+      isPremium: () => Boolean(billingStatus?.is_premium),
+      onPeersChanged: (peers) => {
+        peersCache = peers;
+        peersLoaded = true;
+      },
+      rerender: () => {
+        if (route() === '/devices') render();
+      },
+    });
+    if (route() === '/devices') render();
+  }).catch(() => {
+    routerConfigLoading = null;
+    showFlash(t('router_module_failed'), 'error');
+    if (route() === '/devices') render();
+  });
+}
+let lastRenderedPath = null;
 let peersLoaded = false;
 let billingPollTimer = null;
 
@@ -655,11 +689,12 @@ function renderDevices() {
     const blocked = Number(p.dns_blocked_count || 0);
     const created = p.created_at ? formatDate(typeof p.created_at === 'string' ? p.created_at : new Date(p.created_at * 1000).toISOString()) : '';
     const technical = [osVersion, clientVersion ? t('app_version', { version: clientVersion }) : ''].filter(Boolean).join(' · ');
+    const isRouter = p.persistent === true || platform.toLowerCase() === 'router';
     return `
-      <div class="account-card device-card">
+      <div class="account-card device-card${isRouter ? ' device-card-router' : ''}">
         <div class="device-card-layout">
           <div>
-            <strong>${escapeHtml(name)}</strong>
+            <strong>${escapeHtml(name)}</strong>${isRouter ? ` <span class="device-badge">${escapeHtml(t('device_router_badge'))}</span>` : ''}
             <p class="plan-card-meta device-meta device-meta-first">${online ? '● ' : ''}${escapeHtml(connection)}${created ? ' · ' + escapeHtml(t('added_on', { date: created })) : ''}</p>
             ${technical ? `<p class="plan-card-meta device-meta">${escapeHtml(technical)}</p>` : ''}
             <p class="plan-card-meta device-meta">${escapeHtml(t('tunnel_ip', { ip, id: short }))}</p>
@@ -683,8 +718,9 @@ function renderDevices() {
         <button type="button" class="btn btn-outline btn-sm" data-action="refresh-peers">${escapeHtml(t('refresh'))}</button>
       </div>
       ${!peersLoaded ? `<p class="account-loading">${escapeHtml(t('devices_loading'))}</p>` : ''}
-      ${peersLoaded && !peersCache.length ? `<div class="account-card"><p>${escapeHtml(t('devices_none'))}</p></div>` : ''}
+      ${peersLoaded && !peersCache.length && !routerConfig?.hasResult() ? `<div class="account-card"><p>${escapeHtml(t('devices_none'))}</p></div>` : ''}
       ${rows}
+      ${routerConfig ? routerConfig.renderSection(peersCache, peersLoaded) : ''}
     </section>
   `;
 }
@@ -725,6 +761,9 @@ function render() {
     billingPollTimer = null;
   }
   const path = route();
+  if (lastRenderedPath === '/devices' && path !== '/devices') routerConfig?.reset();
+  if (path === '/devices') routerConfig?.captureForm();
+  lastRenderedPath = path;
   setActiveNav(path === '' ? '/' : path);
   const user = auth.currentUser;
   if (!user) return;
@@ -770,6 +809,10 @@ function render() {
   }
   content.innerHTML = html;
   flash = null;
+  if (path === '/devices') {
+    routerConfig?.afterRender();
+    ensureRouterConfig();
+  }
   if (!methodsLoaded && (path === '/' || path === '' || path === '/subscription')) {
     methodsLoaded = true;
     refreshPaymentMethods().catch(() => {}).then(() => {
@@ -860,6 +903,10 @@ async function onAction(action, btn) {
       window.location.href = '/';
       return;
     }
+    if (action.startsWith('router-')) {
+      if (routerConfig) await routerConfig.handleAction(action, peersCache);
+      return;
+    }
     if (action === 'refresh-peers') {
       peersLoaded = false;
       peersCache = [];
@@ -873,6 +920,7 @@ async function onAction(action, btn) {
       btn.disabled = true;
       await revokePeer(peerId);
       peersCache = peersCache.filter((p) => (p.id || p.peer_id) !== peerId);
+      routerConfig?.onPeerRevoked(peerId);
       showFlash(t('revoked_flash', { name }), 'ok');
       render();
       return;
@@ -901,9 +949,20 @@ async function onAction(action, btn) {
     const stable = resolvePaymentChoice(paymentChoice, currentPaymentChoices()) !== 'bitcoin';
     showFlash(billingAction
       ? accountBillingErrorText(err, action === 'cancel' ? 'billing_cancel_failed' : stable ? 'stablecoin_checkout_failed' : 'billing_checkout_failed')
-      : (err.message || t('generic_error')), 'error');
+      : deviceActionErrorText(action, err), 'error');
     render();
   }
+}
+
+// Device actions show plain sentences only, never server text or status codes.
+function deviceActionErrorText(action, err) {
+  if (action.startsWith('router-')) return t('generic_error');
+  if (action === 'revoke-peer' || action === 'rename-peer') {
+    if (err && err.status === 401) return t('billing_session_expired');
+    if (err && !err.status) return t('devices_network_error');
+    return t(action === 'revoke-peer' ? 'revoke_failed' : 'rename_failed');
+  }
+  return t('generic_error');
 }
 
 content.addEventListener('click', async (e) => {
@@ -946,6 +1005,7 @@ window.addEventListener('hashchange', () => render());
 
 onAuthStateChanged(async (user) => {
   if (!user) {
+    routerConfig?.reset();
     methodsLoaded = false;
     paymentMethods = null;
     paymentChoice = 'bitcoin';

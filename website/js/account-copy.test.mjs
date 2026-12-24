@@ -7,7 +7,7 @@ import { LANG_STORAGE_KEY, normalizeLang, pickLang } from "./account-lang.js";
 
 const placeholders = (s) => (s.match(/\{[a-z_]+\}/g) || []).sort().join(",");
 // Brand, product or token names that are the same in both languages.
-const SAME_IN_BOTH = new Set(["pay_choice_bitcoin", "pay_choice_usdc", "pay_choice_usdt", "plan_premium_name", "account_id_label", "app_version", "security_canary"]);
+const SAME_IN_BOTH = new Set(["pay_choice_bitcoin", "pay_choice_usdc", "pay_choice_usdt", "plan_premium_name", "account_id_label", "app_version", "security_canary", "router_shield_legend"]);
 
 test("EN and ES account copy export exactly the same keys", () => {
   assert.deepEqual(Object.keys(es).sort(), Object.keys(en).sort());
