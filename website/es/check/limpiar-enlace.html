@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Limpiador de enlaces: quita utm, fbclid, gclid | VeritasVPN</title>
+  <meta name="description" content="Quita parámetros de seguimiento como utm_source, fbclid, gclid e igshid de los enlaces en tu navegador y elimina redirecciones. No se envía nada.">
+  <link rel="canonical" href="https://veritasvpn.cloud/es/check/limpiar-enlace">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="VeritasVPN">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:title" content="Limpiador de enlaces: quita utm, fbclid, gclid | VeritasVPN">
+  <meta property="og:description" content="Quita parámetros de seguimiento como utm_source, fbclid, gclid e igshid de los enlaces en tu navegador y elimina redirecciones. No se envía nada.">
+  <meta property="og:url" content="https://veritasvpn.cloud/es/check/limpiar-enlace">
+  <meta property="og:image" content="https://veritasvpn.cloud/assets/og-check.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="VeritasVPN Privacy Check">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Limpiador de enlaces: quita utm, fbclid, gclid | VeritasVPN">
+  <meta name="twitter:description" content="Quita parámetros de seguimiento como utm_source, fbclid, gclid e igshid de los enlaces en tu navegador y elimina redirecciones. No se envía nada.">
+  <meta name="twitter:image" content="https://veritasvpn.cloud/assets/og-check.png">
+  <meta name="twitter:image:alt" content="VeritasVPN Privacy Check">
+  <link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/clean-link">
+  <link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/limpiar-enlace">
+  <link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/clean-link">
+  <link rel="preload" href="/assets/fonts/space-grotesk-700-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/inter-var-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/check-shell1.css?v=speed9">
+  <link rel="stylesheet" href="/css/check-tool.css?v=retest1">
+  <link rel="stylesheet" href="/css/motion.css?v=motion1">
+  <link rel="stylesheet" href="/css/premium-pages.css?v=pp7">
+  <link rel="stylesheet" href="/css/privacy-tools.css?v=pt1">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Limpiador de enlaces",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any",
+      "isAccessibleForFree": true,
+      "url": "https://veritasvpn.cloud/es/check/limpiar-enlace",
+      "inLanguage": "es",
+      "description": "Quita parámetros de seguimiento como utm_source, fbclid, gclid e igshid de los enlaces en tu navegador y elimina redirecciones. No se envía nada.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "provider": {
+        "@type": "Organization",
+        "name": "VeritasVPN",
+        "url": "https://veritasvpn.cloud/"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Comprobar",
+          "item": "https://veritasvpn.cloud/es/check/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Limpiador de enlaces",
+          "item": "https://veritasvpn.cloud/es/check/limpiar-enlace"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "¿Por qué quitar los parámetros de seguimiento?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Parámetros como utm_source, fbclid y gclid le dicen al sitio de dónde vienes y pueden vincular un enlace compartido con una campaña o, a veces, contigo."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Esta página abre el enlace?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. El enlace se limpia como texto en tu navegador. Los enlaces cortos no se expanden, porque eso contactaría al servicio de enlaces cortos."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿El enlace limpio seguirá funcionando?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sí, cuando las partes eliminadas solo sirven para el seguimiento. Se conservan los parámetros que la página necesita, como el ID de un vídeo."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+  <nav class="navbar" id="navbar">
+    <div class="container">
+      <a href="/es/" class="logo">
+        <img src="/assets/logo-mark-v2.webp" alt="" class="logo-mark" width="36" height="36">
+        <span class="logo-text">Veritas<span class="logo-highlight">VPN</span></span>
+      </a>
+      <ul class="nav-links">
+                <li><a href="/es/learn/">Aprender</a></li>
+                <li><a href="/es/check/" aria-current="page">Comprobar</a></li>
+                <li><a href="/es/#pricing">Precios</a></li>
+                <li><a href="/es/downloads">Descargar</a></li>
+                <li><a href="/es/#faq">Preguntas</a></li>
+      </ul>
+      <div class="nav-auth">
+        <div id="navAuthLoggedOut" class="nav-auth-logged-out">
+          <a href="/?signin=1" class="btn btn-primary nav-login">Entrar</a>
+        </div>
+        <div id="navAuthLoggedIn" class="nav-auth-logged-in is-hidden">
+          <span id="navPlanBadge" class="nav-plan-badge" hidden>Inactivo</span>
+          <button type="button" class="nav-user-btn" id="navUserMenuBtn" aria-haspopup="true" aria-expanded="false">
+            <span class="nav-user-avatar" aria-hidden="true"></span>
+            <span id="navUserEmail" class="nav-user-email"></span>
+          </button>
+          <div class="nav-user-menu" id="navUserMenu" role="menu">
+            <a href="/account/" class="nav-user-menu-item" role="menuitem">Abrir el panel</a>
+            <button type="button" class="nav-user-menu-item nav-user-menu-item--signout" id="authSignOutAll" role="menuitem">Cerrar sesión en todos los dispositivos</button>
+            <button type="button" class="nav-user-menu-item nav-user-menu-item--signout" id="authSignOut" role="menuitem">Cerrar sesión en este dispositivo</button>
+          </div>
+        </div>
+      </div>
+      <button class="mobile-toggle" id="mobileToggle" aria-label="Abrir menú">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+
+  <div class="pp-progress" aria-hidden="true"></div>
+  <main id="main" class="tool-page pt-page" data-tool="link">
+    <div class="pp-backdrop" aria-hidden="true"><div class="pp-aurora"></div><div class="pp-grid"></div></div>
+    <header class="tool-hero pt-hero">
+      <div class="container">
+        <div class="tool-hero-copy pp-hero-in">
+          <div class="tool-hero-top pt-hero-top">
+            <a class="tool-back" href="/es/check/">← Todas las pruebas</a>
+            <nav class="pp-lang-switch" aria-label="Idioma">
+              <a href="/check/clean-link" hreflang="en" lang="en">EN</a>
+              <a href="/es/check/limpiar-enlace" hreflang="es" lang="es" aria-current="true">ES</a>
+            </nav>
+          </div>
+          <p class="tool-kicker pp-kicker">Herramienta de privacidad</p>
+          <h1 class="tool-title pp-title pp-sheen">Limpia el seguimiento de tus enlaces</h1>
+          <p class="tool-sub pp-lede">Pega un enlace y obtén una copia limpia sin etiquetas utm, identificadores de clic ni otros parámetros de seguimiento. El enlace nunca se abre ni se envía a ningún sitio.</p>
+        </div>
+      </div>
+    </header>
+
+    <section class="tool-results pt-body" aria-label="Herramienta">
+      <div class="container pt-container">
+      <div class="pp-card pp-border pt-panel" data-link-tool data-spotlight>
+        <div class="pt-local-note"><span class="pp-pulse" aria-hidden="true"></span><span>Funciona solo en este navegador. El enlace nunca se abre ni se envía a ningún sitio.</span></div>
+        <form id="ptForm" class="pt-form" novalidate>
+          <label class="pt-label" for="ptInput">Enlace para limpiar</label>
+          <textarea class="pt-textarea" id="ptInput" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="https://ejemplo.com/articulo?utm_source=boletin&amp;fbclid=abc"></textarea>
+          <p class="pt-hint">Un enlace por línea. Se eliminan las redirecciones como l.facebook.com o google.com/url.</p>
+          <div class="pt-actions"><button type="submit" class="btn btn-primary pp-shine">Limpiar enlace</button><button type="button" class="btn btn-outline" id="ptClear">Borrar</button></div>
+        </form>
+        <p class="pt-status" id="ptStatus" role="status" aria-live="polite"></p>
+        <div class="pt-result" id="ptResult" hidden>
+          <p class="pt-summary" id="ptSummary"></p>
+          <p class="pt-unwrapped" id="ptUnwrapped" hidden></p>
+          <label class="pt-label" for="ptOutput">Enlace limpio</label>
+          <div class="pt-output-row">
+            <textarea class="pt-textarea pt-output" id="ptOutput" rows="2" readonly spellcheck="false"></textarea>
+            <button type="button" class="btn btn-outline pt-copy" id="ptCopy" data-pp-copy aria-label="Copiar el enlace limpio"><svg class="pp-copied-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="pp-swap"><span data-pp-swap-idle>Copiar</span><span data-pp-swap-done>Copiado</span></span></button>
+          </div>
+          <p class="pt-copy-status" id="ptCopyStatus" role="status" aria-live="polite"></p>
+          <h2 class="pt-removed-title">Eliminado</h2>
+          <ul class="pt-removed" id="ptRemoved" aria-label="Parámetros eliminados"></ul>
+        </div>
+      </div>
+      <section class="pt-info" data-reveal aria-labelledby="pt-how">
+        <h2 id="pt-how">Qué se elimina</h2>
+        <ul class="pt-info-list">
+          <li>Etiquetas de campaña: <code>utm_*</code>, <code>mc_eid</code>, <code>mc_cid</code>, <code>_hsenc</code>, <code>mkt_tok</code> y similares.</li>
+          <li>Identificadores de clic: <code>fbclid</code>, <code>gclid</code>, <code>dclid</code>, <code>msclkid</code>, <code>ttclid</code>, <code>twclid</code>, <code>yclid</code>, <code>igshid</code>.</li>
+          <li>Identificadores para compartir en YouTube, Spotify y Reddit (<code>si</code>), y el seguimiento <code>ref</code> de Amazon en la ruta y la consulta.</li>
+          <li>Redirecciones como <code>l.facebook.com/l.php</code> y <code>google.com/url</code>, que se sustituyen por el destino real.</li>
+          <li>Se conservan los parámetros que la página necesita, como el ID de un vídeo o una búsqueda.</li>
+        </ul>
+      </section>
+      <section class="pt-faq" aria-labelledby="pt-faq-title" data-reveal>
+        <h2 id="pt-faq-title">Preguntas</h2>
+          <details class="pt-faq-item"><summary>¿Por qué quitar los parámetros de seguimiento?</summary><p>Parámetros como utm_source, fbclid y gclid le dicen al sitio de dónde vienes y pueden vincular un enlace compartido con una campaña o, a veces, contigo.</p></details>
+          <details class="pt-faq-item"><summary>¿Esta página abre el enlace?</summary><p>No. El enlace se limpia como texto en tu navegador. Los enlaces cortos no se expanden, porque eso contactaría al servicio de enlaces cortos.</p></details>
+          <details class="pt-faq-item"><summary>¿El enlace limpio seguirá funcionando?</summary><p>Sí, cuando las partes eliminadas solo sirven para el seguimiento. Se conservan los parámetros que la página necesita, como el ID de un vídeo.</p></details>
+      </section>
+      <section class="pt-related" aria-labelledby="pt-related-title" data-reveal>
+        <h2 id="pt-related-title">Más herramientas de privacidad</h2>
+        <div class="pt-related-grid" data-stagger>
+          <a class="pp-card pp-card--lift pt-related-card" data-spotlight href="/es/check/quitar-metadatos-fotos"><strong>Quitar metadatos de fotos</strong><span>Quita la ubicación GPS y los datos de cámara de tus fotos.</span></a>
+          <a class="pp-card pp-card--lift pt-related-card" data-spotlight href="/es/check/generador-contrasenas"><strong>Generador de contraseñas</strong><span>Crea contraseñas y frases seguras.</span></a>
+          <a class="pp-card pp-card--lift pt-related-card" data-spotlight href="/es/check/preparar-viaje"><strong>Preparar tu VPN para viajar</strong><span>Una lista para el Wi-Fi del hotel, redes bloqueadas y banca.</span></a>
+        </div>
+      </section>
+      </div>
+    </section>
+  </main>
+
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a href="/es/" class="logo">
+                    <img src="/assets/logo-mark-v2.webp" alt="" class="logo-mark" width="40" height="40">
+                    <span class="logo-text">Veritas<span class="logo-highlight">VPN</span></span>
+                </a>
+                <p>La verdad sobre la privacidad en línea. WireGuard desde Paraguay, más Veritas Shield. Código disponible bajo BSL.</p>
+                <div class="footer-social">
+                    <a href="https://github.com/veritasvpn/VeritasVPN" target="_blank" rel="noopener" aria-label="GitHub">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+                    </a>
+                </div>
+            </div>
+            <div class="footer-links">
+                <h2 class="footer-heading">Producto</h2>
+                <ul>
+                    <li><a href="/es/learn/">Aprender</a></li>
+                    <li><a href="/es/check/">Comprobación de privacidad</a></li>
+                    <li><a href="/es/#network">Red</a></li>
+                    <li><a href="/es/#dns">Veritas Shield</a></li>
+                    <li><a href="/es/#pricing">Precios</a></li>
+                    <li><a href="/es/downloads">Descargar</a></li>
+                    <li><a href="/es/downloads">Guías de instalación</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h2 class="footer-heading">Confianza</h2>
+                <ul>
+                    <li><a href="/es/transparency">Transparencia</a></li>
+                    <li><a href="/canary.txt">Canario de órdenes judiciales</a></li>
+                    <li><a href="https://github.com/veritasvpn/VeritasVPN" target="_blank" rel="noopener">Código (BSL)</a></li>
+                    <li><a href="/es/contact">Contacto</a></li>
+                    <li><a href="/es/support">Soporte</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h2 class="footer-heading">Legal</h2>
+                <ul>
+                    <li><a href="/es/privacy">Privacidad</a></li>
+                    <li><a href="/es/terms">Términos</a></li>
+                    <li><a href="/es/transparency">Transparencia</a></li>
+                    <li><a href="/es/cookies">Cookies</a></li>
+                    <li><a href="/es/contact">Contacto</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 VeritasVPN. Todos los derechos reservados.</p>
+            <p class="footer-tagline">Paraguay · WireGuard · BSL en GitHub</p>
+        </div>
+    </div>
+</footer>
+
+  <script type="module" src="/js/check-clean-link.js?v=pt1"></script>
+  <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+  <script type="module" src="/js/premium-pages.js?v=pp7"></script>
+</body>
+</html>

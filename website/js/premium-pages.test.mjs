@@ -209,6 +209,9 @@ test("only the PR 2 to PR 7 pages load the kit, and each loads both kit files; C
     "privacy.html", "terms.html", "transparency.html", "cookies.html", "contact.html", "support.html", "pay-stablecoin.html",
     "es/privacy.html", "es/terms.html", "es/transparency.html", "es/cookies.html", "es/contact.html", "es/support.html", "es/pay-stablecoin.html",
     "check/history.html", "es/check/history.html",
+    // Zero-cost features PR A: browser-only privacy tools (items 11-14).
+    "check/strip-photo-metadata.html", "check/clean-link.html", "check/password-generator.html", "check/travel-setup.html",
+    "es/check/quitar-metadatos-fotos.html", "es/check/limpiar-enlace.html", "es/check/generador-contrasenas.html", "es/check/preparar-viaje.html",
   ].sort();
   assert.deepEqual(users, expected, "PR 2 to PR 7 opt in the legacy, billing, downloads, install, Learn, SEO, account, legal, support and history pages, EN + ES");
   for (const rel of users) {

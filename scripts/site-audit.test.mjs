@@ -505,7 +505,7 @@ test("LatAm privacy mini-study: EN/ES pages, hreflang, sitemap, Learn hubs, and 
 
   assert.equal(locs.filter((l) => l === enUrl).length, 1, "EN study listed once in sitemap");
   assert.equal(locs.filter((l) => l === esUrl).length, 1, "ES study listed once in sitemap");
-  assert.equal(locs.length, 108, "sitemap has 108 URLs (93 + 10 Spanish Learn articles from PR 4 + 5 Spanish legal/support pages from PR 7)");
+  assert.equal(locs.length, 116, "sitemap has 116 URLs (108 after PR 7 + 8 privacy tool pages, EN + ES)");
 
   assert.ok(read("website/learn/index.html").includes('href="/learn/latam-website-privacy-study-2026"'));
   assert.ok(read("website/es/learn/index.html").includes('href="/es/learn/estudio-privacidad-web-latam-2026"'));

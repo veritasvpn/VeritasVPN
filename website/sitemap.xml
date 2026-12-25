@@ -175,6 +175,70 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/wifi"/>
   </url>
   <url>
+    <loc>https://veritasvpn.cloud/check/strip-photo-metadata</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/strip-photo-metadata"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/quitar-metadatos-fotos"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/strip-photo-metadata"/>
+  </url>
+  <url>
+    <loc>https://veritasvpn.cloud/es/check/quitar-metadatos-fotos</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/strip-photo-metadata"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/quitar-metadatos-fotos"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/strip-photo-metadata"/>
+  </url>
+  <url>
+    <loc>https://veritasvpn.cloud/check/clean-link</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/clean-link"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/limpiar-enlace"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/clean-link"/>
+  </url>
+  <url>
+    <loc>https://veritasvpn.cloud/es/check/limpiar-enlace</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/clean-link"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/limpiar-enlace"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/clean-link"/>
+  </url>
+  <url>
+    <loc>https://veritasvpn.cloud/check/password-generator</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/password-generator"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/generador-contrasenas"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/password-generator"/>
+  </url>
+  <url>
+    <loc>https://veritasvpn.cloud/es/check/generador-contrasenas</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/password-generator"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/generador-contrasenas"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/password-generator"/>
+  </url>
+  <url>
+    <loc>https://veritasvpn.cloud/check/travel-setup</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/travel-setup"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/preparar-viaje"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/travel-setup"/>
+  </url>
+  <url>
+    <loc>https://veritasvpn.cloud/es/check/preparar-viaje</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/check/travel-setup"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/check/preparar-viaje"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/check/travel-setup"/>
+  </url>
+  <url>
     <loc>https://veritasvpn.cloud/anonymous-vpn</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>

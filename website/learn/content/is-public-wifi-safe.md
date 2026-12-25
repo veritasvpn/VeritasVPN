@@ -35,3 +35,5 @@ A VPN encrypts the path from your device to the VPN server, so other Wi‑Fi use
 - Use a reputable VPN on travel networks—see [how to choose a VPN](/learn/how-to-choose-a-vpn.html)
 
 Public Wi‑Fi is not automatically doom; it is a place where **local attackers are more plausible**. Defense in depth beats a single myth.
+
+Before a trip, the [travel VPN setup checklist](/check/travel-setup) walks through hotel and airport Wi-Fi, networks that block VPNs, banking and streaming.
