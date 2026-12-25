@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="/css/legal.css" />
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
   <link rel="stylesheet" href="/css/premium-pages.css?v=pp7">
+  <link rel="stylesheet" href="/css/status-transparency.css?v=st1">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="/assets/favicon.png">
   <link rel="canonical" href="https://veritasvpn.cloud/transparency">
@@ -88,6 +89,7 @@
             <summary>On this page</summary>
             <p class="pp-legal-toc-title" aria-hidden="true">On this page</p>
             <ol>
+            <li><a href="#at-a-glance">At a glance</a></li>
             <li><a href="#what-this-is">What this page is</a></li>
             <li><a href="#what-we-keep">What we keep</a></li>
             <li><a href="#what-we-do-not-keep">What we do not keep</a></li>
@@ -111,6 +113,40 @@
       <p class="legal-meta">Last updated: November 5, 2026. Veritas Ark, Asunción, Paraguay. <a href="mailto:contact@veritasvpn.cloud">contact@veritasvpn.cloud</a>. This page explains the controls behind the <a href="/privacy">Privacy Policy</a>. It is not a substitute for that policy, and it is not an audit.</p>
       <svg class="pp-draw pp-legal-art" data-reveal viewBox="0 0 220 110" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M30 55s30-34 80-34 80 34 80 34-30 34-80 34-80-34-80-34z" stroke="#38dcf5" stroke-width="3"/><circle cx="110" cy="55" r="18" stroke="#7aa2ff" stroke-width="3"/><circle cx="110" cy="55" r="5" stroke="#e6eef8" stroke-width="3"/><path d="M176 14v22M176 14h22l-6 6 6 6h-22" stroke="#7aa2ff" stroke-width="3"/></svg>
       </header>
+
+      <section class="pp-card st-glance" data-reveal aria-labelledby="at-a-glance">
+        <h2 id="at-a-glance">At a glance: what we keep and what we don't keep</h2>
+        <div class="st-glance-grid">
+          <div class="st-glance-col">
+            <h3>What we don't keep</h3>
+            <ul class="st-glance-list st-glance-list--no">
+              <li>No browsing history.</li>
+              <li>No log of the DNS names you look up.</li>
+              <li>No contents of your VPN traffic.</li>
+              <li>No stored real IP address from when you connect.</li>
+            </ul>
+          </div>
+          <div class="st-glance-col">
+            <h3>What we keep</h3>
+            <ul class="st-glance-list st-glance-list--yes">
+              <li>Account details needed to run the service, such as your plan and device keys.</li>
+              <li>An email address only if you choose to register with one. Email is optional.</li>
+              <li>Payment records for your subscription.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="st-glance-foot">VeritasVPN is operated from Asunción, Paraguay. The details are in <a href="#what-we-keep">What we keep</a> and <a href="#what-we-do-not-keep">What we do not keep</a> below.</p>
+      </section>
+
+      <section class="pp-card pp-border st-canary" data-canary-card data-reveal aria-labelledby="canary-title">
+        <h2 id="canary-title">Warrant canary</h2>
+        <dl class="st-canary-dates">
+          <div><dt>Published</dt><dd><time id="canaryPublished" datetime="2026-12-12">2026-12-12</time></dd></div>
+          <div><dt>Next update on or before</dt><dd><time id="canaryNext" datetime="2027-01-16">2027-01-16</time></dd></div>
+        </dl>
+        <p class="st-canary-state" id="canaryState" role="status">The canary is within its update window.</p>
+        <p>The warrant canary is a dated statement about secret legal demands. If it is not updated by the next update date, treat that silence as a potential warning. <a href="/canary.txt">Read the warrant canary</a>.</p>
+      </section>
 
       <h2 id="what-this-is">What this page is</h2>
       <p>
@@ -516,5 +552,6 @@
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
   <script type="module" src="/js/premium-pages.js?v=pp7"></script>
   <script type="module" src="/js/legal-premium.js?v=pp7"></script>
+  <script type="module" src="/js/canary-card.js?v=st1"></script>
 </body>
 </html>

@@ -8,6 +8,7 @@ import {
   messageFor,
   tlsClientHello,
 } from "./state.mjs";
+import { recordHistory, readHistory } from "./history.mjs";
 
 const STATE_KEY = "checks";
 
@@ -109,6 +110,25 @@ async function runChecks(env) {
   }
   // Telegram first, then KV. An unchanged snapshot is not written.
   await commitUptimeState(env.UPTIME_STATE, STATE_KEY, previous, next);
+  // Daily uptime buckets and incidents for the public status page (item 9).
+  await recordHistory(env.UPTIME_STATE, probes, previous, next, sends, now);
+}
+
+// Read-only public summary: check names, daily percentages and incident times. No addresses.
+async function history(request, env) {
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return new Response("method not allowed", { status: 405, headers: { allow: "GET, HEAD" } });
+  }
+  const body = await readHistory(env.UPTIME_STATE, Date.now());
+  return new Response(JSON.stringify(body), {
+    status: 200,
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "public, max-age=60",
+      "access-control-allow-origin": "https://veritasvpn.cloud",
+      "x-content-type-options": "nosniff",
+    },
+  });
 }
 
 async function testAlert(request, env) {
@@ -127,6 +147,7 @@ export default {
   },
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname === "/history") return history(request, env);
     if (url.pathname === "/test") return testAlert(request, env);
     if (url.pathname === "/run") {
       const expected = env.TEST_ALERT_SECRET || "";
