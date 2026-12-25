@@ -359,6 +359,7 @@ private fun LiveTransferStats(
                 Text(shieldBanner, color = Paper, fontSize = 13.sp, lineHeight = 18.sp)
                 Spacer(Modifier.height(6.dp))
             }
+            ShieldWeeklyHeadline(shieldRows)
             shieldRows.forEach { row ->
                 Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(row.group.label, color = PaperMuted, fontSize = 13.sp)

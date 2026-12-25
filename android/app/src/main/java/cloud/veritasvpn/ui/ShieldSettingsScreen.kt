@@ -163,6 +163,7 @@ fun ShieldSettingsScreen(
                 lineHeight = 16.sp,
             )
             Spacer(Modifier.height(8.dp))
+            ShieldWeeklyHeadline(rows)
             rows.forEach { row ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(row.group.label, color = Paper, modifier = Modifier.weight(1f), fontSize = 14.sp)

@@ -75,4 +75,21 @@
     <string name="split_tunnel_include_picker_title">Choose apps that use the VPN</string>
     <string name="split_tunnel_include_picker_description">Only selected apps will use VeritasVPN. Other apps will use your regular connection.</string>
     <string name="split_tunnel_lockdown_notice">If Android\'s "Block connections without VPN" is on, apps outside the VPN may have no internet access. This depends on your phone and Android version.</string>
+
+    <!-- Home-screen widget, weekly Shield headline and share, LAN IPv6 note -->
+    <string name="widget_label">VeritasVPN</string>
+    <string name="widget_description">VPN status, weekly Shield count, and a Connect or Disconnect button.</string>
+    <string name="widget_status_connected">Connected</string>
+    <string name="widget_status_disconnected">Disconnected</string>
+    <string name="widget_status_signed_out">Signed out</string>
+    <string name="widget_location">Asunción, Paraguay</string>
+    <string name="widget_action_connect">Connect</string>
+    <string name="widget_action_disconnect">Disconnect</string>
+    <string name="widget_action_open">Open app</string>
+    <string name="shield_weekly_blocked">Blocked %d ads and trackers this week</string>
+    <string name="shield_weekly_blocked_one">Blocked 1 ad and tracker this week</string>
+    <string name="shield_weekly_share">Share</string>
+    <string name="shield_weekly_share_title">Share weekly Shield summary</string>
+    <string name="shield_weekly_share_footer">Blocked with Veritas Shield by VeritasVPN.</string>
+    <string name="lan_ipv6_note">Local access works over IPv4 only. IPv6 traffic, including IPv6 local devices, always stays inside the VPN.</string>
 </resources>

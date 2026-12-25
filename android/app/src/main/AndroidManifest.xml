@@ -71,5 +71,26 @@
             </intent-filter>
         </service>
 
+        <!-- Home-screen widget. Updated by the app when VPN state or weekly Shield counts change. -->
+        <receiver
+            android:name=".vpn.VeritasWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/veritas_widget_info" />
+        </receiver>
+
+        <!-- Invisible trampoline for the widget button. -->
+        <activity
+            android:name=".vpn.WidgetTapActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@style/Theme.VeritasVPN.Translucent" />
+
     </application>
 </manifest>

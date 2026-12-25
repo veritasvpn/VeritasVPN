@@ -41,7 +41,12 @@ object VpnSettings {
     private const val KEY_REPROVISION_OUTCOME = "reprovision_outcome"
     private const val KEY_REPROVISION_CODE = "reprovision_code"
 
-    /** Practical AllowedIPs covering the public internet while excluding RFC1918. */
+    /**
+     * Practical AllowedIPs covering the public internet while excluding RFC1918,
+     * link-local 169.254.0.0/16, multicast 224.0.0.0/4, reserved 240.0.0.0/4 and the
+     * limited broadcast 255.255.255.255. ::/0 stays in the tunnel, so IPv6 local
+     * devices are not reachable through this setting.
+     */
     val EXCLUDE_LAN_ALLOWED_IPS: List<String> = listOf(
         "0.0.0.0/5",
         "8.0.0.0/7",
@@ -52,7 +57,16 @@ object VpnSettings {
         "64.0.0.0/2",
         "128.0.0.0/3",
         "160.0.0.0/5",
-        "168.0.0.0/6",
+        "168.0.0.0/8",
+        "169.0.0.0/9",
+        "169.128.0.0/10",
+        "169.192.0.0/11",
+        "169.224.0.0/12",
+        "169.240.0.0/13",
+        "169.248.0.0/14",
+        "169.252.0.0/15",
+        "169.255.0.0/16",
+        "170.0.0.0/7",
         "172.0.0.0/12",
         "172.32.0.0/11",
         "172.64.0.0/10",
