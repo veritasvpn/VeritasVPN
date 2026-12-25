@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { snapshotPages, LIGHTHOUSE_PAGES, WIDTHS, NON_DESIGN_PAGES, pagePath } from "./site-pages.mjs";
 import { statSync } from "node:fs";
@@ -74,4 +74,44 @@ test("Lighthouse also measures a Learn article, a legal page and downloads", () 
   const paths = new Set(LIGHTHOUSE_PAGES.map((p) => p.path));
   for (const path of ["/learn/what-is-dns", "/privacy", "/downloads"]) assert.ok(paths.has(path), path);
   assert.equal(new Set(LIGHTHOUSE_PAGES.map((p) => p.id)).size, LIGHTHOUSE_PAGES.length);
+});
+
+test("snapshots cover every Spanish page added in PRs 2, 3, 4 and 7", () => {
+  const paths = new Set(snapshotPages().map((p) => p.path));
+  const added = [
+    // PR 2: legacy utility and billing pages
+    "/es/status", "/es/verify-email", "/es/reset-password",
+    "/es/billing/success", "/es/billing/cancel", "/es/billing/app-return",
+    // PR 3: downloads and install pages
+    "/es/downloads", "/es/install/android", "/es/install/linux", "/es/install/windows",
+    "/es/install/macos", "/es/install/chrome",
+    // PR 4: Spanish Learn articles
+    "/es/learn/como-elegir-una-vpn", "/es/learn/es-seguro-el-wifi-publico", "/es/learn/por-que-importa-la-ubicacion-del-servidor-vpn",
+    "/es/learn/puede-tu-proveedor-ver-el-trafico-vpn", "/es/learn/puede-una-vpn-ver-tu-historial", "/es/learn/que-es-dns-protegido",
+    "/es/learn/que-es-el-tunel-dividido", "/es/learn/que-es-una-fuga-webrtc", "/es/learn/vpn-vs-proxy", "/es/learn/what-can-wifi-owner-see",
+    // PR 7: legal, support and contact pages
+    "/es/privacy", "/es/transparency", "/es/cookies", "/es/support", "/es/contact",
+  ];
+  for (const path of added) assert.ok(paths.has(path), path + " is missing from the snapshot list");
+  // Every Spanish HTML file that is a designed page is covered.
+  const es = allHtml().filter((file) => file.startsWith("es/") && !NON_DESIGN_PAGES.includes(file));
+  assert.equal(es.length, 62, "expected 62 Spanish pages, found " + es.length);
+  for (const file of es) assert.ok(paths.has(pagePath(file)), pagePath(file) + " is missing from the snapshot list");
+});
+
+test("Spanish pages link to the Spanish downloads, status, legal, support and contact pages", () => {
+  const english = /^\/(downloads|status|privacy|terms|transparency|cookies|support|contact|pay-stablecoin|install\/[a-z]+)(#[^"]*)?$/;
+  const offenders = [];
+  for (const file of allHtml().filter((f) => f.startsWith("es/"))) {
+    const html = readFileSync(new URL(file, website), "utf8");
+    for (const m of html.matchAll(/<a\b[^>]*>/g)) {
+      const tag = m[0];
+      const href = /href="([^"]*)"/.exec(tag);
+      if (!href || !english.test(href[1])) continue;
+      // The EN side of a language switch, and links labelled as English, keep pointing to English.
+      if (/hreflang="en"|lang="en"/.test(tag)) continue;
+      offenders.push(file + " -> " + href[1]);
+    }
+  }
+  assert.deepEqual(offenders, []);
 });

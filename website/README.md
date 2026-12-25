@@ -20,3 +20,10 @@
   `?motion=full|lite|reduced` forces a tier for testing.
 - **Cache.** CSS and JS are cached for 5 minutes, so changed files get a new `?v=` value.
 - **Checks and budgets.** See `docs/website-rework/README.md`.
+- **Spanish links.** Spanish pages (`/es/...`) link their navbar, footer and body to the Spanish pages
+  (`/es/downloads`, `/es/status`, `/es/privacy`, `/es/terms`, `/es/transparency`, `/es/cookies`, `/es/support`,
+  `/es/contact`, `/es/pay-stablecoin`, `/es/install/*`) and to the Spanish homepage (`/es/`, `/es/#pricing`).
+  Only the EN side of a language switch, the footer "English" link and links labelled "Terms (English)" point to
+  English pages. The Spanish navbar and footer come from `scripts/site_nav.py`, and the Spanish Learn pages from
+  `scripts/build-learn.py`, so change those too. `scripts/site-pages.test.mjs` checks this.
+- **Removed.** The unused `css/account-action.css` and `css/status.css` were deleted in the final consistency pass.

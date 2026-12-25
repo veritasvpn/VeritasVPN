@@ -32,7 +32,7 @@ Para el riesgo extra de una red compartida, lee [¿Es seguro el Wi-Fi público?]
 
 ## Qué cambia una VPN
 
-Una VPN traslada lo que el dueño del Wi-Fi podía ver hacia el proveedor de la VPN. No borra el hecho de que una red transportó un túnel. Lee [qué significa el registro de una VPN](/es/learn/politica-sin-registros-vpn) y la [política de privacidad](/privacy) para ver qué dice VeritasVPN que guarda.
+Una VPN traslada lo que el dueño del Wi-Fi podía ver hacia el proveedor de la VPN. No borra el hecho de que una red transportó un túnel. Lee [qué significa el registro de una VPN](/es/learn/politica-sin-registros-vpn) y la [política de privacidad](/es/privacy) para ver qué dice VeritasVPN que guarda.
 
 VeritasVPN tiene una salida, en Paraguay. Conectarte no abre el catálogo de otro país, y este artículo no afirma que cubra todas las aplicaciones.
 

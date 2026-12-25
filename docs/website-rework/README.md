@@ -17,7 +17,7 @@ and confirm the tools on the live site after a merge.
 
 ## Visual snapshots
 
-Covers the homepage plus every English and Spanish check page (19 pages), at 390, 768 and 1440 px,
+Covers every designed page, English and Spanish (127 entries, with /account/ shot once in each language), at 390, 768 and 1440 px,
 each with normal motion and with `prefers-reduced-motion: reduce` (114 full-page screenshots).
 
 ```sh

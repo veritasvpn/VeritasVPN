@@ -98,8 +98,11 @@ test("public pages use the shared footer, favicon, and clean canonicals", () => 
     const name = path.split("/").pop();
     if (SKIP.has(name)) continue;
     const html = readFileSync(path, "utf8");
+    const spanish = path.includes("/website/es/");
     for (const href of FOOTER_LINKS) {
-      assert.ok(html.includes(`href="${href}"`), `${path} missing ${href}`);
+      // PR 8: Spanish pages link their footer to the Spanish legal/contact pages.
+      const want = spanish ? "/es" + href : href;
+      assert.ok(html.includes(`href="${want}"`), `${path} missing ${want}`);
     }
     assert.match(html, /rel="icon" href="\/favicon\.ico"/, path);
     assert.equal(/rel="canonical"[^>]+\\.html/.test(html), false, path);

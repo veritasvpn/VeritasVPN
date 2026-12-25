@@ -578,7 +578,7 @@ def _render_hub_es(articles: list[dict]) -> str:
           <p class="learn-lede">Guías claras en castellano sobre VPN, fugas DNS, WebRTC, Wi-Fi público, WireGuard y privacidad en red — sin letra chica ni promesas infladas.</p>
           <div class="learn-hero-actions">
             <a class="btn btn-primary pp-magnetic pp-shine" href="#basics">Ver temas</a>
-            <a class="btn btn-outline pp-shine" href="/downloads">Obtener VeritasVPN</a>
+            <a class="btn btn-outline pp-shine" href="/es/downloads">Obtener VeritasVPN</a>
           </div>
 {_hub_chips(articles, "es")}
         </div>
@@ -589,7 +589,7 @@ def _render_hub_es(articles: list[dict]) -> str:
         <h2>¿Quieres protección en el siguiente salto?</h2>
         <p>VeritasVPN es WireGuard desde Paraguay, más la seguridad DNS de Veritas Shield mientras estás conectado. Documentación honesta. Código en GitHub.</p>
         <div class="cta-row">
-          <a class="btn btn-primary pp-magnetic pp-shine" href="/downloads">Descargar VeritasVPN</a>
+          <a class="btn btn-primary pp-magnetic pp-shine" href="/es/downloads">Descargar VeritasVPN</a>
           <a class="btn btn-outline pp-shine" href="/es/check/">Comprobación de privacidad</a>
           <a class="btn btn-outline pp-shine" href="/es/#pricing">Precios</a>
           <a class="btn btn-outline pp-shine" href="/es/vpn-sin-correo">VPN sin correo</a>
@@ -658,8 +658,8 @@ def _article_body(a: dict, lang: str, es_href: str | None) -> str:
           <h2>¿Quieres aplicar esto en el dispositivo?</h2>
           <p>Cuando quieras llevar estos conceptos al dispositivo: túnel WireGuard, Veritas Shield y límites claros. Sin promesas infladas.</p>
           <div class="cta-row">
-            <a class="btn btn-primary pp-magnetic pp-shine" href="/downloads">Descargar VeritasVPN</a>
-            <a class="btn btn-outline pp-shine" href="/#pricing">Precios</a>
+            <a class="btn btn-primary pp-magnetic pp-shine" href="/es/downloads">Descargar VeritasVPN</a>
+            <a class="btn btn-outline pp-shine" href="/es/#pricing">Precios</a>
             <a class="btn btn-outline pp-shine" href="/es/check/">Ejecutar una comprobación</a>
           </div>
         </aside>"""

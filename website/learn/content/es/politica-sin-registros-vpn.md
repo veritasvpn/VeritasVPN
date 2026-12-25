@@ -28,6 +28,6 @@ Ser honestos implica explicar también lo que sí existe:
 
 ## Cómo evaluar una afirmación "sin registros"
 
-1. Lee la [página de Transparencia](/transparency) y la [Política de Privacidad](/privacy) — desconfía de textos vagos que dicen "no guardamos nada" sin explicar qué ocurre con pagos o soporte.
+1. Lee la [página de Transparencia](/es/transparency) y la [Política de Privacidad](/es/privacy) — desconfía de textos vagos que dicen "no guardamos nada" sin explicar qué ocurre con pagos o soporte.
 2. Revisa si el código de los clientes y del agente del servidor es público para inspeccionar.
 3. Comprueba si publican un warrant canary actualizado y reconocen abiertamente si aún no tienen una auditoría externa (en VeritasVPN declaramos claramente que todavía no hay una auditoría independiente publicada).
