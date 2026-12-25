@@ -65,7 +65,7 @@ def _nav_html_es(active: str) -> str:
         ("/es/learn/", "Aprender", "learn"),
         ("/es/check/", "Comprobar", "check"),
         ("/es/#pricing", "Precios", "pricing"),
-        ("/downloads", "Descargar", "download"),
+        ("/es/downloads", "Descargar", "download"),
         ("/es/#faq", "Preguntas", "faq"),
     ]
 
@@ -287,12 +287,12 @@ def footer_html(lang: str = "en") -> str:
 
 
 def _footer_html_es() -> str:
-    """Spanish labels. Legal and download URLs stay on the English pages."""
+    """Spanish labels. Links stay on the Spanish pages."""
     return """<footer class="footer">
     <div class="container">
         <div class="footer-grid">
             <div class="footer-brand">
-                <a href="/" class="logo">
+                <a href="/es/" class="logo">
                     <img src="/assets/logo-mark-v2.webp" alt="" class="logo-mark" width="40" height="40">
                     <span class="logo-text">Veritas<span class="logo-highlight">VPN</span></span>
                 </a>
@@ -308,31 +308,31 @@ def _footer_html_es() -> str:
                 <ul>
                     <li><a href="/es/learn/">Aprender</a></li>
                     <li><a href="/es/check/">Comprobación de privacidad</a></li>
-                    <li><a href="/#network">Red</a></li>
-                    <li><a href="/#dns">Veritas Shield</a></li>
-                    <li><a href="/#pricing">Precios</a></li>
-                    <li><a href="/downloads">Descargar</a></li>
-                    <li><a href="/downloads">Guías de instalación</a></li>
+                    <li><a href="/es/#network">Red</a></li>
+                    <li><a href="/es/#dns">Veritas Shield</a></li>
+                    <li><a href="/es/#pricing">Precios</a></li>
+                    <li><a href="/es/downloads">Descargar</a></li>
+                    <li><a href="/es/downloads">Guías de instalación</a></li>
                 </ul>
             </div>
             <div class="footer-links">
                 <h2 class="footer-heading">Confianza</h2>
                 <ul>
-                    <li><a href="/transparency">Transparencia</a></li>
+                    <li><a href="/es/transparency">Transparencia</a></li>
                     <li><a href="/canary.txt">Canario de órdenes judiciales</a></li>
                     <li><a href="https://github.com/veritasvpn/VeritasVPN" target="_blank" rel="noopener">Código (BSL)</a></li>
-                    <li><a href="/contact">Contacto</a></li>
-                    <li><a href="/support">Soporte</a></li>
+                    <li><a href="/es/contact">Contacto</a></li>
+                    <li><a href="/es/support">Soporte</a></li>
                 </ul>
             </div>
             <div class="footer-links">
                 <h2 class="footer-heading">Legal</h2>
                 <ul>
-                    <li><a href="/privacy">Privacidad</a></li>
-                    <li><a href="/terms">Términos</a></li>
-                    <li><a href="/transparency">Transparencia</a></li>
-                    <li><a href="/cookies">Cookies</a></li>
-                    <li><a href="/contact">Contacto</a></li>
+                    <li><a href="/es/privacy">Privacidad</a></li>
+                    <li><a href="/es/terms">Términos</a></li>
+                    <li><a href="/es/transparency">Transparencia</a></li>
+                    <li><a href="/es/cookies">Cookies</a></li>
+                    <li><a href="/es/contact">Contacto</a></li>
                 </ul>
             </div>
         </div>
