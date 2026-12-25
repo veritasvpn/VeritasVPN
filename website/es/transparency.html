@@ -5,10 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Transparencia — VeritasVPN</title>
   <meta name="description" content="Transparencia de VeritasVPN: qué guardamos, qué no guardamos, qué pasa con la IP de conexión, registros, copias de seguridad y límites." />
+  <link rel="preload" href="/assets/fonts/space-grotesk-700-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/inter-var-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style-typography1.css?v=speed9" />
   <link rel="stylesheet" href="/css/legal.css" />
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
   <link rel="stylesheet" href="/css/premium-pages.css?v=pp7">
+  <link rel="stylesheet" href="/css/status-transparency.css?v=st1">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="/assets/favicon.png">
   <link rel="canonical" href="https://veritasvpn.cloud/es/transparency">
@@ -82,6 +85,7 @@
             <summary>En esta página</summary>
             <p class="pp-legal-toc-title" aria-hidden="true">En esta página</p>
             <ol>
+            <li><a href="#at-a-glance">De un vistazo</a></li>
             <li><a href="#what-this-is">Qué es esta página</a></li>
             <li><a href="#what-we-keep">Lo que conservamos</a></li>
             <li><a href="#what-we-do-not-keep">Lo que no conservamos</a></li>
@@ -105,6 +109,40 @@
       <p class="legal-meta">Última actualización: 5 de noviembre de 2026. Veritas Ark, Asunción, Paraguay. <a href="mailto:contact@veritasvpn.cloud">contact@veritasvpn.cloud</a>. Esta página explica los controles que subyacen a la <a href="/es/privacy">Política de privacidad</a>. No sustituye a dicha política ni constituye una auditoría.</p>
       <svg class="pp-draw pp-legal-art" data-reveal viewBox="0 0 220 110" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M30 55s30-34 80-34 80 34 80 34-30 34-80 34-80-34-80-34z" stroke="#38dcf5" stroke-width="3"/><circle cx="110" cy="55" r="18" stroke="#7aa2ff" stroke-width="3"/><circle cx="110" cy="55" r="5" stroke="#e6eef8" stroke-width="3"/><path d="M176 14v22M176 14h22l-6 6 6 6h-22" stroke="#7aa2ff" stroke-width="3"/></svg>
       </header>
+
+      <section class="pp-card st-glance" data-reveal aria-labelledby="at-a-glance">
+        <h2 id="at-a-glance">De un vistazo: qué guardamos y qué no guardamos</h2>
+        <div class="st-glance-grid">
+          <div class="st-glance-col">
+            <h3>Lo que no guardamos</h3>
+            <ul class="st-glance-list st-glance-list--no">
+              <li>No guardamos tu historial de navegación.</li>
+              <li>No guardamos un registro de los nombres DNS que consultas.</li>
+              <li>No guardamos el contenido de tu tráfico VPN.</li>
+              <li>No guardamos tu IP real del momento en que te conectas.</li>
+            </ul>
+          </div>
+          <div class="st-glance-col">
+            <h3>Lo que guardamos</h3>
+            <ul class="st-glance-list st-glance-list--yes">
+              <li>Los datos de cuenta necesarios para operar el servicio, como tu plan y las claves de tus dispositivos.</li>
+              <li>Un correo electrónico solo si decides registrarte con uno. El correo es opcional.</li>
+              <li>Los registros de pago de tu suscripción.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="st-glance-foot">VeritasVPN se opera desde Asunción, Paraguay. Los detalles están en <a href="#what-we-keep">Lo que conservamos</a> y <a href="#what-we-do-not-keep">Lo que no conservamos</a>, más abajo.</p>
+      </section>
+
+      <section class="pp-card pp-border st-canary" data-canary-card data-reveal aria-labelledby="canary-title">
+        <h2 id="canary-title">Canario de transparencia (warrant canary)</h2>
+        <dl class="st-canary-dates">
+          <div><dt>Publicado</dt><dd><time id="canaryPublished" datetime="2026-12-12">2026-12-12</time></dd></div>
+          <div><dt>Próxima actualización a más tardar</dt><dd><time id="canaryNext" datetime="2027-01-16">2027-01-16</time></dd></div>
+        </dl>
+        <p class="st-canary-state" id="canaryState" role="status">El canario está dentro de su plazo de actualización.</p>
+        <p>El warrant canary es una declaración fechada sobre exigencias legales secretas. Si no se actualiza antes de la fecha de próxima actualización, considera ese silencio como una posible advertencia. <a href="/canary.txt">Leer el warrant canary</a>.</p>
+      </section>
 
       <h2 id="what-this-is">Qué es esta página</h2>
       <p>
@@ -359,5 +397,6 @@
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
   <script type="module" src="/js/premium-pages.js?v=pp7"></script>
   <script type="module" src="/js/legal-premium.js?v=pp7"></script>
+  <script type="module" src="/js/canary-card.js?v=st1"></script>
 </body>
 </html>
