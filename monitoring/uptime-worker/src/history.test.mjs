@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   addSample,
+  shouldSampleDay,
   buildHistory,
   dayKey,
   readHistory,
@@ -112,13 +113,14 @@ test("recordHistory writes the day bucket with a TTL and incidents only when the
   assert.equal(await recordHistory(kv, ok, calm, calm, [], NOW), true);
   assert.equal(await recordHistory(kv, { ...ok, stealth: false }, calm, calm, [], NOW + 60_000), true);
   const dayPuts = kv.puts.filter((p) => p.key === "daily:2026-12-25");
-  assert.equal(dayPuts.length, 2);
+  // NOW is 12:00 (a 5-minute tick); 12:01 is not, so only one daily write.
+  assert.equal(dayPuts.length, 1);
   assert.equal(dayPuts[0].opts.expirationTtl, 92 * 24 * 60 * 60);
   assert.equal(kv.puts.filter((p) => p.key === "incidents").length, 0);
   await recordHistory(kv, { ...ok, stealth: false }, calm, { stealth: { alerted: true } }, ["stealth"], NOW + 120_000);
   assert.equal(kv.puts.filter((p) => p.key === "incidents").length, 1);
   const h = await readHistory(kv, NOW + 120_000);
-  assert.equal(h.history[89].checks.stealth.total, 3);
+  assert.equal(h.history[89].checks.stealth.total, 1);
   assert.equal(h.history[89].checks.stealth.up, 1);
   assert.equal(h.incidents.length, 1);
 });
@@ -129,4 +131,36 @@ test("recordHistory and readHistory degrade gracefully without KV or when KV fai
   assert.equal(await recordHistory(broken, ok, {}, {}, [], NOW), false);
   assert.equal((await readHistory(broken, NOW)).available, false);
   assert.equal((await readHistory(undefined, NOW)).available, false);
+});
+
+test("daily bucket is written only on 5-minute ticks, incidents still record immediately", async () => {
+  assert.equal(shouldSampleDay(NOW), true);
+  assert.equal(shouldSampleDay(NOW + 60_000), false);
+  assert.equal(shouldSampleDay(NOW + 4 * 60_000), false);
+  assert.equal(shouldSampleDay(NOW + 5 * 60_000), true);
+
+  const kv = memoryKv();
+  const calm = { stealth: { alerted: false } };
+  const alerted = { stealth: { alerted: true } };
+  // Minutes 12:01 through 12:04 are not 5-minute ticks.
+  for (let m = 1; m <= 4; m++) {
+    await recordHistory(kv, ok, calm, calm, [], NOW + m * 60_000);
+  }
+  assert.equal(kv.puts.filter((p) => p.key.startsWith("daily:")).length, 0);
+
+  // An incident that opens on a non-5-minute tick is still written immediately.
+  await recordHistory(kv, { ...ok, stealth: false }, calm, alerted, ["stealth"], NOW + 2 * 60_000);
+  assert.equal(kv.puts.filter((p) => p.key === "incidents").length, 1);
+  assert.equal(kv.puts.filter((p) => p.key.startsWith("daily:")).length, 0);
+
+  // Recovery on a non-5-minute tick closes the incident immediately.
+  await recordHistory(kv, ok, alerted, calm, [], NOW + 3 * 60_000);
+  assert.equal(kv.puts.filter((p) => p.key === "incidents").length, 2);
+  assert.equal(kv.puts.filter((p) => p.key.startsWith("daily:")).length, 0);
+
+  // 12:05 is a 5-minute tick and writes the daily bucket.
+  await recordHistory(kv, ok, calm, calm, [], NOW + 5 * 60_000);
+  const dayPuts = kv.puts.filter((p) => p.key === "daily:2026-12-25");
+  assert.equal(dayPuts.length, 1);
+  assert.equal(dayPuts[0].opts.expirationTtl, 92 * 24 * 60 * 60);
 });

@@ -102,13 +102,22 @@ export function unavailableHistory(nowMs = Date.now()) {
   return { available: false, generatedAt: new Date(nowMs).toISOString(), days: HISTORY_DAYS, recordedDays: 0, checks: [...CHECKS], history: [], summary: {}, incidents: [] };
 }
 
+/** True on every fifth minute (UTC minute divisible by 5). */
+export function shouldSampleDay(nowMs) {
+  return Math.floor(nowMs / 60_000) % 5 === 0;
+}
+
 /** Record one minute. Never throws: history failures must not stop alerts. */
 export async function recordHistory(kv, probes, previous, next, sends, nowMs) {
   if (!kv) return false;
   try {
-    const key = dayKey(nowMs);
-    const bucket = await kv.get(key, "json");
-    await kv.put(key, JSON.stringify(addSample(bucket, probes)), { expirationTtl: DAY_TTL_SECONDS });
+    // Sample the daily bucket every 5 minutes (~288 writes/day) to stay under the
+    // KV free tier of 1,000 writes/day. Live probes and alerts still run every minute.
+    if (shouldSampleDay(nowMs)) {
+      const key = dayKey(nowMs);
+      const bucket = await kv.get(key, "json");
+      await kv.put(key, JSON.stringify(addSample(bucket, probes)), { expirationTtl: DAY_TTL_SECONDS });
+    }
     const stored = await kv.get(INCIDENTS_KEY, "json");
     const updated = updateIncidents(stored, previous, next, sends, nowMs);
     if (JSON.stringify(updated) !== JSON.stringify(Array.isArray(stored) ? stored : [])) {

@@ -63,3 +63,8 @@ html.motion-lite .st-bars .st-bar { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   html.motion-ok .st-bars .st-bar { animation: none; }
 }
+
+/* Status: the backdrop used height: 100% of <main>, so it (and the aurora inside it)
+   resized whenever late content changed the page height, which counted as layout shift.
+   A viewport-based height keeps the decoration stable. */
+.pp-main > .pp-backdrop { height: min(1100px, 140vh); }
