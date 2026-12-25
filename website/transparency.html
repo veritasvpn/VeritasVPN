@@ -8,9 +8,13 @@
   <link rel="stylesheet" href="/css/style-typography1.css?v=speed9" />
   <link rel="stylesheet" href="/css/legal.css" />
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
+  <link rel="stylesheet" href="/css/premium-pages.css?v=pp7">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="/assets/favicon.png">
   <link rel="canonical" href="https://veritasvpn.cloud/transparency">
+  <link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/transparency">
+  <link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/transparency">
+  <link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/transparency">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="VeritasVPN">
   <meta property="og:locale" content="en_US">
@@ -27,7 +31,7 @@
   <meta name="twitter:image" content="https://veritasvpn.cloud/assets/og-image.png">
   <meta name="twitter:image:alt" content="VeritasVPN">
 </head>
-<body>
+<body class="pp-legal-body">
   <nav class="navbar" id="navbar">
     <div class="container">
       <a href="/" class="logo">
@@ -63,11 +67,50 @@
       </button>
     </div>
   </nav>
+  <div class="pp-progress" aria-hidden="true"></div>
 
-  <main class="legal-page">
-    <div class="container">
-      <h1>Transparency</h1>
+  <main class="legal-page pp-legal">
+  <div class="pp-backdrop pp-legal-backdrop" aria-hidden="true">
+    <div class="pp-aurora"></div>
+    <div class="pp-grid"></div>
+  </div>
+  <div class="pp-legal-wrap">
+    <div class="pp-lang pp-legal-lang">
+      <nav class="pp-lang-switch" aria-label="Language">
+        <a href="/transparency" hreflang="en" lang="en" aria-current="true">EN</a>
+        <a href="/es/transparency" hreflang="es" lang="es">ES</a>
+      </nav>
+    </div>
+    <div class="pp-legal-layout">
+      <aside class="pp-legal-aside">
+        <nav class="pp-toc pp-toc--sticky pp-legal-toc" data-pp-toc aria-label="On this page">
+          <details class="pp-toc-mobile pp-legal-toc-box">
+            <summary>On this page</summary>
+            <p class="pp-legal-toc-title" aria-hidden="true">On this page</p>
+            <ol>
+            <li><a href="#what-this-is">What this page is</a></li>
+            <li><a href="#what-we-keep">What we keep</a></li>
+            <li><a href="#what-we-do-not-keep">What we do not keep</a></li>
+            <li><a href="#connecting-ip">What happens to the connecting IP</a></li>
+            <li><a href="#logs">Logs and how long data is kept</a></li>
+            <li><a href="#backups">Backups</a></li>
+            <li><a href="#monitoring">Monitoring</a></li>
+            <li><a href="#shield">DNS and Veritas Shield</a></li>
+            <li><a href="#apps">Apps, checks, and diagnostics</a></li>
+            <li><a href="#third-parties">Third parties</a></li>
+            <li><a href="#requests">If we are asked for data</a></li>
+            <li><a href="#limits">Limits, stated plainly</a></li>
+            <li><a href="#contact">Contact</a></li>
+            </ol>
+          </details>
+        </nav>
+      </aside>
+    <div class="container pp-legal-doc">
+      <header class="pp-legal-head pp-hero-in">
+      <h1 class="pp-sheen">Transparency</h1>
       <p class="legal-meta">Last updated: November 5, 2026. Veritas Ark, Asunción, Paraguay. <a href="mailto:contact@veritasvpn.cloud">contact@veritasvpn.cloud</a>. This page explains the controls behind the <a href="/privacy">Privacy Policy</a>. It is not a substitute for that policy, and it is not an audit.</p>
+      <svg class="pp-draw pp-legal-art" data-reveal viewBox="0 0 220 110" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M30 55s30-34 80-34 80 34 80 34-30 34-80 34-80-34-80-34z" stroke="#38dcf5" stroke-width="3"/><circle cx="110" cy="55" r="18" stroke="#7aa2ff" stroke-width="3"/><circle cx="110" cy="55" r="5" stroke="#e6eef8" stroke-width="3"/><path d="M176 14v22M176 14h22l-6 6 6 6h-22" stroke="#7aa2ff" stroke-width="3"/></svg>
+      </header>
 
       <h2 id="what-this-is">What this page is</h2>
       <p>
@@ -410,7 +453,10 @@
         <a href="/contact">Contact</a> ·
         <a href="/canary.txt">Warrant canary</a>
       </p>
+        </div>
     </div>
+  </div>
+
   </main>
 
   <footer class="footer">
@@ -468,5 +514,7 @@
     </div>
 </footer>
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+  <script type="module" src="/js/premium-pages.js?v=pp7"></script>
+  <script type="module" src="/js/legal-premium.js?v=pp7"></script>
 </body>
 </html>

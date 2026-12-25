@@ -8,9 +8,13 @@
   <link rel="stylesheet" href="/css/style-typography1.css?v=speed9" />
   <link rel="stylesheet" href="/css/legal.css" />
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
+  <link rel="stylesheet" href="/css/premium-pages.css?v=pp7">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="/assets/favicon.png">
   <link rel="canonical" href="https://veritasvpn.cloud/cookies">
+  <link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/cookies">
+  <link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/cookies">
+  <link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/cookies">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="VeritasVPN">
   <meta property="og:locale" content="en_US">
@@ -27,7 +31,7 @@
   <meta name="twitter:image" content="https://veritasvpn.cloud/assets/og-image.png">
   <meta name="twitter:image:alt" content="VeritasVPN">
 </head>
-<body>
+<body class="pp-legal-body">
   <nav class="navbar" id="navbar">
     <div class="container">
       <a href="/" class="logo">
@@ -63,18 +67,48 @@
       </button>
     </div>
   </nav>
+  <div class="pp-progress" aria-hidden="true"></div>
 
-  <main class="legal-page">
-    <div class="container">
-      <h1>Cookie Policy</h1>
+  <main class="legal-page pp-legal">
+  <div class="pp-backdrop pp-legal-backdrop" aria-hidden="true">
+    <div class="pp-aurora"></div>
+    <div class="pp-grid"></div>
+  </div>
+  <div class="pp-legal-wrap">
+    <div class="pp-lang pp-legal-lang">
+      <nav class="pp-lang-switch" aria-label="Language">
+        <a href="/cookies" hreflang="en" lang="en" aria-current="true">EN</a>
+        <a href="/es/cookies" hreflang="es" lang="es">ES</a>
+      </nav>
+    </div>
+    <div class="pp-legal-layout">
+      <aside class="pp-legal-aside">
+        <nav class="pp-toc pp-toc--sticky pp-legal-toc" data-pp-toc aria-label="On this page">
+          <details class="pp-toc-mobile pp-legal-toc-box">
+            <summary>On this page</summary>
+            <p class="pp-legal-toc-title" aria-hidden="true">On this page</p>
+            <ol>
+            <li><a href="#1-what-we-use">1. What we use</a></li>
+            <li><a href="#2-what-we-do-not-use-today">2. What we do not use (today)</a></li>
+            <li><a href="#3-managing-cookies">3. Managing cookies</a></li>
+            <li><a href="#4-contact">4. Contact</a></li>
+            </ol>
+          </details>
+        </nav>
+      </aside>
+    <div class="container pp-legal-doc">
+      <header class="pp-legal-head pp-hero-in">
+      <h1 class="pp-sheen">Cookie Policy</h1>
       <p class="legal-meta">Effective: 2026-07-28 · Last updated: October 7, 2026.</p>
+      <svg class="pp-draw pp-legal-art" data-reveal viewBox="0 0 220 110" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="104" cy="56" r="42" stroke="#38dcf5" stroke-width="3"/><circle cx="92" cy="42" r="4" stroke="#7aa2ff" stroke-width="3"/><circle cx="118" cy="64" r="4" stroke="#7aa2ff" stroke-width="3"/><circle cx="90" cy="72" r="4" stroke="#7aa2ff" stroke-width="3"/><path d="M132 16a16 16 0 0024 18 18 18 0 01-24-18z" stroke="#e6eef8" stroke-width="3"/></svg>
+      </header>
 
-      <div class="legal-notice">
+      <div class="legal-notice pp-card pp-legal-card" data-spotlight>
         Short summary of how we use cookies and similar storage on veritasvpn.cloud.
         See also our <a href="/privacy">Privacy Policy</a>.
       </div>
 
-      <h2>1. What we use</h2>
+      <h2 id="1-what-we-use">1. What we use</h2>
       <ul>
         <li><strong>Essential session storage:</strong> tokens or flags needed to keep you signed in on the account pages and clients that talk to our API.</li>
         <li><strong>Preference storage:</strong> simple UI preferences (for example theme or dismissed notices) if enabled in the product.</li>
@@ -84,14 +118,14 @@
         <li><strong>Fonts:</strong> some download pages request fonts from fonts.gstatic.com (Google Fonts). That request can send your IP address to Google. The marketing homepage does not load those fonts.</li>
       </ul>
 
-      <h2>2. What we do not use (today)</h2>
+      <h2 id="2-what-we-do-not-use-today">2. What we do not use (today)</h2>
       <ul>
         <li>Third-party advertising cookies. Turnstile and Google Fonts, listed above, are not advertising cookies</li>
         <li>Cross-site marketing pixels on the marketing homepage</li>
         <li>Analytics SDKs that sell profiles to advertisers</li>
       </ul>
 
-      <h2>3. Managing cookies</h2>
+      <h2 id="3-managing-cookies">3. Managing cookies</h2>
       <p>
         You can clear cookies and site data in your browser settings. Doing so may
         sign you out of the account portal. Desktop and extension clients store
@@ -99,12 +133,15 @@
         most local data.
       </p>
 
-      <h2>4. Contact</h2>
+      <h2 id="4-contact">4. Contact</h2>
       <p>
         Questions: <a href="mailto:contact@veritasvpn.cloud">contact@veritasvpn.cloud</a>
         · <a href="/contact">Contact</a>.
       </p>
+        </div>
     </div>
+  </div>
+
   </main>
 
   <footer class="footer">
@@ -162,5 +199,7 @@
     </div>
 </footer>
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+  <script type="module" src="/js/premium-pages.js?v=pp7"></script>
+  <script type="module" src="/js/legal-premium.js?v=pp7"></script>
 </body>
 </html>

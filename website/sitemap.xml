@@ -370,11 +370,33 @@
     <loc>https://veritasvpn.cloud/privacy</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/privacy"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/privacy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/privacy"/>
+  </url>
+  <url>
+    <loc>https://veritasvpn.cloud/es/privacy</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/privacy"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/privacy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/privacy"/>
   </url>
   <url>
     <loc>https://veritasvpn.cloud/transparency</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/transparency"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/transparency"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/transparency"/>
+  </url>
+  <url>
+    <loc>https://veritasvpn.cloud/es/transparency</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/transparency"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/transparency"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/transparency"/>
   </url>
   <url>
     <loc>https://veritasvpn.cloud/terms</loc>
@@ -396,16 +418,49 @@
     <loc>https://veritasvpn.cloud/cookies</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/cookies"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/cookies"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/cookies"/>
+  </url>
+  <url>
+    <loc>https://veritasvpn.cloud/es/cookies</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/cookies"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/cookies"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/cookies"/>
   </url>
   <url>
     <loc>https://veritasvpn.cloud/contact</loc>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/contact"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/contact"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/contact"/>
+  </url>
+  <url>
+    <loc>https://veritasvpn.cloud/es/contact</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/contact"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/contact"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/contact"/>
   </url>
   <url>
     <loc>https://veritasvpn.cloud/support</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/support"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/support"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/support"/>
+  </url>
+  <url>
+    <loc>https://veritasvpn.cloud/es/support</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/support"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/support"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/support"/>
   </url>
   <url>
     <loc>https://veritasvpn.cloud/pay-stablecoin</loc>

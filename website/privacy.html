@@ -8,9 +8,13 @@
   <link rel="stylesheet" href="/css/style-typography1.css?v=speed9" />
   <link rel="stylesheet" href="/css/legal.css" />
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
+  <link rel="stylesheet" href="/css/premium-pages.css?v=pp7">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="/assets/favicon.png">
   <link rel="canonical" href="https://veritasvpn.cloud/privacy">
+  <link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/privacy">
+  <link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/privacy">
+  <link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/privacy">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="VeritasVPN">
   <meta property="og:locale" content="en_US">
@@ -27,7 +31,7 @@
   <meta name="twitter:image" content="https://veritasvpn.cloud/assets/og-image.png">
   <meta name="twitter:image:alt" content="VeritasVPN">
 </head>
-<body>
+<body class="pp-legal-body">
   <nav class="navbar" id="navbar">
     <div class="container">
       <a href="/" class="logo">
@@ -63,11 +67,56 @@
       </button>
     </div>
   </nav>
+  <div class="pp-progress" aria-hidden="true"></div>
 
-  <main class="legal-page">
-    <div class="container">
-      <h1>Privacy Policy</h1>
+  <main class="legal-page pp-legal">
+  <div class="pp-backdrop pp-legal-backdrop" aria-hidden="true">
+    <div class="pp-aurora"></div>
+    <div class="pp-grid"></div>
+  </div>
+  <div class="pp-legal-wrap">
+    <div class="pp-lang pp-legal-lang">
+      <nav class="pp-lang-switch" aria-label="Language">
+        <a href="/privacy" hreflang="en" lang="en" aria-current="true">EN</a>
+        <a href="/es/privacy" hreflang="es" lang="es">ES</a>
+      </nav>
+    </div>
+    <div class="pp-legal-layout">
+      <aside class="pp-legal-aside">
+        <nav class="pp-toc pp-toc--sticky pp-legal-toc" data-pp-toc aria-label="On this page">
+          <details class="pp-toc-mobile pp-legal-toc-box">
+            <summary>On this page</summary>
+            <p class="pp-legal-toc-title" aria-hidden="true">On this page</p>
+            <ol>
+            <li><a href="#no-logs">No-logs policy</a></li>
+            <li><a href="#1-who-we-are">1. Who we are</a></li>
+            <li><a href="#2-what-we-do-not-collect">2. What we do not collect</a></li>
+            <li><a href="#3-data-we-collect">3. Data we collect</a></li>
+            <li><a href="#4-purposes-and-lawful-basis">4. Purposes and lawful basis</a></li>
+            <li><a href="#5-processors-and-recipients">5. Processors and recipients</a></li>
+            <li><a href="#6-international-transfers">6. International transfers</a></li>
+            <li><a href="#7-retention">7. Retention</a></li>
+            <li><a href="#delete-account">8. Deletion</a></li>
+            <li><a href="#9-your-rights">9. Your rights</a></li>
+            <li><a href="#10-complaints">10. Complaints</a></li>
+            <li><a href="#11-security">11. Security</a></li>
+            <li><a href="#12-breach-notification">12. Breach notification</a></li>
+            <li><a href="#13-children">13. Children</a></li>
+            <li><a href="#14-vpn-specific-statements">14. VPN-specific statements</a></li>
+            <li><a href="#15-cookies">15. Cookies</a></li>
+            <li><a href="#16-law-enforcement-requests">16. Law-enforcement requests</a></li>
+            <li><a href="#17-changes">17. Changes</a></li>
+            <li><a href="#18-contact">18. Contact</a></li>
+            </ol>
+          </details>
+        </nav>
+      </aside>
+    <div class="container pp-legal-doc">
+      <header class="pp-legal-head pp-hero-in">
+      <h1 class="pp-sheen">Privacy Policy</h1>
       <p class="legal-meta">Effective date: October 21, 2026. Last updated: December 20, 2026. Published at https://veritasvpn.cloud/privacy. <a href="#no-logs">No-logs policy</a>. <a href="/transparency">Transparency</a>.</p>
+      <svg class="pp-draw pp-legal-art" data-reveal viewBox="0 0 220 110" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M110 10l62 20v34c0 24-26 36-62 40-36-4-62-16-62-40V30z" stroke="#38dcf5" stroke-width="3"/><rect x="86" y="52" width="48" height="34" rx="7" stroke="#7aa2ff" stroke-width="3"/><path d="M95 52V42a15 15 0 0130 0v10" stroke="#7aa2ff" stroke-width="3"/><circle cx="110" cy="68" r="4" stroke="#e6eef8" stroke-width="3"/></svg>
+      </header>
 
       <h2 id="no-logs">No-logs policy</h2>
       <ul>
@@ -80,7 +129,7 @@
       </ul>
       <p>The <a href="/transparency">transparency page</a> explains these controls in plain language, including the limits. It does not change this policy.</p>
 
-      <h2>1. Who we are</h2>
+      <h2 id="1-who-we-are">1. Who we are</h2>
       <p>
         Veritas Ark, in Asunción, Paraguay, operates VeritasVPN. Veritas Ark is
         the controller of the personal data described in this policy.
@@ -97,7 +146,7 @@
         <a href="mailto:contact@veritasvpn.cloud">contact@veritasvpn.cloud</a>.
       </p>
 
-      <h2>2. What we do not collect</h2>
+      <h2 id="2-what-we-do-not-collect">2. What we do not collect</h2>
       <p>We do not collect or store:</p>
       <ul>
         <li>Browsing activity or browsing history</li>
@@ -131,7 +180,7 @@
         resolvers still see hostnames we forward for lookups that are not blocked.
       </p>
 
-      <h2>3. Data we collect</h2>
+      <h2 id="3-data-we-collect">3. Data we collect</h2>
 
       <h3>Account</h3>
       <p>
@@ -274,7 +323,7 @@
         <li>The Chrome extension (not yet available) asks ipwho.is for an approximate location so its network map can draw a pin, and it can contact api.ipify.org. The result stays in the extension on your device. The extension proxies browser traffic; it does not log destination sites on our servers.</li>
       </ul>
 
-      <h2>4. Purposes and lawful basis</h2>
+      <h2 id="4-purposes-and-lawful-basis">4. Purposes and lawful basis</h2>
       <ul>
         <li><strong>Provide the account, VPN, and apps</strong> — performance of the contract (GDPR Art. 6(1)(b)).</li>
         <li><strong>Take payment and show subscription status</strong> — contract. Accounting records, where a law requires them, are a legal obligation (Art. 6(1)(c)).</li>
@@ -289,7 +338,7 @@
         processing, we will say so.
       </p>
 
-      <h2>5. Processors and recipients</h2>
+      <h2 id="5-processors-and-recipients">5. Processors and recipients</h2>
       <p>We do not sell personal data. We use these processors and recipients:</p>
       <ul>
         <li><strong>Cloudflare</strong> — website hosting (Pages), Tunnel in front of the origin, Turnstile, R2 backup storage, and DNS-over-HTTPS (cloudflare-dns.com) for names Veritas Shield forwards</li>
@@ -314,7 +363,7 @@
         ordinary site traffic.
       </p>
 
-      <h2>6. International transfers</h2>
+      <h2 id="6-international-transfers">6. International transfers</h2>
       <p>
         The VPN servers and the account database are in Paraguay. Paraguay is not
         the subject of a European Commission adequacy decision. Using the VPN means
@@ -330,7 +379,7 @@
         We have not appointed an EU or UK representative under Article 27.
       </p>
 
-      <h2>7. Retention</h2>
+      <h2 id="7-retention">7. Retention</h2>
       <ul>
         <li><strong>Email, password hash, Account ID, plan</strong> — while the account exists</li>
         <li><strong>Refresh-token hashes</strong> — 7 days, or until you sign out or delete the account</li>
@@ -390,7 +439,7 @@
         Play subscription from our servers when the account is deleted.
       </p>
 
-      <h2>9. Your rights</h2>
+      <h2 id="9-your-rights">9. Your rights</h2>
       <p>
         If the GDPR or UK GDPR applies, you can ask for access, rectification,
         erasure, restriction, and a portable copy of personal data we hold, and you
@@ -418,7 +467,7 @@
         posted as described in section 17.
       </p>
 
-      <h2>10. Complaints</h2>
+      <h2 id="10-complaints">10. Complaints</h2>
       <p>
         You can complain to a supervisory authority. If you are in the EEA, that is
         the authority in your country. If you are in the United Kingdom, that is the
@@ -427,7 +476,7 @@
         under MITIC. Please contact us first so we can try to fix the problem.
       </p>
 
-      <h2>11. Security</h2>
+      <h2 id="11-security">11. Security</h2>
       <ul>
         <li>TLS for the website and API</li>
         <li>WireGuard for the tunnel between your device and our server</li>
@@ -438,7 +487,7 @@
       </ul>
       <p>No system is perfectly secure.</p>
 
-      <h2>12. Breach notification</h2>
+      <h2 id="12-breach-notification">12. Breach notification</h2>
       <p>
         If we become aware of a personal-data breach that is likely to risk your
         rights, we will notify the competent authority without undue delay and, where
@@ -448,7 +497,7 @@
         email when we have one, or in the app.
       </p>
 
-      <h2>13. Children</h2>
+      <h2 id="13-children">13. Children</h2>
       <p>
         VeritasVPN is not for anyone under 16. Do not create an account if you are
         under 16. The apps do not ask for your age. If we learn that we have
@@ -456,7 +505,7 @@
         control.
       </p>
 
-      <h2>14. VPN-specific statements</h2>
+      <h2 id="14-vpn-specific-statements">14. VPN-specific statements</h2>
       <ul>
         <li>We do not sell traffic or personal data</li>
         <li>We do not monetize the contents of your traffic</li>
@@ -470,7 +519,7 @@
         your own email app, and it does not include keys.
       </p>
 
-      <h2>15. Cookies</h2>
+      <h2 id="15-cookies">15. Cookies</h2>
       <p>
         See the <a href="/cookies">Cookie Policy</a>. The site uses essential
         session storage, Cloudflare Turnstile cookies when a security check runs
@@ -480,7 +529,7 @@
         not load a font stylesheet. We do not use advertising cookies.
       </p>
 
-      <h2>16. Law-enforcement requests</h2>
+      <h2 id="16-law-enforcement-requests">16. Law-enforcement requests</h2>
       <p>
         We review requests. We require valid legal process under Paraguayan law, or
         another process we are legally required to honor. We narrow the request to
@@ -503,21 +552,24 @@
         secret order we cannot describe.
       </p>
 
-      <h2>17. Changes</h2>
+      <h2 id="17-changes">17. Changes</h2>
       <p>
         We post changes on this page and change the Last updated date. That posted
         page is the notice. The apps do not show a separate acceptance screen for
         this policy, and a change does not send an automatic email.
       </p>
 
-      <h2>18. Contact</h2>
+      <h2 id="18-contact">18. Contact</h2>
       <p>
         Veritas Ark<br />
         Asunción, Paraguay<br />
         <a href="mailto:contact@veritasvpn.cloud">contact@veritasvpn.cloud</a><br />
         <a href="/contact">Contact page</a>
       </p>
+        </div>
     </div>
+  </div>
+
   </main>
 
   <footer class="footer">
@@ -575,5 +627,7 @@
     </div>
 </footer>
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+  <script type="module" src="/js/premium-pages.js?v=pp7"></script>
+  <script type="module" src="/js/legal-premium.js?v=pp7"></script>
 </body>
 </html>

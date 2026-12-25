@@ -1232,3 +1232,86 @@ body.pp-account .btn[hidden] { display: none; }
   body.pp-account .device-actions { flex-wrap: wrap; max-width: 100%; }
   body.pp-account .device-actions .btn { white-space: normal; max-width: 100%; }
 }
+
+/* ======================================================================
+   PR 7: legal, transparency, cookies, support, contact and stablecoin pages (EN + ES).
+   Every selector is scoped to .pp-legal. Body text stays calm; motion lives in
+   the hero, the table of contents, summary/contact cards and action buttons. */
+
+.pp-legal { position: relative; isolation: isolate; }
+.pp-legal > .pp-legal-backdrop { position: absolute; inset: 0 0 auto; height: min(760px, 100vh); z-index: 0; }
+.pp-legal-wrap { position: relative; z-index: 1; width: min(1180px, 100%); margin: 0 auto; padding: 0 clamp(12px, 3vw, 28px); }
+.pp-legal-lang { margin-bottom: 14px; }
+.pp-legal-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
+.pp-legal .pp-legal-layout > .container.pp-legal-doc { width: 100%; max-width: 860px; margin: 0 auto; }
+.pp-legal-layout--solo > .container.pp-legal-doc { max-width: 860px; }
+
+/* Hero entrance slides without fading, so the title (LCP) paints on the first frame. */
+@keyframes pp-legal-rise { from { transform: translateY(16px); } }
+html.motion-ok .pp-legal .pp-legal-head.pp-hero-in > * { animation-name: pp-legal-rise; }
+html.motion-ok .pp-legal .pp-legal-head.pp-hero-in > h1.pp-sheen { animation-name: pp-legal-rise, pp-sheen; }
+.pp-legal-head { position: relative; }
+.pp-legal-head h1 { overflow-wrap: anywhere; }
+.pp-legal-art { display: block; width: min(220px, 60%); height: auto; margin: 4px 0 8px; }
+.pp-legal .pp-legal-doc h2[id] { scroll-margin-top: 96px; }
+
+/* Summary, contact and support cards: spotlight glass. */
+.pp-legal .pp-legal-card.pp-card { transition: border-color .25s ease, box-shadow .25s ease; }
+.pp-legal .pp-legal-card.pp-card:hover { border-color: rgba(0, 210, 255, .38); }
+
+/* Support snippets with a copy button. */
+.pp-legal-snippet { position: relative; }
+.pp-legal-snippet .support-snippet { padding-right: 104px; }
+.pp-legal-copy {
+  position: absolute; top: 10px; right: 10px;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 11px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(0, 210, 255, .35); background: rgba(8, 18, 34, .85);
+  color: #dff6ff; font: inherit; font-size: .82rem; font-weight: 600;
+}
+.pp-legal-copy .pp-copied-check { display: none; width: 14px; height: 14px; stroke: #5ef0b0; fill: none; stroke-width: 2.4; }
+.pp-legal-copy.is-copied .pp-copied-check { display: inline-block; }
+.pp-legal-copy:focus-visible { outline: 2px solid var(--pp-accent); outline-offset: 2px; }
+.pp-legal-copy-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* On this page: collapsed disclosure on phones/tablets, sticky rail on wide screens. */
+.pp-legal-aside { min-width: 0; width: 100%; max-width: 860px; margin: 0 auto; }
+.pp-legal-toc-box { border: 1px solid var(--pp-glass-border); border-radius: 14px; background: rgba(10, 20, 38, .55); padding: 10px 14px; }
+.pp-legal-toc-box > summary { font-weight: 700; color: #e6eef8; padding: 4px 0; }
+.pp-legal-toc-title { display: none; margin: 0 0 10px; font-size: .78rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #8fe6ff; }
+.pp-legal-toc-box ol { margin-top: 8px; }
+.pp-legal .pp-toc a { overflow-wrap: anywhere; }
+@media (min-width: 1100px) {
+  .pp-legal-layout:not(.pp-legal-layout--solo) { grid-template-columns: minmax(0, 1fr) 260px; gap: 32px; }
+  .pp-legal .pp-legal-layout > .container.pp-legal-doc { grid-column: 1; grid-row: 1; }
+  .pp-legal-layout > .pp-legal-aside { grid-column: 2; grid-row: 1; max-width: none; }
+  .pp-legal-toc-box { border: 0; background: none; padding: 0; }
+  .pp-legal-toc-title { display: block; }
+  .pp-legal-toc-box ol { margin-top: 0; }
+}
+@media (max-width: 640px) {
+  .pp-legal-snippet .support-snippet { padding-right: 1.1rem; padding-top: 46px; }
+}
+
+/* Check history motion lift (EN + ES): hero entrance, notes card spotlight, list stagger. */
+.pp-history .tool-hero-copy > * { }
+@keyframes pp-history-rise { from { transform: translateY(14px); } }
+html.motion-ok .pp-history .tool-hero-copy > * { animation: pp-history-rise 620ms var(--ease-out, ease-out) both; }
+html.motion-ok .pp-history .tool-hero-copy > :nth-child(2) { animation-delay: 60ms; }
+html.motion-ok .pp-history .tool-hero-copy > :nth-child(3) { animation-delay: 120ms; }
+html.motion-ok .pp-history .tool-hero-copy > :nth-child(4) { animation-delay: 180ms; }
+.pp-history .history-notes { transition: border-color .25s ease; }
+.pp-history .history-notes:hover { border-color: rgba(0, 210, 255, .35); }
+@keyframes pp-history-item { from { transform: translateY(12px); opacity: .001; } }
+html.motion-ok .pp-history .history-item { animation: pp-history-item 460ms var(--ease-out, ease-out) both; }
+html.motion-ok .pp-history .history-item:nth-child(2) { animation-delay: 60ms; }
+html.motion-ok .pp-history .history-item:nth-child(3) { animation-delay: 120ms; }
+html.motion-ok .pp-history .history-item:nth-child(4) { animation-delay: 180ms; }
+html.motion-ok .pp-history .history-item:nth-child(n + 5) { animation-delay: 240ms; }
+html.motion-ok .pp-history .history-empty:not([hidden]) { animation: pp-history-item 460ms var(--ease-out, ease-out) both; }
+@media (prefers-reduced-motion: reduce) {
+  .pp-history .tool-hero-copy > *, .pp-history .history-item, .pp-history .history-empty { animation: none !important; }
+}
+html.motion-reduced .pp-history .tool-hero-copy > *,
+html.motion-reduced .pp-history .history-item,
+html.motion-reduced .pp-history .history-empty { animation: none !important; }

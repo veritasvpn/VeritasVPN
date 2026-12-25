@@ -8,7 +8,7 @@ const flat = (s) => s.replace(/\s+/g, ' ');
 const sitemap = readFileSync(new URL('../sitemap.xml', import.meta.url), 'utf8');
 
 function sectionNumbers(html) {
-  return [...html.matchAll(/<h2>(\d+)\./g)].map((m) => Number(m[1]));
+  return [...html.matchAll(/<h2(?: id="[^"]*")?>(\d+)\./g)].map((m) => Number(m[1]));
 }
 
 test('EN and ES Terms exist with identical 1..16 numbering and bidirectional hreflang', () => {
