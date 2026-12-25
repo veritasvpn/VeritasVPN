@@ -30,3 +30,5 @@ Ejecuta nuestra [prueba de privacidad Wi-Fi](/es/check/wifi) para separar lo que
 2. **Usa DNS cifrado dentro del túnel** como [Veritas Shield](/es/learn/que-es-veritas-shield) para evitar que el Wi-Fi lea o manipule consultas DNS.
 3. **Desactiva la conexión automática a redes abiertas** y evita compartir archivos en red local cuando estés fuera de casa.
 4. **Activa el kill switch** para que tu tráfico no caiga a la red abierta si el túnel se interrumpe.
+
+Antes de un viaje, la [lista para preparar tu VPN antes de viajar](/es/check/preparar-viaje) repasa el Wi-Fi de hoteles y aeropuertos, las redes que bloquean las VPN, la banca y el streaming.

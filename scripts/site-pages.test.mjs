@@ -22,7 +22,13 @@ test("snapshots cover the homepage and every EN and ES check page", () => {
 test("every English check page has a Spanish twin", () => {
   const en = readdirSync(new URL("check/", website)).filter((n) => n.endsWith(".html")).sort();
   const es = readdirSync(new URL("es/check/", website)).filter((n) => n.endsWith(".html")).sort();
-  assert.deepEqual(es, en);
+  // Privacy tools (items 11-14) use translated Spanish slugs, as the zero-cost features plan names them.
+  const translated = { "strip-photo-metadata.html": "quitar-metadatos-fotos.html", "clean-link.html": "limpiar-enlace.html", "password-generator.html": "generador-contrasenas.html", "travel-setup.html": "preparar-viaje.html" };
+  assert.deepEqual(es, en.map((n) => translated[n] || n).sort());
+  for (const [enName, esName] of Object.entries(translated)) {
+    assert.ok(en.includes(enName), enName);
+    assert.ok(es.includes(esName), esName);
+  }
 });
 
 test("Lighthouse pages exist and widths include phone and desktop", () => {
@@ -95,7 +101,7 @@ test("snapshots cover every Spanish page added in PRs 2, 3, 4 and 7", () => {
   for (const path of added) assert.ok(paths.has(path), path + " is missing from the snapshot list");
   // Every Spanish HTML file that is a designed page is covered.
   const es = allHtml().filter((file) => file.startsWith("es/") && !NON_DESIGN_PAGES.includes(file));
-  assert.equal(es.length, 62, "expected 62 Spanish pages, found " + es.length);
+  assert.equal(es.length, 66, "expected 66 Spanish pages (62 + 4 privacy tools), found " + es.length);
   for (const file of es) assert.ok(paths.has(pagePath(file)), pagePath(file) + " is missing from the snapshot list");
 });
 
