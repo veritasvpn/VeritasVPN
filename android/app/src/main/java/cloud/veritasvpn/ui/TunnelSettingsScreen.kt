@@ -116,6 +116,13 @@ fun TunnelSettingsScreen(
             checked = excludeLan,
             onCheckedChange = onExcludeLanChange
         )
+        Text(
+            stringResource(R.string.lan_ipv6_note),
+            color = PaperDim,
+            fontSize = 12.sp,
+            lineHeight = 16.sp,
+            modifier = Modifier.padding(top = 6.dp, start = 4.dp, end = 4.dp),
+        )
 
         Spacer(Modifier.height(24.dp))
         Text(stringResource(R.string.split_tunnel_mode_label), style = MaterialTheme.typography.labelSmall, color = PaperDim)

@@ -1330,6 +1330,14 @@ class VeritasVpnService : GoBackend.VpnService(), Tunnel {
         lastShieldBlocksJson?.let { intent.putExtra(EXTRA_SHIELD_BLOCKS, it) }
         lastShieldBanner?.let { intent.putExtra(EXTRA_SHIELD_BANNER, it) }
         sendBroadcast(intent)
+        lastShieldBlocksJson?.let { raw ->
+            val blocks = runCatching { ApiClient.gson.fromJson(raw, ShieldBlocks::class.java) }.getOrNull()
+            val weekly = WidgetState.weeklyAdsAndTrackers(blocks)
+            if (weekly != null && weekly != WidgetShieldStore.read(this)) {
+                WidgetShieldStore.save(this, weekly)
+                SurfaceRefresh.refresh(this)
+            }
+        }
     }
 
     private fun postShieldNotification(notice: PreparedShieldNotice): Boolean {
@@ -1582,6 +1590,7 @@ class VeritasVpnService : GoBackend.VpnService(), Tunnel {
         if (connected && autoConnectBroadcast) intent.putExtra(EXTRA_AUTO_CONNECTED, true)
         if (!connected && sessionEndedByUser) intent.putExtra(EXTRA_USER_ENDED, true)
         sendBroadcast(intent)
+        SurfaceRefresh.refresh(this)
     }
 
     /**
