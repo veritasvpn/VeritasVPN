@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="/css/style-typography1.css?v=speed9" />
   <link rel="stylesheet" href="/css/legal.css" />
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
+  <link rel="stylesheet" href="/css/premium-pages.css?v=pp7">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="/assets/favicon.png">
   <link rel="canonical" href="https://veritasvpn.cloud/terms">
@@ -30,7 +31,7 @@
   <link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/terms">
   <link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/terms">
 </head>
-<body>
+<body class="pp-legal-body">
   <nav class="navbar" id="navbar">
     <div class="container">
       <a href="/" class="logo">
@@ -66,14 +67,56 @@
       </button>
     </div>
   </nav>
+  <div class="pp-progress" aria-hidden="true"></div>
 
-  <main class="legal-page">
-    <div class="container">
-      <h1>Terms of Service</h1>
+  <main class="legal-page pp-legal">
+  <div class="pp-backdrop pp-legal-backdrop" aria-hidden="true">
+    <div class="pp-aurora"></div>
+    <div class="pp-grid"></div>
+  </div>
+  <div class="pp-legal-wrap">
+    <div class="pp-lang pp-legal-lang">
+      <nav class="pp-lang-switch" aria-label="Language">
+        <a href="/terms" hreflang="en" lang="en" aria-current="true">EN</a>
+        <a href="/es/terms" hreflang="es" lang="es">ES</a>
+      </nav>
+    </div>
+    <div class="pp-legal-layout">
+      <aside class="pp-legal-aside">
+        <nav class="pp-toc pp-toc--sticky pp-legal-toc" data-pp-toc aria-label="On this page">
+          <details class="pp-toc-mobile pp-legal-toc-box">
+            <summary>On this page</summary>
+            <p class="pp-legal-toc-title" aria-hidden="true">On this page</p>
+            <ol>
+            <li><a href="#1-who-operates-the-service">1. Who operates the service</a></li>
+            <li><a href="#2-agreement">2. Agreement</a></li>
+            <li><a href="#3-eligibility">3. Eligibility</a></li>
+            <li><a href="#4-the-service">4. The service</a></li>
+            <li><a href="#5-accounts">5. Accounts</a></li>
+            <li><a href="#6-subscriptions-and-billing">6. Subscriptions and billing</a></li>
+            <li><a href="#7-acceptable-use">7. Acceptable use</a></li>
+            <li><a href="#8-availability">8. Availability</a></li>
+            <li><a href="#9-software-license">9. Software license</a></li>
+            <li><a href="#10-disclaimer-of-warranties">10. Disclaimer of warranties</a></li>
+            <li><a href="#11-limitation-of-liability">11. Limitation of liability</a></li>
+            <li><a href="#12-your-responsibility-for-misuse">12. Your responsibility for misuse</a></li>
+            <li><a href="#13-termination">13. Termination</a></li>
+            <li><a href="#14-changes-to-these-terms">14. Changes to these Terms</a></li>
+            <li><a href="#15-governing-law">15. Governing law</a></li>
+            <li><a href="#16-contact">16. Contact</a></li>
+            </ol>
+          </details>
+        </nav>
+      </aside>
+    <div class="container pp-legal-doc">
+      <header class="pp-legal-head pp-hero-in">
+      <h1 class="pp-sheen">Terms of Service</h1>
       <p class="legal-meta">Effective: July 28, 2026 · Last updated: December 20, 2026 · <a href="/es/terms" lang="es" hreflang="es">Español</a></p>
       <p class="legal-meta">If the English and Spanish versions of these Terms differ, the English version applies.</p>
+      <svg class="pp-draw pp-legal-art" data-reveal viewBox="0 0 220 110" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M62 8h70l28 28v66H62z" stroke="#38dcf5" stroke-width="3"/><path d="M132 8v28h28" stroke="#38dcf5" stroke-width="3"/><path d="M78 50h50M78 64h64M78 78h40" stroke="#7aa2ff" stroke-width="3"/><circle cx="150" cy="86" r="12" stroke="#e6eef8" stroke-width="3"/><path d="M144 86l4 4 8-8" stroke="#e6eef8" stroke-width="3"/></svg>
+      </header>
 
-      <h2>1. Who operates the service</h2>
+      <h2 id="1-who-operates-the-service">1. Who operates the service</h2>
       <p>
         Veritas Ark, in Asunción, Paraguay, operates VeritasVPN. These Terms are
         an agreement between you and Veritas Ark for the website at
@@ -86,14 +129,14 @@
         service handles.
       </p>
 
-      <h2>2. Agreement</h2>
+      <h2 id="2-agreement">2. Agreement</h2>
       <p>
         By accessing veritasvpn.cloud, creating an account, downloading the
         software, or connecting to the VPN, you agree to these Terms and the
         Privacy Policy. If you do not agree, do not use the service.
       </p>
 
-      <h2>3. Eligibility</h2>
+      <h2 id="3-eligibility">3. Eligibility</h2>
       <p>
         You must be at least 16 years old and able to enter a contract. The
         service is not for children. You are responsible for following the laws
@@ -101,7 +144,7 @@
         country.
       </p>
 
-      <h2>4. The service</h2>
+      <h2 id="4-the-service">4. The service</h2>
       <p>
         VeritasVPN provides a WireGuard VPN to servers in Paraguay, account
         management, and the clients listed above. The Windows app is not offered
@@ -127,7 +170,7 @@
         permission, and the map does not use your device location.
       </p>
 
-      <h2>5. Accounts</h2>
+      <h2 id="5-accounts">5. Accounts</h2>
       <ul>
         <li>You can register with an email address, or with an Account ID and no email. An email account stores that address. An Account ID account has no email on file.</li>
         <li>You are responsible for your password, Account ID, and session tokens, and for activity under your account.</li>
@@ -135,7 +178,7 @@
         <li>We may suspend or close an account that breaks these Terms, abuses the service, or is required for operations or security.</li>
       </ul>
 
-      <h2>6. Subscriptions and billing</h2>
+      <h2 id="6-subscriptions-and-billing">6. Subscriptions and billing</h2>
       <p>
         There are three ways to pay: Bitcoin, USDC or USDT, and Google Play. They
         are not interchangeable. The price that
@@ -249,7 +292,7 @@
         end, then stops. There is no free trial on Bitcoin checkout.
       </p>
 
-      <h2>7. Acceptable use</h2>
+      <h2 id="7-acceptable-use">7. Acceptable use</h2>
       <p>You agree not to use VeritasVPN to:</p>
       <ul>
         <li>Break the law that applies to you</li>
@@ -264,7 +307,7 @@
         the Privacy Policy.
       </p>
 
-      <h2>8. Availability</h2>
+      <h2 id="8-availability">8. Availability</h2>
       <p>
         We do not guarantee uptime, speed, or uninterrupted access. The service
         may be unavailable for maintenance, capacity, abuse response, a failure
@@ -273,7 +316,7 @@
         promise that every site or app will work through the VPN.
       </p>
 
-      <h2>9. Software license</h2>
+      <h2 id="9-software-license">9. Software license</h2>
       <p>
         Client and server source code is licensed under the Business Source
         License 1.1 (see the <a href="https://github.com/veritasvpn/VeritasVPN/blob/master/LICENSE">LICENSE</a>
@@ -281,7 +324,7 @@
         replace that software license.
       </p>
 
-      <h2>10. Disclaimer of warranties</h2>
+      <h2 id="10-disclaimer-of-warranties">10. Disclaimer of warranties</h2>
       <p>
         THE SERVICE AND SOFTWARE ARE PROVIDED "AS IS" AND "AS AVAILABLE",
         WITHOUT WARRANTIES OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING
@@ -292,7 +335,7 @@
         who already controls your device.
       </p>
 
-      <h2>11. Limitation of liability</h2>
+      <h2 id="11-limitation-of-liability">11. Limitation of liability</h2>
       <p>
         TO THE MAXIMUM EXTENT PERMITTED BY LAW, VERITAS ARK IS NOT LIABLE FOR
         INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, OR
@@ -307,14 +350,14 @@
         us to limit.
       </p>
 
-      <h2>12. Your responsibility for misuse</h2>
+      <h2 id="12-your-responsibility-for-misuse">12. Your responsibility for misuse</h2>
       <p>
         You will cover Veritas Ark for claims, losses, and reasonable costs
         that come from your misuse of the service or from your violation of
         these Terms or of the law, to the extent the law allows that.
       </p>
 
-      <h2>13. Termination</h2>
+      <h2 id="13-termination">13. Termination</h2>
       <p>
         You may stop using the service at any time. We may suspend or end
         access if you break these Terms, if the account is used for abuse, if
@@ -330,7 +373,7 @@
         early.
       </p>
 
-      <h2>14. Changes to these Terms</h2>
+      <h2 id="14-changes-to-these-terms">14. Changes to these Terms</h2>
       <p>
         We may update these Terms by posting a new version on this page and
         changing the Last updated date. If you keep using the service after
@@ -338,7 +381,7 @@
         separate acceptance screen for a Terms update.
       </p>
 
-      <h2>15. Governing law</h2>
+      <h2 id="15-governing-law">15. Governing law</h2>
       <p>
         These Terms are governed by the laws of the Republic of Paraguay,
         without regard to conflict-of-law rules. The courts of Asunción,
@@ -347,14 +390,17 @@
         somewhere else or under another law.
       </p>
 
-      <h2>16. Contact</h2>
+      <h2 id="16-contact">16. Contact</h2>
       <p>
         Veritas Ark<br />
         Asunción, Paraguay<br />
         <a href="mailto:contact@veritasvpn.cloud">contact@veritasvpn.cloud</a><br />
         <a href="/contact">Contact page</a>
       </p>
+        </div>
     </div>
+  </div>
+
   </main>
 
   <footer class="footer">
@@ -413,5 +459,7 @@
     </div>
 </footer>
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+  <script type="module" src="/js/premium-pages.js?v=pp7"></script>
+  <script type="module" src="/js/legal-premium.js?v=pp7"></script>
 </body>
 </html>

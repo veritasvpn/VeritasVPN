@@ -502,7 +502,7 @@ test("LatAm privacy mini-study: EN/ES pages, hreflang, sitemap, Learn hubs, and 
 
   assert.equal(locs.filter((l) => l === enUrl).length, 1, "EN study listed once in sitemap");
   assert.equal(locs.filter((l) => l === esUrl).length, 1, "ES study listed once in sitemap");
-  assert.equal(locs.length, 103, "sitemap has 103 URLs (93 + 10 Spanish Learn articles from PR 4)");
+  assert.equal(locs.length, 108, "sitemap has 108 URLs (93 + 10 Spanish Learn articles from PR 4 + 5 Spanish legal/support pages from PR 7)");
 
   assert.ok(read("website/learn/index.html").includes('href="/learn/latam-website-privacy-study-2026"'));
   assert.ok(read("website/es/learn/index.html").includes('href="/es/learn/estudio-privacidad-web-latam-2026"'));
@@ -626,4 +626,41 @@ test("PR 4: Learn hub and articles use the premium shell, separated breadcrumbs,
     assert.match(page, /data-pp-toc/, path + " has the On this page TOC");
     assert.match(page, /<h2 id="[^"]+">/, path + " gives headings ids for the TOC");
   }
+});
+
+test("PR 7: legal, transparency, cookies, support and contact pages use the premium shell, and the 5 missing Spanish pages exist", () => {
+  const pairs = [
+    ["privacy", "privacy"], ["terms", "terms"], ["transparency", "transparency"], ["cookies", "cookies"],
+    ["contact", "contact"], ["support", "support"], ["pay-stablecoin", "pay-stablecoin"],
+  ];
+  const sitemap = read("website/sitemap.xml");
+  for (const [en, es] of pairs) {
+    const enUrl = "https://veritasvpn.cloud/" + en;
+    const esUrl = "https://veritasvpn.cloud/es/" + es;
+    const enHtml = read("website/" + en + ".html");
+    const esHtml = read("website/es/" + es + ".html");
+    for (const [html, path] of [[enHtml, en], [esHtml, "es/" + es]]) {
+      assert.match(html, /\/css\/premium-pages\.css/, path + " loads the kit CSS");
+      assert.match(html, /class="pp-progress"/, path + " has the reading progress bar");
+      assert.match(html, /class="pp-lang-switch"/, path + " has the EN/ES switch");
+      assert.ok(html.includes('hreflang="es" href="' + esUrl + '"'), path + " hreflang es");
+      assert.ok(html.includes('hreflang="en" href="' + enUrl + '"'), path + " hreflang en");
+    }
+    assert.match(esHtml, /<html lang="es">/, es + " is Spanish");
+    assert.ok(esHtml.includes('rel="canonical" href="' + esUrl + '"'), es + " canonical");
+    assert.ok(enHtml.includes('href="/es/' + es + '" hreflang="es"'), en + " EN switch to ES");
+    assert.ok(esHtml.includes('href="/' + en + '" hreflang="en"'), es + " ES switch to EN");
+    assert.ok(sitemap.includes("<loc>" + esUrl + "</loc>"), "sitemap lists " + esUrl);
+  }
+  for (const path of ["website/privacy.html", "website/terms.html", "website/transparency.html", "website/cookies.html", "website/support.html", "website/es/privacy.html", "website/es/terms.html", "website/es/transparency.html", "website/es/cookies.html", "website/es/support.html"]) {
+    assert.match(read(path), /data-pp-toc/, path + " has the On this page TOC");
+  }
+  for (const path of ["website/es/privacy.html", "website/es/transparency.html", "website/es/contact.html"]) {
+    const html = read(path);
+    assert.match(html, /Asunción, Paraguay/, path);
+    assert.match(html, /contact@veritasvpn\.cloud/, path);
+    for (const banned of ["García", "Vacchetta", "5111281", "RUC"]) assert.equal(html.includes(banned), false, path + " must not publish " + banned);
+  }
+  assert.match(read("website/es/transparency.html"), /5 de noviembre de 2026/);
+  assert.match(read("website/es/transparency.html"), /24 de octubre de 2026/);
 });

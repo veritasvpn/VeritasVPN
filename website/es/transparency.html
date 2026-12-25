@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Transparencia — VeritasVPN</title>
+  <meta name="description" content="Transparencia de VeritasVPN: qué guardamos, qué no guardamos, qué pasa con la IP de conexión, registros, copias de seguridad y límites." />
+  <link rel="stylesheet" href="/css/style-typography1.css?v=speed9" />
+  <link rel="stylesheet" href="/css/legal.css" />
+  <link rel="stylesheet" href="/css/motion.css?v=motion1">
+  <link rel="stylesheet" href="/css/premium-pages.css?v=pp7">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="canonical" href="https://veritasvpn.cloud/es/transparency">
+  <link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/transparency">
+  <link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/transparency">
+  <link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/transparency">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="VeritasVPN">
+  <meta property="og:locale" content="es_LA">
+  <meta property="og:title" content="Transparencia — VeritasVPN">
+  <meta property="og:description" content="Transparencia de VeritasVPN: qué guardamos, qué no guardamos, qué pasa con la IP de conexión, registros, copias de seguridad y límites.">
+  <meta property="og:url" content="https://veritasvpn.cloud/es/transparency">
+  <meta property="og:image" content="https://veritasvpn.cloud/assets/og-es.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="VeritasVPN">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Transparencia — VeritasVPN">
+  <meta name="twitter:description" content="Transparencia de VeritasVPN: qué guardamos, qué no guardamos, qué pasa con la IP de conexión, registros, copias de seguridad y límites.">
+  <meta name="twitter:image" content="https://veritasvpn.cloud/assets/og-es.png">
+  <meta name="twitter:image:alt" content="VeritasVPN">
+</head>
+<body class="pp-legal-body"><nav class="navbar" id="navbar">
+    <div class="container">
+      <a href="/es/" class="logo"><img src="/assets/logo-mark-v2.webp" alt="" class="logo-mark" width="36" height="36">
+        <span class="logo-text">Veritas<span class="logo-highlight">VPN</span></span></a>
+      <ul class="nav-links">
+                <li><a href="/es/learn/">Aprender</a></li>
+                <li><a href="/es/check/">Comprobar</a></li>
+                <li><a href="/es/#pricing">Precios</a></li>
+                <li><a href="/downloads">Descargar</a></li>
+                <li><a href="/es/#faq">Preguntas</a></li>
+      </ul>
+      <div class="nav-auth">
+        <div id="navAuthLoggedOut" class="nav-auth-logged-out">
+          <a href="/?signin=1" class="btn btn-primary nav-login">Entrar</a>
+        </div>
+        <div id="navAuthLoggedIn" class="nav-auth-logged-in is-hidden">
+          <span id="navPlanBadge" class="nav-plan-badge" hidden>Inactivo</span>
+          <button type="button" class="nav-user-btn" id="navUserMenuBtn" aria-haspopup="true" aria-expanded="false"><span class="nav-user-avatar" aria-hidden="true"></span>
+            <span id="navUserEmail" class="nav-user-email"></span>
+          </button>
+          <div class="nav-user-menu" id="navUserMenu" role="menu">
+            <a href="/account/" class="nav-user-menu-item" role="menuitem">Abrir el panel</a>
+            <button type="button" class="nav-user-menu-item nav-user-menu-item--signout" id="authSignOutAll" role="menuitem">Cerrar sesión en todos los dispositivos</button>
+            <button type="button" class="nav-user-menu-item nav-user-menu-item--signout" id="authSignOut" role="menuitem">Cerrar sesión en este dispositivo</button>
+          </div>
+        </div>
+      </div>
+      <button class="mobile-toggle" id="mobileToggle" aria-label="Abrir menú"><span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+  <div class="pp-progress" aria-hidden="true"></div>
+
+  <main class="legal-page pp-legal">
+  <div class="pp-backdrop pp-legal-backdrop" aria-hidden="true">
+    <div class="pp-aurora"></div>
+    <div class="pp-grid"></div>
+  </div>
+  <div class="pp-legal-wrap">
+    <div class="pp-lang pp-legal-lang">
+      <nav class="pp-lang-switch" aria-label="Idioma">
+        <a href="/transparency" hreflang="en" lang="en">EN</a>
+        <a href="/es/transparency" hreflang="es" lang="es" aria-current="true">ES</a>
+      </nav>
+    </div>
+    <div class="pp-legal-layout">
+      <aside class="pp-legal-aside"><nav class="pp-toc pp-toc--sticky pp-legal-toc" data-pp-toc aria-label="En esta página">
+          <details class="pp-toc-mobile pp-legal-toc-box">
+            <summary>En esta página</summary>
+            <p class="pp-legal-toc-title" aria-hidden="true">En esta página</p>
+            <ol>
+            <li><a href="#what-this-is">Qué es esta página</a></li>
+            <li><a href="#what-we-keep">Lo que conservamos</a></li>
+            <li><a href="#what-we-do-not-keep">Lo que no conservamos</a></li>
+            <li><a href="#connecting-ip">Qué sucede con la IP de conexión</a></li>
+            <li><a href="#logs">Registros y duración de la conservación de los datos</a></li>
+            <li><a href="#backups">Copias de seguridad</a></li>
+            <li><a href="#monitoring">Monitoreo</a></li>
+            <li><a href="#shield">DNS y Veritas Shield</a></li>
+            <li><a href="#apps">Aplicaciones, comprobaciones y diagnósticos</a></li>
+            <li><a href="#third-parties">Terceros</a></li>
+            <li><a href="#requests">Si nos piden datos</a></li>
+            <li><a href="#limits">Límites, expresados con claridad</a></li>
+            <li><a href="#contact">Contacto</a></li>
+            </ol>
+          </details>
+        </nav>
+      </aside>
+    <div class="container pp-legal-doc">
+      <header class="pp-legal-head pp-hero-in">
+      <h1 class="pp-sheen">Transparencia</h1>
+      <p class="legal-meta">Última actualización: 5 de noviembre de 2026. Veritas Ark, Asunción, Paraguay. <a href="mailto:contact@veritasvpn.cloud">contact@veritasvpn.cloud</a>. Esta página explica los controles que subyacen a la <a href="/es/privacy">Política de privacidad</a>. No sustituye a dicha política ni constituye una auditoría.</p>
+      <svg class="pp-draw pp-legal-art" data-reveal viewBox="0 0 220 110" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M30 55s30-34 80-34 80 34 80 34-30 34-80 34-80-34-80-34z" stroke="#38dcf5" stroke-width="3"/><circle cx="110" cy="55" r="18" stroke="#7aa2ff" stroke-width="3"/><circle cx="110" cy="55" r="5" stroke="#e6eef8" stroke-width="3"/><path d="M176 14v22M176 14h22l-6 6 6 6h-22" stroke="#7aa2ff" stroke-width="3"/></svg>
+      </header>
+
+      <h2 id="what-this-is">Qué es esta página</h2>
+      <p>
+        Un operador, Veritas Ark, gestiona VeritasVPN. Los servidores VPN y la base de datos de cuentas se encuentran en Paraguay. No se publica ningún informe de auditoría independiente. El código fuente es público bajo la Business Source License. Un <a href="/canary.txt">«canario de órdenes judiciales»</a> indica si hemos recibido una orden secreta que no podemos describir.
+        </p>
+      <p>
+        Entiende esto como una descripción del código en el repositorio público. No es una afirmación de que una persona con acceso al equipo no pueda ver el estado en tiempo real. No es una afirmación de que no guardemos ningún registro, ni de que el servicio solo funcione con RAM. La base de datos de cuentas, las métricas, la lista de filtros DNS y las copias de seguridad están en el disco. La IP de conexión se gestiona como se describe a continuación.
+        </p>
+
+      <h2 id="what-we-keep">Lo que conservamos</h2>
+      <h3>Cuenta</h3>
+      <ul>
+        <li>Una dirección de correo electrónico, si te registras con una. Una cuenta con ID de cuenta no tiene correo electrónico. El correo electrónico es opcional.</li>
+        <li>Un hash bcrypt de la contraseña. No almacenamos la contraseña en sí.</li>
+        <li>El ID de la cuenta, el plan, el estado de la suscripción, la fecha de creación de la cuenta y la fecha de verificación del correo electrónico.</li>
+        <li>Hashes SHA-256 de tokens de actualización, tokens de verificación de correo electrónico y tokens de restablecimiento de contraseña. No almacenamos esos tokens de forma visible.</li>
+      </ul>
+      <p>
+        Los tokens de acceso duran 1 hora de forma predeterminada. Los hashes de los tokens de actualización duran 7 días de forma predeterminada. Los enlaces de verificación caducan en 1 hora. Los enlaces para restablecer la contraseña caducan en 20 minutos. Las cuentas de correo electrónico que nunca se verifican se eliminan pasadas 72 horas. Esa limpieza se realiza cada 6 horas.
+        </p>
+
+      <h3>Dispositivo y túnel</h3>
+      <p>Mientras un peer esté pendiente o activo, y durante 30 días después de que se elimine, almacenamos:</p>
+      <ul>
+        <li>La clave pública de WireGuard y una clave precompartida utilizadas para operar el túnel.</li>
+        <li>La IP del túnel asignada, el servidor, el estado y la hora de creación.</li>
+        <li>La última hora de «handshake». Eso es una marca de tiempo, no una dirección.</li>
+        <li>Un ID de dispositivo aleatorio por instalación. La aplicación lo crea en el dispositivo para que una cuenta pueda tener un par por instalación, hasta el límite de dispositivos del plan. No es un IMEI, un ID de Android, un ID de publicidad ni una dirección MAC. El registro creado por el par almacena un hash corto del mismo, no el valor sin procesar.</li>
+        <li>Nombre del dispositivo, plataforma, modelo, versión del sistema operativo y versión del cliente. Android envía el fabricante y el modelo. La aplicación de Linux y la aplicación de Windows pueden enviar el nombre del ordenador como modelo del dispositivo. La aplicación de Windows identifica la plataforma como Windows. Estos son datos que se muestran para la cuenta, y el ID del dispositivo también es la forma en que se aplica el límite de dispositivos. El registro del servicio de Windows permanece en ese PC, contiene nombres de operaciones y códigos numéricos, no incluye direcciones y no se carga.</li>
+        <li>Las opciones de Veritas Shield de ese peer.</li>
+      </ul>
+      <p>Una cuenta gratuita no puede crear un túnel, por lo que Shield no filtra una cuenta gratuita.</p>
+
+      <h3>Pagos</h3>
+      <ul>
+        <li>Facturación de Google Play, para la aplicación Play. Google procesa el pago. Almacenamos el estado de la compra y de la suscripción, así como el token de compra de Play en la fila de la suscripción. Conservamos ese token para poder comprobar la compra con Google y para que el mismo token no se vincule a una segunda cuenta. No lo enviamos de vuelta a la aplicación. La fila de pago almacena el mismo token que el ID de transacción del proveedor, por lo que un aviso repetido actualiza esa fila en lugar de crear otra. No recibimos números de tarjeta. Las nuevas compras se asocian con un HMAC-SHA256 unidireccional del ID de la cuenta, utilizando una etiqueta pública fija en lugar de una clave secreta. Ese valor no es el ID de la cuenta y no se puede utilizar para iniciar sesión. Las compras iniciadas antes de este cambio aún pueden vincularse utilizando el ID de cuenta que se envió con ellas. Eliminar la cuenta no cancela la suscripción de Google Play.</li>
+        <li>Bitcoin, para el sitio web, la aplicación para Linux y la aplicación para Android instalada desde este sitio web en lugar de desde Google Play. El proceso de pago es BTCPay autoalojado. No se puede pagar con tarjeta por esta vía. Almacenamos el importe, la moneda, el plan, el estado, las marcas de tiempo y un ID de transacción del proveedor asociado a la cuenta. Ese ID es el ID de la factura de BTCPay. Lo conservamos para que un aviso de pago posterior se vincule a ese pago y no se aplique dos veces. La factura de BTCPay está etiquetada con el ID de la cuenta. Un pago con bitcoin que siga pendiente después de 4 días se marcará como fallido y, a continuación, se conservará durante toda la vida útil de la cuenta. Al eliminar la cuenta, se eliminan nuestras filas de pagos. No se elimina la factura del servidor de BTCPay.</li>
+      </ul>
+
+      <h3>Ancho de banda</h3>
+      <p>
+        El nodo VPN suma los bytes enviados y recibidos entre los pares de ese servidor. Prometheus registra esos totales y el número de pares, sin ninguna etiqueta por usuario. Los latidos informan de los mismos totales de todo el servidor, del número de pares y de la última hora de «handshake» de cada par. No informan del historial de tráfico por usuario ni de la IP de conexión.
+        </p>
+
+      <h2 id="what-we-do-not-keep">Lo que no conservamos</h2>
+      <ul>
+        <li>Historial de navegación</li>
+        <li>Un registro de los nombres DNS que busca. Un nombre bloqueado puede retenerse durante breves períodos en la sección «Shield». Las búsquedas permitidas no se almacenan.</li>
+        <li>El contenido de tu tráfico VPN.</li>
+        <li>Tu IP de conexión real en la base de datos de la cuenta, el registro de conexiones o una copia de seguridad. Ninguna copia de seguridad contiene una IP de usuario real.</li>
+      </ul>
+
+      <h2 id="connecting-ip">Qué sucede con la IP de conexión</h2>
+      <p>
+        Cuando una aplicación solicita un túnel, esa solicitud de API llega a través de Cloudflare. El nginx de origen rellena <code>X-Real-IP</code> a partir del encabezado connecting-IP de Cloudflare cuando dicho encabezado está presente y, de lo contrario, a partir de la dirección de conexión inmediata. El servicio de cuentas y el gestor de WireGuard leen <code>X-Real-IP</code>. No leen <code>CF-Connecting-IP</code> ni <code>X-Forwarded-For</code> por sí mismos, porque un cliente puede suplantar esos encabezados si puede acceder a la aplicación directamente. Confían en la dirección que el proxy de origen introduce en <code>X-Real-IP</code>.
+        </p>
+      <p>
+        Esa dirección se utiliza en la memoria para elegir si esta respuesta debe nombrar el punto de enlace del servidor en la LAN o el público. No es una columna del par. La línea de registro creada por el par y el evento publicado para ese par almacenan un hash corto del ID del par, el ID de la cuenta, el ID del dispositivo, la IP del túnel asignada y el endpoint del servidor que se eligió. No almacenan esos valores de forma visible ni tampoco tu IP pública real. El hash son los primeros 8 bytes de SHA-256, sin sal secreta. Una dirección de túnel procede de un grupo pequeño, por lo que ese hash no es un secreto sólido para la dirección del túnel. Tu IP pública real no es una entrada. El ID del servidor VPN se registra de forma visible. Ese ID identifica a nuestro servidor, no a ti.
+        </p>
+      <p>
+        A continuación, el nodo instala el par con una clave pública, una clave precompartida y las direcciones de túnel que el par puede utilizar. No establece su dirección real en el par. Una vez que llegan los paquetes, el kernel de WireGuard conserva la dirección remota actual para poder devolver los paquetes. El agente lee los contadores de bytes y la última hora de «handshake» de ese estado. No copia la dirección remota en esos informes ni en la base de datos.
+        </p>
+      <p>
+        Mientras exista el par, una persona con acceso al servidor puede consultar el estado de WireGuard en tiempo real y ver el punto final actual. Esa es la dirección de un par conectado en ese momento. No escribimos ese estado en la base de datos de cuentas, y la copia de seguridad del clúster está diseñada para no archivarlo. No es un historial de conexiones que conservemos. El núcleo también realiza un seguimiento de los flujos reenviados activos para que el enrutamiento funcione. Este repositorio no archiva esa tabla. Un operador de la máquina puede inspeccionar los flujos activos. No llevamos un registro de destinos.
+        </p>
+      <p>
+        El proxy de origen también mantiene contadores de límite de tasa en la memoria, indexados por la misma dirección de conexión cuando Cloudflare los envía. Los registros de acceso están desactivados, por lo que esos contadores no son un registro de acceso en el disco. Desaparecen cuando se reinicia el proceso del proxy.
+        </p>
+
+      <h2 id="logs">Registros y duración de la conservación de los datos</h2>
+      <p>
+        El nivel del registro de producción es «info». El registro creado por el par se describe más arriba. Algunas líneas del agente sobre un par caducado u obsoleto incluyen el ID interno del par sin cifrar. No incluyen la IP pública real.
+        </p>
+      <p>
+        El nginx de origen y el controlador de entrada tienen desactivados los registros de acceso. No conservamos un archivo de registro de acceso independiente. El nginx de origen envía su registro de errores a /dev/null, por lo que no se conserva una solicitud fallida con la IP del cliente. Esta compilación de nginx no puede ocultar la dirección del cliente dentro de una línea de error, y una canalización a un filtro puede negarse a iniciarse, por lo que, en su lugar, se descarta el registro. El registro de errores propio del controlador de entrada no está desactivado en este repositorio. Una solicitud fallida allí aún puede generar una línea que incluya la IP del cliente. Esa línea permanece en el registro de procesos del controlador. Este repositorio no establece cuánto tiempo lo conserva la plataforma, y nosotros no lo copiamos. Cloudflare puede conservar sus propios registros perimetrales. No controlamos esa retención y no conservamos ninguna copia.
+        </p>
+      <p>
+        El agente de escucha Stealth se inicia en el nivel de registro de errores, en el nodo VPN y en el clúster. Una advertencia registraría la ruta oculta. Aún se pueden escribir líneas de error. Este no es un registro de navegación.
+        </p>
+      <p>
+        Redis se inicia con instantáneas y el archivo «solo añadir» desactivado, con un límite de memoria que expulsa las claves cuando hay presión. Es una caché.
+        </p>
+      <ul>
+        <li>Las claves de límite de tasa de autenticación incluyen la IP del cliente. Algunas también incluyen una dirección de correo electrónico o un ID de cuenta. Los contadores de inicio de sesión caducan al cabo de 1 minuto. El más largo de estos períodos es de 1 hora (creación de cuentas, reenvío de verificaciones y límite por hora para restablecer la contraseña).</li>
+        <li>Las comprobaciones de privacidad del sitio web (IP, sesión DNS y filtración) envían la IP del visitante a nuestra API. Esa API almacena un hash SHA-256 de la IP como clave de contador de un minuto, no la IP sin procesar.</li>
+        <li>La comprobación de phishing mantiene la IP del visitante en la memoria del proceso durante un minuto como máximo y la envía a Cloudflare Turnstile con el token de desafío. No escribe la IP ni la URL comprobada en una línea del registro.</li>
+        <li>Cuando se requiere otra comprobación de seguridad, enviamos la IP del cliente a Cloudflare Turnstile con el token. No anotamos esa IP después de la comprobación.</li>
+        <li>Los pares eliminados, incluidos los metadatos del dispositivo, las claves, la IP del túnel y la última hora de «handshake», se borran 30 días después de su eliminación.</li>
+        <li>Los hashes de los tokens de actualización duran 7 días, o hasta que cierres sesión o elimines la cuenta. Los hashes de los tokens de verificación y restablecimiento duran 1 hora y 20 minutos. Las cuentas de correo electrónico no verificadas duran 72 horas.</li>
+      </ul>
+      <p>
+        Eventos como «par creado» y «cuenta registrada» se publican en NATS. JetStream está habilitado y puede almacenar datos en el disco, pero este repositorio no crea un flujo que capture esos temas. El evento de cuenta contiene el tipo de cuenta (correo electrónico, anónima o dispositivo), pero no la dirección de correo electrónico ni una IP. El registro de inscripciones almacena un hash corto del ID de la cuenta y, en el caso de una cuenta de correo electrónico, un hash corto del correo electrónico.
+        </p>
+
+      <h2 id="backups">Copias de seguridad</h2>
+      <p>
+        La copia de seguridad del clúster vuelca la base de datos de Veritas y la base de datos de BTCPay, la configuración y los secretos de Kubernetes y la clave privada de WireGuard del servidor. No ejecuta un comando de estado de WireGuard en el archivo. Ese resultado del estado contendría la IP pública real de cada par, por lo que se omite. Antes de cifrar el archivo, una comprobación impide continuar si el directorio intermedio contiene un punto final de par. Los archivos locales con más de 14 días de antigüedad se eliminan. Las copias cifradas en Cloudflare R2 se eliminan de forma predeterminada al cabo de 60 días.
+        </p>
+      <p>
+        La base de datos incluye la propia dirección del servidor VPN. Esa es la dirección a la que se conectan los clientes. No es tu dirección. La tabla de pares no tiene columna de punto final ni columna de IP de cliente.
+        </p>
+      <p>
+        Un script de copia de seguridad de PostgreSQL independiente, cuando se utiliza, conserva 7 copias diarias, 4 semanales y 3 mensuales. Las copias mensuales se eliminan al cabo de unos 93 días. Se cifra con GPG cuando se configura un destinatario. Las instantáneas de recuperación de un solo nodo se eliminan después de 35 días. Esos scripts también eliminan los puntos finales de los pares del texto de WireGuard que copian.
+        </p>
+      <p>
+        Ninguna copia de seguridad contiene una IP de usuario real. El 24 de octubre de 2026, un operador eliminó todas las copias de seguridad antiguas que contenían un punto de conexión de WireGuard o una IP real de usuario, tanto en el servidor como en Cloudflare R2 externo. Solo quedó una copia de seguridad limpia realizada después de esa corrección. El repositorio no realiza esa eliminación por sí solo. Fue el operador quien lo hizo. Los nuevos archivos siguen los periodos de retención indicados anteriormente, y los scripts actuales siguen negándose a archivar un punto de conexión de un par.
+        </p>
+      <p>
+        Una cuenta eliminada puede permanecer dentro de una copia de seguridad hasta que esta caduque. No utilizamos las copias de seguridad para restaurar una cuenta eliminada en el servicio activo, excepto para recuperarla tras un incidente.
+        </p>
+
+      <h2 id="monitoring">Monitoreo</h2>
+      <p>
+        Prometheus conserva 21 días de métricas, con un límite de 10 GB. El agente VPN exporta los recuentos de pares, los bytes agregados de entrada y salida, los recuentos de solicitudes y bloqueos de DNS, el tamaño de la lista de bloqueos y los contadores de errores. Los contadores de bloqueo de DNS solo se etiquetan por categoría. No hay etiqueta por usuario, ni nombre de consulta, ni IP de cliente. Los exportadores de bases de datos, Redis, nodos y sondas informan de si esos sistemas están activos. No son un registro de navegación.
+        </p>
+      <p>
+        Un «worker» de tiempo de actividad comprueba si el sitio web, la API, la facturación, la comprobación de salida y el «listener» Stealth responden. Almacena contadores de aciertos y errores. Puede enviar un mensaje de Telegram que indique qué comprobación ha fallado. Ese mensaje no incluye la IP de ningún visitante.
+        </p>
+
+      <h2 id="shield">DNS y Veritas Shield</h2>
+      <p>
+        Shield es un filtro DNS para clientes de WireGuard que utilizan el resolutor dentro del túnel. Premium empieza bloqueando el malware, el phishing, las estafas, la minería de criptomonedas y los nombres de rastreadores. Los anuncios y los dominios para adultos permanecen desactivados hasta que el usuario Premium los active. Un bloqueo es una respuesta NXDOMAIN. No elimina los anuncios ni los rastreadores de una página.
+        </p>
+      <p>Las búsquedas permitidas no se almacenan. Un bloqueo no se escribe en un registro. Cuando se bloquea un nombre:</p>
+      <ul>
+        <li>La puerta de enlace conserva ese nombre en un mapa de deduplicación durante un máximo de 10 minutos, junto con la IP del túnel y la categoría, para que no se vuelva a anunciar el mismo bloque. El aviso que puede mostrar la aplicación permanece en la memoria de la pasarela hasta 90 segundos.</li>
+        <li>Una clave Redis conserva esa notificación durante 2 minutos (120 segundos), identificada por la IP del túnel. Redis no está escribiendo instantáneas ni un archivo de solo adición. La clave se elimina cuando se elimina el par.</li>
+        <li>Los totales de los bloques de sesión, sin nombres, se introducen por la IP del túnel. Caducan después de 2 horas sin actualizarse o cuando se elimina el par.</li>
+        <li>Los totales de la cuenta por categoría, sin nombres, se conservan durante 8 días y se eliminan cuando se elimina la cuenta. La presión de la memoria puede hacer que se eliminen antes.</li>
+        <li>Prometheus conserva los recuentos agregados, etiquetados por categoría y no por nombre, durante 21 días.</li>
+      </ul>
+      <p>
+        Los nombres que no están bloqueados se reenvían con DNS sobre HTTPS a cloudflare-dns.com y dns.google. Esos proveedores ven los nombres de host. La lista de nombres que rechazamos se descarga y se puede almacenar en caché en el disco. Ese archivo es la lista de filtros públicos, no un registro de sus búsquedas.
+        </p>
+
+      <h2 id="apps">Aplicaciones, comprobaciones y diagnósticos</h2>
+      <p>
+        La aplicación para Android no solicita permiso de ubicación. El mapa de conexión dibuja un punto fijo para el servidor en Paraguay. No lee la ubicación del dispositivo. El mapa de la aplicación para Linux y el mapa de la aplicación para Windows también muestran la ubicación del servidor. La aplicación para Windows no solicita acceso a la ubicación.
+        </p>
+      <p>
+        Una vez que la aplicación para Android se conecta, solicita a api.ipify.org, ifconfig.me e icanhazip.com la dirección pública que se ve a través de la VPN. Esas solicitudes están vinculadas a la red VPN, incluso en el modo Oculto. No almacenamos la dirección que devuelven. La aplicación para Linux solicita a api.ipify.org el mismo tipo de comprobación de salida. No se pone en contacto con ifconfig.me ni con icanhazip.com. La aplicación para Windows no se pone en contacto con esos hosts. La extensión de Chrome aún no está disponible (próximamente). Puede pedir a ipwho.is una ubicación aproximada para que su mapa pueda colocar un marcador, y puede ponerse en contacto con api.ipify.org. El resultado permanece en la extensión. La extensión no registra los sitios de destino en nuestros servidores.
+        </p>
+      <p>
+        Los diagnósticos permanecen en el dispositivo a menos que actives el uso compartido y envíes el informe tú mismo, desde tu propia aplicación de correo electrónico. Un informe puede incluir la versión de la aplicación, el sistema operativo, el modelo del dispositivo, el estado de la conexión, el transporte, la antigüedad del «handshake», la dirección del servidor y el último error anonimizado. No incluye claves de WireGuard ni tokens de sesión. No lo recibimos a menos que envíes ese correo electrónico.
+        </p>
+      <p>
+        La comprobación de la IP en este sitio web devuelve la IP de la solicitud y los datos aproximados de Cloudflare Edge para esa visualización de página, y tu navegador puede cargar un mapa de OpenStreetMap a partir de ellos. No creamos ningún perfil a partir de ello. La prueba de fuga de DNS resuelve nombres de corta duración a través de edns.ip-api.com. No gestionamos esa autoridad DNS y no almacenamos esos nombres de consulta. La comprobación de filtraciones envía el correo electrónico que escribes a nuestra función Edge y, a continuación, a XposedOrNot. No almacenamos ese correo electrónico. La comprobación del navegador puede abrir una conexión WebRTC con un servidor STUN de Google y puede consultar a api64.ipify.org sobre IPv6. Esas llamadas se producen en tu navegador. No almacenamos el resultado.
+        </p>
+      <p>
+        Algunas páginas de descarga se preconectan a fonts.gstatic.com. Esa solicitud puede enviar tu dirección IP a Google. Esas páginas no cargan una hoja de estilo de fuentes. La página de inicio de marketing no establece una conexión previa.
+        </p>
+
+      <h2 id="third-parties">Terceros</h2>
+      <p>No vendemos datos personales. Estas partes aparecen en el servicio:</p>
+      <ul>
+        <li><strong>Cloudflare</strong> : alojamiento de sitios web, el túnel delante del origen, Turnstile, almacenamiento de copias de seguridad R2 y DNS sobre HTTPS para los reenvíos de Veritas Shield. Cloudflare ve las IP de los clientes para el tráfico del sitio y de la API de acuerdo con sus propias políticas.</li>
+        <li><strong>Google</strong> : DNS-over-HTTPS para las reenvíos de Veritas Shield, Google Play Billing, la preconexión de fuentes en algunas páginas de descarga y el servidor STUN de la comprobación del navegador.</li>
+        <li><strong>Resend</strong> : correo electrónico de verificación y restablecimiento de contraseña. El mensaje incluye la dirección a la que se envía.</li>
+        <li><strong>El buzón de contact@veritasvpn.cloud</strong> : los mensajes que nos envías, incluida la dirección desde la que escribiste.</li>
+        <li><strong>BTCPay</strong> : autoalojado por nosotros, para facturas de Bitcoin.</li>
+        <li><strong>api.ipify.org, ifconfig.me, icanhazip.com, api64.ipify.org, ipwho.is, edns.ip-api.com y XposedOrNot</strong> : las comprobaciones descritas anteriormente.</li>
+        <li><strong>GitHub</strong> : solo si abres un issue público.</li>
+        <li><strong>Telegram</strong> : alertas operativas para nosotros. Una alerta de nueva cuenta indica el tipo de cuenta. Una alerta de pago indica el método de pago y si se trataba de una prueba. Esos mensajes no incluyen una dirección de correo electrónico, un ID de cuenta ni una dirección IP. Las alertas de tiempo de actividad indican cuál es la comprobación que ha fallado.</li>
+        <li><strong>OpenStreetMap</strong> : mosaicos de mapas cargados en tu navegador durante la comprobación de la IP. No recibimos ninguna copia de esa solicitud de mosaico más allá de lo que Cloudflare ya considera tráfico normal del sitio.</li>
+      </ul>
+
+      <h2 id="requests">Si nos piden datos</h2>
+      <p>
+        Revisamos las solicitudes. Exigimos un proceso legal válido en virtud de la legislación paraguaya u otro proceso que estemos legalmente obligados a cumplir. Limitamos la solicitud a lo que abarca la orden. Se lo comunicamos al usuario cuando la ley lo permite.
+        </p>
+      <p>
+        Si se les obliga, los sistemas activos podrían generar una dirección de correo electrónico cuando la cuenta tenga una, un hash de contraseña, hashes de tokens de sesión, metadatos de dispositivos y túneles, la última hora de «handshake» y registros de pagos, incluido un token de compra de Play o un ID de transacción del proveedor almacenado por nuestra parte. BTCPay podría generar facturas etiquetadas con un ID de cuenta.
+        </p>
+      <p>
+        No podemos proporcionar el historial de navegación, un registro de consultas DNS, el contenido del tráfico ni tu IP de conexión real a partir de la base de datos de cuentas, el registro de conexiones o una copia de seguridad. Ninguna copia de seguridad contiene una IP real de usuario. El 24 de octubre de 2026, un operador eliminó todas las copias de seguridad antiguas que contenían un punto de conexión de WireGuard o una IP real de usuario, tanto en el servidor como en el R2 externo. Una consulta en tiempo real a WireGuard en el servidor puede mostrar el punto final actual de un par que esté conectado en ese momento. Un nombre bloqueado solo puede existir durante los breves períodos mencionados anteriormente. Las claves de límite de tasa de Redis y una comprobación de Turnstile solo existen para sus ventanas. Cloudflare puede tener registros de edge que nosotros no tenemos. El <a href="/canary.txt">canario de órdenes judiciales</a> es la declaración pública sobre órdenes secretas.
+        </p>
+
+      <h2 id="limits">Límites, claramente establecidos</h2>
+      <ul>
+        <li>Un único operador gestiona el servicio. No hay una segunda organización que tenga las claves.</li>
+        <li>No se ha publicado ninguna auditoría independiente.</li>
+        <li>Mantenemos cuentas, pagos, metadatos de pares, registros operativos y métricas agregadas. Esta página no indica lo contrario.</li>
+        <li>La base de datos, Prometheus, la caché de la lista de filtros DNS y las copias de seguridad están en el disco. Ninguna copia de seguridad contiene una IP de usuario real. El estado del núcleo en tiempo real en el servidor VPN sigue teniendo el punto final actual de un par conectado.</li>
+        <li>Cloudflare y los proveedores de DNS ascendentes ven datos que nosotros no almacenamos.</li>
+        <li>Paraguay no es objeto de una decisión de adecuación de la Comisión Europea. No hemos designado a ningún representante en la UE ni en el Reino Unido. El uso de la VPN implica que los metadatos de la cuenta y del túnel se procesan en Paraguay, ya que es allí donde se presta el servicio.</li>
+      </ul>
+
+      <h2 id="contact">Contacto</h2>
+      <p>
+        Veritas Ark <br />Asunción, Paraguay <br /><a href="mailto:contact@veritasvpn.cloud">contact@veritasvpn.cloud</a>
+        </p>
+      <p>
+        <a href="/es/privacy">Política de privacidad</a> · <a href="/es/terms">Términos</a> · <a href="/es/cookies">Cookies</a> · <a href="/es/contact">Contacto</a> · <a href="/canary.txt">canario de órdenes judiciales</a>
+        </p>
+        </div>
+    </div>
+  </div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a href="/" class="logo"><img src="/assets/logo-mark.png" alt="" class="logo-mark" width="40" height="40">
+                    <span class="logo-text">Veritas<span class="logo-highlight">VPN</span></span></a>
+                <p>La verdad sobre la privacidad en línea. WireGuard desde Paraguay, más Veritas Shield. Código disponible bajo BSL.</p>
+                <div class="footer-social">
+                    <a href="https://github.com/veritasvpn/VeritasVPN" target="_blank" rel="noopener" aria-label="GitHub"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg></a>
+                </div>
+            </div>
+            <div class="footer-links">
+                <h2 class="footer-heading">Producto</h2>
+                <ul>
+                    <li><a href="/es/learn/">Aprender</a></li>
+                    <li><a href="/es/check/">Comprobación de privacidad</a></li>
+                    <li><a href="/#network">Red</a></li>
+                    <li><a href="/#dns">Veritas Shield</a></li>
+                    <li><a href="/#pricing">Precios</a></li>
+                    <li><a href="/downloads">Descargar</a></li>
+                    <li><a href="/downloads">Guías de instalación</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h2 class="footer-heading">Confianza</h2>
+                <ul>
+                    <li><a href="/transparency">Transparencia</a></li>
+                    <li><a href="/canary.txt">Canario de órdenes judiciales</a></li>
+                    <li><a href="https://github.com/veritasvpn/VeritasVPN" target="_blank" rel="noopener">Código (BSL)</a></li>
+                    <li><a href="/contact">Contacto</a></li>
+                    <li><a href="/support">Soporte</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h2 class="footer-heading">Legal</h2>
+                <ul>
+                    <li><a href="/privacy">Privacidad</a></li>
+                    <li><a href="/es/terms">Términos</a></li>
+                    <li><a href="/terms" lang="en" hreflang="en">Terms (English)</a></li>
+                    <li><a href="/transparency">Transparencia</a></li>
+                    <li><a href="/cookies">Cookies</a></li>
+                    <li><a href="/contact">Contacto</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 VeritasVPN. Todos los derechos reservados.</p>
+            <p class="footer-tagline">Paraguay · WireGuard · BSL en GitHub</p>
+        </div>
+    </div>
+</footer>
+  <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+  <script type="module" src="/js/premium-pages.js?v=pp7"></script>
+  <script type="module" src="/js/legal-premium.js?v=pp7"></script>
+</body>
+</html>

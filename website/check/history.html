@@ -30,6 +30,7 @@
   <link rel="stylesheet" href="/css/check-tool.css?v=retest1">
   <link rel="stylesheet" href="/css/check-history.css?v=history1">
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
+  <link rel="stylesheet" href="/css/premium-pages.css?v=pp7">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="/assets/favicon.png">
   <script type="application/ld+json">
@@ -81,11 +82,11 @@
     </div>
   </nav>
 
-  <main id="main" class="tool-page history-page" data-tool="history" data-history-page>
+  <main id="main" class="tool-page history-page pp-history" data-tool="history" data-history-page>
     <div class="tool-backdrop" aria-hidden="true"><div class="tool-aurora" data-ambient-loop></div></div>
     <header class="tool-hero history-hero">
       <div class="container">
-        <div class="tool-hero-copy">
+        <div class="tool-hero-copy pp-hero-in">
           <div class="tool-hero-top">
             <a class="tool-back" href="/check/">← All checks</a>
             <nav class="tool-lang" aria-label="Language">
@@ -94,7 +95,7 @@
             </nav>
           </div>
           <p class="tool-kicker">History</p>
-          <h1 class="tool-title">Your privacy score history</h1>
+          <h1 class="tool-title pp-sheen">Your privacy score history</h1>
           <p class="tool-sub">Results you chose to save, kept only in this browser on this device.</p>
         </div>
       </div>
@@ -102,7 +103,7 @@
 
     <section class="tool-results history-body" aria-label="Saved results">
       <div class="container">
-        <div class="history-notes">
+        <div class="history-notes pp-card" data-spotlight>
           <p>Your history lives only on this device. It is never sent to VeritasVPN, and it disappears if you clear this site's data. A private window may drop it when you close it.</p>
           <h2>How the score works</h2>
           <p>Each saved result gets one point for every check that looks private. Checks we couldn't determine are counted separately as unknown. The score is a summary of these checks, not a guarantee.</p>
@@ -124,7 +125,7 @@
         <p class="history-status" id="historyStatus" role="status"></p>
         <div class="history-empty" id="historyEmpty">
           <p id="historyEmptyText">No saved results yet. Run a check, then choose "Save this result on this device" under the result.</p>
-          <a class="btn btn-primary" href="/check/report">Run the full report</a>
+          <a class="btn btn-primary pp-shine" href="/check/report">Run the full report</a>
         </div>
         <ol class="history-list" id="historyList" aria-label="Saved results"></ol>
       </div>
@@ -188,5 +189,6 @@
 
   <script type="module" src="/js/check-history.js?v=history1"></script>
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+  <script type="module" src="/js/premium-pages.js?v=pp7"></script>
 </body>
 </html>

@@ -30,6 +30,7 @@
   <link rel="stylesheet" href="/css/check-tool.css?v=retest1">
   <link rel="stylesheet" href="/css/check-history.css?v=history1">
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
+  <link rel="stylesheet" href="/css/premium-pages.css?v=pp7">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -81,11 +82,11 @@
     </div>
   </nav>
 
-  <main id="main" class="tool-page history-page" data-tool="history" data-history-page>
+  <main id="main" class="tool-page history-page pp-history" data-tool="history" data-history-page>
     <div class="tool-backdrop" aria-hidden="true"><div class="tool-aurora" data-ambient-loop></div></div>
     <header class="tool-hero history-hero">
       <div class="container">
-        <div class="tool-hero-copy">
+        <div class="tool-hero-copy pp-hero-in">
           <div class="tool-hero-top">
             <a class="tool-back" href="/es/check/">← Todas las pruebas</a>
             <nav class="tool-lang" aria-label="Idioma">
@@ -94,7 +95,7 @@
             </nav>
           </div>
           <p class="tool-kicker">Historial</p>
-          <h1 class="tool-title">Tu historial de puntuación de privacidad</h1>
+          <h1 class="tool-title pp-sheen">Tu historial de puntuación de privacidad</h1>
           <p class="tool-sub">Resultados que elegiste guardar, guardados solo en este navegador y en este dispositivo.</p>
         </div>
       </div>
@@ -102,7 +103,7 @@
 
     <section class="tool-results history-body" aria-label="Resultados guardados">
       <div class="container">
-        <div class="history-notes">
+        <div class="history-notes pp-card" data-spotlight>
           <p>Tu historial vive solo en este dispositivo. Nunca se envía a VeritasVPN y desaparece si borras los datos de este sitio. Una ventana privada puede borrarlo al cerrarla.</p>
           <h2>Cómo funciona la puntuación</h2>
           <p>Cada resultado guardado suma un punto por cada prueba que parece privada. Las pruebas que no pudimos determinar se cuentan aparte como sin determinar. La puntuación es un resumen de estas pruebas, no una garantía.</p>
@@ -124,7 +125,7 @@
         <p class="history-status" id="historyStatus" role="status"></p>
         <div class="history-empty" id="historyEmpty">
           <p id="historyEmptyText">Todavía no hay resultados guardados. Haz una prueba y luego elige "Guardar este resultado en este dispositivo" debajo del resultado.</p>
-          <a class="btn btn-primary" href="/es/check/report">Hacer el informe completo</a>
+          <a class="btn btn-primary pp-shine" href="/es/check/report">Hacer el informe completo</a>
         </div>
         <ol class="history-list" id="historyList" aria-label="Resultados guardados"></ol>
       </div>
@@ -188,5 +189,6 @@
 
   <script type="module" src="/js/check-history.js?v=history1"></script>
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+  <script type="module" src="/js/premium-pages.js?v=pp7"></script>
 </body>
 </html>

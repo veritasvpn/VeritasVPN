@@ -132,7 +132,7 @@ test("kit is first-party, uses no inline styles, and stays small", () => {
   assert.ok(jsGz <= 6 * 1024, "premium-pages.js is " + jsGz + " bytes gzipped (limit 6 KB)");
 });
 
-test("only the PR 2 to PR 6 pages load the kit, and each loads both kit files; CSP is unchanged", () => {
+test("only the PR 2 to PR 7 pages load the kit, and each loads both kit files; CSP is unchanged", () => {
   const users = walk(website.pathname, ".html").filter((p) => /premium-pages\.(css|js)/.test(readFileSync(p, "utf8"))).map((p) => p.slice(website.pathname.length).replace(/^\//, "")).sort();
   const expected = [
     "404.html", "status.html", "verify-email.html", "reset-password.html",
@@ -206,8 +206,11 @@ test("only the PR 2 to PR 6 pages load the kit, and each loads both kit files; C
     "es/comparar/ivpn.html",
     "es/comparar/proton.html",
     "account/index.html",
+    "privacy.html", "terms.html", "transparency.html", "cookies.html", "contact.html", "support.html", "pay-stablecoin.html",
+    "es/privacy.html", "es/terms.html", "es/transparency.html", "es/cookies.html", "es/contact.html", "es/support.html", "es/pay-stablecoin.html",
+    "check/history.html", "es/check/history.html",
   ].sort();
-  assert.deepEqual(users, expected, "PR 2 to PR 6 opt in the legacy, billing, downloads, install, Learn, SEO and account pages, EN + ES");
+  assert.deepEqual(users, expected, "PR 2 to PR 7 opt in the legacy, billing, downloads, install, Learn, SEO, account, legal, support and history pages, EN + ES");
   for (const rel of users) {
     const html = readFileSync(new URL(rel, website), "utf8");
     assert.match(html, /\/css\/premium-pages\.css/, rel + " loads premium-pages.css");

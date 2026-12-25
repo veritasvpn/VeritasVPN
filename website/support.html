@@ -8,9 +8,13 @@
   <link rel="stylesheet" href="/css/style-typography1.css?v=speed9" />
   <link rel="stylesheet" href="/css/legal.css" />
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
+  <link rel="stylesheet" href="/css/premium-pages.css?v=pp7">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="/assets/favicon.png">
   <link rel="canonical" href="https://veritasvpn.cloud/support">
+  <link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/support">
+  <link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/support">
+  <link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/support">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="VeritasVPN">
   <meta property="og:locale" content="en_US">
@@ -27,7 +31,7 @@
   <meta name="twitter:image" content="https://veritasvpn.cloud/assets/og-image.png">
   <meta name="twitter:image:alt" content="VeritasVPN">
 </head>
-<body>
+<body class="pp-legal-body">
   <nav class="navbar" id="navbar">
     <div class="container">
       <a href="/" class="logo">
@@ -63,48 +67,81 @@
       </button>
     </div>
   </nav>
+  <div class="pp-progress" aria-hidden="true"></div>
 
-  <main class="legal-page support-page">
-    <div class="container">
-      <h1>Support</h1>
+  <main class="legal-page support-page pp-legal">
+  <div class="pp-backdrop pp-legal-backdrop" aria-hidden="true">
+    <div class="pp-aurora"></div>
+    <div class="pp-grid"></div>
+  </div>
+  <div class="pp-legal-wrap">
+    <div class="pp-lang pp-legal-lang">
+      <nav class="pp-lang-switch" aria-label="Language">
+        <a href="/support" hreflang="en" lang="en" aria-current="true">EN</a>
+        <a href="/es/support" hreflang="es" lang="es">ES</a>
+      </nav>
+    </div>
+    <div class="pp-legal-layout">
+      <aside class="pp-legal-aside">
+        <nav class="pp-toc pp-toc--sticky pp-legal-toc" data-pp-toc aria-label="On this page">
+          <details class="pp-toc-mobile pp-legal-toc-box">
+            <summary>On this page</summary>
+            <p class="pp-legal-toc-title" aria-hidden="true">On this page</p>
+            <ol>
+            <li><a href="#account-id">Account ID backup</a></li>
+            <li><a href="#android-always-on">Android Always-on</a></li>
+            <li><a href="#stealth">Stealth / connection modes</a></li>
+            <li><a href="#btcpay">Bitcoin invoice (BTCPay)</a></li>
+            <li><a href="#chrome-vs-full-tunnel">Chrome versus a full tunnel</a></li>
+            <li><a href="#still-stuck">Still stuck</a></li>
+            <li><a href="#related">Related</a></li>
+            </ol>
+          </details>
+        </nav>
+      </aside>
+    <div class="container pp-legal-doc">
+      <header class="pp-legal-head pp-hero-in">
+      <h1 class="pp-sheen">Support</h1>
       <p class="legal-meta">Short answers that match how the product works today. Select a block and paste it.</p>
+      <svg class="pp-draw pp-legal-art" data-reveal viewBox="0 0 220 110" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M62 62V54a48 40 0 0196 0v8" stroke="#38dcf5" stroke-width="3"/><rect x="52" y="58" width="18" height="30" rx="6" stroke="#7aa2ff" stroke-width="3"/><rect x="150" y="58" width="18" height="30" rx="6" stroke="#7aa2ff" stroke-width="3"/><path d="M159 88c0 10-14 14-30 14" stroke="#7aa2ff" stroke-width="3"/><circle cx="124" cy="102" r="4" stroke="#e6eef8" stroke-width="3"/></svg>
+      </header>
 
       <h2 id="account-id">Account ID backup</h2>
       <p>Anonymous accounts download <code>veritasvpn-account.txt</code> once at creation. Email accounts use password reset.</p>
-      <pre class="support-snippet">Anonymous Account ID: when you create one, VeritasVPN shows the Account ID once and downloads veritasvpn-account.txt. Save that .txt file and copy the Account ID before you leave the page. If both are lost, the account cannot be recovered.
+      <div class="pp-legal-snippet"><pre class="support-snippet">Anonymous Account ID: when you create one, VeritasVPN shows the Account ID once and downloads veritasvpn-account.txt. Save that .txt file and copy the Account ID before you leave the page. If both are lost, the account cannot be recovered.
 
-Email accounts do not use that file. Use Forgot password on the sign-in form. The reset link goes to the email address on the account.</pre>
+Email accounts do not use that file. Use Forgot password on the sign-in form. The reset link goes to the email address on the account.</pre><button type="button" class="pp-legal-copy" data-pp-copy data-pp-legal-copy><svg class="pp-copied-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="pp-swap"><span data-pp-swap-idle>Copy</span><span data-pp-swap-done>Copied</span></span></button></div>
 
       <h2 id="android-always-on">Android Always-on</h2>
       <p>The first Connect asks Android for VPN permission so VeritasVPN is listed. The tunnel stays blocked until both system switches are on for VeritasVPN. The app opens VPN settings; it cannot flip them, and there is no in-app off switch.</p>
-      <pre class="support-snippet">Tap Connect. If Android asks, allow the VPN connection so VeritasVPN appears under Settings → VPN. That step is required when another VPN app, such as Tailscale, is already listed. On some phones the list is under Settings → Network &amp; internet.
+      <div class="pp-legal-snippet"><pre class="support-snippet">Tap Connect. If Android asks, allow the VPN connection so VeritasVPN appears under Settings → VPN. That step is required when another VPN app, such as Tailscale, is already listed. On some phones the list is under Settings → Network &amp; internet.
 
-Select VeritasVPN and turn on both Always-on VPN and Block connections without VPN. The tunnel stays blocked until both are on for VeritasVPN. The app cannot turn those system switches on for you. It explains them and opens Android VPN settings. There is no in-app kill-switch off. After both are on, return to the app and Connect continues. Cancel leaves you disconnected.</pre>
+Select VeritasVPN and turn on both Always-on VPN and Block connections without VPN. The tunnel stays blocked until both are on for VeritasVPN. The app cannot turn those system switches on for you. It explains them and opens Android VPN settings. There is no in-app kill-switch off. After both are on, return to the app and Connect continues. Cancel leaves you disconnected.</pre><button type="button" class="pp-legal-copy" data-pp-copy data-pp-legal-copy><svg class="pp-copied-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="pp-swap"><span data-pp-swap-idle>Copy</span><span data-pp-swap-done>Copied</span></span></button></div>
 
       <h2 id="stealth">Stealth / connection modes</h2>
       <p>Android and Linux both default to Auto: UDP first, then Stealth. UDP only and Stealth always are under Settings → Stealth. Reconnect from Home to apply. This is not a claim of undetectability.</p>
-      <pre class="support-snippet">Stealth wraps WireGuard in a TLS WebSocket on port 443 so it looks more like ordinary HTTPS. Use it on networks that block or throttle plain WireGuard UDP. This helps on restrictive networks; it is not a claim of undetectability.
+      <div class="pp-legal-snippet"><pre class="support-snippet">Stealth wraps WireGuard in a TLS WebSocket on port 443 so it looks more like ordinary HTTPS. Use it on networks that block or throttle plain WireGuard UDP. This helps on restrictive networks; it is not a claim of undetectability.
 
 On Android, open Settings → Connection. Auto (the default) tries UDP WireGuard first and switches to Stealth if that handshake does not complete. The VPN stays on during that switch. UDP only stays on plain WireGuard, with no Stealth fallback. Stealth always starts on Stealth. Reconnect to apply a change.
 
-On Linux, open Settings → Stealth. Auto is the default. UDP only never falls back. Stealth always starts inside TLS. Reconnect from Home to apply a change. Tap the lock to connect or disconnect. There is no separate Connect button and no kill-switch off switch.</pre>
+On Linux, open Settings → Stealth. Auto is the default. UDP only never falls back. Stealth always starts inside TLS. Reconnect from Home to apply a change. Tap the lock to connect or disconnect. There is no separate Connect button and no kill-switch off switch.</pre><button type="button" class="pp-legal-copy" data-pp-copy data-pp-legal-copy><svg class="pp-copied-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="pp-swap"><span data-pp-swap-idle>Copy</span><span data-pp-swap-done>Copied</span></span></button></div>
 
       <h2 id="btcpay">Bitcoin invoice (BTCPay)</h2>
       <p>Pay the invoice on-chain, wait for confirmations, then refresh the account. The status page billing row is checkout health, not your invoice.</p>
-      <pre class="support-snippet">Open the invoice from checkout and pay it on-chain for the amount BTCPay shows. Premium is not granted at zero confirmations. Wait until the payment is confirmed, then reopen the app or refresh the account page so the entitlement updates.
+      <div class="pp-legal-snippet"><pre class="support-snippet">Open the invoice from checkout and pay it on-chain for the amount BTCPay shows. Premium is not granted at zero confirmations. Wait until the payment is confirmed, then reopen the app or refresh the account page so the entitlement updates.
 
-If it stays stuck after you paid, email contact@veritasvpn.cloud with the invoice id and the time you sent the payment. On https://veritasvpn.cloud/status, the Bitcoin checkout readiness row is whether checkout itself is up. It is not the state of your invoice.</pre>
+If it stays stuck after you paid, email contact@veritasvpn.cloud with the invoice id and the time you sent the payment. On https://veritasvpn.cloud/status, the Bitcoin checkout readiness row is whether checkout itself is up. It is not the state of your invoice.</pre><button type="button" class="pp-legal-copy" data-pp-copy data-pp-legal-copy><svg class="pp-copied-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="pp-swap"><span data-pp-swap-idle>Copy</span><span data-pp-swap-done>Copied</span></span></button></div>
 
       <h2 id="chrome-vs-full-tunnel">Chrome versus a full tunnel</h2>
       <p>The Chrome extension is not yet available (coming soon). It is not on the Chrome Web Store, and this site does not offer a download. Chrome covers the browser only. Android and Linux are the full WireGuard tunnel.</p>
-      <pre class="support-snippet">The Chrome extension is not yet available (coming soon). When it is offered, it is a browser-only HTTP CONNECT proxy. It can cover traffic inside Chrome. Other apps on the device stay unprotected, and it is not a device kill switch.
+      <div class="pp-legal-snippet"><pre class="support-snippet">The Chrome extension is not yet available (coming soon). When it is offered, it is a browser-only HTTP CONNECT proxy. It can cover traffic inside Chrome. Other apps on the device stay unprotected, and it is not a device kill switch.
 
-A full tunnel is the Android or Linux WireGuard client. Android asks for VPN permission first so VeritasVPN is listed, then requires Always-on VPN and Block connections without VPN before the tunnel starts. Linux keeps a firewall and routing kill switch on while connected, with no in-app off. Current downloads on the site are those two clients.</pre>
+A full tunnel is the Android or Linux WireGuard client. Android asks for VPN permission first so VeritasVPN is listed, then requires Always-on VPN and Block connections without VPN before the tunnel starts. Linux keeps a firewall and routing kill switch on while connected, with no in-app off. Current downloads on the site are those two clients.</pre><button type="button" class="pp-legal-copy" data-pp-copy data-pp-legal-copy><svg class="pp-copied-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="pp-swap"><span data-pp-swap-idle>Copy</span><span data-pp-swap-done>Copied</span></span></button></div>
 
-      <h2>Still stuck</h2>
+      <h2 id="still-stuck">Still stuck</h2>
       <p>Email <a href="mailto:contact@veritasvpn.cloud">contact@veritasvpn.cloud</a>. Bugs can also go to <a href="https://github.com/veritasvpn/VeritasVPN/issues" rel="noopener noreferrer">GitHub issues</a>.</p>
 
-      <h2>Related</h2>
+      <h2 id="related">Related</h2>
       <ul>
         <li><a href="/contact">Contact</a></li>
         <li><a href="/#faq">FAQ</a></li>
@@ -112,7 +149,10 @@ A full tunnel is the Android or Linux WireGuard client. Android asks for VPN per
         <li><a href="/install/linux">Linux install</a></li>
         <li><a href="/status">Service status</a></li>
       </ul>
+        </div>
     </div>
+  </div>
+
   </main>
 
   <footer class="footer">
@@ -170,5 +210,7 @@ A full tunnel is the Android or Linux WireGuard client. Android asks for VPN per
     </div>
 </footer>
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+  <script type="module" src="/js/premium-pages.js?v=pp7"></script>
+  <script type="module" src="/js/legal-premium.js?v=pp7"></script>
 </body>
 </html>

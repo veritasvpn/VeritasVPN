@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="/css/style-typography1.css?v=speed9" />
   <link rel="stylesheet" href="/css/legal.css" />
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
+  <link rel="stylesheet" href="/css/premium-pages.css?v=pp7">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="/assets/favicon.png">
   <link rel="canonical" href="https://veritasvpn.cloud/es/pay-stablecoin">
@@ -30,7 +31,7 @@
   <link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/pay-stablecoin">
   <link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/pay-stablecoin">
 </head>
-<body>
+<body class="pp-legal-body">
   <nav class="navbar" id="navbar">
     <div class="container">
       <a href="/es/" class="logo">
@@ -66,22 +67,41 @@
       </button>
     </div>
   </nav>
+  <div class="pp-progress" aria-hidden="true"></div>
 
-  <main class="legal-page support-page">
-    <div class="container">
-      <h1>Pago con USDC y USDT</h1>
+  <main class="legal-page support-page pp-legal">
+  <div class="pp-backdrop pp-legal-backdrop" aria-hidden="true">
+    <div class="pp-aurora"></div>
+    <div class="pp-grid"></div>
+  </div>
+  <div class="pp-legal-wrap">
+    <div class="pp-lang pp-legal-lang">
+      <nav class="pp-lang-switch" aria-label="Idioma">
+        <a href="/pay-stablecoin" hreflang="en" lang="en">EN</a>
+        <a href="/es/pay-stablecoin" hreflang="es" lang="es" aria-current="true">ES</a>
+      </nav>
+    </div>
+    <div class="pp-legal-layout pp-legal-layout--solo">
+    <div class="container pp-legal-doc">
+      <header class="pp-legal-head pp-hero-in">
+      <h1 class="pp-sheen">Pago con USDC y USDT</h1>
       <p class="legal-meta"><a href="/pay-stablecoin" lang="en" hreflang="en">English</a></p>
+      <svg class="pp-draw pp-legal-art" data-reveal viewBox="0 0 220 110" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="86" cy="36" rx="40" ry="14" stroke="#38dcf5" stroke-width="3"/><path d="M46 36v34c0 8 18 14 40 14s40-6 40-14V36" stroke="#38dcf5" stroke-width="3"/><path d="M46 53c0 8 18 14 40 14s40-6 40-14" stroke="#7aa2ff" stroke-width="3"/><circle cx="156" cy="70" r="22" stroke="#7aa2ff" stroke-width="3"/><path d="M156 58v24M150 64h9a4 4 0 010 8h-6a4 4 0 000 8h9" stroke="#e6eef8" stroke-width="3"/></svg>
+      </header>
 
-      <h2>Ya está abierto</h2>
+      <h2 id="ya-esta-abierto">Ya está abierto</h2>
       <p>Hoy puedes pagar VeritasVPN con las stablecoins USDC y USDT en Solana. MoonPay Commerce procesa el pago. También puedes pagar con Bitcoin.</p>
 
-      <h2>Precio y condiciones</h2>
+      <h2 id="precio-y-condiciones">Precio y condiciones</h2>
       <p>$3 USD por 30 días, pagado como 3 USDC o 3 USDT, o $30 USD por 365 días, pagado como 30 USDC o 30 USDT. Cada pago es un pago único. No se renueva automáticamente, así que renuevas solo cuando tú decidas. No necesitas correo electrónico: puedes generar un ID de cuenta anónimo y pagar con él. Las reglas exactas de pago y reembolso están en los <a href="/es/terms">Términos de Servicio</a> (Sección 6).</p>
 
-      <h2>Cómo pagar</h2>
+      <h2 id="como-pagar">Cómo pagar</h2>
       <p>Inicia sesión con tu ID de cuenta o con tu cuenta de correo, o crea un ID de cuenta anónimo si todavía no tienes uno. Después abre la sección Suscripción de tu página de cuenta, elige Mensual o Anual, selecciona USDC o USDT y completa el pago en la página de pago de MoonPay Commerce.</p>
-      <p><a class="btn btn-primary" href="/?signin=1">Iniciar sesión</a> <a class="btn btn-outline" href="/account/#/subscription">Abrir mi cuenta</a></p>
+      <p><a class="btn btn-primary pp-shine" href="/?signin=1">Iniciar sesión</a> <a class="btn btn-outline" href="/account/#/subscription">Abrir mi cuenta</a></p>
+        </div>
     </div>
+  </div>
+
   </main>
 
   <footer class="footer">
@@ -139,5 +159,7 @@
     </div>
 </footer>
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+  <script type="module" src="/js/premium-pages.js?v=pp7"></script>
+  <script type="module" src="/js/legal-premium.js?v=pp7"></script>
 </body>
 </html>
