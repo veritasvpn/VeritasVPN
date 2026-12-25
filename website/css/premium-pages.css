@@ -1094,3 +1094,141 @@ html.motion-ok .pp-seo .pp-hero-in h1.pp-sheen { animation-name: pp-seo-rise, pp
 /* Lite tier: no decorative hover movement */
 html.motion-lite .pp-seo-arrow { transition: none; }
 html.motion-lite .pp-seo .learn-list a.pp-seo-topic:hover { transform: none; }
+
+/* ======================================================================
+   PR 6: /account/ (signed-out deletion page and signed-in dashboard).
+   Every selector is scoped to body.pp-account. Dashboard hooks are added by
+   /account/js/account-premium.js, which only adds classes and copy buttons. */
+
+body.pp-account { position: relative; }
+body.pp-account > .pp-account-backdrop {
+  position: fixed;
+  inset: 0;
+  height: auto;
+  z-index: 0;
+}
+body.pp-account > .account-public,
+body.pp-account > .account-shell,
+body.pp-account > .footer {
+  position: relative;
+  z-index: 1;
+}
+body.pp-account > .account-public { background: transparent; }
+body.pp-account .account-main { background: transparent; }
+body.pp-account > .footer { background-color: rgba(7, 11, 18, .72); }
+
+/* Signed-out panel: glass card with the animated gradient border. */
+body.pp-account .pp-account-panel {
+  padding: clamp(22px, 4vw, 40px);
+  border: 1px solid var(--pp-glass-border);
+  border-radius: 22px;
+  background: var(--pp-glass);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 30px 80px -40px rgba(0, 0, 0, .8);
+}
+html.motion-lite body.pp-account .pp-account-panel { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* Hero entrance slides without fading, so the heading (LCP) paints on the first frame. */
+@keyframes pp-account-rise { from { transform: translateY(16px); } }
+html.motion-ok body.pp-account .pp-account-panel.pp-hero-in > * { animation-name: pp-account-rise; }
+html.motion-ok body.pp-account .pp-account-panel.pp-hero-in > .pp-sheen,
+html.motion-ok body.pp-account .pp-account-panel.pp-hero-in h1.pp-sheen { animation-name: pp-account-rise, pp-sheen; }
+
+/* Dashboard cards and download tiles: spotlight glass. */
+body.pp-account .pp-account-card.pp-card {
+  background: linear-gradient(180deg, rgba(14, 26, 46, .72), rgba(8, 15, 28, .66));
+  border-color: var(--pp-glass-border);
+}
+body.pp-account .pp-account-card.pp-card > * { position: relative; }
+body.pp-account .pp-account-featured.pp-border {
+  box-shadow: 0 0 0 1px rgba(0, 210, 255, .08), 0 24px 60px -36px rgba(0, 140, 255, .6);
+}
+
+/* Status pulse dots beside online devices and an active subscription. */
+body.pp-account .pp-account-dot {
+  width: 8px;
+  height: 8px;
+  margin-right: 7px;
+  vertical-align: 1px;
+}
+body.pp-account .plan-card-title .pp-account-dot { vertical-align: 2px; }
+
+/* Copy buttons: check icon and label swap. */
+body.pp-account .pp-account-copy { display: inline-flex; align-items: center; gap: 6px; }
+body.pp-account .pp-account-copy .pp-copied-check { display: none; }
+body.pp-account .pp-account-copy.is-copied .pp-copied-check { display: inline-block; }
+body.pp-account .pp-account-id-copy { margin-left: 10px; vertical-align: middle; }
+body.pp-account .pp-account-copy-status {
+  display: block;
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--text-secondary, #aeb9c9);
+}
+body.pp-account .pp-account-copy-status:empty { display: none; }
+
+/* Route sections slide up when a dashboard view is rendered. */
+@keyframes pp-account-section-in { from { transform: translateY(12px); opacity: .001; } }
+html.motion-ok body.pp-account .pp-account-section {
+  animation: pp-account-section-in 420ms var(--ease-out, ease-out) both;
+}
+html.motion-ok body.pp-account .pp-account-section:nth-of-type(2) { animation-delay: 50ms; }
+html.motion-ok body.pp-account .pp-account-section:nth-of-type(3) { animation-delay: 100ms; }
+html.motion-ok body.pp-account .pp-account-section:nth-of-type(n + 4) { animation-delay: 150ms; }
+
+/* Router WireGuard result (config text and QR) reveals with a short slide. */
+@keyframes pp-account-reveal { from { transform: translateY(14px) scale(.985); opacity: .001; } }
+html.motion-ok body.pp-account .pp-account-reveal { animation: pp-account-reveal 460ms var(--ease-out, ease-out) both; }
+
+/* Sidebar active indicator slides between routes. */
+body.pp-account .account-nav { position: relative; }
+body.pp-account .pp-account-nav-indicator {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 3px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--pp-accent), var(--pp-accent-2));
+  pointer-events: none;
+  opacity: 0;
+}
+body.pp-account .pp-account-nav-indicator.is-ready { opacity: 1; }
+html.motion-ok body.pp-account .pp-account-nav-indicator { transition: transform 320ms var(--ease-out, ease-out), height 320ms var(--ease-out, ease-out); }
+
+/* Boot screen: soft shimmer bar under the spinner. */
+body.pp-account .pp-account-shimmer {
+  width: 160px;
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, rgba(0, 210, 255, .12), rgba(0, 210, 255, .7), rgba(0, 210, 255, .12));
+  background-size: 200% 100%;
+}
+html.motion-ok body.pp-account .pp-account-shimmer { animation: pp-account-shimmer 1.4s linear infinite; }
+@keyframes pp-account-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+html.motion-lite body.pp-account .pp-account-shimmer { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+  body.pp-account .pp-account-section,
+  body.pp-account .pp-account-reveal,
+  body.pp-account .pp-account-shimmer { animation: none !important; }
+  body.pp-account .pp-account-nav-indicator { transition: none !important; }
+}
+html.motion-reduced body.pp-account .pp-account-section,
+html.motion-reduced body.pp-account .pp-account-reveal,
+html.motion-reduced body.pp-account .pp-account-shimmer { animation: none !important; }
+html.motion-reduced body.pp-account .pp-account-nav-indicator { transition: none !important; }
+
+@media (max-width: 520px) {
+  body.pp-account .pp-account-panel { padding: 20px 16px; border-radius: 18px; }
+  body.pp-account .pp-account-id-copy { margin-left: 0; margin-top: 8px; }
+}
+
+/* The header Upgrade button is hidden for Premium accounts via the hidden attribute, but .btn sets display and overrides it,
+   which pushed the phone top bar past the viewport after a language switch. */
+body.pp-account .btn[hidden] { display: none; }
+
+/* Phone: long Spanish router button wraps instead of pushing the Devices page past the viewport. */
+@media (max-width: 520px) {
+  body.pp-account .device-actions { flex-wrap: wrap; max-width: 100%; }
+  body.pp-account .device-actions .btn { white-space: normal; max-width: 100%; }
+}
