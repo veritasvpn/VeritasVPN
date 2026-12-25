@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="/css/style-typography1.css?v=speed9">
   <link rel="stylesheet" href="/css/learn.css">
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
+  <link rel="stylesheet" href="/css/premium-pages.css?v=pp5">
   <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
   <script type="application/ld+json">
@@ -148,9 +149,15 @@
       </button>
     </div>
   </nav>
-  <main id="main" class="learn-page">
+  <div class="pp-progress" aria-hidden="true"></div>
+  <main id="main" class="learn-page pp-seo">
+  <div class="pp-backdrop" aria-hidden="true">
+    <div class="pp-aurora"></div>
+    <div class="pp-grid"></div>
+  </div>
     <div class="container">
       <article class="learn-article">
+        <header class="pp-seo-head pp-hero-in">
         <div class="niche-top-bar">
           <a class="learn-back" href="/compare/">← All comparisons</a>
           <nav class="niche-lang" aria-label="Language">
@@ -159,9 +166,11 @@
           </nav>
         </div>
         <span class="learn-kicker">Honest comparison · Verified Dec 2026</span>
-        <h1>VeritasVPN vs Proton VPN</h1>
+        <h1 class="pp-sheen">VeritasVPN vs Proton VPN</h1>
         <p class="learn-lede">Proton VPN offers a massive audited network (20,000+ servers in 140+ countries), a free tier, and mature apps on every platform including iOS and macOS. VeritasVPN skips multi-year renewal traps ($3/mo or $30/yr prepaid), lets you sign up with a no-email Account ID, and accepts native Bitcoin and Solana USDC/USDT.</p>
-        <div class="compare-table-wrap">
+          <svg class="pp-draw pp-seo-art" data-reveal viewBox="0 0 260 120" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="26" y="24" width="92" height="72" rx="12" stroke="#38dcff" stroke-width="2"/><rect x="142" y="24" width="92" height="72" rx="12" stroke="#8f9dff" stroke-width="2"/><path d="M42 46h60M42 62h44M42 78h52M158 46h60M158 62h44M158 78h52" stroke="#cfefff" stroke-width="1.6"/><circle cx="130" cy="60" r="13" stroke="rgba(0,210,255,.6)" stroke-width="1.6"/><path d="M124 60h12M130 54v12" stroke="#cfefff" stroke-width="1.6"/></svg>
+        </header>
+        <div class="compare-table-wrap pp-seo-table pp-border" data-reveal>
           <table class="compare-table">
             <thead>
               <tr><th scope="col">Feature</th><th scope="col">VeritasVPN</th><th scope="col">Proton VPN</th></tr>
@@ -178,8 +187,8 @@
             </tbody>
           </table>
         </div>
-        <div class="compare-split">
-          <section class="compare-card">
+        <div class="compare-split pp-seo-split" data-stagger>
+          <section class="compare-card pp-card pp-card--lift pp-seo-card" data-spotlight data-reveal>
             <h2>Where Proton VPN wins today</h2>
             <ul>
               <li><strong>Scale, streaming & free tier:</strong> 20,000+ servers in 140+ countries, streaming support, P2P, 10 devices on Plus, and an unlimited-data free tier.</li>
@@ -187,7 +196,7 @@
               <li><strong>Ecosystem:</strong> Optional Proton Unlimited bundle with Proton Mail, Pass, Drive, and Calendar under Swiss jurisdiction.</li>
             </ul>
           </section>
-          <section class="compare-card">
+          <section class="compare-card pp-card pp-card--lift pp-seo-card pp-border pp-seo-card--ours" data-spotlight data-reveal>
             <h2>Where VeritasVPN wins today</h2>
             <ul>
               <li><strong>No-email Account IDs & native crypto checkout:</strong> Generate an anonymous Account ID with no email and pay directly with <a href="/crypto-vpn">Bitcoin (BTCPay) or USDC/USDT on Solana</a>.</li>
@@ -196,11 +205,11 @@
             </ul>
           </section>
         </div>
-        <div class="learn-prose">
+        <div class="learn-prose" data-reveal>
           <h2>Who should choose which</h2>
           <p><strong>Choose Proton VPN</strong> if you want a free tier, need servers in 140+ countries for streaming or travel, use iOS or macOS, or want an independently audited Swiss ecosystem.</p><p><strong>Choose VeritasVPN</strong> if you want a <a href="/anonymous-vpn">no-email Account ID</a>, want $3/mo prepaid month-to-month pricing without multi-year promo renewal jumps, want direct <a href="/crypto-vpn">Bitcoin or Solana USDC/USDT</a> checkout, or specifically want a physical <a href="/paraguay-vpn">Asunción, Paraguay</a> WireGuard egress.</p>
         </div>
-        <section class="niche-faq" aria-labelledby="faqHeading">
+        <section class="niche-faq pp-seo-faq" data-reveal aria-labelledby="faqHeading">
           <h2 id="faqHeading">Frequently asked questions</h2>
           <details>
             <summary>Does Proton VPN require an email address to sign up?</summary>
@@ -219,7 +228,7 @@
             <p>Yes. VeritasVPN supports native prepaid Bitcoin via BTCPay Server and USDC/USDT on Solana via MoonPay Commerce directly on the website.</p>
           </details>
         </section>
-        <nav class="learn-related" aria-label="More comparisons &amp; checks">
+        <nav class="learn-related pp-seo-related" data-reveal aria-label="More comparisons &amp; checks">
           <h2>More comparisons &amp; checks</h2>
           <ul>
           <li><a href="/compare/mullvad">VeritasVPN vs Mullvad</a></li>
@@ -229,12 +238,12 @@
           <li><a href="/check/vpn">Free VPN leak test</a></li>
           </ul>
         </nav>
-        <aside class="learn-cta" aria-label="Test your connection or try VeritasVPN">
+        <aside class="learn-cta pp-border pp-seo-cta" data-reveal aria-label="Test your connection or try VeritasVPN">
           <h2>Test your connection or try VeritasVPN</h2>
           <p>Real WireGuard from Paraguay, Veritas Shield DNS security, and prepaid Bitcoin or Solana USDC/USDT checkout from $3/month.</p>
           <div class="cta-row">
-            <a class="btn btn-primary" href="/downloads">Download VeritasVPN</a>
-            <a class="btn btn-outline" href="/check/">Run free privacy check</a>
+            <a class="btn btn-primary pp-magnetic pp-shine" href="/downloads">Download VeritasVPN</a>
+            <a class="btn btn-outline pp-shine" href="/check/">Run free privacy check</a>
           </div>
         </aside>
       </article>
@@ -295,5 +304,6 @@
     </div>
 </footer>
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+  <script type="module" src="/js/premium-pages.js?v=pp5"></script>
 </body>
 </html>

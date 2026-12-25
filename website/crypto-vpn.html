@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="/css/style-typography1.css?v=speed9">
   <link rel="stylesheet" href="/css/learn.css">
   <link rel="stylesheet" href="/css/motion.css?v=motion1">
+  <link rel="stylesheet" href="/css/premium-pages.css?v=pp5">
   <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
   <script type="application/ld+json">
@@ -161,9 +162,15 @@
       </button>
     </div>
   </nav>
-  <main id="main" class="learn-page">
+  <div class="pp-progress" aria-hidden="true"></div>
+  <main id="main" class="learn-page pp-seo">
+  <div class="pp-backdrop" aria-hidden="true">
+    <div class="pp-aurora"></div>
+    <div class="pp-grid"></div>
+  </div>
     <div class="container">
       <article class="learn-article">
+        <header class="pp-seo-head pp-hero-in">
         <div class="niche-top-bar">
           <a class="learn-back" href="/">← Home</a>
           <nav class="niche-lang" aria-label="Language">
@@ -172,25 +179,27 @@
           </nav>
         </div>
         <span class="learn-kicker">Private crypto payments</span>
-        <h1>Pay for your VPN with Bitcoin, USDC, or USDT</h1>
+        <h1 class="pp-sheen">Pay for your VPN with Bitcoin, USDC, or USDT</h1>
         <p class="learn-lede">VeritasVPN accepts prepaid Bitcoin through our self-hosted BTCPay Server and USDC or USDT on Solana via MoonPay Commerce—$3 for 30 days or $30 for 365 days, with no credit card, no email required, and no automatic renewals.</p>
         <div class="learn-hero-actions">
-          <a class="btn btn-primary" href="/downloads">Download VeritasVPN</a>
-          <a class="btn btn-outline" href="/account/">Open account</a>
+          <a class="btn btn-primary pp-magnetic pp-shine" href="/downloads">Download VeritasVPN</a>
+          <a class="btn btn-outline pp-shine" href="/account/">Open account</a>
         </div>
-        <ul class="niche-facts">
-          <li><strong>Bitcoin (BTCPay)</strong><span>Self-hosted on-chain Bitcoin checkout with zero card networks.</span></li>
-          <li><strong>USDC &amp; USDT on Solana</strong><span>Fast, low-fee Solana stablecoin checkout live via MoonPay Commerce.</span></li>
-          <li><strong>$3/mo or $30/yr</strong><span>Prepaid 30-day or 365-day access for up to five active devices.</span></li>
-          <li><strong>No auto-renewal</strong><span>Extend early when you choose (up to 730 days)—never billed silently.</span></li>
+          <svg class="pp-draw pp-seo-art" data-reveal viewBox="0 0 260 120" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="70" cy="60" r="30" stroke="#38dcff" stroke-width="2"/><path d="M70 42v36M62 50h12a5 5 0 0 1 0 10H64a5 5 0 0 0 0 10h13" stroke="#cfefff" stroke-width="1.8"/><path d="M112 60h36" stroke="#8fe6ff" stroke-width="1.8" stroke-dasharray="4 5"/><path d="M142 52l10 8-10 8" stroke="#8fe6ff" stroke-width="1.8"/><circle cx="190" cy="60" r="30" stroke="#7dffc4" stroke-width="2"/><path d="M190 44v32M180 52h15a6 6 0 0 1 0 12h-10a6 6 0 0 0 0 12h15" stroke="#cfefff" stroke-width="1.8"/><path d="M30 100h200" stroke="rgba(150,190,230,.25)" stroke-width="1"/></svg>
+        </header>
+        <ul class="niche-facts pp-seo-facts" data-stagger>
+          <li class="pp-card pp-card--lift pp-seo-fact" data-spotlight data-reveal><strong>Bitcoin (BTCPay)</strong><span>Self-hosted on-chain Bitcoin checkout with zero card networks.</span></li>
+          <li class="pp-card pp-card--lift pp-seo-fact" data-spotlight data-reveal><strong>USDC &amp; USDT on Solana</strong><span>Fast, low-fee Solana stablecoin checkout live via MoonPay Commerce.</span></li>
+          <li class="pp-card pp-card--lift pp-seo-fact" data-spotlight data-reveal><strong>$3/mo or $30/yr</strong><span>Prepaid 30-day or 365-day access for up to five active devices.</span></li>
+          <li class="pp-card pp-card--lift pp-seo-fact" data-spotlight data-reveal><strong>No auto-renewal</strong><span>Extend early when you choose (up to 730 days)—never billed silently.</span></li>
         </ul>
-        <div class="learn-prose">
+        <div class="learn-prose" data-reveal>
           <h2>How Bitcoin and Solana stablecoin checkout works</h2>
           <p>Sign in with a private <a href="/anonymous-vpn">Account ID</a> (no email required) or an email account, pick Monthly ($3 USD for 30 days) or Annual ($30 USD for 365 days), and pay directly with <strong>Bitcoin</strong> via BTCPay Server or <strong>USDC / USDT on Solana</strong> via MoonPay Commerce.</p><p>Once confirmed on-chain, Premium activates automatically across Android, Linux, and Windows—with full access to our <a href="/paraguay-vpn">Paraguay WireGuard node</a>, Veritas Shield DNS security, kill switch, Stealth mode, and split tunneling.</p>
           <h2>Clear rules on crypto payments and refunds</h2>
           <p>Crypto transactions are prepaid and non-recurring. We publish exact payment, overpayment, and early-renewal rules in our <a href="/terms">Terms of Service</a> (Section 6) and document every billing record we retain in our <a href="/privacy">Privacy Policy</a>.</p><p>Note: the Google Play version of the Android app uses Google Play Billing. To pay privately with Bitcoin or Solana stablecoins on Android, download the signed APK directly from <a href="/install/android">our Android install page</a> and subscribe on this website.</p>
         </div>
-        <section class="niche-faq" aria-labelledby="faqHeading">
+        <section class="niche-faq pp-seo-faq" data-reveal aria-labelledby="faqHeading">
           <h2 id="faqHeading">Frequently asked questions</h2>
           <details>
             <summary>Which cryptocurrencies does VeritasVPN accept today?</summary>
@@ -209,7 +218,7 @@
             <p>Up to five active devices across Android, Linux, and Windows, including Veritas Shield DNS security, kill switch, Stealth mode, and split tunneling.</p>
           </details>
         </section>
-        <nav class="learn-related" aria-label="Explore related pages &amp; checks">
+        <nav class="learn-related pp-seo-related" data-reveal aria-label="Explore related pages &amp; checks">
           <h2>Explore related pages &amp; checks</h2>
           <ul>
           <li><a href="/anonymous-vpn">Anonymous VPN: no-email Account IDs</a></li>
@@ -218,12 +227,12 @@
           <li><a href="/check/dns">Free DNS leak test</a></li>
           </ul>
         </nav>
-        <aside class="learn-cta" aria-label="Pay privately, connect in minutes">
+        <aside class="learn-cta pp-border pp-seo-cta" data-reveal aria-label="Pay privately, connect in minutes">
           <h2>Pay privately, connect in minutes</h2>
           <p>One honest price ($3/mo or $30/yr) with Bitcoin and USDC/USDT on Solana—no pricing games and no auto-renewal.</p>
           <div class="cta-row">
-            <a class="btn btn-primary" href="/downloads">Download VeritasVPN</a>
-            <a class="btn btn-outline" href="/account/">Open account</a>
+            <a class="btn btn-primary pp-magnetic pp-shine" href="/downloads">Download VeritasVPN</a>
+            <a class="btn btn-outline pp-shine" href="/account/">Open account</a>
           </div>
         </aside>
       </article>
@@ -284,5 +293,6 @@
     </div>
 </footer>
   <script type="module" src="/js/site-nav.js?v=mobilefix1"></script>
+  <script type="module" src="/js/premium-pages.js?v=pp5"></script>
 </body>
 </html>
