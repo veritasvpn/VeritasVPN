@@ -25,6 +25,7 @@ import (
 	"github.com/veritasvpn/services/wg-manager/internal/repository"
 	"github.com/veritasvpn/services/wg-manager/internal/scheduler"
 	"github.com/veritasvpn/services/wg-manager/internal/service"
+	"github.com/veritasvpn/services/wg-manager/internal/shieldrules"
 )
 
 func main() {
@@ -78,6 +79,14 @@ func main() {
 	sseHub := hub.New(log)
 	agentClient := communicator.NewSSEAgentClient(sseHub, log)
 	comm := communicator.New(agentClient, log)
+	comm.SetCustomRulesLookup(func(ctx context.Context, accountID string) ([]string, []string, error) {
+		rules, err := pgRepo.ListShieldRules(ctx, accountID)
+		if err != nil {
+			return nil, nil, err
+		}
+		allow, block := shieldrules.Lists(rules)
+		return allow, block, nil
+	})
 
 	tierCache := entitlement.NewTierCache(log)
 	if err := tierCache.StartSync(nc); err != nil {

@@ -92,4 +92,22 @@
     <string name="shield_weekly_share_title">Share weekly Shield summary</string>
     <string name="shield_weekly_share_footer">Blocked with Veritas Shield by VeritasVPN.</string>
     <string name="lan_ipv6_note">Local access works over IPv4 only. IPv6 traffic, including IPv6 local devices, always stays inside the VPN.</string>
+    <string name="shield_rules_title">CUSTOM RULES</string>
+    <string name="shield_rules_intro">Allow or block a domain and its subdomains. An Allow rule wins over Shield blocklists and over your own Block rule for the same domain. Encrypted DNS resolver names stay blocked. DNS still goes through the VeritasVPN gateway.</string>
+    <string name="shield_rules_premium">Custom rules are part of Premium.</string>
+    <string name="shield_rules_domain_hint">Domain, like example.com</string>
+    <string name="shield_rules_allow">Allow</string>
+    <string name="shield_rules_block">Block</string>
+    <string name="shield_rules_add">Add rule</string>
+    <string name="shield_rules_delete">Delete</string>
+    <string name="shield_rules_empty">No custom rules yet.</string>
+    <string name="shield_rules_loading">Loading custom rules…</string>
+    <string name="shield_rules_count">%1$s</string>
+    <string name="shield_rules_invalid">Enter a domain like example.com.</string>
+    <string name="shield_rules_protected">This domain is needed for VeritasVPN to work and can\'t be added.</string>
+    <string name="shield_rules_kind">Choose Allow or Block.</string>
+    <string name="shield_rules_limit">You can save up to 100 custom rules. Delete one to add another.</string>
+    <string name="shield_rules_not_found">That rule no longer exists.</string>
+    <string name="shield_rules_signed_out">Your session expired. Sign in again.</string>
+    <string name="shield_rules_generic">Could not update custom rules. Check your connection and try again.</string>
 </resources>

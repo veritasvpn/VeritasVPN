@@ -62,7 +62,8 @@ type Forwarder struct {
 	noticeDedup       map[string]time.Time         // ip|domain|category → last enqueued
 
 	policyMu      sync.RWMutex
-	policyByIP    map[string]peerPolicy // tunnel client IP → shield policy
+	policyByIP    map[string]peerPolicy  // tunnel client IP → shield policy
+	customByIP    map[string]customRules // tunnel client IP → user custom allow/block
 	defaultPreset string
 	allowlist     map[string]struct{}
 }
@@ -128,6 +129,7 @@ func New(cfg Config, observer Observer, log *logging.Logger) *Forwarder {
 		noticesByClient:   make(map[string][]dnsNotice),
 		noticeDedup:       make(map[string]time.Time),
 		policyByIP:        make(map[string]peerPolicy),
+		customByIP:        make(map[string]customRules),
 		defaultPreset:     NormalizePreset(cfg.DefaultPreset),
 		allowlist:         cfg.Allowlist,
 	}
@@ -243,6 +245,7 @@ func (f *Forwarder) ClearPeerPresets(cidrs []string) {
 			continue
 		}
 		delete(f.policyByIP, ip)
+		delete(f.customByIP, ip)
 	}
 }
 
@@ -268,11 +271,33 @@ func (f *Forwarder) categoryEnabledForClient(clientIP, category string) bool {
 }
 
 // shouldBlock reports the category that would be NXDOMAIN'd for this client.
+//
+// Precedence:
+//  1. Operator allowlist (DNS_SHIELD_ALLOWLIST) always allows.
+//  2. Built-in DoH-bypass names stay blocked while the malware category is on,
+//     even if the user added an allow rule.
+//  3. A user allow rule allows the name, including over category blocks and
+//     the user's own block rules.
+//  4. A user block rule blocks the name and its subdomains.
+//  5. Category blocklists apply as before.
 func (f *Forwarder) shouldBlock(clientIP, name string) (string, bool) {
-	if f == nil || f.blocklist == nil {
+	if f == nil {
 		return "", false
 	}
 	if AllowlistMatch(f.allowlist, name) {
+		return "", false
+	}
+	if isDoHBypass(name) && f.categoryEnabledForClient(clientIP, CategoryMalware) {
+		return CategoryMalware, true
+	}
+	custom := f.customRulesFor(clientIP)
+	if suffixMatch(custom.allow, name) {
+		return "", false
+	}
+	if suffixMatch(custom.block, name) {
+		return "custom", true
+	}
+	if f.blocklist == nil {
 		return "", false
 	}
 	category, blocked := f.blocklist.BlockedCategory(name)

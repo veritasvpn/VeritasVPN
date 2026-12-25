@@ -1822,7 +1822,8 @@ class MainActivity : ComponentActivity() {
                             showShieldSettings = false
                             showPlans = true
                         },
-                        onBack = { showShieldSettings = false }
+                        onBack = { showShieldSettings = false },
+                        authRepository = authRepo,
                     )
                 } else if (showStealthSettings) {
                     StealthSettingsScreen(

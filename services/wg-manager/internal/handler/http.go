@@ -72,6 +72,8 @@ func (h *HTTPHandler) Routes() http.Handler {
 	mux.HandleFunc("/api/v1/wg/peers/", h.handlePeerByID)
 	mux.HandleFunc("/api/v1/wg/servers", h.handleListServers)
 	mux.HandleFunc("/api/v1/wg/browser-gateway", h.handleBrowserGateway)
+	mux.HandleFunc("/api/v1/wg/shield/rules", h.handleShieldRules)
+	mux.HandleFunc("/api/v1/wg/shield/rules/", h.handleShieldRules)
 	return mux
 }
 
@@ -89,6 +91,8 @@ func (h *HTTPHandler) RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("/api/v1/wg/peers/", h.handlePeerByID)
 	mux.HandleFunc("/api/v1/wg/servers", h.handleListServers)
 	mux.HandleFunc("/api/v1/wg/browser-gateway", h.handleBrowserGateway)
+	mux.HandleFunc("/api/v1/wg/shield/rules", h.handleShieldRules)
+	mux.HandleFunc("/api/v1/wg/shield/rules/", h.handleShieldRules)
 }
 
 func (h *HTTPHandler) handleBrowserGateway(w http.ResponseWriter, r *http.Request) {
@@ -327,6 +331,10 @@ func (h *HTTPHandler) handlePeerStream(w http.ResponseWriter, r *http.Request) {
 				ShieldPreset: entitlement.NormalizeShieldPreset(p.ShieldPreset),
 				ShieldPolicy: shieldPolicyWire(&p),
 				Persistent:   p.IsPersistent,
+			}
+			if allow, block, rulesErr := h.svc.CustomShieldLists(r.Context(), p.AccountID); rulesErr == nil {
+				update.CustomAllow = &allow
+				update.CustomBlock = &block
 			}
 			line, encErr := hub.EncodeSSE(update)
 			if encErr != nil {
