@@ -67,6 +67,9 @@ fun DashboardScreen(
     onDismissBlockedNetwork: () -> Unit = {},
     onSwitchToStealth: () -> Unit = {},
     onUseMobileData: () -> Unit = {},
+    showLockdownPaused: Boolean = false,
+    onOpenLockdownVpnSettings: () -> Unit = {},
+    lockdownSettingsError: String? = null,
 ) {
     var showSignOutConfirmation by remember { mutableStateOf(false) }
     var showSignOutEverywhereConfirmation by remember { mutableStateOf(false) }
@@ -259,8 +262,20 @@ fun DashboardScreen(
                 )
             }
 
+            if (showLockdownPaused) {
+                Spacer(Modifier.height(16.dp))
+                LockdownPausedCard(
+                    onOpenVpnSettings = onOpenLockdownVpnSettings,
+                    settingsError = lockdownSettingsError,
+                )
+            }
+
             // Status message
             statusMsg?.takeUnless {
+                showLockdownPaused && (
+                    it == DisconnectUi.LOCKDOWN_NOTE || it == DisconnectUi.CHECK_NOTE
+                    )
+            }?.takeUnless {
                 connecting && (
                     it.startsWith("Connecting", ignoreCase = true) ||
                         it.startsWith("Reconnecting", ignoreCase = true)

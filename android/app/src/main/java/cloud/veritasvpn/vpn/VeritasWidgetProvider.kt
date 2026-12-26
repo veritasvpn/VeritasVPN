@@ -54,6 +54,8 @@ class VeritasWidgetProvider : AppWidgetProvider() {
                 vpnConsentGranted = WifiAutoConnect.vpnConsentGranted(context),
                 killSwitchOn = killSwitchOn(context),
                 weeklyAdsAndTrackers = WidgetShieldStore.read(context),
+                lockdown = runCatching { LockdownStateStore.read(context) }
+                    .getOrDefault(LockdownDisconnect.State.UNKNOWN),
             )
             val views = RemoteViews(context.packageName, R.layout.veritas_widget)
             views.setTextViewText(
@@ -66,8 +68,14 @@ class VeritasWidgetProvider : AppWidgetProvider() {
                     },
                 ),
             )
-            views.setViewVisibility(R.id.widget_location, if (model.showLocation) View.VISIBLE else View.GONE)
-            views.setTextViewText(R.id.widget_location, context.getString(R.string.widget_location))
+            if (model.showLockdownPaused) {
+                // Disconnected under "Block connections without VPN": say why internet is paused.
+                views.setViewVisibility(R.id.widget_location, View.VISIBLE)
+                views.setTextViewText(R.id.widget_location, context.getString(R.string.widget_lockdown_paused))
+            } else {
+                views.setViewVisibility(R.id.widget_location, if (model.showLocation) View.VISIBLE else View.GONE)
+                views.setTextViewText(R.id.widget_location, context.getString(R.string.widget_location))
+            }
             val weekly = model.weeklyBlocked
             if (weekly == null) {
                 views.setViewVisibility(R.id.widget_weekly, View.GONE)

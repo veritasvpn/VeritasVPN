@@ -234,6 +234,13 @@ class MainActivity : ComponentActivity() {
                 var awaitingLockdownRelease by remember { mutableStateOf(false) }
                 var releaseLockdownError by remember { mutableStateOf<String?>(null) }
                 var lockdownEnabled by remember { mutableStateOf(false) }
+                // Always-on lockdown disconnect UX: confirm before disconnecting,
+                // and explain paused internet while disconnected under lockdown.
+                var lockdownPauseState by remember {
+                    mutableStateOf(cloud.veritasvpn.vpn.LockdownDisconnect.State.UNKNOWN)
+                }
+                var showLockdownDisconnectConfirm by remember { mutableStateOf(false) }
+                var lockdownPausedSettingsError by remember { mutableStateOf<String?>(null) }
                 val killSwitchRecheckGeneration = remember { intArrayOf(0) }
                 var awaitingVpnConsent by remember { mutableStateOf(false) }
                 var homeDrawn by remember { mutableStateOf(false) }
@@ -551,6 +558,30 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
+                /**
+                 * Re-reads Always-on lockdown for the disconnect prompt, the
+                 * paused-internet notice and the widget. Runs off the main
+                 * thread. A few repeats cover a setting that publishes just
+                 * after Android VPN settings closes.
+                 */
+                fun refreshLockdownPauseState(repeat: Boolean = false) {
+                    scope.launch {
+                        var reads = 0
+                        while (true) {
+                            val state = withContext(Dispatchers.IO) {
+                                runCatching { cloud.veritasvpn.vpn.LockdownStateStore.read(context) }
+                                    .getOrDefault(cloud.veritasvpn.vpn.LockdownDisconnect.State.UNKNOWN)
+                            }
+                            lockdownPauseState = state
+                            reads += 1
+                            if (!repeat || reads >= VpnKillSwitch.RECHECK_ATTEMPTS) break
+                            if (state == cloud.veritasvpn.vpn.LockdownDisconnect.State.OFF) break
+                            delay(VpnKillSwitch.RECHECK_DELAY_MS)
+                        }
+                        runCatching { cloud.veritasvpn.vpn.SurfaceRefresh.refresh(context) }
+                    }
+                }
+
                 fun noteIntentionalDisconnect() {
                     // The circle tap stays in the app. Always-on cannot be
                     // cleared from here. Do not read lockdown with
@@ -562,6 +593,7 @@ class MainActivity : ComponentActivity() {
                     if (!presentation.leavesApp && !presentation.callsPrepare && !presentation.launchSettings) {
                         refreshDisconnectLockdownNote(afterDisconnect = true)
                     }
+                    refreshLockdownPauseState(repeat = true)
                 }
 
                 fun performLocalSignOut() {
@@ -1497,6 +1529,9 @@ class MainActivity : ComponentActivity() {
                     vpnPermissionLauncher.launch(consentIntent)
                 }
 
+                LaunchedEffect(Unit) { refreshLockdownPauseState() }
+                LaunchedEffect(connected, connecting, reconnecting) { refreshLockdownPauseState() }
+
                 val lifecycleOwner = LocalLifecycleOwner.current
                 var accountForeground by remember {
                     mutableStateOf(lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))
@@ -1509,6 +1544,10 @@ class MainActivity : ComponentActivity() {
                                 event == Lifecycle.Event.ON_RESUME
                             ) {
                                 refreshDisconnectLockdownNote(afterDisconnect = false)
+                                // Returning from Android VPN settings (or opening the
+                                // app after a widget / tile disconnect) re-reads lockdown
+                                // so the paused-internet notice appears or clears.
+                                refreshLockdownPauseState(repeat = event == Lifecycle.Event.ON_RESUME)
                             }
                             if (event == Lifecycle.Event.ON_RESUME) {
                             // Some builds publish Always-on and lockdown slightly after
@@ -1948,7 +1987,14 @@ class MainActivity : ComponentActivity() {
                         connecting = connecting,
                         onConnect = { requestConnect() },
                         onDisconnect = {
-                            CircleDisconnect.run(lockdownEnabled) {
+                            if (cloud.veritasvpn.vpn.LockdownDisconnect.confirmBeforeDisconnect(
+                                    connected = connected || reconnecting,
+                                    state = lockdownPauseState,
+                                )
+                            ) {
+                                // Ask first: disconnecting under lockdown pauses internet.
+                                showLockdownDisconnectConfirm = true
+                            } else CircleDisconnect.run(lockdownEnabled) {
                                 userWantsConnected = false
                                 hadEstablishedSession = false
                                 cancelReconnect()
@@ -2041,6 +2087,22 @@ class MainActivity : ComponentActivity() {
                                 },
                             )
                         },
+                        showLockdownPaused = cloud.veritasvpn.vpn.LockdownDisconnect.showPausedNotice(
+                            connected = connected,
+                            connecting = connecting,
+                            reconnecting = reconnecting,
+                            signedIn = user != null,
+                            state = lockdownPauseState,
+                        ),
+                        onOpenLockdownVpnSettings = {
+                            val opened = runCatching {
+                                context.startActivity(VpnKillSwitch.systemVpnSettingsIntent())
+                            }.isSuccess
+                            lockdownPausedSettingsError = if (opened) null else {
+                                context.getString(R.string.lockdown_paused_settings_failed)
+                            }
+                        },
+                        lockdownSettingsError = lockdownPausedSettingsError,
                         onUseMobileData = {
                             val opened = runCatching {
                                 context.startActivity(MobileDataSettings.intent(Build.VERSION.SDK_INT))
@@ -2054,6 +2116,35 @@ class MainActivity : ComponentActivity() {
                                 }
                             }
                         },
+                    )
+                }
+                if (showLockdownDisconnectConfirm) {
+                    cloud.veritasvpn.ui.LockdownDisconnectDialog(
+                        onDisconnectAnyway = {
+                            showLockdownDisconnectConfirm = false
+                            if (connected || reconnecting) {
+                                CircleDisconnect.run(lockdownEnabled) {
+                                    userWantsConnected = false
+                                    hadEstablishedSession = false
+                                    cancelReconnect()
+                                    signInAgain = false
+                                    awaitingAuthClear = false
+                                    reauthenticate = false
+                                    statusMsg = null
+                                    val disconnectedPeerId = peerIdForDisconnect()
+                                    disconnectVpnService()
+                                    deletePeerBestEffort(disconnectedPeerId)
+                                    noteIntentionalDisconnect()
+                                }
+                            }
+                        },
+                        onOpenVpnSettings = {
+                            showLockdownDisconnectConfirm = false
+                            runCatching {
+                                context.startActivity(VpnKillSwitch.systemVpnSettingsIntent())
+                            }
+                        },
+                        onCancel = { showLockdownDisconnectConfirm = false },
                     )
                 }
                 if (showReleaseLockdown) {

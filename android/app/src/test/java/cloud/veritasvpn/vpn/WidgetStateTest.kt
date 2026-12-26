@@ -73,4 +73,32 @@ class WidgetStateTest {
         assertEquals(12L, WidgetState.weeklyAdsAndTrackers(blocks))
         assertNull(WidgetState.weeklyAdsAndTrackers(null))
     }
+
+    @Test
+    fun disconnectedUnderLockdownShowsPausedSubtitle() {
+        val m = WidgetState.model(
+            sessionActive = false,
+            signedIn = true,
+            vpnConsentGranted = true,
+            killSwitchOn = true,
+            weeklyAdsAndTrackers = 3,
+            lockdown = LockdownDisconnect.State.ON,
+        )
+        assertEquals(WidgetState.Status.DISCONNECTED, m.status)
+        assertTrue(m.showLockdownPaused)
+        assertFalse(m.showLocation)
+    }
+
+    @Test
+    fun connectedOrLockdownOffHidesPausedSubtitle() {
+        val connected = WidgetState.model(true, true, true, true, 3, LockdownDisconnect.State.ON)
+        assertFalse(connected.showLockdownPaused)
+        assertTrue(connected.showLocation)
+
+        val off = WidgetState.model(false, true, true, false, 3, LockdownDisconnect.State.OFF)
+        assertFalse(off.showLockdownPaused)
+
+        val legacy = WidgetState.model(false, true, true, true, 3)
+        assertFalse(legacy.showLockdownPaused)
+    }
 }

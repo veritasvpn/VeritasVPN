@@ -21,6 +21,8 @@ object WidgetState {
         val showLocation: Boolean,
         /** Weekly ads + trackers, or null when unknown or signed out. */
         val weeklyBlocked: Long?,
+        /** Disconnected while Always-on lockdown blocks traffic: show the paused subtitle. */
+        val showLockdownPaused: Boolean = false,
     )
 
     fun model(
@@ -29,6 +31,7 @@ object WidgetState {
         vpnConsentGranted: Boolean,
         killSwitchOn: Boolean,
         weeklyAdsAndTrackers: Long?,
+        lockdown: LockdownDisconnect.State = LockdownDisconnect.State.UNKNOWN,
     ): Model {
         val status = when {
             sessionActive -> Status.CONNECTED
@@ -53,6 +56,7 @@ object WidgetState {
             action = action,
             showLocation = status == Status.CONNECTED,
             weeklyBlocked = weekly,
+            showLockdownPaused = LockdownDisconnect.widgetPausedSubtitle(status, lockdown),
         )
     }
 
