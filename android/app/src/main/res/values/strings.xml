@@ -82,6 +82,7 @@
     <string name="widget_status_connected">Connected</string>
     <string name="widget_status_disconnected">Disconnected</string>
     <string name="widget_status_signed_out">Signed out</string>
+    <string name="widget_lockdown_paused">Internet paused (lockdown on)</string>
     <string name="widget_location">Asunción, Paraguay</string>
     <string name="widget_action_connect">Connect</string>
     <string name="widget_action_disconnect">Disconnect</string>
@@ -110,4 +111,13 @@
     <string name="shield_rules_not_found">That rule no longer exists.</string>
     <string name="shield_rules_signed_out">Your session expired. Sign in again.</string>
     <string name="shield_rules_generic">Could not update custom rules. Check your connection and try again.</string>
+    <string name="lockdown_disconnect_title">Disconnect while lockdown is on?</string>
+    <string name="lockdown_disconnect_body">Android\'s "Block connections without VPN" is turned on. Disconnecting will pause your internet until you reconnect VeritasVPN or turn that setting off in Android VPN settings.</string>
+    <string name="lockdown_disconnect_anyway">Disconnect anyway</string>
+    <string name="lockdown_disconnect_open_settings">Open VPN settings</string>
+    <string name="lockdown_disconnect_cancel">Cancel</string>
+    <string name="lockdown_paused_title">Internet is paused by Always-on lockdown</string>
+    <string name="lockdown_paused_body">Android is blocking all traffic while VeritasVPN is disconnected. Reconnect above, or turn off "Block connections without VPN" in Android VPN settings.</string>
+    <string name="lockdown_paused_open_settings">Open Android VPN settings</string>
+    <string name="lockdown_paused_settings_failed">Could not open Android VPN settings. Open Settings, then VPN, and turn off "Block connections without VPN" for VeritasVPN.</string>
 </resources>

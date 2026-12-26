@@ -55,6 +55,7 @@
     <string name="widget_status_connected">Conectado</string>
     <string name="widget_status_disconnected">Desconectado</string>
     <string name="widget_status_signed_out">Sesión cerrada</string>
+    <string name="widget_lockdown_paused">Internet pausado (bloqueo activo)</string>
     <string name="widget_location">Asunción, Paraguay</string>
     <string name="widget_action_connect">Conectar</string>
     <string name="widget_action_disconnect">Desconectar</string>
@@ -83,4 +84,13 @@
     <string name="shield_rules_not_found">Esa regla ya no existe.</string>
     <string name="shield_rules_signed_out">Tu sesión caducó. Inicia sesión de nuevo.</string>
     <string name="shield_rules_generic">No se pudieron actualizar las reglas personalizadas. Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="lockdown_disconnect_title">¿Desconectar con el bloqueo activo?</string>
+    <string name="lockdown_disconnect_body">La opción "Bloquear conexiones sin VPN" de Android está activada. Si te desconectas, tu internet quedará en pausa hasta que vuelvas a conectar VeritasVPN o desactives esa opción en los ajustes de VPN de Android.</string>
+    <string name="lockdown_disconnect_anyway">Desconectar de todos modos</string>
+    <string name="lockdown_disconnect_open_settings">Abrir ajustes de VPN</string>
+    <string name="lockdown_disconnect_cancel">Cancelar</string>
+    <string name="lockdown_paused_title">Internet está pausado por el bloqueo siempre activo</string>
+    <string name="lockdown_paused_body">Android está bloqueando todo el tráfico mientras VeritasVPN está desconectado. Vuelve a conectarte arriba o desactiva "Bloquear conexiones sin VPN" en los ajustes de VPN de Android.</string>
+    <string name="lockdown_paused_open_settings">Abrir ajustes de VPN de Android</string>
+    <string name="lockdown_paused_settings_failed">No se pudieron abrir los ajustes de VPN de Android. Abre Ajustes, luego VPN, y desactiva "Bloquear conexiones sin VPN" para VeritasVPN.</string>
 </resources>
