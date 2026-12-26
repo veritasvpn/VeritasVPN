@@ -1,13 +1,13 @@
 module github.com/veritasvpn/services/wg-manager
 
-go 1.25.0
+go 1.26.0
 
 toolchain go1.26.12
 
 require (
 	github.com/jackc/pgx/v5 v5.13.0
 	github.com/nats-io/nats.go v1.35.0
-	github.com/redis/go-redis/v9 v9.6.3
+	github.com/redis/go-redis/v9 v9.24.1
 	github.com/veritasvpn/lib/config v0.0.0
 	github.com/veritasvpn/lib/jwt v0.0.0
 	github.com/veritasvpn/lib/logging v0.0.0
@@ -16,12 +16,14 @@ require (
 	golang.org/x/net v0.64.0
 )
 
-require github.com/golang-jwt/jwt/v5 v5.4.0 // indirect
+require (
+	github.com/golang-jwt/jwt/v5 v5.4.0 // indirect
+	go.uber.org/atomic v1.12.0 // indirect
+)
 
 require (
 	github.com/beorn7/perks v1.0.1 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
-	github.com/dgryski/go-rendezvous v0.0.0-20200823014737-9f7001d12a5f // indirect
 	github.com/jackc/pgpassfile v1.0.0 // indirect
 	github.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761 // indirect
 	github.com/jackc/puddle/v2 v2.2.3 // indirect
