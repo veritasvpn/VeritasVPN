@@ -29,11 +29,11 @@ func testPool(t *testing.T) *pgxpool.Pool {
 	if err := migrate.Up(ctx, pool); err != nil {
 		t.Fatalf("migrations must be idempotent: %v", err)
 	}
-	_, err = pool.Exec(ctx, `CREATE TABLE IF NOT EXISTS accounts (
-		id TEXT PRIMARY KEY,
-		created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-	)`)
+	_, err = pool.Exec(ctx, `CREATE TABLE IF NOT EXISTS accounts (id TEXT PRIMARY KEY)`)
 	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = pool.Exec(ctx, `ALTER TABLE accounts ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()`); err != nil {
 		t.Fatal(err)
 	}
 	return pool

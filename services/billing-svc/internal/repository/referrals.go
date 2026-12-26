@@ -203,13 +203,14 @@ func (p *Postgres) ClaimReferral(ctx context.Context, accountID, rawCode string)
 		return ErrReferralAlreadyPaid
 	}
 	var accountCreated time.Time
-	err = p.pool.QueryRow(ctx, `SELECT created_at FROM accounts WHERE id = $1`, accountID).Scan(&accountCreated)
-	if err == nil && !accountCreated.After(codeCreated) {
-		return ErrReferralAccountOld
-	}
-	if err != nil && !errors.Is(err, pgx.ErrNoRows) && !strings.Contains(err.Error(), "does not exist") {
+	newer, checked, err := p.accountNewerThanCode(ctx, accountID, codeCreated)
+	if err != nil {
 		return err
 	}
+	if checked && !newer {
+		return ErrReferralAccountOld
+	}
+	_ = accountCreated
 	_, err = p.pool.Exec(ctx, `INSERT INTO referrals (referrer_account_id, referred_account_id, status) VALUES ($1, $2, 'pending')`, referrer, accountID)
 	if err != nil {
 		if strings.Contains(err.Error(), "referrals_referred_account_id_key") || strings.Contains(err.Error(), "duplicate") {
@@ -440,4 +441,30 @@ func (p *Postgres) PendingReferredAccounts(ctx context.Context) ([]string, error
 		out = append(out, id)
 	}
 	return out, rows.Err()
+}
+
+// accountNewerThanCode reports whether the account was created after the code.
+// checked is false when the accounts table or its created_at column is absent,
+// in which case the age rule is skipped rather than failing the claim.
+func (p *Postgres) accountNewerThanCode(ctx context.Context, accountID string, codeCreated time.Time) (newer bool, checked bool, err error) {
+	var hasColumn bool
+	if err := p.pool.QueryRow(ctx, `
+		SELECT EXISTS (
+			SELECT 1 FROM information_schema.columns
+			 WHERE table_schema = current_schema() AND table_name = 'accounts' AND column_name = 'created_at'
+		)`).Scan(&hasColumn); err != nil {
+		return false, false, err
+	}
+	if !hasColumn {
+		return false, false, nil
+	}
+	var accountCreated time.Time
+	err = p.pool.QueryRow(ctx, `SELECT created_at FROM accounts WHERE id = $1`, accountID).Scan(&accountCreated)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return false, false, nil
+	}
+	if err != nil {
+		return false, false, err
+	}
+	return accountCreated.After(codeCreated), true, nil
 }
