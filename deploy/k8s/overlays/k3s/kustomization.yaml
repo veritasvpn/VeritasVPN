@@ -9,20 +9,20 @@ resources:
 images:
   - name: localhost:31500/auth-svc
     newName: localhost:31500/auth-svc
-    # B1 waitlist: removes the waitlist row on account delete, from 9b07cc8 (#395), running on the Dell.
-    digest: sha256:248dbfffe55eca060324ed97e1e3a68e5c25c4e8720fb1683cfd7255102fe3cd
+    # Referrals and prepaid vouchers (#450), built from master 05e9ced, running on the Dell.
+    digest: sha256:b17674b7a9687730de2304ba3ce4acf29712be20b61a085884853ed3878cd7f6
   - name: localhost:31500/wg-manager
     newName: localhost:31500/wg-manager
-    # Persistent router peers exempt from stale expiry (migration 011) from 447affb (#427), built from master 7ff3349, running on the Dell.
-    digest: sha256:d3e37a08bc0a589360de1452a451d677f8255a6bd2fe3f355ebdc5b6dd112f83
+    # Per-account custom Shield DNS rules (migration 012, #449), built from master 05e9ced, running on the Dell.
+    digest: sha256:60c38a78b866804e711b78dfe166bbc0657445b893d359b552cc8a58cecce125
   - name: localhost:31500/billing-svc
     newName: localhost:31500/billing-svc
-    # Stablecoin checkout unavailable copy from 3fb8ebe (#423), built from master 7ff3349 on top of the previously running 11e1ce5 (#415) image, running on the Dell.
-    digest: sha256:dba712b7d2bcf5899c0e43647a81187b282cc3e844dcbd411e258cb9e3b9ad2a
+    # Referrals and prepaid vouchers (migration 013, #450), built from master 05e9ced, running on the Dell.
+    digest: sha256:dc34824bbd525a78c7adea294b18bd253546be569c625d280f60f8e9659a9b31
   - name: localhost:31500/veritas-agent
     newName: localhost:31500/veritas-agent
-    # Persistent router peers skipped in stale reporting from 447affb (#427), built from master 7ff3349, running on the Dell.
-    digest: sha256:177351b508d450ceda0d409f264f34a9f9e58dc5b14440fc6eb9186b79d9d640
+    # Per-account custom Shield DNS allow/block rules (#449), built from master 05e9ced, running on the Dell.
+    digest: sha256:0f7f3cbc572799d605bde93ebf88bd2493ba9808c3d1c6d95b04df15f5654596
   - name: localhost:31500/wstunnel
     newName: localhost:31500/wstunnel
     # Stealth tunnel image running on the Dell.
