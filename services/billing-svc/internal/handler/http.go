@@ -60,6 +60,9 @@ func (h *BillingHandler) RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("/api/v1/billing/subscribe", h.withCORS(h.handleSubscribe))
 	mux.HandleFunc("/api/v1/billing/cancel", h.withCORS(h.handleCancel))
 	mux.HandleFunc("/api/v1/billing/status", h.withCORS(h.handleStatus))
+	mux.HandleFunc("/api/v1/billing/referral", h.withCORS(h.handleReferral))
+	mux.HandleFunc("/api/v1/billing/referral/apply", h.withCORS(h.handleReferralApply))
+	mux.HandleFunc("/api/v1/billing/vouchers/redeem", h.withCORS(h.handleVoucherRedeem))
 	mux.HandleFunc("/api/v1/billing/waitlist", h.withCORS(h.handleWaitlist))
 	mux.HandleFunc("/api/v1/billing/webhook/btcpay", h.handleBTCPayWebhook)
 	mux.HandleFunc("/api/v1/billing/methods", h.withCORS(h.handleMethods))
@@ -339,6 +342,7 @@ func (h *BillingHandler) handleGooglePlayVerify(w http.ResponseWriter, r *http.R
 		h.writePlayError(w, err)
 		return
 	}
+	h.service.NotePaidCheckout(r.Context(), uid)
 	writeJSON(w, http.StatusOK, result)
 }
 

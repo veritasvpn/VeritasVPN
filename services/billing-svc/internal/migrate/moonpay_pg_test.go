@@ -176,9 +176,12 @@ func TestPostgresMigrationChain001To012(t *testing.T) {
 		t.Errorf("012 changed existing rows:\nbefore %s\nafter  %s", before, after)
 	}
 
-	for name, pool := range map[string]*pgxpool.Pool{"fresh": fresh, "upgrade": up} {
-		checkM2Schema(t, c, name, pool)
-	}
+	checkM2Schema(t, c, "upgrade", up)
+	// A fresh database runs the whole chain, including 013, which widens the
+	// provider checks with 'voucher' and 'referral'.
+	checkM2SchemaWith(t, c, "fresh", fresh,
+		[]string{"btcpay", "google_play", "moonpay", "none", "stripe", "voucher"},
+		[]string{"btcpay", "google_play", "moonpay", "referral", "stripe", "voucher"})
 
 	// Existing rows got the column defaults.
 	var defaultsOK bool
@@ -228,8 +231,12 @@ func TestPostgresMigrationChain001To012(t *testing.T) {
 		if err := Up(c.ctx, fresh); err != nil {
 			t.Fatalf("restart %d on fresh schema: %v", restart, err)
 		}
-		checkM2Schema(t, c, "upgrade after restart", up)
-		checkM2Schema(t, c, "fresh after restart", fresh)
+		checkM2SchemaWith(t, c, "upgrade after restart", up,
+			[]string{"btcpay", "google_play", "moonpay", "none", "stripe", "voucher"},
+			[]string{"btcpay", "google_play", "moonpay", "referral", "stripe", "voucher"})
+		checkM2SchemaWith(t, c, "fresh after restart", fresh,
+			[]string{"btcpay", "google_play", "moonpay", "none", "stripe", "voucher"},
+			[]string{"btcpay", "google_play", "moonpay", "referral", "stripe", "voucher"})
 	}
 	if after := snapshotRows(t, c, up); after != withMoon {
 		t.Errorf("restarts changed rows:\nbefore %s\nafter  %s", withMoon, after)
@@ -249,13 +256,19 @@ func snapshotRows(t *testing.T, c *chainDB, pool *pgxpool.Pool) string {
 }
 
 func checkM2Schema(t *testing.T, c *chainDB, label string, pool *pgxpool.Pool) {
+	checkM2SchemaWith(t, c, label, pool,
+		[]string{"btcpay", "google_play", "moonpay", "none", "stripe"},
+		[]string{"btcpay", "google_play", "moonpay", "stripe"})
+}
+
+func checkM2SchemaWith(t *testing.T, c *chainDB, label string, pool *pgxpool.Pool, wantMethods, wantProviders []string) {
 	t.Helper()
 	if got, want := quotedList(c.constraintDef(pool, "subscriptions", "subscriptions_payment_method_check")),
-		[]string{"btcpay", "google_play", "moonpay", "none", "stripe"}; !equalStrings(got, want) {
+		wantMethods; !equalStrings(got, want) {
 		t.Errorf("%s: subscriptions_payment_method_check allows %v, want %v", label, got, want)
 	}
 	if got, want := quotedList(c.constraintDef(pool, "payment_records", "payment_records_provider_check")),
-		[]string{"btcpay", "google_play", "moonpay", "stripe"}; !equalStrings(got, want) {
+		wantProviders; !equalStrings(got, want) {
 		t.Errorf("%s: payment_records_provider_check allows %v, want %v", label, got, want)
 	}
 

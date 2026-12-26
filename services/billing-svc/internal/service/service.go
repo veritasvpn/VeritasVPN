@@ -704,6 +704,7 @@ func (s *BillingService) SettleInvoice(ctx context.Context, invoiceID, accountID
 		periodDays,
 		periodEnd,
 	))
+	s.NotePaidCheckout(ctx, accountID)
 
 	if wasLateSettlement {
 		// Before migration M2 adds payment_records.needs_review, log a warning
@@ -766,6 +767,7 @@ type ReconcileSummary struct {
 //  2. Once every 24 hours, every failed payment from the last 30 days is
 //     checked to catch late settlements.
 func (s *BillingService) RunHourlyReconcile(ctx context.Context) (ReconcileSummary, error) {
+	s.settleReferralRewards(ctx)
 	now := s.nowUTC()
 	s.reconcileMu.Lock()
 	includeFailed := s.lastFailedReconcile.IsZero() || now.Sub(s.lastFailedReconcile) >= reconcileFailedInterval

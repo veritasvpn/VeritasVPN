@@ -765,6 +765,7 @@ func (s *BillingService) settleMoonPay(ctx context.Context, store moonPayStore, 
 		return true, false, nil
 	}
 	s.publishEvent("subscription.renewed", renewedEventPayload(accountID, model.TierPremium, model.PaymentMoonPay, planID, periodDays, periodEnd))
+	s.NotePaidCheckout(ctx, accountID)
 	if late {
 		s.metrics.RecordLateSettlement(model.PaymentMoonPay)
 		s.log.Warn("late moonpay settlement completed from failed payment; needs review",

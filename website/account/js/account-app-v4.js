@@ -14,6 +14,9 @@ import {
   leaveWaitlist,
   isBillingSessionExpired,
   fetchBillingMethods,
+  fetchReferral,
+  applyReferral,
+  redeemVoucher,
 } from '/js/billing.js?v=9';
 import {
   paymentChoicesFromMethods,
@@ -527,6 +530,64 @@ function renderWaitlist() {
   `;
 }
 
+
+let referralInfo = null;
+let referralLoaded = false;
+let referralMessage = '';
+let voucherMessage = '';
+let referralInput = '';
+let voucherInput = '';
+let referralCopied = false;
+
+function codeErrorText(err, prefix, fallbackKey) {
+  const reason = err && typeof err.reason === 'string' ? err.reason : '';
+  const key = reason && reason.startsWith(prefix) ? reason : '';
+  if (key) {
+    const text = t(key);
+    if (text) return text;
+  }
+  return t(fallbackKey);
+}
+
+function renderReferralAndVoucher() {
+  const code = referralInfo?.code || '';
+  const applied = referralInfo?.applied_code
+    ? `<p>${escapeHtml(t('referral_applied', { code: referralInfo.applied_code, status: referralInfo.applied_status || '' }))}</p>`
+    : `<label>${escapeHtml(t('referral_apply_label'))}<input id="referralCodeInput" type="text" autocomplete="off" spellcheck="false" value="${escapeHtml(referralInput)}"></label>
+       <div class="account-actions"><button type="button" class="btn btn-outline" data-action="referral-apply">${escapeHtml(t('referral_apply'))}</button></div>`;
+  return `
+    <section class="account-section">
+      <div class="account-section-header"><div>
+        <h2>${escapeHtml(t('referral_title'))}</h2>
+        <p>${escapeHtml(t('referral_sub'))}</p>
+      </div></div>
+      <div class="account-card">
+        <p>${escapeHtml(t('referral_code_label'))}</p>
+        <p><strong id="referralCodeValue">${escapeHtml(code || '—')}</strong></p>
+        <div class="account-actions">
+          <button type="button" class="btn btn-outline" data-action="referral-copy" ${code ? '' : 'disabled'}>
+            ${referralCopied ? '<span aria-hidden="true">✓</span> ' + escapeHtml(t('referral_copied')) : escapeHtml(t('referral_copy'))}
+          </button>
+        </div>
+        <p>${escapeHtml(t('referral_stats', { rewarded: String(referralInfo?.rewarded ?? 0), pending: String(referralInfo?.pending ?? 0) }))}</p>
+        ${applied}
+        ${referralMessage ? `<p>${escapeHtml(referralMessage)}</p>` : ''}
+      </div>
+    </section>
+    <section class="account-section">
+      <div class="account-section-header"><div>
+        <h2>${escapeHtml(t('voucher_title'))}</h2>
+        <p>${escapeHtml(t('voucher_sub'))}</p>
+      </div></div>
+      <div class="account-card">
+        <label>${escapeHtml(t('voucher_label'))}<input id="voucherCodeInput" type="text" autocomplete="off" spellcheck="false" value="${escapeHtml(voucherInput)}"></label>
+        <div class="account-actions"><button type="button" class="btn btn-primary" data-action="voucher-redeem">${escapeHtml(t('voucher_redeem'))}</button></div>
+        ${voucherMessage ? `<p>${escapeHtml(voucherMessage)}</p>` : ''}
+      </div>
+    </section>
+  `;
+}
+
 function renderSubscription() {
   const renewal = earlyRenewalState(billingStatus);
   const premium = renewal.isPremium;
@@ -573,6 +634,7 @@ function renderSubscription() {
       </div>
     </section>
     ${renderWaitlist()}
+    ${renderReferralAndVoucher()}
   `;
 }
 
@@ -778,6 +840,13 @@ function render() {
           if (route() === '/subscription') render();
         });
       }
+      if (!referralLoaded) {
+        referralLoaded = true;
+        fetchReferral().then((info) => {
+          referralInfo = info;
+          if (route() === '/subscription') render();
+        }).catch(() => {});
+      }
       break;
     case '/downloads':
       html = renderDownloads();
@@ -836,6 +905,52 @@ function render() {
 
 async function onAction(action, btn) {
   try {
+
+    if (action === 'referral-copy') {
+      const code = referralInfo?.code || '';
+      if (!code) return;
+      try {
+        await navigator.clipboard.writeText(code);
+        referralCopied = true;
+        render();
+        window.setTimeout(() => { referralCopied = false; if (route() === '/subscription') render(); }, 2000);
+      } catch {
+        referralMessage = t('referral_unavailable');
+        render();
+      }
+      return;
+    }
+    if (action === 'referral-apply') {
+      const input = document.getElementById('referralCodeInput');
+      referralInput = input ? input.value : '';
+      btn.disabled = true;
+      try {
+        await applyReferral(referralInput);
+        referralMessage = t('referral_saved');
+        referralInfo = await fetchReferral().catch(() => referralInfo);
+      } catch (err) {
+        if (isBillingSessionExpired(err)) throw err;
+        referralMessage = codeErrorText(err, 'referral_', 'referral_unavailable');
+      }
+      render();
+      return;
+    }
+    if (action === 'voucher-redeem') {
+      const input = document.getElementById('voucherCodeInput');
+      voucherInput = input ? input.value : '';
+      btn.disabled = true;
+      try {
+        const result = await redeemVoucher(voucherInput);
+        voucherMessage = result?.capped ? t('voucher_done_capped') : t('voucher_done', { days: String(result?.days ?? '') });
+        voucherInput = '';
+        await refreshBilling().catch(() => {});
+      } catch (err) {
+        if (isBillingSessionExpired(err)) throw err;
+        voucherMessage = codeErrorText(err, 'voucher_', 'voucher_unavailable');
+      }
+      render();
+      return;
+    }
     if (action === 'checkout') {
       btn.disabled = true;
       btn.textContent = t('starting_checkout');

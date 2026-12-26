@@ -269,3 +269,15 @@ export async function joinWaitlist() {
 export async function leaveWaitlist() {
   return api('/api/v1/billing/waitlist', { method: 'DELETE' }, 'We could not remove you from the waitlist right now. Please try again later.');
 }
+
+export async function fetchReferral() {
+  return api('/api/v1/billing/referral', {}, 'We could not load your referral code. Please try again in a few minutes.');
+}
+
+export async function applyReferral(code) {
+  return api('/api/v1/billing/referral/apply', { method: 'POST', body: JSON.stringify({ code }) }, 'We could not save that referral code. Please try again in a few minutes.');
+}
+
+export async function redeemVoucher(code) {
+  return api('/api/v1/billing/vouchers/redeem', { method: 'POST', body: JSON.stringify({ code }) }, 'We could not redeem that code. Please try again in a few minutes.');
+}
