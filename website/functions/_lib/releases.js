@@ -17,10 +17,10 @@ const MAX_ASSET_BYTES = 100 * 1024 * 1024;
 
 export const DOWNLOADS = {
   "veritasvpn-android.apk": {
-    // android-v0.2.101 is the signed website APK (versionName 0.2.101, versionCode 85).
+    // android-v0.2.102 is the signed website APK (versionName 0.2.102, versionCode 86).
     // Digest is the veritasvpn-android.apk line from that release's SHA256SUMS.
-    tag: "android-v0.2.101",
-    sha256: "0c9c79ed2133df17e6582d380572494e0c539c14950e51a82cafe9c0904cc4ba",
+    tag: "android-v0.2.102",
+    sha256: "db37f4fd765a4ffe39fde2ac179b9d4c3eacde58d6d44946fc5fd2c39077c715",
     contentType: "application/vnd.android.package-archive",
     unavailable: "Android APK is temporarily unavailable.",
   },
