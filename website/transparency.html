@@ -190,6 +190,7 @@
         <li>A random per-install device ID. The app creates it on the device so one account can have one peer per install, up to the plan's device limit. It is not an IMEI, Android ID, advertising ID, or MAC address. The peer-created log stores a short hash of it, not the raw value.</li>
         <li>Device name, platform, model, OS version, and client version. Android sends the manufacturer and model. The Linux app and the Windows app may send the computer name as the device model. The Windows app labels the platform Windows. These are display data for the account, and the device ID is also how the device limit is enforced. The Windows service log stays on that PC, holds operation names and numeric codes, does not include addresses, and is not uploaded.</li>
         <li>The Veritas Shield toggles for that peer.</li>
+        <li>Custom Shield rules on the account: the domain and whether it is allowed or blocked. These are settings the user typed, not a record of lookups. They are deleted with the rule or with the account.</li>
       </ul>
       <p>A free account cannot create a tunnel, so Shield does not filter a free account.</p>
 

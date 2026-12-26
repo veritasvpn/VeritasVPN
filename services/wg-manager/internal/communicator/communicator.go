@@ -31,8 +31,9 @@ func shieldPolicyForPeer(peer *model.Peer) *hub.ShieldPolicy {
 }
 
 type Communicator struct {
-	client AgentClient
-	log    *logging.Logger
+	client      AgentClient
+	log         *logging.Logger
+	customRules CustomRulesLookup
 }
 
 func New(client AgentClient, log *logging.Logger) *Communicator {
@@ -47,7 +48,7 @@ func (c *Communicator) PushPeerAdded(ctx context.Context, serverID string, peer 
 	if peer.PresharedKey != nil {
 		psk = *peer.PresharedKey
 	}
-	return c.pushWithBackoff(ctx, serverID, "ADD", peer.ID, peer.Pubkey, psk, peer.AllowedIPs, peer.ShieldPreset, shieldPolicyForPeer(peer), peer.IsPersistent)
+	return c.pushWithBackoff(ctx, serverID, "ADD", peer.ID, peer.Pubkey, psk, peer.AllowedIPs, peer.ShieldPreset, shieldPolicyForPeer(peer), peer.IsPersistent, c.customRulesFor(ctx, peer))
 }
 
 func (c *Communicator) PushPeerRemoved(ctx context.Context, serverID string, peer *model.Peer) error {
@@ -55,12 +56,16 @@ func (c *Communicator) PushPeerRemoved(ctx context.Context, serverID string, pee
 	if len(ips) == 0 && peer.AssignedIP != "" {
 		ips = []string{peer.AssignedIP}
 	}
-	return c.pushWithBackoff(ctx, serverID, "REMOVE", peer.ID, peer.Pubkey, "", ips, "", nil, false)
+	return c.pushWithBackoff(ctx, serverID, "REMOVE", peer.ID, peer.Pubkey, "", ips, "", nil, false, nil)
 }
 
 // PushShieldPreset notifies the agent of a per-peer Veritas Shield policy change
 // without re-applying the WireGuard peer.
 func (c *Communicator) PushShieldPreset(serverID string, peer *model.Peer) bool {
+	rules := c.customRulesFor(context.Background(), peer)
+	if rules == nil {
+		rules = &customRuleLists{}
+	}
 	ips := peer.AllowedIPs
 	if len(ips) == 0 && peer.AssignedIP != "" {
 		ips = []string{peer.AssignedIP}
@@ -72,7 +77,42 @@ func (c *Communicator) PushShieldPreset(serverID string, peer *model.Peer) bool 
 		AssignedIP:   peer.AssignedIP,
 		ShieldPreset: peer.ShieldPreset,
 		ShieldPolicy: shieldPolicyForPeer(peer),
+		CustomAllow:  rules.allow,
+		CustomBlock:  rules.block,
 	})
+}
+
+// customRuleLists is the account's custom Shield rules split by kind.
+type customRuleLists struct {
+	allow *[]string
+	block *[]string
+}
+
+// CustomRulesLookup returns the custom allow and block domains for an account.
+type CustomRulesLookup func(ctx context.Context, accountID string) (allow []string, block []string, err error)
+
+// SetCustomRulesLookup installs the lookup used to attach custom Shield rules
+// to peer updates. Without it, updates carry no rules.
+func (c *Communicator) SetCustomRulesLookup(fn CustomRulesLookup) {
+	c.customRules = fn
+}
+
+func (c *Communicator) customRulesFor(ctx context.Context, peer *model.Peer) *customRuleLists {
+	if c.customRules == nil || peer == nil {
+		return nil
+	}
+	allow, block, err := c.customRules(ctx, peer.AccountID)
+	if err != nil {
+		c.log.Warn("custom shield rules not loaded", "error", err)
+		return nil
+	}
+	if allow == nil {
+		allow = []string{}
+	}
+	if block == nil {
+		block = []string{}
+	}
+	return &customRuleLists{allow: &allow, block: &block}
 }
 
 // PublishUpdate fans an SSE payload once (no retries). Returns whether any
@@ -95,14 +135,33 @@ func (c *Communicator) PublishUpdate(serverID string, update hub.PeerUpdate) boo
 	return ok
 }
 
-func (c *Communicator) pushWithBackoff(ctx context.Context, serverID, action, peerID, pubkey, psk string, allowedIPs []string, shieldPreset string, policy *hub.ShieldPolicy, persistent bool) error {
+func (c *Communicator) pushWithBackoff(ctx context.Context, serverID, action, peerID, pubkey, psk string, allowedIPs []string, shieldPreset string, policy *hub.ShieldPolicy, persistent bool, rules *customRuleLists) error {
 	maxRetries := 3
 	baseDelay := 200 * time.Millisecond
 
 	var lastErr error
 	for i := 0; i < maxRetries; i++ {
 		callCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
-		err := c.client.PushPeerUpdate(callCtx, serverID, action, peerID, pubkey, psk, allowedIPs, shieldPreset, policy, persistent)
+		var err error
+		if rules != nil {
+			ok := c.client.Publish(serverID, hub.PeerUpdate{
+				Action:       strings.ToUpper(action),
+				PeerID:       peerID,
+				PublicKey:    pubkey,
+				PresharedKey: psk,
+				AllowedIPs:   allowedIPs,
+				ShieldPreset: shieldPreset,
+				ShieldPolicy: policy,
+				Persistent:   persistent,
+				CustomAllow:  rules.allow,
+				CustomBlock:  rules.block,
+			})
+			if !ok {
+				err = fmt.Errorf("no agent connected for server %s", serverID)
+			}
+		} else {
+			err = c.client.PushPeerUpdate(callCtx, serverID, action, peerID, pubkey, psk, allowedIPs, shieldPreset, policy, persistent)
+		}
 		cancel()
 
 		if err == nil {

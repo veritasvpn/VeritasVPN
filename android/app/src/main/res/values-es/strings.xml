@@ -65,4 +65,22 @@
     <string name="shield_weekly_share_title">Compartir el resumen semanal de Shield</string>
     <string name="shield_weekly_share_footer">Bloqueado con Veritas Shield de VeritasVPN.</string>
     <string name="lan_ipv6_note">El acceso local funciona solo por IPv4. El tráfico IPv6, incluidos los dispositivos locales por IPv6, siempre pasa por la VPN.</string>
+    <string name="shield_rules_title">REGLAS PERSONALIZADAS</string>
+    <string name="shield_rules_intro">Permite o bloquea un dominio y sus subdominios. Una regla de Permitir gana sobre las listas de bloqueo de Shield y sobre tu propia regla de Bloquear para el mismo dominio. Los nombres de resolutores DNS cifrados siguen bloqueados. El DNS sigue pasando por la puerta de enlace de VeritasVPN.</string>
+    <string name="shield_rules_premium">Las reglas personalizadas forman parte de Premium.</string>
+    <string name="shield_rules_domain_hint">Dominio, como ejemplo.com</string>
+    <string name="shield_rules_allow">Permitir</string>
+    <string name="shield_rules_block">Bloquear</string>
+    <string name="shield_rules_add">Añadir regla</string>
+    <string name="shield_rules_delete">Eliminar</string>
+    <string name="shield_rules_empty">Todavía no hay reglas personalizadas.</string>
+    <string name="shield_rules_loading">Cargando reglas personalizadas…</string>
+    <string name="shield_rules_count">%1$s</string>
+    <string name="shield_rules_invalid">Escribe un dominio como ejemplo.com.</string>
+    <string name="shield_rules_protected">VeritasVPN necesita este dominio para funcionar y no se puede añadir.</string>
+    <string name="shield_rules_kind">Elige Permitir o Bloquear.</string>
+    <string name="shield_rules_limit">Puedes guardar hasta 100 reglas personalizadas. Elimina una para añadir otra.</string>
+    <string name="shield_rules_not_found">Esa regla ya no existe.</string>
+    <string name="shield_rules_signed_out">Tu sesión caducó. Inicia sesión de nuevo.</string>
+    <string name="shield_rules_generic">No se pudieron actualizar las reglas personalizadas. Revisa tu conexión e inténtalo de nuevo.</string>
 </resources>

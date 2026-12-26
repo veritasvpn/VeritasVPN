@@ -79,6 +79,10 @@ type PeerUpdate struct {
 	// Persistent is set by wg-manager for router and manually imported
 	// configs, which are exempt from stale-peer expiry. Missing means false.
 	Persistent bool `json:"persistent,omitempty"`
+	// CustomAllow and CustomBlock are the account's Shield rules for this peer.
+	// A missing field leaves the agent's stored list unchanged; an empty list clears it.
+	CustomAllow *[]string `json:"custom_allow,omitempty"`
+	CustomBlock *[]string `json:"custom_block,omitempty"`
 }
 
 type AgentManagerClient interface {
@@ -856,6 +860,7 @@ func (a *Agent) handlePeerUpdate(update *PeerUpdate) {
 		}
 		if a.dnsForwarder != nil {
 			a.dnsForwarder.ApplyPeerShield(update.AllowedIPs, update.ShieldPreset, update.ShieldPolicy)
+			a.dnsForwarder.SetPeerCustomRules(update.AllowedIPs, update.CustomAllow, update.CustomBlock)
 		}
 		a.logger.Info("Peer added", zap.String("peer_id", update.PeerID),
 			zap.String("shield_preset", dnssvc.NormalizePreset(update.ShieldPreset)),
@@ -887,6 +892,7 @@ func (a *Agent) handlePeerUpdate(update *PeerUpdate) {
 		}
 		if a.dnsForwarder != nil && len(ips) > 0 {
 			a.dnsForwarder.ApplyPeerShield(ips, update.ShieldPreset, update.ShieldPolicy)
+			a.dnsForwarder.SetPeerCustomRules(ips, update.CustomAllow, update.CustomBlock)
 		}
 		a.logger.Info("Shield policy updated",
 			zap.String("peer_id", update.PeerID),

@@ -68,6 +68,7 @@ fun ShieldSettingsScreen(
     onNoticePrefsChange: (ShieldNoticePrefs) -> Unit,
     onUpgrade: () -> Unit,
     onBack: () -> Unit,
+    authRepository: cloud.veritasvpn.auth.AuthRepository? = null,
 ) {
     PremiumBackdrop {
     PremiumEnter {
@@ -197,6 +198,7 @@ fun ShieldSettingsScreen(
                 onNoticePrefsChange(noticePrefs.copy(adult = it))
             }
         }
+        ShieldCustomRulesSection(isPremium = isPremium, auth = authRepository)
         Spacer(Modifier.height(28.dp))
     }
     }

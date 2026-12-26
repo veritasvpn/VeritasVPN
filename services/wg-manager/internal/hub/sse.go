@@ -33,6 +33,11 @@ type PeerUpdate struct {
 	// config) is exempt from stale-peer expiry. Always sent, including false,
 	// so an agent never keeps a stale exemption. Older agents ignore it.
 	Persistent bool `json:"persistent"`
+	// Custom Shield rules for the peer's account (item 6). Pointers so an
+	// update that does not carry rules (nil) leaves the agent's lists alone,
+	// while an empty list clears them. Older agents ignore both fields.
+	CustomAllow *[]string `json:"custom_allow,omitempty"`
+	CustomBlock *[]string `json:"custom_block,omitempty"`
 }
 
 type subscriber struct {
