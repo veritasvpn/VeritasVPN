@@ -283,6 +283,26 @@ func (p *Postgres) DeleteAccount(ctx context.Context, accountID string) error {
 		}
 	}
 
+	// Referral and voucher rows (billing-svc migration 013). Skipped when that
+	// migration has not been applied yet, so account deletion still works.
+	for _, item := range []struct{ table, query string }{
+		{"referral_codes", `DELETE FROM referral_codes WHERE account_id = $1`},
+		{"referrals", `DELETE FROM referrals WHERE referrer_account_id = $1 OR referred_account_id = $1`},
+		{"billing_code_attempts", `DELETE FROM billing_code_attempts WHERE account_id = $1`},
+		{"vouchers", `UPDATE vouchers SET redeemed_by = NULL WHERE redeemed_by = $1`},
+	} {
+		var exists bool
+		if err := tx.QueryRow(ctx, `SELECT to_regclass($1) IS NOT NULL`, item.table).Scan(&exists); err != nil {
+			return fmt.Errorf("delete account data: %w", err)
+		}
+		if !exists {
+			continue
+		}
+		if _, err := tx.Exec(ctx, item.query, accountID); err != nil {
+			return fmt.Errorf("delete account data: %w", err)
+		}
+	}
+
 	result, err := tx.Exec(ctx, `DELETE FROM accounts WHERE id = $1`, accountID)
 	if err != nil {
 		return fmt.Errorf("delete account: %w", err)
