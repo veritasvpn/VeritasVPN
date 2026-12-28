@@ -667,3 +667,186 @@ test("PR 7: legal, transparency, cookies, support and contact pages use the prem
   assert.match(read("website/es/transparency.html"), /5 de noviembre de 2026/);
   assert.match(read("website/es/transparency.html"), /24 de octubre de 2026/);
 });
+
+// Regression: a template expression written inside a plain '...' or "..."
+// string is shown literally (e.g. the /account/ button that rendered
+// ${escapeHtml(t("reset_password"))} instead of "Send password reset email").
+function uninterpolatedTemplateHits(source, kind) {
+  const hits = [];
+  const n = source.length;
+  let line = 1;
+  const regexAllowedAfter = "(,=:[!&|?{};+-*%<>~^";
+  const regexKeywords = /^(return|typeof|case|do|else|in|of|new|delete|void|throw|instanceof|yield|await)$/;
+
+  function scanJs(start, stopAtClosingBrace) {
+    let i = start;
+    let depth = 0;
+    let prevSig = "";
+    let prevWord = "";
+    while (i < n) {
+      const c = source[i];
+      if (c === "\n") line++;
+      if (stopAtClosingBrace && c === "}" && depth === 0) return i + 1;
+      if (c === "{") { depth++; prevSig = c; prevWord = ""; i++; continue; }
+      if (c === "}") { depth--; prevSig = c; prevWord = ""; i++; continue; }
+      if (c === "/" && source[i + 1] === "/") { while (i < n && source[i] !== "\n") i++; continue; }
+      if (c === "/" && source[i + 1] === "*") {
+        i += 2;
+        while (i < n && !(source[i] === "*" && source[i + 1] === "/")) { if (source[i] === "\n") line++; i++; }
+        i += 2;
+        continue;
+      }
+      if (c === "/" && (prevSig === "" || regexAllowedAfter.includes(prevSig) || regexKeywords.test(prevWord))) {
+        i++;
+        let inClass = false;
+        while (i < n && (inClass || source[i] !== "/")) {
+          if (source[i] === "\\") i++;
+          else if (source[i] === "[") inClass = true;
+          else if (source[i] === "]") inClass = false;
+          else if (source[i] === "\n") break;
+          i++;
+        }
+        i++;
+        prevSig = "/";
+        prevWord = "";
+        continue;
+      }
+      if (c === "'" || c === '"') {
+        const quote = c;
+        const startLine = line;
+        let body = "";
+        i++;
+        while (i < n && source[i] !== quote) {
+          if (source[i] === "\\") { body += source[i] + (source[i + 1] ?? ""); i += 2; continue; }
+          if (source[i] === "\n") { line++; break; }
+          body += source[i];
+          i++;
+        }
+        i++;
+        if (body.includes("${")) hits.push({ line: startLine, text: body.trim().slice(0, 120) });
+        prevSig = quote;
+        prevWord = "";
+        continue;
+      }
+      if (c === "`") {
+        i++;
+        while (i < n) {
+          if (source[i] === "\\") { i += 2; continue; }
+          if (source[i] === "\n") line++;
+          if (source[i] === "`") { i++; break; }
+          if (source[i] === "$" && source[i + 1] === "{") { i = scanJs(i + 2, true); continue; }
+          i++;
+        }
+        prevSig = "`";
+        prevWord = "";
+        continue;
+      }
+      if (/[A-Za-z_$]/.test(c)) {
+        let j = i;
+        while (j < n && /[\w$]/.test(source[j])) j++;
+        prevWord = source.slice(i, j);
+        prevSig = "a";
+        i = j;
+        continue;
+      }
+      if (!/\s/.test(c)) { prevSig = c; prevWord = ""; }
+      i++;
+    }
+    return i;
+  }
+
+  if (kind === "js") {
+    scanJs(0, false);
+    return hits;
+  }
+
+  const lineOf = (index) => source.slice(0, index).split("\n").length;
+  const masked = source
+    .replace(/<!--[\s\S]*?-->/g, (m) => m.replace(/[^\n]/g, " "))
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, (m) => m.replace(/[^\n]/g, " "));
+  // Inline script bodies (none are allowed by CSP, but scan them anyway).
+  const scriptRe = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
+  let m;
+  while ((m = scriptRe.exec(source))) {
+    if (/\bsrc\s*=/i.test(m[1]) || /type\s*=\s*["']application\/(ld\+json|json)["']/i.test(m[1])) continue;
+    const bodyStart = m.index + m[0].indexOf(">") + 1;
+    const sub = uninterpolatedTemplateHits(m[2], "js");
+    for (const h of sub) hits.push({ line: lineOf(bodyStart) + h.line - 1, text: h.text });
+  }
+  const attrRe = /\s[\w:.-]+\s*=\s*("[^"]*"|'[^']*')/g;
+  while ((m = attrRe.exec(masked))) {
+    if (m[1].includes("${")) hits.push({ line: lineOf(m.index), text: m[1].slice(0, 120) });
+  }
+  const textRe = />([^<]*)</g;
+  while ((m = textRe.exec(masked))) {
+    if (m[1].includes("${")) hits.push({ line: lineOf(m.index), text: m[1].trim().slice(0, 120) });
+  }
+  return hits;
+}
+
+function websiteSourceFiles(dir, out = []) {
+  for (const name of readdirSync(dir)) {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) {
+      if (name === "downloads" || name === "node_modules") continue;
+      websiteSourceFiles(path, out);
+    } else if (/\.(m?js|html)$/.test(name) && !name.endsWith(".test.mjs")) {
+      out.push(path);
+    }
+  }
+  return out;
+}
+
+test("no uninterpolated \${...} template expression in plain quoted strings or HTML", () => {
+  const files = websiteSourceFiles(new URL("../website/", import.meta.url).pathname);
+  assert.ok(files.length > 20, "found website sources");
+  const problems = [];
+  for (const path of files) {
+    const kind = path.endsWith(".html") ? "html" : "js";
+    for (const hit of uninterpolatedTemplateHits(readFileSync(path, "utf8"), kind)) {
+      problems.push(path.slice(path.indexOf("website/")) + ":" + hit.line + ": " + hit.text);
+    }
+  }
+  assert.deepEqual(problems, []);
+});
+
+test("the uninterpolated-template scanner catches plain strings but not template literals", () => {
+  const bad = "const a = '<button>\${escapeHtml(t(\"reset_password\"))}</button>';";
+  assert.equal(uninterpolatedTemplateHits(bad, "js").length, 1);
+  assert.equal(uninterpolatedTemplateHits('const a = "<b>\${x}</b>";', "js").length, 1);
+  assert.equal(uninterpolatedTemplateHits("const a = `<b>\${x}</b>`;", "js").length, 0);
+  assert.equal(uninterpolatedTemplateHits("const a = `outer \${cond ? 'plain' : `in \${y}`} end`;", "js").length, 0);
+  assert.equal(uninterpolatedTemplateHits("const a = `x \${ '\"quoted\"' } y \${z}`; const b = '\${oops}';", "js").length, 1);
+  assert.equal(uninterpolatedTemplateHits("const re = /['\"]/g; const s = 'fine';", "js").length, 0);
+  assert.equal(uninterpolatedTemplateHits("// '\${comment}'\nconst s = 1;", "js").length, 0);
+  assert.equal(uninterpolatedTemplateHits('<p title="\${x}">ok</p>', "html").length, 1);
+  assert.equal(uninterpolatedTemplateHits("<p>\${x}</p>", "html").length, 1);
+  assert.equal(uninterpolatedTemplateHits("<p>ok</p>", "html").length, 0);
+});
+
+test("/account/ polish: reset button, code inputs, Windows download, and signed-out sign-in", () => {
+  const app = read("website/account/js/account-app-v4.js");
+  assert.ok(app.includes(`data-action="reset-password">\${escapeHtml(t('reset_password'))}</button>\``), "reset button uses a template literal");
+  for (const id of ["referralCodeInput", "voucherCodeInput"]) {
+    assert.match(app, new RegExp('class="account-code-input" id="' + id + '"'), id);
+    assert.match(app, new RegExp('<label class="account-code-label" for="' + id + '"'), id + " label");
+  }
+  assert.match(app, /installPath\('\/install\/windows'\)/);
+  assert.match(app, /downloads_windows_btn/);
+
+  const css = read("website/account/css/account-v3.css");
+  assert.match(css, /\.account-code-input \{/);
+  assert.match(css, /\.download-tile a\.play-badge \{\s*background: transparent;/);
+  assert.match(css, /\.account-public a\.btn-primary[\s\S]*?color: #ffffff;/);
+
+  const html = read("website/account/index.html");
+  assert.match(html, /account-v3\.css\?v=11/);
+  assert.match(html, /account-app-v4\.js\?v=23/);
+  const signIn = html.indexOf('data-copy="public_signin_cta"');
+  const deletion = html.indexOf('id="delete-account"');
+  assert.ok(signIn > 0 && deletion > signIn, "sign-in section comes before the deletion instructions");
+  assert.match(html, /data-copy="public_signin_cta">Sign in to your account</);
+  assert.match(html, /href="\/\?signin=1&amp;next=account" data-copy="public_signin_cta"/);
+  assert.match(html, /data-copy="public_sign_in">Sign in to delete this account</);
+  assert.doesNotMatch(html, /<style|style="/);
+});
