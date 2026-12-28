@@ -4,6 +4,10 @@ export default {
   lang_switch_label: 'Language',
 
   // Signed-out deletion instructions
+  public_signin_title: 'Sign in to your account',
+  public_signin_body: 'Sign in to manage your subscription, devices, WireGuard configs, and downloads.',
+  public_signin_cta: 'Sign in to your account',
+  public_delete_eyebrow: 'Account deletion',
   public_title: 'Delete your VeritasVPN account',
   public_intro: 'You can ask us to delete your account from this page, from the apps, or by email. You do not have to be signed in to read these steps.',
   public_how_title: 'How to delete',
@@ -156,6 +160,8 @@ export default {
   downloads_linux_btn: 'Download for Linux',
   downloads_android_body: 'Full-device WireGuard protection for Android phones and tablets. Google Play is the recommended install.',
   downloads_android_steps: 'Installation steps',
+  downloads_windows_body: 'Per-machine setup with one administrator prompt. Windows 11 is the target; Windows 10 version 22H2 is best effort.',
+  downloads_windows_btn: 'Download for Windows',
 
   // Account
   account_title: 'Account',

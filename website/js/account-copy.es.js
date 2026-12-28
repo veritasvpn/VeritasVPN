@@ -3,6 +3,10 @@ export default {
   doc_title: 'Cuenta — VeritasVPN',
   lang_switch_label: 'Idioma',
 
+  public_signin_title: 'Inicia sesión en tu cuenta',
+  public_signin_body: 'Inicia sesión para administrar tu suscripción, tus dispositivos, tus configuraciones de WireGuard y tus descargas.',
+  public_signin_cta: 'Inicia sesión en tu cuenta',
+  public_delete_eyebrow: 'Eliminación de cuenta',
   public_title: 'Elimina tu cuenta de VeritasVPN',
   public_intro: 'Puedes pedirnos que eliminemos tu cuenta desde esta página, desde las apps o por correo. No necesitas iniciar sesión para leer estos pasos.',
   public_how_title: 'Cómo eliminarla',
@@ -148,6 +152,8 @@ export default {
   downloads_linux_btn: 'Descargar para Linux',
   downloads_android_body: 'Protección WireGuard de todo el dispositivo para teléfonos y tabletas Android. Se recomienda instalar desde Google Play.',
   downloads_android_steps: 'Pasos de instalación',
+  downloads_windows_body: 'Instalador por equipo con una sola confirmación de administrador. Pensado para Windows 11; Windows 10 versión 22H2 funciona en la medida de lo posible.',
+  downloads_windows_btn: 'Descargar para Windows',
 
   account_title: 'Cuenta',
   account_sub: 'Perfil e inicio de sesión.',
