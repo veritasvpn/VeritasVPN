@@ -25,7 +25,7 @@ import {
   paymentReviewCopyKey,
   statusPollDelayMs,
 } from '/js/stablecoin-checkout.js';
-import { t, dateLocale, billingReasonText, paymentStateText, onLangChange, applyStaticCopy } from '/js/account-lang.js';
+import { t, getLang, dateLocale, billingReasonText, paymentStateText, onLangChange, applyStaticCopy } from '/js/account-lang.js';
 import { earlyRenewalState, formatExtendBlockMessage } from '/js/early-renewal.js';
 import { TURNSTILE_SITE_KEY } from '/js/config.js';
 
@@ -553,8 +553,13 @@ function renderReferralAndVoucher() {
   const code = referralInfo?.code || '';
   const applied = referralInfo?.applied_code
     ? `<p>${escapeHtml(t('referral_applied', { code: referralInfo.applied_code, status: referralInfo.applied_status || '' }))}</p>`
-    : `<label>${escapeHtml(t('referral_apply_label'))}<input id="referralCodeInput" type="text" autocomplete="off" spellcheck="false" value="${escapeHtml(referralInput)}"></label>
-       <div class="account-actions"><button type="button" class="btn btn-outline" data-action="referral-apply">${escapeHtml(t('referral_apply'))}</button></div>`;
+    : `<div class="account-code-form">
+         <label class="account-code-label" for="referralCodeInput">${escapeHtml(t('referral_apply_label'))}</label>
+         <div class="account-code-row">
+           <input class="account-code-input" id="referralCodeInput" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${escapeHtml(referralInput)}">
+           <button type="button" class="btn btn-outline" data-action="referral-apply">${escapeHtml(t('referral_apply'))}</button>
+         </div>
+       </div>`;
   return `
     <section class="account-section">
       <div class="account-section-header"><div>
@@ -580,8 +585,13 @@ function renderReferralAndVoucher() {
         <p>${escapeHtml(t('voucher_sub'))}</p>
       </div></div>
       <div class="account-card">
-        <label>${escapeHtml(t('voucher_label'))}<input id="voucherCodeInput" type="text" autocomplete="off" spellcheck="false" value="${escapeHtml(voucherInput)}"></label>
-        <div class="account-actions"><button type="button" class="btn btn-primary" data-action="voucher-redeem">${escapeHtml(t('voucher_redeem'))}</button></div>
+        <div class="account-code-form">
+          <label class="account-code-label" for="voucherCodeInput">${escapeHtml(t('voucher_label'))}</label>
+          <div class="account-code-row">
+            <input class="account-code-input" id="voucherCodeInput" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${escapeHtml(voucherInput)}">
+            <button type="button" class="btn btn-primary" data-action="voucher-redeem">${escapeHtml(t('voucher_redeem'))}</button>
+          </div>
+        </div>
         ${voucherMessage ? `<p>${escapeHtml(voucherMessage)}</p>` : ''}
       </div>
     </section>
@@ -638,6 +648,11 @@ function renderSubscription() {
   `;
 }
 
+/** Install guides live at /install/... (English) and /es/install/... (Spanish). */
+function installPath(path) {
+  return getLang() === 'es' ? '/es' + path : path;
+}
+
 function renderDownloads() {
   return `
     ${renderFlash()}
@@ -648,17 +663,22 @@ function renderDownloads() {
           <p>${escapeHtml(t('downloads_sub'))}</p>
         </div>
       </div>
-      <div class="download-grid">
-        <a class="download-tile" href="/install/linux">
+      <div class="download-grid download-grid-three">
+        <a class="download-tile" href="${installPath('/install/linux')}">
           <h3>Linux</h3>
           <p>${escapeHtml(t('downloads_linux_body'))}</p>
           <span class="btn btn-primary btn-sm">${escapeHtml(t('downloads_linux_btn'))}</span>
+        </a>
+        <a class="download-tile" href="${installPath('/install/windows')}">
+          <h3>Windows</h3>
+          <p>${escapeHtml(t('downloads_windows_body'))}</p>
+          <span class="btn btn-primary btn-sm">${escapeHtml(t('downloads_windows_btn'))}</span>
         </a>
         <article class="download-tile">
           <h3>Android</h3>
           <p>${escapeHtml(t('downloads_android_body'))}</p>
           <a class="play-badge" href="https://play.google.com/store/apps/details?id=cloud.veritasvpn" target="_blank" rel="noopener"><img src="/assets/google-play-badge.png" alt="Get it on Google Play" width="646" height="250"></a>
-          <a class="install-notes-link" href="/install/android">${escapeHtml(t('downloads_android_steps'))}</a>
+          <a class="install-notes-link" href="${installPath('/install/android')}">${escapeHtml(t('downloads_android_steps'))}</a>
         </article>
       </div>
     </section>
@@ -706,7 +726,7 @@ function renderAccount(user) {
           escapeHtml(user.account_id || '—')
         }</code>
         <div class="account-actions">
-          ${!isAnonymous ? '<button type="button" class="btn btn-outline" data-action="reset-password">${escapeHtml(t("reset_password"))}</button>' : ''}
+          ${!isAnonymous ? `<button type="button" class="btn btn-outline" data-action="reset-password">${escapeHtml(t('reset_password'))}</button>` : ''}
           <button type="button" class="btn account-signout-btn" data-action="logout-all">${escapeHtml(t('sign_out_all'))}</button>
           <button type="button" class="btn account-signout-btn" data-action="signout">${escapeHtml(t('sign_out_this'))}</button>
         </div>

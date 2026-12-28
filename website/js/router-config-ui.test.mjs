@@ -92,5 +92,5 @@ test("QR colours come from CSS classes and no animation is added", () => {
 });
 
 test("account page loads the cache-busted app version", () => {
-  assert.match(html, /account-app-v4\.js\?v=22/);
+  assert.match(html, /account-app-v4\.js\?v=23/);
 });
