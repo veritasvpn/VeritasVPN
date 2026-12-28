@@ -44,6 +44,7 @@ fun TunnelSettingsScreen(
     includeApps: Set<String> = emptySet(),
     onSplitModeChange: (SplitTunnelMode) -> Unit = {},
     onIncludeAppsChange: (Set<String>) -> Unit = {},
+    lockdownActive: Boolean = false,
 ) {
     val context = LocalContext.current
     val installedApps = remember(context) { launchableApps(context) }
@@ -123,6 +124,12 @@ fun TunnelSettingsScreen(
             lineHeight = 16.sp,
             modifier = Modifier.padding(top = 6.dp, start = 4.dp, end = 4.dp),
         )
+        if (lockdownActive) {
+            // Android's lockdown blocks every connection outside the VPN,
+            // including local-network routes excluded from the tunnel.
+            Spacer(Modifier.height(10.dp))
+            SplitNotice(stringResource(R.string.split_tunnel_lan_lockdown_notice), warning = true)
+        }
 
         Spacer(Modifier.height(24.dp))
         Text(stringResource(R.string.split_tunnel_mode_label), style = MaterialTheme.typography.labelSmall, color = PaperDim)

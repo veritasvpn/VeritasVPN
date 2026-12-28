@@ -92,6 +92,7 @@
     <string name="shield_weekly_share">Share</string>
     <string name="shield_weekly_share_title">Share weekly Shield summary</string>
     <string name="shield_weekly_share_footer">Blocked with Veritas Shield by VeritasVPN.</string>
+    <string name="split_tunnel_lan_lockdown_notice">Android\'s "Block connections without VPN" is on. Android blocks all traffic outside the VPN, including local network access, so devices on your local network (such as your router) may not be reachable while it stays on. Turn it off in Android VPN settings to use local network access.</string>
     <string name="lan_ipv6_note">Local access works over IPv4 only. IPv6 traffic, including IPv6 local devices, always stays inside the VPN.</string>
     <string name="shield_rules_title">CUSTOM RULES</string>
     <string name="shield_rules_intro">Allow or block a domain and its subdomains. An Allow rule wins over Shield blocklists and over your own Block rule for the same domain. Encrypted DNS resolver names stay blocked. DNS still goes through the VeritasVPN gateway.</string>
