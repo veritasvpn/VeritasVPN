@@ -65,6 +65,7 @@
     <string name="shield_weekly_share">Compartir</string>
     <string name="shield_weekly_share_title">Compartir el resumen semanal de Shield</string>
     <string name="shield_weekly_share_footer">Bloqueado con Veritas Shield de VeritasVPN.</string>
+    <string name="split_tunnel_lan_lockdown_notice">La opción "Bloquear conexiones sin VPN" de Android está activada. Android bloquea todo el tráfico fuera de la VPN, incluido el acceso a la red local, así que es posible que no puedas acceder a los dispositivos de tu red local (como tu router) mientras siga activada. Desactívala en los ajustes de VPN de Android para usar el acceso a la red local.</string>
     <string name="lan_ipv6_note">El acceso local funciona solo por IPv4. El tráfico IPv6, incluidos los dispositivos locales por IPv6, siempre pasa por la VPN.</string>
     <string name="shield_rules_title">REGLAS PERSONALIZADAS</string>
     <string name="shield_rules_intro">Permite o bloquea un dominio y sus subdominios. Una regla de Permitir gana sobre las listas de bloqueo de Shield y sobre tu propia regla de Bloquear para el mismo dominio. Los nombres de resolutores DNS cifrados siguen bloqueados. El DNS sigue pasando por la puerta de enlace de VeritasVPN.</string>

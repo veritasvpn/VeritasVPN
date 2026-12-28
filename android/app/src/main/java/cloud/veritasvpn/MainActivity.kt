@@ -1902,6 +1902,11 @@ class MainActivity : ComponentActivity() {
                             includeApps = it
                             VpnSettings.setIncludeApps(context, it)
                         },
+                        // lockdownPauseState is re-read on ON_START / ON_RESUME,
+                        // so returning from Android VPN settings updates the
+                        // Split tunnel LAN lockdown notice right away.
+                        lockdownActive = lockdownPauseState ==
+                            cloud.veritasvpn.vpn.LockdownDisconnect.State.ON,
                     )
                 } else if (showDiagnostics) {
                     DiagnosticsScreen(
