@@ -761,17 +761,44 @@ function uninterpolatedTemplateHits(source, kind) {
   }
 
   const lineOf = (index) => source.slice(0, index).split("\n").length;
+  // Find <script> blocks by index scanning (closing tags may contain
+  // whitespace or attributes, e.g. "<\/script >"). scriptMask marks every
+  // character that belongs to a script element, including its tags.
+  const scriptMask = new Uint8Array(source.length);
+  const scriptBlocks = [];
+  {
+    const lower = source.toLowerCase();
+    let from = 0;
+    while (true) {
+      const open = lower.indexOf("<script", from);
+      if (open < 0) break;
+      const after = lower[open + 7] ?? "";
+      const tagEnd = source.indexOf(">", open + 7);
+      if (tagEnd < 0) break;
+      if (after !== "" && !/[\s/>]/.test(after)) { from = open + 7; continue; }
+      let close = lower.indexOf("<\/script", tagEnd + 1);
+      let closeEnd;
+      if (close < 0) {
+        close = source.length;
+        closeEnd = source.length;
+      } else {
+        const gt = source.indexOf(">", close + 8);
+        closeEnd = gt < 0 ? source.length : gt + 1;
+      }
+      for (let i = open; i < closeEnd; i++) scriptMask[i] = 1;
+      scriptBlocks.push({ attrs: source.slice(open + 7, tagEnd), body: source.slice(tagEnd + 1, close), bodyStart: tagEnd + 1 });
+      from = closeEnd;
+    }
+  }
   const masked = source
     .replace(/<!--[\s\S]*?-->/g, (m) => m.replace(/[^\n]/g, " "))
-    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, (m) => m.replace(/[^\n]/g, " "));
+    .replace(/[^]/g, (c, i) => (scriptMask[i] && c !== "\n" ? " " : c));
   // Inline script bodies (none are allowed by CSP, but scan them anyway).
-  const scriptRe = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
   let m;
-  while ((m = scriptRe.exec(source))) {
-    if (/\bsrc\s*=/i.test(m[1]) || /type\s*=\s*["']application\/(ld\+json|json)["']/i.test(m[1])) continue;
-    const bodyStart = m.index + m[0].indexOf(">") + 1;
-    const sub = uninterpolatedTemplateHits(m[2], "js");
-    for (const h of sub) hits.push({ line: lineOf(bodyStart) + h.line - 1, text: h.text });
+  for (const block of scriptBlocks) {
+    if (/\bsrc\s*=/i.test(block.attrs) || /type\s*=\s*["']application\/(ld\+json|json)["']/i.test(block.attrs)) continue;
+    const sub = uninterpolatedTemplateHits(block.body, "js");
+    for (const h of sub) hits.push({ line: lineOf(block.bodyStart) + h.line - 1, text: h.text });
   }
   const attrRe = /\s[\w:.-]+\s*=\s*("[^"]*"|'[^']*')/g;
   while ((m = attrRe.exec(masked))) {
