@@ -29,14 +29,14 @@ const SKIP = new Set([
 ]);
 
 const FOOTER_LINKS = ["/privacy", "/terms", "/transparency", "/cookies", "/contact"];
-const ANDROID_SHA = "aad9eadc3e6e2daeb96bdb22411c1128fd2b22f94a291ebe6f370fb1b108d430";
+const ANDROID_SHA = "44b37356ec9f562f6d4a1cc9abff055b61b9059d84409480ecc1e1474b727fcd";
 
-test("Android pin is 0.2.103, Linux pin is 0.2.109, and Windows pin is 0.2.109", () => {
+test("Android pin is 0.2.104, Linux pin is 0.2.109, and Windows pin is 0.2.109", () => {
   const android = DOWNLOADS["veritasvpn-android.apk"];
-  assert.equal(android.tag, "android-v0.2.103");
+  assert.equal(android.tag, "android-v0.2.104");
   assert.equal(android.sha256, ANDROID_SHA);
-  assert.equal(android.sha256.startsWith("aad9eadc"), true);
-  assert.equal(android.sha256.endsWith("08d430"), true);
+  assert.equal(android.sha256.startsWith("44b37356"), true);
+  assert.equal(android.sha256.endsWith("727fcd"), true);
   assert.equal(DOWNLOADS["veritasvpn-linux.deb"].tag, "linux-v0.2.109");
   assert.equal(DOWNLOADS["veritasvpn-linux.AppImage"].tag, "linux-v0.2.109");
   assert.equal(DOWNLOADS["veritasvpn-linux.deb"].sha256, "c185c4ee8a7613b134c3bc1ff58b1188d65215b777889cf0ee9c52a52c95620d");
