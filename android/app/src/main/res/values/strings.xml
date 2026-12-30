@@ -121,4 +121,12 @@
     <string name="lockdown_paused_body">Android is blocking all traffic while VeritasVPN is disconnected. Reconnect above, or turn off "Block connections without VPN" in Android VPN settings.</string>
     <string name="lockdown_paused_open_settings">Open Android VPN settings</string>
     <string name="lockdown_paused_settings_failed">Could not open Android VPN settings. Open Settings, then VPN, and turn off "Block connections without VPN" for VeritasVPN.</string>
+    <string name="wifi_reminder_title">Remind me on Wi-Fi</string>
+    <string name="wifi_reminder_subtitle">Show a notification when you join Wi-Fi while VeritasVPN is off. Never connects automatically.</string>
+    <string name="wifi_reminder_notifications_off">Notifications are turned off for VeritasVPN. Allow notifications in Android Settings to see Wi-Fi reminders.</string>
+    <string name="wifi_reminder_channel_name">Wi-Fi reminders</string>
+    <string name="wifi_reminder_channel_desc">Optional reminder when you join Wi-Fi while VeritasVPN is disconnected</string>
+    <string name="wifi_reminder_notif_title">Joined a Wi-Fi network</string>
+    <string name="wifi_reminder_notif_body">VeritasVPN is off. Open the app if you want to connect.</string>
+    <string name="wifi_reminder_notif_action">Open VeritasVPN</string>
 </resources>

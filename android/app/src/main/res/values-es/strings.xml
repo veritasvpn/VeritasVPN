@@ -94,4 +94,12 @@
     <string name="lockdown_paused_body">Android está bloqueando todo el tráfico mientras VeritasVPN está desconectado. Vuelve a conectarte arriba o desactiva "Bloquear conexiones sin VPN" en los ajustes de VPN de Android.</string>
     <string name="lockdown_paused_open_settings">Abrir ajustes de VPN de Android</string>
     <string name="lockdown_paused_settings_failed">No se pudieron abrir los ajustes de VPN de Android. Abre Ajustes, luego VPN, y desactiva "Bloquear conexiones sin VPN" para VeritasVPN.</string>
+    <string name="wifi_reminder_title">Avisarme al conectarme a Wi-Fi</string>
+    <string name="wifi_reminder_subtitle">Muestra una notificación cuando te unes a una red Wi-Fi con VeritasVPN apagado. Nunca se conecta automáticamente.</string>
+    <string name="wifi_reminder_notifications_off">Las notificaciones están desactivadas para VeritasVPN. Permítelas en los ajustes de Android para recibir avisos de Wi-Fi.</string>
+    <string name="wifi_reminder_channel_name">Avisos de Wi-Fi</string>
+    <string name="wifi_reminder_channel_desc">Aviso opcional al unirte a una red Wi-Fi con VeritasVPN desconectado</string>
+    <string name="wifi_reminder_notif_title">Te uniste a una red Wi-Fi</string>
+    <string name="wifi_reminder_notif_body">VeritasVPN está desconectado. Abre la app si quieres conectarte.</string>
+    <string name="wifi_reminder_notif_action">Abrir VeritasVPN</string>
 </resources>
