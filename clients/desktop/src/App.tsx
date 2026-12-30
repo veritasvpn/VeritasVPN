@@ -2234,6 +2234,34 @@ function App() {
     void invoke("set_session_resident", { connected }).catch(() => undefined);
   }, [capabilities.os, connected]);
 
+  useEffect(() => {
+    if (capabilities.os !== "linux") return;
+    const mode = transport === "stealth" ? "stealth" : "direct";
+    void invoke("linux_control_set_snapshot", {
+      connected,
+      mode,
+      server: "Paraguay",
+      signedIn: Boolean(user),
+    }).catch(() => undefined);
+  }, [capabilities.os, connected, transport, user]);
+
+  // CLI pending actions: perform the same path as a button click.
+  useEffect(() => {
+    if (capabilities.os !== "linux") return;
+    const id = window.setInterval(() => {
+      void invoke<string | null>("linux_control_take_pending")
+        .then((action) => {
+          if (!action) return;
+          if (action === "connect") void handleConnectRef.current();
+          else if (action === "disconnect") void handleDisconnectRef.current();
+          // "mode" is applied via the status/mode request path in the control server
+          // and mirrored into the snapshot; Stealth choice still lives in-app settings.
+        })
+        .catch(() => undefined);
+    }, 750);
+    return () => window.clearInterval(id);
+  }, [capabilities.os]);
+
   // The tray item says Connect, not Disconnect, while the service is down
   // after Protected. Closing to the tray still follows `connected` only.
   const serviceHeld = serviceHeldFromProtected(serviceCard);

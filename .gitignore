@@ -123,3 +123,6 @@ deploy/k8s/overlays/site/
 
 # Website rework snapshots (local only, see docs/website-rework)
 site-snapshots/
+
+# Staged Linux CLI (built by scripts/bundle-linux-cli.sh; not committed)
+clients/desktop/src-tauri/resources/bin/veritasvpn
