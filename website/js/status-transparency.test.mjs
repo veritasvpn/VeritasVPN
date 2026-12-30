@@ -40,3 +40,51 @@ test("status and transparency pages load the dedicated stylesheet, and CSP is un
   assert.match(read("website/es/status.html"), /Sin incidentes registrados/);
   assert.match(read("website/status.html"), /No incidents recorded/);
 });
+
+import { REQUESTS_REPORT, formatRequestCount } from "./transparency-requests.js";
+
+test("transparency pages include the Requests received section in EN and ES without zero-logs claim", () => {
+  assert.match(REQUESTS_REPORT.since, /^\d{4}-\d{2}-\d{2}$/);
+  assert.equal(formatRequestCount(0, "en"), "0");
+  assert.equal(formatRequestCount(3, "es"), "3");
+  assert.equal(formatRequestCount(null, "en"), "Pending confirmation");
+  assert.equal(formatRequestCount(null, "es"), "Pendiente de confirmación");
+  assert.equal(formatRequestCount(-1, "en"), "Pending confirmation");
+
+  for (const [page, heading, pending] of [
+    ["website/transparency.html", "Requests received", "Pending confirmation"],
+    ["website/es/transparency.html", "Solicitudes recibidas", "Pendiente de confirmación"],
+  ]) {
+    const html = read(page);
+    assert.ok(html.includes('id="requests-received">' + heading + "</h2>"), page);
+    assert.ok(html.includes('href="#requests-received"'), page + " TOC link");
+    assert.ok(html.includes('id="requestsSince" datetime="' + REQUESTS_REPORT.since + '"'), page + " start date");
+    assert.ok(html.includes("/js/transparency-requests.js"), page + " script");
+    if (!REQUESTS_REPORT.confirmed) {
+      assert.ok(html.includes('id="requestsReceived">' + pending + "</dd>"), page + " placeholder");
+    }
+    assert.doesNotMatch(html, /zero[- ]logs kept/i, page + " must not claim zero logs kept");
+  }
+});
+
+test("/check/vpn (EN + ES) shows Is my VPN working lead-in, Country label, and alias redirects", () => {
+  const enHtml = read("website/check/vpn.html");
+  const esHtml = read("website/es/check/vpn.html");
+  assert.match(enHtml, /Is my VPN working\? Run the test below\./);
+  assert.match(esHtml, /¿Funciona mi VPN\? Ejecuta la prueba de abajo\./);
+
+  const enCopy = read("website/js/check-copy.en.js");
+  const esCopy = read("website/js/check-copy.es.js");
+  assert.match(enCopy, /country:\s*"Country"/);
+  assert.match(esCopy, /country:\s*"País"/);
+
+  const vpnJs = read("website/js/check-vpn.js");
+  assert.match(vpnJs, /label:\s*labels\.country/);
+  assert.match(vpnJs, /formatCountry/);
+
+  const redir = read("website/_redirects");
+  assert.match(redir, /^\/is-my-vpn-working\s+\/check\/vpn\s+301$/m);
+  assert.match(redir, /^\/check\/is-my-vpn-working\s+\/check\/vpn\s+301$/m);
+  assert.match(redir, /^\/es\/funciona-mi-vpn\s+\/es\/check\/vpn\s+301$/m);
+  assert.match(redir, /^\/es\/check\/funciona-mi-vpn\s+\/es\/check\/vpn\s+301$/m);
+});

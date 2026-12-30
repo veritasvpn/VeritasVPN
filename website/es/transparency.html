@@ -96,6 +96,7 @@
             <li><a href="#shield">DNS y Veritas Shield</a></li>
             <li><a href="#apps">Aplicaciones, comprobaciones y diagnósticos</a></li>
             <li><a href="#third-parties">Terceros</a></li>
+            <li><a href="#requests-received">Solicitudes recibidas</a></li>
             <li><a href="#requests">Si nos piden datos</a></li>
             <li><a href="#limits">Límites, expresados con claridad</a></li>
             <li><a href="#contact">Contacto</a></li>
@@ -309,6 +310,17 @@
         <li><strong>OpenStreetMap</strong> : mosaicos de mapas cargados en tu navegador durante la comprobación de la IP. No recibimos ninguna copia de esa solicitud de mosaico más allá de lo que Cloudflare ya considera tráfico normal del sitio.</li>
       </ul>
 
+      <section class="pp-card st-requests" data-requests-card data-reveal aria-labelledby="requests-received">
+        <h2 id="requests-received">Solicitudes recibidas</h2>
+        <p class="st-requests-since">Solicitudes gubernamentales y legales de datos de usuarios desde <time id="requestsSince" datetime="2026-08-13">2026-08-13</time>.</p>
+        <dl class="st-canary-dates st-requests-stats">
+          <div><dt>Solicitudes recibidas</dt><dd id="requestsReceived">Pendiente de confirmación</dd></div>
+          <div><dt>Atendidas</dt><dd id="requestsComplied">Pendiente de confirmación</dd></div>
+          <div><dt>No se pudo entregar ningún dato</dt><dd id="requestsNoData">Pendiente de confirmación</dd></div>
+        </dl>
+        <p class="st-glance-foot">Este recuento incluye las solicitudes que podemos describir. Las órdenes secretas están cubiertas por el <a href="#canary-title">canario de órdenes judiciales</a>.</p>
+      </section>
+
       <h2 id="requests">Si nos piden datos</h2>
       <p>
         Revisamos las solicitudes. Exigimos un proceso legal válido en virtud de la legislación paraguaya u otro proceso que estemos legalmente obligados a cumplir. Limitamos la solicitud a lo que abarca la orden. Se lo comunicamos al usuario cuando la ley lo permite.
@@ -398,5 +410,6 @@
   <script type="module" src="/js/premium-pages.js?v=pp7"></script>
   <script type="module" src="/js/legal-premium.js?v=pp7"></script>
   <script type="module" src="/js/canary-card.js?v=st1"></script>
+  <script type="module" src="/js/transparency-requests.js?v=st2"></script>
 </body>
 </html>
