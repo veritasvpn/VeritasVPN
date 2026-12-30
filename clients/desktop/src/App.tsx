@@ -46,6 +46,18 @@ import {
 import { SettingsDrawer, ShieldSettingsScreen, StealthSettingsScreen, TunnelSettingsScreen, type StealthChoice } from "./SettingsDrawer";
 import { modeAfterStealthTap, transportsForChoice } from "./stealthChoice";
 import { HelpSupport } from "./HelpSupport";
+import { ConnectionHistoryScreen } from "./ConnectionHistoryScreen";
+import {
+  clearHistory,
+  closeOpenSessionOnStartup,
+  connectionHistoryCopy,
+  emptyHistoryStore,
+  endHistorySession,
+  normalizeMode,
+  startHistorySession,
+  touchOpenSession,
+  type ConnectionHistoryStore,
+} from "./connectionHistory";
 import { choosePublicEndpoint, isRecordableError, readStoredLastError, sanitizeError, writeStoredLastError } from "./support";
 import {
   applyShieldControl,
@@ -1108,6 +1120,12 @@ function App() {
   const noticeSentAtRef = useRef(0);
   const [showStealthSettings, setShowStealthSettings] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
+  const [showConnectionHistory, setShowConnectionHistory] = useState(false);
+  const [historyStore, setHistoryStore] = useState<ConnectionHistoryStore>(() => emptyHistoryStore(false));
+  const [historyError, setHistoryError] = useState("");
+  const historyStoreRef = useRef<ConnectionHistoryStore>(emptyHistoryStore(false));
+  const historySessionMonotonicStartRef = useRef<number | null>(null);
+  const historyPrevConnectedRef = useRef(false);
   const [diagEndpoint, setDiagEndpoint] = useState("");
   const [lastError, setLastError] = useState(() => {
     const stored = readStoredLastError();
@@ -1615,7 +1633,111 @@ function App() {
     setShowStealthSettings(false);
     setShowShieldSettings(false);
     setShowHelp(false);
+    setShowConnectionHistory(false);
   }, []);
+
+  const openConnectionHistory = useCallback(() => {
+    setShowSettings(false);
+    setShowConnectionHistory(true);
+    setShowPlans(false);
+    setShowTunnelSettings(false);
+    setShowStealthSettings(false);
+    setShowShieldSettings(false);
+    setShowNetworkMap(false);
+    setShowHelp(false);
+  }, []);
+
+
+  const persistHistory = useCallback((next: ConnectionHistoryStore) => {
+    historyStoreRef.current = next;
+    setHistoryStore(next);
+    if (capabilities.os !== "linux") return;
+    void invoke("connection_history_save", { store: next, nowMs: Date.now() }).catch(() => {
+      setHistoryError(connectionHistoryCopy(getBillingLang()).saveError);
+    });
+  }, [capabilities.os]);
+
+  useEffect(() => {
+    if (capabilities.os !== "linux") return;
+    let cancelled = false;
+    void invoke<ConnectionHistoryStore>("connection_history_load")
+      .then((loaded) => {
+        if (cancelled) return;
+        const { store: recovered, changed } = closeOpenSessionOnStartup(loaded, Date.now());
+        historyStoreRef.current = recovered;
+        setHistoryStore(recovered);
+        if (changed) {
+          void invoke("connection_history_save", { store: recovered, nowMs: Date.now() }).catch(() => undefined);
+        }
+      })
+      .catch(() => undefined);
+    return () => { cancelled = true; };
+  }, [capabilities.os]);
+
+  useEffect(() => {
+    if (capabilities.os !== "linux") return;
+    const wasConnected = historyPrevConnectedRef.current;
+    if (connected && !wasConnected) {
+      historyPrevConnectedRef.current = true;
+      const cur = historyStoreRef.current;
+      if (cur.enabled) {
+        if (!cur.open_session) {
+          historySessionMonotonicStartRef.current = performance.now();
+        }
+        const next = startHistorySession(cur, normalizeMode(transport || stealthModeRef.current), Date.now());
+        persistHistory(next);
+      }
+    } else if (!connected && wasConnected && !reconnecting) {
+      historyPrevConnectedRef.current = false;
+      const cur = historyStoreRef.current;
+      if (cur.open_session) {
+        const monoStart = historySessionMonotonicStartRef.current;
+        const monoDelta = monoStart !== null ? Math.max(0, performance.now() - monoStart) : undefined;
+        historySessionMonotonicStartRef.current = null;
+        const reason = userDisconnectedRef.current ? "user" : "lost";
+        const next = endHistorySession(cur, reason, Date.now(), monoDelta);
+        persistHistory(next);
+      }
+    }
+  }, [capabilities.os, connected, reconnecting, transport, persistHistory]);
+
+  useEffect(() => {
+    if (capabilities.os !== "linux" || !connected) return;
+    const id = window.setInterval(() => {
+      const cur = historyStoreRef.current;
+      if (!cur.enabled || !cur.open_session) return;
+      const next = touchOpenSession(cur, Date.now());
+      persistHistory(next);
+    }, 60_000);
+    return () => window.clearInterval(id);
+  }, [capabilities.os, connected, persistHistory]);
+
+  const handleToggleConnectionHistory = useCallback((enabled: boolean, alsoDelete: boolean) => {
+    setHistoryError("");
+    const cur = historyStoreRef.current;
+    let next: ConnectionHistoryStore = { ...cur, enabled };
+    if (!enabled) {
+      historySessionMonotonicStartRef.current = null;
+      next = alsoDelete ? emptyHistoryStore(false) : { ...next, open_session: null };
+    } else if (connectedRef.current) {
+      historySessionMonotonicStartRef.current = performance.now();
+      next = startHistorySession(next, normalizeMode(transport || stealthModeRef.current), Date.now());
+    }
+    persistHistory(next);
+  }, [persistHistory, transport]);
+
+  const handleDeleteConnectionHistory = useCallback(() => {
+    setHistoryError("");
+    const cur = historyStoreRef.current;
+    const next = clearHistory(cur);
+    historyStoreRef.current = next;
+    setHistoryStore(next);
+    historySessionMonotonicStartRef.current = null;
+    if (capabilities.os !== "linux") return;
+    void invoke<ConnectionHistoryStore>("connection_history_clear", { enabled: cur.enabled }).catch(() => {
+      setHistoryError(connectionHistoryCopy(getBillingLang()).saveError);
+    });
+  }, [capabilities.os]);
 
   const openHelp = useCallback(() => {
     setShowSettings(false);
@@ -1630,6 +1752,7 @@ function App() {
   const openAccount = useCallback(() => {
     setShowSettings(false);
     setShowHelp(false);
+    setShowConnectionHistory(false);
     setShowPlans(true);
     setShowTunnelSettings(false);
     setShowStealthSettings(false);
@@ -2708,6 +2831,7 @@ function App() {
     setShowShieldSettings(false);
     setShowNetworkMap(false);
     setShowHelp(false);
+    setShowConnectionHistory(false);
   }, []);
 
   const openStealthSettings = useCallback(() => {
@@ -2718,6 +2842,7 @@ function App() {
     setShowShieldSettings(false);
     setShowNetworkMap(false);
     setShowHelp(false);
+    setShowConnectionHistory(false);
   }, []);
 
   const openShieldSettings = useCallback(() => {
@@ -2728,6 +2853,7 @@ function App() {
     setShowStealthSettings(false);
     setShowNetworkMap(false);
     setShowHelp(false);
+    setShowConnectionHistory(false);
   }, []);
 
   useEffect(() => {
@@ -2908,6 +3034,7 @@ function App() {
     setShowTunnelSettings(false);
     setShowShieldSettings(false);
     setShowHelp(false);
+    setShowConnectionHistory(false);
     setCheckoutUrl(null);
     userDisconnectedRef.current = true;
     clearReconnectTimer();
@@ -3220,7 +3347,7 @@ function App() {
     );
   }
 
-  const onHome = !showPlans && !showTunnelSettings && !showStealthSettings && !showShieldSettings && !showNetworkMap && !showHelp;
+  const onHome = !showPlans && !showTunnelSettings && !showStealthSettings && !showShieldSettings && !showNetworkMap && !showHelp && !showConnectionHistory;
   return (
     <div className="app app-dashboard">
       {banners}
@@ -3322,6 +3449,14 @@ function App() {
             onChange={setStealthChoice}
             onBack={() => setShowStealthSettings(false)}
           />
+        ) : showConnectionHistory ? (
+          <ConnectionHistoryScreen
+            store={historyStore}
+            error={historyError}
+            onToggleEnabled={handleToggleConnectionHistory}
+            onDeleteAll={handleDeleteConnectionHistory}
+            onBack={() => setShowConnectionHistory(false)}
+          />
         ) : showTunnelSettings ? (
           <TunnelSettingsScreen
             excludeLan={excludeLan}
@@ -3383,6 +3518,7 @@ function App() {
         onOpenStealthSettings={openStealthSettings}
         onOpenShieldSettings={openShieldSettings}
         onOpenTunnelSettings={openTunnelSettings}
+        onOpenConnectionHistory={capabilities.os === "linux" ? openConnectionHistory : undefined}
         onOpenHelp={openHelp}
         onSignOutEverywhere={handleSignOutEverywhere}
         onRequestSignOut={requestSignOut}
