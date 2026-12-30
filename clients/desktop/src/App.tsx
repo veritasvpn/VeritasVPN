@@ -46,6 +46,17 @@ import {
 import { SettingsDrawer, ShieldSettingsScreen, StealthSettingsScreen, TunnelSettingsScreen, type StealthChoice } from "./SettingsDrawer";
 import { modeAfterStealthTap, transportsForChoice } from "./stealthChoice";
 import { HelpSupport } from "./HelpSupport";
+import { TrustedWifiScreen } from "./TrustedWifiScreen";
+import {
+  clearTrustedList,
+  decideWifiReminder,
+  emptyTrustedWifiStore,
+  ensureWifiSalt,
+  removeTrustedHash,
+  trustSsid,
+  trustedWifiCopy,
+  type TrustedWifiStore,
+} from "./trustedWifi";
 import { choosePublicEndpoint, isRecordableError, readStoredLastError, sanitizeError, writeStoredLastError } from "./support";
 import {
   applyShieldControl,
@@ -1108,6 +1119,14 @@ function App() {
   const noticeSentAtRef = useRef(0);
   const [showStealthSettings, setShowStealthSettings] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
+  const [showTrustedWifi, setShowTrustedWifi] = useState(false);
+  const [trustedWifiStore, setTrustedWifiStore] = useState<TrustedWifiStore>(() => emptyTrustedWifiStore());
+  const [trustedWifiError, setTrustedWifiError] = useState("");
+  const [trustedWifiPermissionDenied, setTrustedWifiPermissionDenied] = useState(false);
+  const trustedWifiStoreRef = useRef<TrustedWifiStore>(emptyTrustedWifiStore());
+  const lastWifiHashRef = useRef<string | null>(null);
+  const pendingTrustSsidRef = useRef<string | null>(null);
+  const [pendingTrustSsid, setPendingTrustSsid] = useState<string | null>(null);
   const [diagEndpoint, setDiagEndpoint] = useState("");
   const [lastError, setLastError] = useState(() => {
     const stored = readStoredLastError();
@@ -1615,7 +1634,120 @@ function App() {
     setShowStealthSettings(false);
     setShowShieldSettings(false);
     setShowHelp(false);
+    setShowTrustedWifi(false);
   }, []);
+
+  const openTrustedWifi = useCallback(() => {
+    setShowSettings(false);
+    setShowTrustedWifi(true);
+    setShowPlans(false);
+    setShowTunnelSettings(false);
+    setShowStealthSettings(false);
+    setShowShieldSettings(false);
+    setShowNetworkMap(false);
+    setShowHelp(false);
+  }, []);
+
+  const persistTrustedWifi = useCallback((next: TrustedWifiStore) => {
+    trustedWifiStoreRef.current = next;
+    setTrustedWifiStore(next);
+    if (capabilities.os !== "linux") return;
+    void invoke("trusted_wifi_save", { store: next }).catch(() => {
+      setTrustedWifiError(trustedWifiCopy(getBillingLang()).saveError);
+    });
+  }, [capabilities.os]);
+
+  useEffect(() => {
+    if (capabilities.os !== "linux") return;
+    let cancelled = false;
+    void invoke<TrustedWifiStore>("trusted_wifi_load")
+      .then((loaded) => {
+        if (cancelled) return;
+        const withSalt = ensureWifiSalt(loaded);
+        trustedWifiStoreRef.current = withSalt;
+        setTrustedWifiStore(withSalt);
+        if (!loaded.salt) {
+          void invoke("trusted_wifi_save", { store: withSalt }).catch(() => undefined);
+        }
+      })
+      .catch(() => undefined);
+    return () => { cancelled = true; };
+  }, [capabilities.os]);
+
+  // Poll NetworkManager for Wi-Fi joins. Decision path never calls connect.
+  useEffect(() => {
+    if (capabilities.os !== "linux") return;
+    let cancelled = false;
+    const tick = async () => {
+      if (cancelled) return;
+      const store = trustedWifiStoreRef.current;
+      if (!store.enabled) return;
+      const ssid = await invoke<string>("current_wifi_ssid").catch(() => "");
+      const { decision, hash } = await decideWifiReminder({
+        enabled: store.enabled,
+        vpnConnected: connectedRef.current,
+        ssid: ssid || null,
+        trustedHashes: store.trusted,
+        salt: store.salt,
+        lastShownHash: lastWifiHashRef.current,
+      });
+      if (decision !== "SHOW" || !hash || !ssid) return;
+      lastWifiHashRef.current = hash;
+      pendingTrustSsidRef.current = ssid;
+      setPendingTrustSsid(ssid);
+      const copy = trustedWifiCopy(getBillingLang());
+      const ok = await sendShieldNotification(copy.notifTitle, copy.notifBody);
+      if (!ok) setTrustedWifiPermissionDenied(true);
+      else setTrustedWifiPermissionDenied(false);
+    };
+    void tick();
+    const id = window.setInterval(() => { void tick(); }, 15_000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(id);
+    };
+  }, [capabilities.os]);
+
+  // Reset "already shown" when SSID changes away
+  useEffect(() => {
+    if (capabilities.os !== "linux") return;
+    const id = window.setInterval(() => {
+      void invoke<string>("current_wifi_ssid")
+        .then((ssid) => {
+          if (!ssid) {
+            lastWifiHashRef.current = null;
+            pendingTrustSsidRef.current = null;
+            setPendingTrustSsid(null);
+          }
+        })
+        .catch(() => undefined);
+    }, 30_000);
+    return () => window.clearInterval(id);
+  }, [capabilities.os]);
+
+  const handleToggleTrustedWifi = useCallback((enabled: boolean) => {
+    setTrustedWifiError("");
+    const next = ensureWifiSalt({ ...trustedWifiStoreRef.current, enabled });
+    persistTrustedWifi(next);
+  }, [persistTrustedWifi]);
+
+  const handleRemoveTrustedWifi = useCallback((hash: string) => {
+    setTrustedWifiError("");
+    persistTrustedWifi(removeTrustedHash(trustedWifiStoreRef.current, hash));
+  }, [persistTrustedWifi]);
+
+  const handleClearTrustedWifi = useCallback(() => {
+    setTrustedWifiError("");
+    persistTrustedWifi(clearTrustedList(trustedWifiStoreRef.current));
+  }, [persistTrustedWifi]);
+
+  const handleTrustPendingWifi = useCallback(async () => {
+    const ssid = pendingTrustSsidRef.current;
+    if (!ssid) return;
+    setTrustedWifiError("");
+    const next = await trustSsid(trustedWifiStoreRef.current, ssid);
+    persistTrustedWifi(next);
+  }, [persistTrustedWifi]);
 
   const openHelp = useCallback(() => {
     setShowSettings(false);
@@ -1630,6 +1762,7 @@ function App() {
   const openAccount = useCallback(() => {
     setShowSettings(false);
     setShowHelp(false);
+    setShowTrustedWifi(false);
     setShowPlans(true);
     setShowTunnelSettings(false);
     setShowStealthSettings(false);
@@ -2708,6 +2841,7 @@ function App() {
     setShowShieldSettings(false);
     setShowNetworkMap(false);
     setShowHelp(false);
+    setShowTrustedWifi(false);
   }, []);
 
   const openStealthSettings = useCallback(() => {
@@ -2718,6 +2852,7 @@ function App() {
     setShowShieldSettings(false);
     setShowNetworkMap(false);
     setShowHelp(false);
+    setShowTrustedWifi(false);
   }, []);
 
   const openShieldSettings = useCallback(() => {
@@ -2728,6 +2863,7 @@ function App() {
     setShowStealthSettings(false);
     setShowNetworkMap(false);
     setShowHelp(false);
+    setShowTrustedWifi(false);
   }, []);
 
   useEffect(() => {
@@ -2908,6 +3044,7 @@ function App() {
     setShowTunnelSettings(false);
     setShowShieldSettings(false);
     setShowHelp(false);
+    setShowTrustedWifi(false);
     setCheckoutUrl(null);
     userDisconnectedRef.current = true;
     clearReconnectTimer();
@@ -3220,9 +3357,27 @@ function App() {
     );
   }
 
-  const onHome = !showPlans && !showTunnelSettings && !showStealthSettings && !showShieldSettings && !showNetworkMap && !showHelp;
+  const onHome = !showPlans && !showTunnelSettings && !showStealthSettings && !showShieldSettings && !showNetworkMap && !showHelp && !showTrustedWifi;
+  const wifiTrustBanner = pendingTrustSsid && onHome ? (
+        <div className="blocked-network-card" role="status">
+          <p>{trustedWifiCopy(getBillingLang()).notifBody}</p>
+          <div className="blocked-network-actions">
+            <button type="button" onClick={() => { void handleTrustPendingWifi(); pendingTrustSsidRef.current = null; setPendingTrustSsid(null); }}>
+              {trustedWifiCopy(getBillingLang()).notifTrust}
+            </button>
+          </div>
+          <button
+            type="button"
+            className="blocked-network-dismiss"
+            onClick={() => { pendingTrustSsidRef.current = null; setPendingTrustSsid(null); }}
+          >
+            {trustedWifiCopy(getBillingLang()).cancel}
+          </button>
+        </div>
+      ) : null;
   return (
     <div className="app app-dashboard">
+      {wifiTrustBanner}
       {banners}
       {onHome && <header className="app-header blueprint-header">
         <img className="brand-logo" src={veritasLogo} alt="VeritasVPN" />
@@ -3322,6 +3477,16 @@ function App() {
             onChange={setStealthChoice}
             onBack={() => setShowStealthSettings(false)}
           />
+        ) : showTrustedWifi ? (
+          <TrustedWifiScreen
+            store={trustedWifiStore}
+            error={trustedWifiError}
+            permissionDenied={trustedWifiPermissionDenied}
+            onToggleEnabled={handleToggleTrustedWifi}
+            onRemove={handleRemoveTrustedWifi}
+            onClear={handleClearTrustedWifi}
+            onBack={() => setShowTrustedWifi(false)}
+          />
         ) : showTunnelSettings ? (
           <TunnelSettingsScreen
             excludeLan={excludeLan}
@@ -3383,6 +3548,7 @@ function App() {
         onOpenStealthSettings={openStealthSettings}
         onOpenShieldSettings={openShieldSettings}
         onOpenTunnelSettings={openTunnelSettings}
+        onOpenTrustedWifi={capabilities.os === "linux" ? openTrustedWifi : undefined}
         onOpenHelp={openHelp}
         onSignOutEverywhere={handleSignOutEverywhere}
         onRequestSignOut={requestSignOut}
