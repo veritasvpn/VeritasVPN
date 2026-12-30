@@ -94,4 +94,14 @@
     <string name="lockdown_paused_body">Android está bloqueando todo el tráfico mientras VeritasVPN está desconectado. Vuelve a conectarte arriba o desactiva "Bloquear conexiones sin VPN" en los ajustes de VPN de Android.</string>
     <string name="lockdown_paused_open_settings">Abrir ajustes de VPN de Android</string>
     <string name="lockdown_paused_settings_failed">No se pudieron abrir los ajustes de VPN de Android. Abre Ajustes, luego VPN, y desactiva "Bloquear conexiones sin VPN" para VeritasVPN.</string>
+    <string name="split_tunnel_presets_label">AJUSTES RÁPIDOS</string>
+    <string name="split_tunnel_preset_all_title">Todo por la VPN</string>
+    <string name="split_tunnel_preset_all_subtitle">Borra las excepciones por aplicación para que todo pase por VeritasVPN.</string>
+    <string name="split_tunnel_preset_browser_title">Solo el navegador por la VPN</string>
+    <string name="split_tunnel_preset_browser_subtitle">Envía los navegadores instalados por VeritasVPN y deja el resto de las aplicaciones en tu conexión habitual.</string>
+    <string name="split_tunnel_preset_banking_title">Apps de bancos fuera de la VPN</string>
+    <string name="split_tunnel_preset_banking_subtitle">Excluye las apps bancarias de Paraguay instaladas para que usen tu conexión habitual. Puedes editar la lista después.</string>
+    <string name="split_tunnel_preset_all_applied">Ajuste aplicado. Ahora todas las aplicaciones usan VeritasVPN.</string>
+    <string name="split_tunnel_preset_applied_count">Ajuste aplicado con %1$d app(s) instalada(s). Puedes editar la lista abajo.</string>
+    <string name="split_tunnel_preset_none_found">No se encontró ninguna de las apps del ajuste en este dispositivo. Elige tus aplicaciones de la lista.</string>
 </resources>

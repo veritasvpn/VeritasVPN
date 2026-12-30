@@ -121,4 +121,14 @@
     <string name="lockdown_paused_body">Android is blocking all traffic while VeritasVPN is disconnected. Reconnect above, or turn off "Block connections without VPN" in Android VPN settings.</string>
     <string name="lockdown_paused_open_settings">Open Android VPN settings</string>
     <string name="lockdown_paused_settings_failed">Could not open Android VPN settings. Open Settings, then VPN, and turn off "Block connections without VPN" for VeritasVPN.</string>
+    <string name="split_tunnel_presets_label">QUICK PRESETS</string>
+    <string name="split_tunnel_preset_all_title">Everything through the VPN</string>
+    <string name="split_tunnel_preset_all_subtitle">Clears per-app exceptions so every app uses VeritasVPN.</string>
+    <string name="split_tunnel_preset_browser_title">Only browser through VPN</string>
+    <string name="split_tunnel_preset_browser_subtitle">Routes installed web browsers through VeritasVPN and leaves other apps on your regular connection.</string>
+    <string name="split_tunnel_preset_banking_title">Banking apps outside VPN</string>
+    <string name="split_tunnel_preset_banking_subtitle">Bypasses installed Paraguay banking apps so they use your regular connection. You can edit the list afterwards.</string>
+    <string name="split_tunnel_preset_all_applied">Preset applied. Every app now uses VeritasVPN.</string>
+    <string name="split_tunnel_preset_applied_count">Preset applied with %1$d matching installed app(s). You can edit the list below.</string>
+    <string name="split_tunnel_preset_none_found">None of the preset apps were found on this device. Choose your apps from the list.</string>
 </resources>
