@@ -121,4 +121,23 @@
     <string name="lockdown_paused_body">Android is blocking all traffic while VeritasVPN is disconnected. Reconnect above, or turn off "Block connections without VPN" in Android VPN settings.</string>
     <string name="lockdown_paused_open_settings">Open Android VPN settings</string>
     <string name="lockdown_paused_settings_failed">Could not open Android VPN settings. Open Settings, then VPN, and turn off "Block connections without VPN" for VeritasVPN.</string>
+    <string name="connection_history_eyebrow">CONNECTION</string>
+    <string name="connection_history_title">Connection history</string>
+    <string name="connection_history_drawer_note">On-device session log</string>
+    <string name="connection_history_toggle_title">Keep a connection history on this device</string>
+    <string name="connection_history_toggle_subtitle">Records when you connected, whether Direct or Stealth was used, and how long each session lasted. Off by default.</string>
+    <string name="connection_history_sessions_header">RECENT SESSIONS</string>
+    <string name="connection_history_empty_disabled">Connection history is off. Turn it on above to record future sessions on this device.</string>
+    <string name="connection_history_empty_enabled">No connections recorded yet. Your next VPN session will appear here.</string>
+    <string name="connection_history_mode_direct">Direct</string>
+    <string name="connection_history_mode_stealth">Stealth</string>
+    <string name="connection_history_reason_user">You disconnected</string>
+    <string name="connection_history_reason_lost">Connection lost</string>
+    <string name="connection_history_delete_action">Delete history</string>
+    <string name="connection_history_keep_action">Keep history</string>
+    <string name="connection_history_delete_confirm_title">Delete connection history?</string>
+    <string name="connection_history_delete_confirm_body">This removes all saved connection records from this device. This cannot be undone.</string>
+    <string name="connection_history_disable_title">Turn off connection history?</string>
+    <string name="connection_history_disable_body">Do you also want to delete the history already saved on this device?</string>
+    <string name="connection_history_footer">Stored only on this device. Keeps up to 200 sessions from the last 90 days. Never sent to VeritasVPN.</string>
 </resources>
