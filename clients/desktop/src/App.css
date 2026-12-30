@@ -2675,3 +2675,94 @@ button.hero-circle.is-static { cursor: default; }
 .shield-master-head .tunnel-toggle-copy span {
   margin-top: 4px;
 }
+
+/* On-device VPN data usage card (Linux) */
+.data-usage-card {
+  width: 100%;
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.data-usage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.data-usage-reset-btn {
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  color: var(--paper-muted);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.data-usage-reset-btn:hover {
+  color: var(--paper);
+  border-color: var(--cyan);
+}
+
+.data-usage-month {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.data-usage-subtitle {
+  font-size: 12px;
+  color: var(--paper-muted);
+}
+
+.data-usage-total {
+  font-family: var(--display);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--paper);
+}
+
+.data-usage-split {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+
+.data-usage-split > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.data-usage-split span {
+  font-size: 11px;
+  color: var(--paper-dim);
+}
+
+.data-usage-split strong {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--paper);
+}
+
+.data-usage-note {
+  font-size: 11px;
+  color: var(--paper-dim);
+  line-height: 1.4;
+}
+
+.data-usage-error {
+  font-size: 12px;
+  color: var(--error);
+}

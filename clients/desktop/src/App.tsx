@@ -46,6 +46,17 @@ import {
 import { SettingsDrawer, ShieldSettingsScreen, StealthSettingsScreen, TunnelSettingsScreen, type StealthChoice } from "./SettingsDrawer";
 import { modeAfterStealthTap, transportsForChoice } from "./stealthChoice";
 import { HelpSupport } from "./HelpSupport";
+import { DataUsageCard } from "./DataUsageCard";
+import {
+  dataUsageCopy,
+  emptyUsageStore,
+  localDayKey,
+  localMonthKey,
+  recordUsageSample,
+  rolloverUsageStore,
+  type DataUsageStore,
+  type SampleBaseline,
+} from "./dataUsage";
 import { choosePublicEndpoint, isRecordableError, readStoredLastError, sanitizeError, writeStoredLastError } from "./support";
 import {
   applyShieldControl,
@@ -903,6 +914,9 @@ function HomeStage({
   restorePending,
   serviceHold,
   onServiceBlockedTap,
+  dataUsage,
+  dataUsageError,
+  onResetDataUsage,
 }: {
   connected: boolean;
   connecting: boolean;
@@ -929,6 +943,9 @@ function HomeStage({
   serviceHold: boolean;
   /** Feedback only: points at the service card. It never connects or disconnects. */
   onServiceBlockedTap: () => void;
+  dataUsage?: DataUsageStore;
+  dataUsageError?: string;
+  onResetDataUsage?: () => void;
 }) {
   const reconnectHold = !serviceHold && /^reconnecting/i.test(statusMsg);
   // Nothing is reconnecting while the service is down, so the hero says
@@ -1031,6 +1048,9 @@ function HomeStage({
           </div>
           <p className="killswitch-status">Kill switch on. Non-VPN traffic stays blocked until you disconnect.</p>
         </div>
+      )}
+      {dataUsage && onResetDataUsage && (
+        <DataUsageCard usage={dataUsage} error={dataUsageError || ""} onReset={onResetDataUsage} />
       )}
       {statusMsg && !hideStatus && (
         <div className={`status-msg ${connected ? "ok" : connecting ? "info" : "warn"} ${statusSticky ? "sticky" : ""}`}>
@@ -1142,6 +1162,11 @@ function App() {
   const [reconnectToApply, setReconnectToApply] = useState(false);
   const [statusSticky, setStatusSticky] = useState(false);
   const [wgStats, setWgStats] = useState<WgTransferStats | null>(null);
+  const [dataUsage, setDataUsage] = useState<DataUsageStore>(() => emptyUsageStore());
+  const [dataUsageError, setDataUsageError] = useState("");
+  const dataUsageRef = useRef<DataUsageStore>(emptyUsageStore());
+  const dataUsageBaselineRef = useRef<SampleBaseline | null>(null);
+  const dataUsageLastSaveRef = useRef(0);
   const [dnsBlockedCount, setDnsBlockedCount] = useState<number | null>(null);
   const [dnsBlockedBaseline, setDnsBlockedBaseline] = useState<number | null>(null);
   const [dnsGateway, setDnsGateway] = useState<string | null>(null);
@@ -2223,6 +2248,67 @@ function App() {
       window.clearInterval(timer);
     };
   }, [capabilities.os]);
+
+  useEffect(() => {
+    if (capabilities.os !== "linux") return;
+    let cancelled = false;
+    void invoke<DataUsageStore>("data_usage_load")
+      .then((loaded) => {
+        if (cancelled) return;
+        const rolled = rolloverUsageStore(loaded, new Date());
+        dataUsageRef.current = rolled;
+        setDataUsage(rolled);
+      })
+      .catch(() => undefined);
+    return () => { cancelled = true; };
+  }, [capabilities.os]);
+
+  useEffect(() => {
+    if (capabilities.os !== "linux" || !wgStats) {
+      if (!connected) dataUsageBaselineRef.current = null;
+      return;
+    }
+    const now = new Date();
+    const { store: next, baseline, changed } = recordUsageSample(
+      dataUsageRef.current,
+      dataUsageBaselineRef.current,
+      { rx: wgStats.rx_bytes, tx: wgStats.tx_bytes },
+      now,
+    );
+    dataUsageBaselineRef.current = baseline;
+    if (changed) {
+      dataUsageRef.current = next;
+      setDataUsage(next);
+      const nowMs = Date.now();
+      if (nowMs - dataUsageLastSaveRef.current >= 10_000) {
+        dataUsageLastSaveRef.current = nowMs;
+        void invoke("data_usage_save", { store: next }).catch(() => undefined);
+      }
+    }
+  }, [capabilities.os, connected, wgStats]);
+
+  useEffect(() => {
+    if (capabilities.os !== "linux" || connected) return;
+    void invoke("data_usage_save", { store: dataUsageRef.current }).catch(() => undefined);
+  }, [capabilities.os, connected]);
+
+  const handleResetDataUsage = useCallback(() => {
+    setDataUsageError("");
+    const now = new Date();
+    const empty = emptyUsageStore(now);
+    dataUsageRef.current = empty;
+    setDataUsage(empty);
+    if (wgStats) {
+      dataUsageBaselineRef.current = { rx: wgStats.rx_bytes, tx: wgStats.tx_bytes };
+    }
+    if (capabilities.os !== "linux") return;
+    void invoke<DataUsageStore>("data_usage_reset", {
+      dayKey: localDayKey(now),
+      monthKey: localMonthKey(now),
+    }).catch(() => {
+      setDataUsageError(dataUsageCopy(getBillingLang()).saveError);
+    });
+  }, [capabilities.os, wgStats]);
 
   useEffect(() => {
     if (capabilities.os !== "windows") return;
@@ -3366,6 +3452,9 @@ function App() {
             restorePending={killSwitchBusy}
             serviceHold={serviceCard?.holdProtected === true}
             onServiceBlockedTap={() => { void blockIfServiceDown(true); }}
+            dataUsage={capabilities.os === "linux" ? dataUsage : undefined}
+            dataUsageError={dataUsageError}
+            onResetDataUsage={capabilities.os === "linux" ? handleResetDataUsage : undefined}
           />
         )}
       </main>

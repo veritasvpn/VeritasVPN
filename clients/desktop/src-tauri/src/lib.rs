@@ -41,6 +41,7 @@ mod network_switch;
 mod network_switch;
 
 mod api_http;
+mod data_usage;
 #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
 mod service_session;
 mod tunnel;
@@ -4619,6 +4620,51 @@ fn set_tray_service_hold(held: bool) -> bool {
     }
 }
 
+
+#[tauri::command]
+fn data_usage_load() -> data_usage::DataUsageStore {
+    #[cfg(target_os = "linux")]
+    {
+        data_usage::load_from_path(&data_usage::default_usage_path())
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        data_usage::DataUsageStore::default()
+    }
+}
+
+#[tauri::command]
+fn data_usage_save(store: data_usage::DataUsageStore) -> Result<(), String> {
+    #[cfg(target_os = "linux")]
+    {
+        data_usage::save_to_path(&data_usage::default_usage_path(), &store)
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = store;
+        Ok(())
+    }
+}
+
+#[tauri::command]
+fn data_usage_reset(day_key: String, month_key: String) -> Result<data_usage::DataUsageStore, String> {
+    #[cfg(target_os = "linux")]
+    {
+        data_usage::reset_at_path(&data_usage::default_usage_path(), day_key, month_key)
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        Ok(data_usage::DataUsageStore {
+            day_key,
+            month_key,
+            today_rx: 0,
+            today_tx: 0,
+            month_rx: 0,
+            month_tx: 0,
+        })
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     #[cfg(target_os = "windows")]
@@ -4671,7 +4717,10 @@ pub fn run() {
             autostart_enabled,
             set_autostart,
             set_session_resident,
-            set_tray_service_hold
+            set_tray_service_hold,
+            data_usage_load,
+            data_usage_save,
+            data_usage_reset
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
