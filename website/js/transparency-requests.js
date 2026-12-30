@@ -1,13 +1,13 @@
 // Single source of truth for the "Requests received" section on /transparency and /es/transparency.
 // Update the values below by hand whenever a transparency count is confirmed or changes.
-// PLACEHOLDER: confirm the real numbers and start date before merging this PR.
+// Start date (2026-07-28) matches the service's Terms of Service effective date (website/terms.html).
 
 export const REQUESTS_REPORT = {
-  since: "2026-08-13", // PLACEHOLDER — confirm start date
-  confirmed: false,
-  received: null, // PLACEHOLDER — confirm non-negative integer
-  complied: null, // PLACEHOLDER — confirm non-negative integer
-  noDataProvided: null, // PLACEHOLDER — confirm non-negative integer
+  since: "2026-07-28",
+  confirmed: true,
+  received: 0,
+  complied: 0,
+  noDataProvided: 0,
 };
 
 const COPY = {

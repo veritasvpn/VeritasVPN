@@ -60,7 +60,12 @@ test("transparency pages include the Requests received section in EN and ES with
     assert.ok(html.includes('href="#requests-received"'), page + " TOC link");
     assert.ok(html.includes('id="requestsSince" datetime="' + REQUESTS_REPORT.since + '"'), page + " start date");
     assert.ok(html.includes("/js/transparency-requests.js"), page + " script");
-    if (!REQUESTS_REPORT.confirmed) {
+    if (REQUESTS_REPORT.confirmed) {
+      assert.ok(html.includes('id="requestsReceived">' + String(REQUESTS_REPORT.received) + "</dd>"), page + " received count");
+      assert.ok(html.includes('id="requestsComplied">' + String(REQUESTS_REPORT.complied) + "</dd>"), page + " complied count");
+      assert.ok(html.includes('id="requestsNoData">' + String(REQUESTS_REPORT.noDataProvided) + "</dd>"), page + " no-data count");
+      assert.ok(!html.includes(pending), page + " must not contain pending placeholder");
+    } else {
       assert.ok(html.includes('id="requestsReceived">' + pending + "</dd>"), page + " placeholder");
     }
     assert.doesNotMatch(html, /zero[- ]logs kept/i, page + " must not claim zero logs kept");
