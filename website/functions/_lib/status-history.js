@@ -1,26 +1,87 @@
-// Same-origin status history for /status and /es/status (zero-cost features plan, item 9).
-// Reads the uptime Worker's KV data directly when the Pages project has the UPTIME_STATE
-// binding, or fetches the Worker's /history from the server side when UPTIME_HISTORY_URL is set.
-// The browser only ever calls this same-origin route, so the CSP connect-src does not change.
+// Public 90-day uptime and 30-day per-server response-time history reader for
+// /api/status-history (zero-cost features plan, item 9; 12-ideas plan, idea 3).
+// Reads UPTIME_STATE KV directly when bound to Pages, or fetches an optional
+// server-side UPTIME_HISTORY_URL and strips everything except the public fields.
 
 export const CHECKS = ["website", "readyz", "billing", "egress", "stealth"];
 export const HISTORY_DAYS = 90;
-const MAX_RECENT_INCIDENTS = 10;
+export const MAX_RECENT_INCIDENTS = 10;
+export const MAX_TIMING_MS = 60_000;
+export const LATENCY_BUCKETS_MS = [50, 100, 200, 300, 500, 750, 1000, 1500, 2500, 5000, 10000];
+const BIN_COUNT = LATENCY_BUCKETS_MS.length + 1;
 
-const dayString = (ms) => new Date(ms).toISOString().slice(0, 10);
+// Public server list: location only, never an IP address or hostname.
+export const SERVERS = [
+  { id: "py-1", location: "Paraguay", checks: ["readyz", "billing", "egress", "stealth"] },
+];
+
+function cloneServers() {
+  return SERVERS.map((s) => ({ id: s.id, location: s.location, checks: [...s.checks] }));
+}
+
+function dayString(ms) {
+  return new Date(ms).toISOString().slice(0, 10);
+}
 
 function counts(value) {
-  const total = Math.max(0, Number(value && value.total) || 0);
-  const up = Math.max(0, Math.min(Number(value && value.up) || 0, total));
-  return { up, total };
+  const up = Number(value && value.up) || 0;
+  const total = Number(value && value.total) || 0;
+  return { up: Math.max(0, Math.min(up, total)), total: Math.max(0, total) };
 }
 
 function percent(up, total) {
-  return total ? Math.round((up / total) * 10000) / 100 : null;
+  if (!total) return null;
+  return Math.round((up / total) * 10000) / 100;
+}
+
+export function sanitizeMs(value) {
+  if (typeof value !== "number" || !Number.isFinite(value)) return null;
+  if (value < 0 || value > MAX_TIMING_MS) return null;
+  return Math.round(value);
+}
+
+export function extractMedianMs(value) {
+  if (!value || typeof value !== "object") return null;
+  const direct = sanitizeMs(value.medianMs);
+  if (direct !== null) return direct;
+
+  const msCount = Number(value.msCount);
+  const msSum = Number(value.msSum);
+  const msMin = sanitizeMs(value.msMin);
+  const msMax = sanitizeMs(value.msMax);
+  const rawBins = Array.isArray(value.msBins) && value.msBins.length === BIN_COUNT ? value.msBins : null;
+  if (!Number.isInteger(msCount) || msCount <= 0 || !Number.isFinite(msSum) || msSum < 0 || msMin === null || msMax === null || msMin > msMax || !rawBins) {
+    return null;
+  }
+  const bins = rawBins.map((n) => (Number.isInteger(n) && n >= 0 ? n : 0));
+  const total = bins.reduce((a, b) => a + b, 0);
+  if (total <= 0) return null;
+  const target = Math.ceil(total / 2);
+  let acc = 0;
+  for (let i = 0; i < bins.length; i++) {
+    acc += bins[i];
+    if (acc >= target) {
+      const low = i === 0 ? 0 : LATENCY_BUCKETS_MS[i - 1];
+      const high = i < LATENCY_BUCKETS_MS.length ? LATENCY_BUCKETS_MS[i] : msMax;
+      const mid = Math.round((low + Math.max(low, high)) / 2);
+      return Math.max(msMin, Math.min(msMax, mid));
+    }
+  }
+  return sanitizeMs(msSum / msCount);
 }
 
 export function unavailableHistory(nowMs = Date.now()) {
-  return { available: false, generatedAt: new Date(nowMs).toISOString(), days: HISTORY_DAYS, recordedDays: 0, checks: [...CHECKS], history: [], summary: {}, incidents: [] };
+  return {
+    available: false,
+    generatedAt: new Date(nowMs).toISOString(),
+    days: HISTORY_DAYS,
+    recordedDays: 0,
+    checks: [...CHECKS],
+    servers: cloneServers(),
+    history: [],
+    summary: {},
+    incidents: [],
+  };
 }
 
 export function buildHistory(bucketsByDay, incidents, nowMs) {
@@ -31,8 +92,10 @@ export function buildHistory(bucketsByDay, incidents, nowMs) {
     const bucket = bucketsByDay && bucketsByDay[date];
     const checks = {};
     for (const check of CHECKS) {
-      const c = bucket && bucket.checks ? counts(bucket.checks[check]) : { up: 0, total: 0 };
-      checks[check] = { ...c, pct: percent(c.up, c.total) };
+      const raw = bucket && bucket.checks ? bucket.checks[check] : null;
+      const c = raw ? counts(raw) : { up: 0, total: 0 };
+      const medianMs = extractMedianMs(raw);
+      checks[check] = { ...c, pct: percent(c.up, c.total), medianMs };
       totals[check].up += c.up;
       totals[check].total += c.total;
     }
@@ -48,7 +111,17 @@ export function buildHistory(bucketsByDay, incidents, nowMs) {
     .reverse()
     .map((i) => ({ check: i.check, start: i.start, end: typeof i.end === "string" ? i.end : null }));
   const recordedDays = history.filter((d) => CHECKS.some((c) => d.checks[c].total > 0)).length;
-  return { available: recordedDays > 0, generatedAt: new Date(nowMs).toISOString(), days: HISTORY_DAYS, recordedDays, checks: [...CHECKS], history, summary, incidents: recent };
+  return {
+    available: recordedDays > 0,
+    generatedAt: new Date(nowMs).toISOString(),
+    days: HISTORY_DAYS,
+    recordedDays,
+    checks: [...CHECKS],
+    servers: cloneServers(),
+    history,
+    summary,
+    incidents: recent,
+  };
 }
 
 /** Keep only the public fields of a payload that came from the Worker. */

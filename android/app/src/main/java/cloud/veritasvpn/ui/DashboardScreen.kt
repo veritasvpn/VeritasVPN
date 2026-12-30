@@ -48,6 +48,7 @@ fun DashboardScreen(
     onShieldSettings: () -> Unit,
     onTunnelSettings: () -> Unit,
     onConnectionSettings: () -> Unit = {},
+    onConnectionHistory: () -> Unit = {},
     onHelp: () -> Unit,
     onOpenKillSwitchSettings: () -> Unit,
     showKillSwitchRequired: Boolean,
@@ -369,6 +370,7 @@ fun DashboardScreen(
         onShieldSettings = onShieldSettings,
         onTunnelSettings = onTunnelSettings,
         onConnectionSettings = onConnectionSettings,
+        onConnectionHistory = onConnectionHistory,
         onHelp = onHelp,
         onSignOut = {
             if (connected || connecting) showSignOutConfirmation = true else onSignOut()

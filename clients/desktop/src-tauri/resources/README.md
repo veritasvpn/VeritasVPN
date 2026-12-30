@@ -35,3 +35,17 @@ macOS builds reject stealth at connect time; the UI marks Stealth as **Linux onl
 - Before installing full-tunnel routes, bring-up **must** add a host route for the WG/stealth endpoint via the original default gateway
 - Teardown must never use `set -e` so cleanup always finishes
 - Do not tell end users to `brew install wireguard-tools`
+
+## Linux CLI (veritasvpn)
+
+The supported Linux CLI controls the running desktop app over an owner-only
+Unix socket. It is built from `clients/linux-cli` and staged here before
+packaging:
+
+```bash
+./clients/desktop/scripts/bundle-linux-cli.sh
+```
+
+Packaging maps this binary to `/usr/bin/veritasvpn` in the `.deb` and to
+`usr/bin/veritasvpn` inside the AppImage. The legacy Go CLI in `clients/cli`
+(`veritas`) must not be shipped.
