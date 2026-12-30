@@ -113,4 +113,13 @@
     <string name="connection_history_disable_title">¿Desactivar el historial de conexiones?</string>
     <string name="connection_history_disable_body">¿También quieres borrar el historial que ya está guardado en este dispositivo?</string>
     <string name="connection_history_footer">Se guarda solo en este dispositivo. Conserva hasta 200 sesiones de los últimos 90 días. Nunca se envía a VeritasVPN.</string>
+    <string name="usage_meter_title">USO DE DATOS</string>
+    <string name="usage_meter_today">Hoy</string>
+    <string name="usage_meter_month">Este mes</string>
+    <string name="usage_meter_reset">Reiniciar</string>
+    <string name="usage_meter_reset_action">Reiniciar contador</string>
+    <string name="usage_meter_reset_confirm_title">¿Reiniciar el contador de datos?</string>
+    <string name="usage_meter_reset_confirm_body">Esto borra los totales de datos de hoy y del mes guardados en este dispositivo.</string>
+    <string name="usage_meter_note">Calculado solo en este dispositivo.</string>
+    <string name="usage_meter_split_note">Las aplicaciones fuera de la VPN no se cuentan.</string>
 </resources>
