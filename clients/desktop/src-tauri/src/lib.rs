@@ -41,6 +41,7 @@ mod network_switch;
 mod network_switch;
 
 mod api_http;
+mod connection_history;
 #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
 mod service_session;
 mod tunnel;
@@ -4619,6 +4620,51 @@ fn set_tray_service_hold(held: bool) -> bool {
     }
 }
 
+
+#[tauri::command]
+fn connection_history_load() -> connection_history::ConnectionHistoryStore {
+    #[cfg(target_os = "linux")]
+    {
+        connection_history::load_from_path(&connection_history::default_history_path())
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        connection_history::ConnectionHistoryStore::default()
+    }
+}
+
+#[tauri::command]
+fn connection_history_save(
+    store: connection_history::ConnectionHistoryStore,
+    now_ms: u64,
+) -> Result<(), String> {
+    #[cfg(target_os = "linux")]
+    {
+        connection_history::save_to_path(&connection_history::default_history_path(), &store, now_ms)
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = (store, now_ms);
+        Ok(())
+    }
+}
+
+#[tauri::command]
+fn connection_history_clear(enabled: bool) -> Result<connection_history::ConnectionHistoryStore, String> {
+    #[cfg(target_os = "linux")]
+    {
+        connection_history::clear_at_path(&connection_history::default_history_path(), enabled)
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        Ok(connection_history::ConnectionHistoryStore {
+            enabled,
+            open_session: None,
+            entries: Vec::new(),
+        })
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     #[cfg(target_os = "windows")]
@@ -4671,7 +4717,10 @@ pub fn run() {
             autostart_enabled,
             set_autostart,
             set_session_resident,
-            set_tray_service_hold
+            set_tray_service_hold,
+            connection_history_load,
+            connection_history_save,
+            connection_history_clear
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
