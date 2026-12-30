@@ -124,6 +124,25 @@
       <h2 class="st-incidents-title" id="incidents-title">Incidentes recientes</h2>
       <ul class="st-incidents" id="incidentList" aria-labelledby="incidents-title"><li class="st-incident st-incident--none">Sin incidentes registrados</li></ul>
     </section>
+    <section class="pp-card st-history st-servers" data-server-history data-reveal aria-labelledby="server-history-title">
+      <div class="st-history-head">
+        <h2 id="server-history-title">Historial del servidor, últimos 30 días</h2>
+        <p class="st-history-sub">Tiempo que tarda nuestro monitor en recibir respuesta, mostrado como mediana diaria. Esto no es una prueba de velocidad de descarga.</p>
+      </div>
+      <div class="st-server-grid" id="serverHistoryCards">
+        <article class="st-server-card" data-server="py-1">
+          <div class="st-server-head">
+            <h3 class="st-server-name">Paraguay</h3>
+            <dl class="st-server-metrics">
+              <div><dt>Salida VPN (30 d)</dt><dd>Sin datos</dd></div>
+              <div><dt>Stealth (30 d)</dt><dd>Sin datos</dd></div>
+            </dl>
+          </div>
+          <p class="st-history-note">El historial de tiempos de respuesta todavía se está generando.</p>
+        </article>
+      </div>
+      <p class="st-history-note" id="serverHistoryNote" role="status">El historial de tiempos de respuesta todavía se está generando.</p>
+    </section>
     <div class="pp-status-summary" data-reveal>
       <p id="checkedAt" class="status-timestamp" data-pp-checked>Comprobando ahora…</p>
       <button class="pp-btn pp-btn--ghost" type="button" data-pp-refresh>Comprobar de nuevo</button>
