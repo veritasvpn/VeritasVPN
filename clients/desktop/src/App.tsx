@@ -46,6 +46,40 @@ import {
 import { SettingsDrawer, ShieldSettingsScreen, StealthSettingsScreen, TunnelSettingsScreen, type StealthChoice } from "./SettingsDrawer";
 import { modeAfterStealthTap, transportsForChoice } from "./stealthChoice";
 import { HelpSupport } from "./HelpSupport";
+import { ConnectionHistoryScreen } from "./ConnectionHistoryScreen";
+import {
+  clearHistory,
+  closeOpenSessionOnStartup,
+  connectionHistoryCopy,
+  emptyHistoryStore,
+  endHistorySession,
+  normalizeMode,
+  startHistorySession,
+  touchOpenSession,
+  type ConnectionHistoryStore,
+} from "./connectionHistory";
+import { DataUsageCard } from "./DataUsageCard";
+import {
+  dataUsageCopy,
+  emptyUsageStore,
+  localDayKey,
+  localMonthKey,
+  recordUsageSample,
+  rolloverUsageStore,
+  type DataUsageStore,
+  type SampleBaseline,
+} from "./dataUsage";
+import { TrustedWifiScreen } from "./TrustedWifiScreen";
+import {
+  clearTrustedList,
+  decideWifiReminder,
+  emptyTrustedWifiStore,
+  ensureWifiSalt,
+  removeTrustedHash,
+  trustSsid,
+  trustedWifiCopy,
+  type TrustedWifiStore,
+} from "./trustedWifi";
 import { choosePublicEndpoint, isRecordableError, readStoredLastError, sanitizeError, writeStoredLastError } from "./support";
 import {
   applyShieldControl,
@@ -903,6 +937,9 @@ function HomeStage({
   restorePending,
   serviceHold,
   onServiceBlockedTap,
+  dataUsage,
+  dataUsageError,
+  onResetDataUsage,
 }: {
   connected: boolean;
   connecting: boolean;
@@ -929,6 +966,9 @@ function HomeStage({
   serviceHold: boolean;
   /** Feedback only: points at the service card. It never connects or disconnects. */
   onServiceBlockedTap: () => void;
+  dataUsage?: DataUsageStore;
+  dataUsageError?: string;
+  onResetDataUsage?: () => void;
 }) {
   const reconnectHold = !serviceHold && /^reconnecting/i.test(statusMsg);
   // Nothing is reconnecting while the service is down, so the hero says
@@ -1032,6 +1072,9 @@ function HomeStage({
           <p className="killswitch-status">Kill switch on. Non-VPN traffic stays blocked until you disconnect.</p>
         </div>
       )}
+      {dataUsage && onResetDataUsage && (
+        <DataUsageCard usage={dataUsage} error={dataUsageError || ""} onReset={onResetDataUsage} />
+      )}
       {statusMsg && !hideStatus && (
         <div className={`status-msg ${connected ? "ok" : connecting ? "info" : "warn"} ${statusSticky ? "sticky" : ""}`}>
           <span>{statusMsg}</span>
@@ -1108,6 +1151,20 @@ function App() {
   const noticeSentAtRef = useRef(0);
   const [showStealthSettings, setShowStealthSettings] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
+  const [showConnectionHistory, setShowConnectionHistory] = useState(false);
+  const [historyStore, setHistoryStore] = useState<ConnectionHistoryStore>(() => emptyHistoryStore(false));
+  const [historyError, setHistoryError] = useState("");
+  const historyStoreRef = useRef<ConnectionHistoryStore>(emptyHistoryStore(false));
+  const historySessionMonotonicStartRef = useRef<number | null>(null);
+  const historyPrevConnectedRef = useRef(false);
+  const [showTrustedWifi, setShowTrustedWifi] = useState(false);
+  const [trustedWifiStore, setTrustedWifiStore] = useState<TrustedWifiStore>(() => emptyTrustedWifiStore());
+  const [trustedWifiError, setTrustedWifiError] = useState("");
+  const [trustedWifiPermissionDenied, setTrustedWifiPermissionDenied] = useState(false);
+  const trustedWifiStoreRef = useRef<TrustedWifiStore>(emptyTrustedWifiStore());
+  const lastWifiHashRef = useRef<string | null>(null);
+  const pendingTrustSsidRef = useRef<string | null>(null);
+  const [pendingTrustSsid, setPendingTrustSsid] = useState<string | null>(null);
   const [diagEndpoint, setDiagEndpoint] = useState("");
   const [lastError, setLastError] = useState(() => {
     const stored = readStoredLastError();
@@ -1142,6 +1199,11 @@ function App() {
   const [reconnectToApply, setReconnectToApply] = useState(false);
   const [statusSticky, setStatusSticky] = useState(false);
   const [wgStats, setWgStats] = useState<WgTransferStats | null>(null);
+  const [dataUsage, setDataUsage] = useState<DataUsageStore>(() => emptyUsageStore());
+  const [dataUsageError, setDataUsageError] = useState("");
+  const dataUsageRef = useRef<DataUsageStore>(emptyUsageStore());
+  const dataUsageBaselineRef = useRef<SampleBaseline | null>(null);
+  const dataUsageLastSaveRef = useRef(0);
   const [dnsBlockedCount, setDnsBlockedCount] = useState<number | null>(null);
   const [dnsBlockedBaseline, setDnsBlockedBaseline] = useState<number | null>(null);
   const [dnsGateway, setDnsGateway] = useState<string | null>(null);
@@ -1615,8 +1677,225 @@ function App() {
     setShowStealthSettings(false);
     setShowShieldSettings(false);
     setShowHelp(false);
+    setShowConnectionHistory(false);
+    setShowTrustedWifi(false);
   }, []);
 
+  const openConnectionHistory = useCallback(() => {
+    setShowSettings(false);
+    setShowConnectionHistory(true);
+    setShowTrustedWifi(false);
+    setShowPlans(false);
+    setShowTunnelSettings(false);
+    setShowStealthSettings(false);
+    setShowShieldSettings(false);
+    setShowNetworkMap(false);
+    setShowHelp(false);
+  }, []);
+
+  const openTrustedWifi = useCallback(() => {
+    setShowSettings(false);
+    setShowTrustedWifi(true);
+    setShowConnectionHistory(false);
+    setShowPlans(false);
+    setShowTunnelSettings(false);
+    setShowStealthSettings(false);
+    setShowShieldSettings(false);
+    setShowNetworkMap(false);
+    setShowHelp(false);
+  }, []);
+
+  const persistHistory = useCallback((next: ConnectionHistoryStore) => {
+    historyStoreRef.current = next;
+    setHistoryStore(next);
+    if (capabilities.os !== "linux") return;
+    void invoke("connection_history_save", { store: next, nowMs: Date.now() }).catch(() => {
+      setHistoryError(connectionHistoryCopy(getBillingLang()).saveError);
+    });
+  }, [capabilities.os]);
+
+  useEffect(() => {
+    if (capabilities.os !== "linux") return;
+    let cancelled = false;
+    void invoke<ConnectionHistoryStore>("connection_history_load")
+      .then((loaded) => {
+        if (cancelled) return;
+        const { store: recovered, changed } = closeOpenSessionOnStartup(loaded, Date.now());
+        historyStoreRef.current = recovered;
+        setHistoryStore(recovered);
+        if (changed) {
+          void invoke("connection_history_save", { store: recovered, nowMs: Date.now() }).catch(() => undefined);
+        }
+      })
+      .catch(() => undefined);
+    return () => { cancelled = true; };
+  }, [capabilities.os]);
+
+  const persistTrustedWifi = useCallback((next: TrustedWifiStore) => {
+    trustedWifiStoreRef.current = next;
+    setTrustedWifiStore(next);
+    if (capabilities.os !== "linux") return;
+    void invoke("trusted_wifi_save", { store: next }).catch(() => {
+      setTrustedWifiError(trustedWifiCopy(getBillingLang()).saveError);
+    });
+  }, [capabilities.os]);
+
+  useEffect(() => {
+    if (capabilities.os !== "linux") return;
+    let cancelled = false;
+    void invoke<TrustedWifiStore>("trusted_wifi_load")
+      .then((loaded) => {
+        if (cancelled) return;
+        const withSalt = ensureWifiSalt(loaded);
+        trustedWifiStoreRef.current = withSalt;
+        setTrustedWifiStore(withSalt);
+        if (!loaded.salt) {
+          void invoke("trusted_wifi_save", { store: withSalt }).catch(() => undefined);
+        }
+      })
+      .catch(() => undefined);
+    return () => { cancelled = true; };
+  }, [capabilities.os]);
+
+  // Poll NetworkManager for Wi-Fi joins. Decision path never calls connect.
+  useEffect(() => {
+    if (capabilities.os !== "linux") return;
+    let cancelled = false;
+    const tick = async () => {
+      if (cancelled) return;
+      const store = trustedWifiStoreRef.current;
+      if (!store.enabled) return;
+      const ssid = await invoke<string>("current_wifi_ssid").catch(() => "");
+      const { decision, hash } = await decideWifiReminder({
+        enabled: store.enabled,
+        vpnConnected: connectedRef.current,
+        ssid: ssid || null,
+        trustedHashes: store.trusted,
+        salt: store.salt,
+        lastShownHash: lastWifiHashRef.current,
+      });
+      if (decision !== "SHOW" || !hash || !ssid) return;
+      lastWifiHashRef.current = hash;
+      pendingTrustSsidRef.current = ssid;
+      setPendingTrustSsid(ssid);
+      const copy = trustedWifiCopy(getBillingLang());
+      const ok = await sendShieldNotification(copy.notifTitle, copy.notifBody);
+      if (!ok) setTrustedWifiPermissionDenied(true);
+      else setTrustedWifiPermissionDenied(false);
+    };
+    void tick();
+    const id = window.setInterval(() => { void tick(); }, 15_000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(id);
+    };
+  }, [capabilities.os]);
+
+  // Reset "already shown" when SSID changes away
+  useEffect(() => {
+    if (capabilities.os !== "linux") return;
+    const id = window.setInterval(() => {
+      void invoke<string>("current_wifi_ssid")
+        .then((ssid) => {
+          if (!ssid) {
+            lastWifiHashRef.current = null;
+            pendingTrustSsidRef.current = null;
+            setPendingTrustSsid(null);
+          }
+        })
+        .catch(() => undefined);
+    }, 30_000);
+    return () => window.clearInterval(id);
+  }, [capabilities.os]);
+
+  const handleToggleTrustedWifi = useCallback((enabled: boolean) => {
+    setTrustedWifiError("");
+    const next = ensureWifiSalt({ ...trustedWifiStoreRef.current, enabled });
+    persistTrustedWifi(next);
+  }, [persistTrustedWifi]);
+
+  const handleRemoveTrustedWifi = useCallback((hash: string) => {
+    setTrustedWifiError("");
+    persistTrustedWifi(removeTrustedHash(trustedWifiStoreRef.current, hash));
+  }, [persistTrustedWifi]);
+
+  const handleClearTrustedWifi = useCallback(() => {
+    setTrustedWifiError("");
+    persistTrustedWifi(clearTrustedList(trustedWifiStoreRef.current));
+  }, [persistTrustedWifi]);
+
+  const handleTrustPendingWifi = useCallback(async () => {
+    const ssid = pendingTrustSsidRef.current;
+    if (!ssid) return;
+    setTrustedWifiError("");
+    const next = await trustSsid(trustedWifiStoreRef.current, ssid);
+    persistTrustedWifi(next);
+  }, [persistTrustedWifi]);
+
+  useEffect(() => {
+    if (capabilities.os !== "linux") return;
+    const wasConnected = historyPrevConnectedRef.current;
+    if (connected && !wasConnected) {
+      historyPrevConnectedRef.current = true;
+      const cur = historyStoreRef.current;
+      if (cur.enabled) {
+        if (!cur.open_session) {
+          historySessionMonotonicStartRef.current = performance.now();
+        }
+        const next = startHistorySession(cur, normalizeMode(transport || stealthModeRef.current), Date.now());
+        persistHistory(next);
+      }
+    } else if (!connected && wasConnected && !reconnecting) {
+      historyPrevConnectedRef.current = false;
+      const cur = historyStoreRef.current;
+      if (cur.open_session) {
+        const monoStart = historySessionMonotonicStartRef.current;
+        const monoDelta = monoStart !== null ? Math.max(0, performance.now() - monoStart) : undefined;
+        historySessionMonotonicStartRef.current = null;
+        const reason = userDisconnectedRef.current ? "user" : "lost";
+        const next = endHistorySession(cur, reason, Date.now(), monoDelta);
+        persistHistory(next);
+      }
+    }
+  }, [capabilities.os, connected, reconnecting, transport, persistHistory]);
+
+  useEffect(() => {
+    if (capabilities.os !== "linux" || !connected) return;
+    const id = window.setInterval(() => {
+      const cur = historyStoreRef.current;
+      if (!cur.enabled || !cur.open_session) return;
+      const next = touchOpenSession(cur, Date.now());
+      persistHistory(next);
+    }, 60_000);
+    return () => window.clearInterval(id);
+  }, [capabilities.os, connected, persistHistory]);
+
+  const handleToggleConnectionHistory = useCallback((enabled: boolean, alsoDelete: boolean) => {
+    setHistoryError("");
+    const cur = historyStoreRef.current;
+    let next: ConnectionHistoryStore = { ...cur, enabled };
+    if (!enabled) {
+      historySessionMonotonicStartRef.current = null;
+      next = alsoDelete ? emptyHistoryStore(false) : { ...next, open_session: null };
+    } else if (connectedRef.current) {
+      historySessionMonotonicStartRef.current = performance.now();
+      next = startHistorySession(next, normalizeMode(transport || stealthModeRef.current), Date.now());
+    }
+    persistHistory(next);
+  }, [persistHistory, transport]);
+
+  const handleDeleteConnectionHistory = useCallback(() => {
+    setHistoryError("");
+    const cur = historyStoreRef.current;
+    const next = clearHistory(cur);
+    historyStoreRef.current = next;
+    setHistoryStore(next);
+    historySessionMonotonicStartRef.current = null;
+    if (capabilities.os !== "linux") return;
+    void invoke<ConnectionHistoryStore>("connection_history_clear", { enabled: cur.enabled }).catch(() => {
+      setHistoryError(connectionHistoryCopy(getBillingLang()).saveError);
+    });
+  }, [capabilities.os]);
   const openHelp = useCallback(() => {
     setShowSettings(false);
     setShowHelp(true);
@@ -1630,6 +1909,8 @@ function App() {
   const openAccount = useCallback(() => {
     setShowSettings(false);
     setShowHelp(false);
+    setShowConnectionHistory(false);
+    setShowTrustedWifi(false);
     setShowPlans(true);
     setShowTunnelSettings(false);
     setShowStealthSettings(false);
@@ -2225,6 +2506,67 @@ function App() {
   }, [capabilities.os]);
 
   useEffect(() => {
+    if (capabilities.os !== "linux") return;
+    let cancelled = false;
+    void invoke<DataUsageStore>("data_usage_load")
+      .then((loaded) => {
+        if (cancelled) return;
+        const rolled = rolloverUsageStore(loaded, new Date());
+        dataUsageRef.current = rolled;
+        setDataUsage(rolled);
+      })
+      .catch(() => undefined);
+    return () => { cancelled = true; };
+  }, [capabilities.os]);
+
+  useEffect(() => {
+    if (capabilities.os !== "linux" || !wgStats) {
+      if (!connected) dataUsageBaselineRef.current = null;
+      return;
+    }
+    const now = new Date();
+    const { store: next, baseline, changed } = recordUsageSample(
+      dataUsageRef.current,
+      dataUsageBaselineRef.current,
+      { rx: wgStats.rx_bytes, tx: wgStats.tx_bytes },
+      now,
+    );
+    dataUsageBaselineRef.current = baseline;
+    if (changed) {
+      dataUsageRef.current = next;
+      setDataUsage(next);
+      const nowMs = Date.now();
+      if (nowMs - dataUsageLastSaveRef.current >= 10_000) {
+        dataUsageLastSaveRef.current = nowMs;
+        void invoke("data_usage_save", { store: next }).catch(() => undefined);
+      }
+    }
+  }, [capabilities.os, connected, wgStats]);
+
+  useEffect(() => {
+    if (capabilities.os !== "linux" || connected) return;
+    void invoke("data_usage_save", { store: dataUsageRef.current }).catch(() => undefined);
+  }, [capabilities.os, connected]);
+
+  const handleResetDataUsage = useCallback(() => {
+    setDataUsageError("");
+    const now = new Date();
+    const empty = emptyUsageStore(now);
+    dataUsageRef.current = empty;
+    setDataUsage(empty);
+    if (wgStats) {
+      dataUsageBaselineRef.current = { rx: wgStats.rx_bytes, tx: wgStats.tx_bytes };
+    }
+    if (capabilities.os !== "linux") return;
+    void invoke<DataUsageStore>("data_usage_reset", {
+      dayKey: localDayKey(now),
+      monthKey: localMonthKey(now),
+    }).catch(() => {
+      setDataUsageError(dataUsageCopy(getBillingLang()).saveError);
+    });
+  }, [capabilities.os, wgStats]);
+
+  useEffect(() => {
     if (capabilities.os !== "windows") return;
     void invoke<boolean>("autostart_enabled").then(setStartWithWindows).catch(() => setStartWithWindows(false));
   }, [capabilities.os]);
@@ -2739,6 +3081,8 @@ function App() {
     setShowShieldSettings(false);
     setShowNetworkMap(false);
     setShowHelp(false);
+    setShowConnectionHistory(false);
+    setShowTrustedWifi(false);
   }, []);
 
   const openStealthSettings = useCallback(() => {
@@ -2749,6 +3093,8 @@ function App() {
     setShowShieldSettings(false);
     setShowNetworkMap(false);
     setShowHelp(false);
+    setShowConnectionHistory(false);
+    setShowTrustedWifi(false);
   }, []);
 
   const openShieldSettings = useCallback(() => {
@@ -2759,6 +3105,8 @@ function App() {
     setShowStealthSettings(false);
     setShowNetworkMap(false);
     setShowHelp(false);
+    setShowConnectionHistory(false);
+    setShowTrustedWifi(false);
   }, []);
 
   useEffect(() => {
@@ -2939,6 +3287,8 @@ function App() {
     setShowTunnelSettings(false);
     setShowShieldSettings(false);
     setShowHelp(false);
+    setShowConnectionHistory(false);
+    setShowTrustedWifi(false);
     setCheckoutUrl(null);
     userDisconnectedRef.current = true;
     clearReconnectTimer();
@@ -3251,9 +3601,27 @@ function App() {
     );
   }
 
-  const onHome = !showPlans && !showTunnelSettings && !showStealthSettings && !showShieldSettings && !showNetworkMap && !showHelp;
+  const onHome = !showPlans && !showTunnelSettings && !showStealthSettings && !showShieldSettings && !showNetworkMap && !showHelp && !showConnectionHistory && !showTrustedWifi;
+  const wifiTrustBanner = pendingTrustSsid && onHome ? (
+        <div className="blocked-network-card" role="status">
+          <p>{trustedWifiCopy(getBillingLang()).notifBody}</p>
+          <div className="blocked-network-actions">
+            <button type="button" onClick={() => { void handleTrustPendingWifi(); pendingTrustSsidRef.current = null; setPendingTrustSsid(null); }}>
+              {trustedWifiCopy(getBillingLang()).notifTrust}
+            </button>
+          </div>
+          <button
+            type="button"
+            className="blocked-network-dismiss"
+            onClick={() => { pendingTrustSsidRef.current = null; setPendingTrustSsid(null); }}
+          >
+            {trustedWifiCopy(getBillingLang()).cancel}
+          </button>
+        </div>
+      ) : null;
   return (
     <div className="app app-dashboard">
+      {wifiTrustBanner}
       {banners}
       {onHome && <header className="app-header blueprint-header">
         <img className="brand-logo" src={veritasLogo} alt="VeritasVPN" />
@@ -3353,6 +3721,24 @@ function App() {
             onChange={setStealthChoice}
             onBack={() => setShowStealthSettings(false)}
           />
+        ) : showConnectionHistory ? (
+          <ConnectionHistoryScreen
+            store={historyStore}
+            error={historyError}
+            onToggleEnabled={handleToggleConnectionHistory}
+            onDeleteAll={handleDeleteConnectionHistory}
+            onBack={() => setShowConnectionHistory(false)}
+          />
+        ) : showTrustedWifi ? (
+          <TrustedWifiScreen
+            store={trustedWifiStore}
+            error={trustedWifiError}
+            permissionDenied={trustedWifiPermissionDenied}
+            onToggleEnabled={handleToggleTrustedWifi}
+            onRemove={handleRemoveTrustedWifi}
+            onClear={handleClearTrustedWifi}
+            onBack={() => setShowTrustedWifi(false)}
+          />
         ) : showTunnelSettings ? (
           <TunnelSettingsScreen
             excludeLan={excludeLan}
@@ -3397,6 +3783,9 @@ function App() {
             restorePending={killSwitchBusy}
             serviceHold={serviceCard?.holdProtected === true}
             onServiceBlockedTap={() => { void blockIfServiceDown(true); }}
+            dataUsage={capabilities.os === "linux" ? dataUsage : undefined}
+            dataUsageError={dataUsageError}
+            onResetDataUsage={capabilities.os === "linux" ? handleResetDataUsage : undefined}
           />
         )}
       </main>
@@ -3414,6 +3803,8 @@ function App() {
         onOpenStealthSettings={openStealthSettings}
         onOpenShieldSettings={openShieldSettings}
         onOpenTunnelSettings={openTunnelSettings}
+        onOpenConnectionHistory={capabilities.os === "linux" ? openConnectionHistory : undefined}
+        onOpenTrustedWifi={capabilities.os === "linux" ? openTrustedWifi : undefined}
         onOpenHelp={openHelp}
         onSignOutEverywhere={handleSignOutEverywhere}
         onRequestSignOut={requestSignOut}

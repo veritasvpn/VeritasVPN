@@ -4,6 +4,8 @@ import type { ShieldFlags, ShieldNoticePrefs } from "./shield";
 import type { ShieldCategoryRow } from "./shieldNotices";
 import { formatRemaining, type ShieldMode } from "./shieldControl";
 import { shieldControlCopy } from "./shieldControlCopy";
+import { connectionHistoryCopy } from "./connectionHistory";
+import { trustedWifiCopy } from "./trustedWifi";
 
 export type StealthChoice = "auto" | "udp" | "stealth";
 
@@ -20,6 +22,8 @@ export type SettingsDrawerProps = {
   onOpenStealthSettings: () => void;
   onOpenShieldSettings: () => void;
   onOpenTunnelSettings: () => void;
+  onOpenConnectionHistory?: () => void;
+  onOpenTrustedWifi?: () => void;
   onOpenHelp: () => void;
   onSignOutEverywhere: () => void;
   onRequestSignOut: () => void;
@@ -92,6 +96,26 @@ function IconLogout() {
   );
 }
 
+function IconHistory() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M12 8v4l2.8 1.8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function IconWifi() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3.5 9.5c4.7-4.2 12.3-4.2 17 0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M6.5 12.8c3.1-2.8 7.9-2.8 11 0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M9.5 16c1.5-1.3 3.5-1.3 5 0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      <circle cx="12" cy="19" r="1.2" fill="currentColor" />
+    </svg>
+  );
+}
+
 function IconHelp() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -148,6 +172,8 @@ export function SettingsDrawer({
   onOpenStealthSettings,
   onOpenShieldSettings,
   onOpenTunnelSettings,
+  onOpenConnectionHistory,
+  onOpenTrustedWifi,
   onOpenHelp,
   onSignOutEverywhere,
   onRequestSignOut,
@@ -280,6 +306,22 @@ export function SettingsDrawer({
                 icon={<IconSplit />}
                 onClick={onOpenTunnelSettings}
               />
+              {onOpenConnectionHistory && (
+                <NavItem
+                  label={connectionHistoryCopy(billingLang).navLabel}
+                  note={connectionHistoryCopy(billingLang).navNote}
+                  icon={<IconHistory />}
+                  onClick={onOpenConnectionHistory}
+                />
+              )}
+              {onOpenTrustedWifi && (
+                <NavItem
+                  label={trustedWifiCopy(billingLang).navLabel}
+                  note={trustedWifiCopy(billingLang).navNote}
+                  icon={<IconWifi />}
+                  onClick={onOpenTrustedWifi}
+                />
+              )}
               {showAutostart && (
                 <button
                   type="button"
