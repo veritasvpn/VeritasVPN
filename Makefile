@@ -22,7 +22,7 @@ help:
 	@echo "  make build-wg     - Build wg-manager"
 	@echo "  make build-billing- Build billing-svc"
 	@echo "  make build-agent  - Build veritas-agent"
-	@echo "  make build-cli    - Build CLI client"
+	@echo "  make build-cli    - Build legacy CLI (compile-check only; do not ship)"
 	@echo "  make test         - Run all tests"
 	@echo "  make lint         - Run linter"
 	@echo "  make clean        - Clean build artifacts"
