@@ -12,15 +12,27 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/veritasvpn/lib/logging"
 	"github.com/veritasvpn/services/billing-svc/internal/model"
+	"github.com/veritasvpn/services/billing-svc/internal/repository"
 )
 
+type memVoucher struct {
+	codeHash   string
+	days       int
+	batch      string
+	kind       string
+	redeemedBy string
+	redeemedAt *time.Time
+}
+
 type memBillingStore struct {
-	mu      sync.Mutex
-	now     func() time.Time
-	subs    map[string]*model.Subscription
-	pays    []*model.PaymentRecord
-	nextID  int
-	settled int
+	mu       sync.Mutex
+	now      func() time.Time
+	subs     map[string]*model.Subscription
+	pays     []*model.PaymentRecord
+	gifts    []*repository.GiftOrder
+	vouchers map[string]*memVoucher
+	nextID   int
+	settled  int
 }
 
 func newMemBillingStore() *memBillingStore {
