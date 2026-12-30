@@ -40,3 +40,43 @@ test("status and transparency pages load the dedicated stylesheet, and CSP is un
   assert.match(read("website/es/status.html"), /Sin incidentes registrados/);
   assert.match(read("website/status.html"), /No incidents recorded/);
 });
+
+import { computeServer30d, formatMs, heightTier, latencyLevel } from "./status-history.js";
+
+test("30-day server response-time helpers handle valid data and missing data gracefully", () => {
+  assert.equal(formatMs(185, "en"), "185 ms");
+  assert.equal(formatMs(null, "en"), "No data");
+  assert.equal(formatMs(null, "es"), "Sin datos");
+  assert.equal(latencyLevel(null), "none");
+  assert.equal(latencyLevel(120), "fast");
+  assert.equal(latencyLevel(450), "mid");
+  assert.equal(latencyLevel(1200), "slow");
+  assert.equal(heightTier(500, 1000), "st-speed-h5");
+  assert.equal(heightTier(1000, 1000), "st-speed-h10");
+  assert.equal(heightTier(null, 1000), "st-speed-h1");
+
+  const empty = computeServer30d([{ date: "2026-12-30", checks: { egress: { up: 10, total: 10, medianMs: null }, stealth: { up: 10, total: 10, medianMs: null }, readyz: { up: 10, total: 10, medianMs: null } } }]);
+  assert.equal(empty.egressUptime, 100);
+  assert.equal(empty.stealthUptime, 100);
+  assert.equal(empty.recordedTimingDays, 0);
+  assert.equal(empty.api.medianMs, null);
+
+  const filled = computeServer30d([
+    { date: "2026-12-29", checks: { egress: { up: 10, total: 10, medianMs: 200 }, stealth: { up: 9, total: 10, medianMs: 120 }, readyz: { up: 10, total: 10, medianMs: 150 } } },
+    { date: "2026-12-30", checks: { egress: { up: 10, total: 10, medianMs: 300 }, stealth: { up: 10, total: 10, medianMs: 140 }, readyz: { up: 10, total: 10, medianMs: 250 } } },
+  ]);
+  assert.equal(filled.recordedTimingDays, 2);
+  assert.equal(filled.api.medianMs, 150);
+  assert.equal(filled.egressSpeed.maxMs, 300);
+});
+
+test("/status and /es/status include the 30-day server history section in EN and ES", () => {
+  const en = read("website/status.html");
+  const es = read("website/es/status.html");
+  assert.match(en, /id="server-history-title">Server history, last 30 days</);
+  assert.match(en, /This is not a download speed test\./);
+  assert.match(en, /Response-time history is still building\./);
+  assert.match(es, /id="server-history-title">Historial del servidor, últimos 30 días</);
+  assert.match(es, /Esto no es una prueba de velocidad de descarga\./);
+  assert.match(es, /El historial de tiempos de respuesta todavía se está generando\./);
+});
