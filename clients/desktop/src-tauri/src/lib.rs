@@ -43,6 +43,7 @@ mod network_switch;
 mod api_http;
 mod connection_history;
 mod data_usage;
+mod trusted_wifi;
 #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
 mod service_session;
 mod tunnel;
@@ -4710,6 +4711,67 @@ fn data_usage_reset(day_key: String, month_key: String) -> Result<data_usage::Da
     }
 }
 
+#[tauri::command]
+fn trusted_wifi_load() -> trusted_wifi::TrustedWifiStore {
+    #[cfg(target_os = "linux")]
+    {
+        trusted_wifi::ensure_salt(trusted_wifi::load_from_path(&trusted_wifi::default_wifi_path()))
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        trusted_wifi::TrustedWifiStore::default()
+    }
+}
+
+#[tauri::command]
+fn trusted_wifi_save(store: trusted_wifi::TrustedWifiStore) -> Result<(), String> {
+    #[cfg(target_os = "linux")]
+    {
+        trusted_wifi::save_to_path(&trusted_wifi::default_wifi_path(), &store)
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = store;
+        Ok(())
+    }
+}
+
+/// Read-only current Wi-Fi SSID via NetworkManager (`nmcli`). Returns an empty
+/// string when no Wi-Fi connection is active or nmcli is unavailable.
+#[tauri::command]
+fn current_wifi_ssid() -> String {
+    #[cfg(target_os = "linux")]
+    {
+        use std::process::Command;
+        let Ok(output) = Command::new("nmcli")
+            .args(["-t", "-f", "ACTIVE,SSID", "dev", "wifi"])
+            .output()
+        else {
+            return String::new();
+        };
+        if !output.status.success() {
+            return String::new();
+        }
+        String::from_utf8_lossy(&output.stdout)
+            .lines()
+            .find_map(|line| {
+                let mut parts = line.splitn(2, ':');
+                let active = parts.next().unwrap_or("");
+                let ssid = parts.next().unwrap_or("").trim();
+                if active == "yes" && !ssid.is_empty() {
+                    Some(ssid.to_string())
+                } else {
+                    None
+                }
+            })
+            .unwrap_or_default()
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        String::new()
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     #[cfg(target_os = "windows")]
@@ -4768,7 +4830,10 @@ pub fn run() {
             connection_history_clear,
             data_usage_load,
             data_usage_save,
-            data_usage_reset
+            data_usage_reset,
+            trusted_wifi_load,
+            trusted_wifi_save,
+            current_wifi_ssid
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
