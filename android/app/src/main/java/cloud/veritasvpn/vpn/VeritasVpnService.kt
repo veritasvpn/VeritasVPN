@@ -604,6 +604,7 @@ class VeritasVpnService : GoBackend.VpnService(), Tunnel {
                 // escape onto the main thread.
                 val disconnectGen = ++sessionGeneration
                 runCatching { WifiAutoConnectMonitor.onUserDisconnect(this) }
+                runCatching { UsageMeterStore.onSessionEnded(this) }
                 // Snapshot before any cancel nulls the job fields. wgTurnOff
                 // while a roam rebuild is inside wgTurnOn kills the process.
                 val pendingTunnelJobs = tunnelJobs()
@@ -1007,6 +1008,7 @@ class VeritasVpnService : GoBackend.VpnService(), Tunnel {
         restoreJob?.cancel()
         validationGeneration++
         validationJob?.cancel()
+        runCatching { UsageMeterStore.onSessionEnded(this) }
         stopStatsPolling()
         cancelStealthWork()
         // wgTurnOff and the tun close stay off this thread. Socket close is
@@ -1040,6 +1042,7 @@ class VeritasVpnService : GoBackend.VpnService(), Tunnel {
         if (active === this) active = null
         unregisterVpnNetworkWatch()
         WifiAutoConnectMonitor.onServiceDestroyed()
+        runCatching { UsageMeterStore.onSessionEnded(this) }
         adaptJob?.cancel()
         cancelPeerRecovery()
         unregisterUnderlayWatch()
@@ -1396,6 +1399,9 @@ class VeritasVpnService : GoBackend.VpnService(), Tunnel {
             if (peer.latestHandshakeEpochMillis > handshakeMs) {
                 handshakeMs = peer.latestHandshakeEpochMillis
             }
+        }
+        if (!isReconnecting) {
+            UsageMeterStore.recordSample(this, stats.totalRx(), stats.totalTx())
         }
         sendBroadcast(
             Intent(ACTION_STATS).setPackage(packageName)

@@ -2108,6 +2108,8 @@ class MainActivity : ComponentActivity() {
                             }
                         },
                         lockdownSettingsError = lockdownPausedSettingsError,
+                        splitTunnelActive = (splitMode == cloud.veritasvpn.vpn.SplitTunnelMode.EXCLUDE && bypassApps.isNotEmpty()) ||
+                            (splitMode == cloud.veritasvpn.vpn.SplitTunnelMode.INCLUDE && includeApps.isNotEmpty()),
                         onUseMobileData = {
                             val opened = runCatching {
                                 context.startActivity(MobileDataSettings.intent(Build.VERSION.SDK_INT))

@@ -121,4 +121,13 @@
     <string name="lockdown_paused_body">Android is blocking all traffic while VeritasVPN is disconnected. Reconnect above, or turn off "Block connections without VPN" in Android VPN settings.</string>
     <string name="lockdown_paused_open_settings">Open Android VPN settings</string>
     <string name="lockdown_paused_settings_failed">Could not open Android VPN settings. Open Settings, then VPN, and turn off "Block connections without VPN" for VeritasVPN.</string>
+    <string name="usage_meter_title">DATA USAGE</string>
+    <string name="usage_meter_today">Today</string>
+    <string name="usage_meter_month">This month</string>
+    <string name="usage_meter_reset">Reset</string>
+    <string name="usage_meter_reset_action">Reset counter</string>
+    <string name="usage_meter_reset_confirm_title">Reset data usage counter?</string>
+    <string name="usage_meter_reset_confirm_body">This clears today\'s and monthly VPN data totals stored on this device.</string>
+    <string name="usage_meter_note">Counted on this device only.</string>
+    <string name="usage_meter_split_note">Apps outside the VPN are not counted.</string>
 </resources>
