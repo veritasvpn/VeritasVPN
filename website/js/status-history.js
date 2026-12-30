@@ -1,8 +1,11 @@
-// 90-day uptime bars, recent incidents and the Stealth row on /status and /es/status
-// (zero-cost features plan, item 9). Reads the same-origin /api/status-history route only.
+// 90-day uptime bars, 30-day per-server response-time history, recent incidents,
+// and the Stealth row on /status and /es/status (item 9 & 12-ideas plan idea 3).
+// Reads the same-origin /api/status-history route only.
 // Renders with DOM APIs and classes, never inline styles. Shows plain sentences, never raw errors.
 
 export const CHECK_ORDER = ["website", "readyz", "billing", "egress", "stealth"];
+export const SERVER_HISTORY_DAYS = 30;
+const DEFAULT_SERVERS = [{ id: "py-1", location: "Paraguay", checks: ["readyz", "billing", "egress", "stealth"] }];
 
 const COPY = {
   en: {
@@ -10,6 +13,7 @@ const COPY = {
     uptime: (p) => p + "% uptime",
     noData: "No data",
     dayLabel: (date, name, pct) => date + ": " + name + " " + (pct == null ? "no data" : pct + "% up"),
+    speedDayLabel: (date, name, ms) => date + ": " + name + " " + (ms == null ? "no data" : ms + " ms median"),
     notMonitored: "Not monitored by the uptime history.",
     building: "Uptime history is still building. Daily bars appear here once the monitoring service has recorded data.",
     unavailable: "Uptime history is not available right now. The live checks above still work.",
@@ -20,6 +24,14 @@ const COPY = {
     stealthUnknown: "Not reported yet",
     stealthUp: "Operational",
     stealthDown: "Failing at last check",
+    serverUptimeEgress: "VPN egress (30d)",
+    serverUptimeStealth: "Stealth (30d)",
+    serverSpeedApi: "API response time",
+    serverSpeedEgress: "VPN egress response time",
+    medianPrefix: "Median: ",
+    speedBuilding: "Response-time history is still building.",
+    speedUnavailable: "Response-time history is not available right now. The live checks above still work.",
+    speedRecorded: (n) => "Response times recorded for " + n + " of the last 30 days. Time for our monitor to get an answer; this is not a download speed test.",
     locale: "en-US",
   },
   es: {
@@ -27,6 +39,7 @@ const COPY = {
     uptime: (p) => p + " % de disponibilidad",
     noData: "Sin datos",
     dayLabel: (date, name, pct) => date + ": " + name + " " + (pct == null ? "sin datos" : pct + " % disponible"),
+    speedDayLabel: (date, name, ms) => date + ": " + name + " " + (ms == null ? "sin datos" : "mediana de " + ms + " ms"),
     notMonitored: "No se incluye en el historial de disponibilidad.",
     building: "El historial de disponibilidad todavía se está generando. Las barras diarias aparecerán aquí cuando el servicio de monitoreo haya registrado datos.",
     unavailable: "El historial de disponibilidad no está disponible en este momento. Las comprobaciones en vivo de arriba siguen funcionando.",
@@ -37,6 +50,14 @@ const COPY = {
     stealthUnknown: "Todavía sin datos",
     stealthUp: "Operativo",
     stealthDown: "Fallando en la última comprobación",
+    serverUptimeEgress: "Salida VPN (30 d)",
+    serverUptimeStealth: "Stealth (30 d)",
+    serverSpeedApi: "Tiempo de respuesta de la API",
+    serverSpeedEgress: "Tiempo de respuesta de salida VPN",
+    medianPrefix: "Mediana: ",
+    speedBuilding: "El historial de tiempos de respuesta todavía se está generando.",
+    speedUnavailable: "El historial de tiempos de respuesta no está disponible en este momento. Las comprobaciones en vivo de arriba siguen funcionando.",
+    speedRecorded: (n) => "Tiempos de respuesta registrados durante " + n + (n === 1 ? " día" : " días") + " de los últimos 30 días. Tiempo que tarda nuestro monitor en recibir respuesta; esto no es una prueba de velocidad de descarga.",
     locale: "es-ES",
   },
 };
@@ -53,6 +74,76 @@ export function formatPct(pct, lang = "en") {
   const rounded = Math.round(pct * 100) / 100;
   const text = Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(2);
   return COPY[lang].uptime(lang === "es" ? text.replace(".", ",") : text);
+}
+
+export function formatMs(ms, lang = "en") {
+  if (typeof ms !== "number" || !Number.isFinite(ms) || ms < 0) return (COPY[lang] || COPY.en).noData;
+  return Math.round(ms) + " ms";
+}
+
+export function latencyLevel(ms) {
+  if (typeof ms !== "number" || !Number.isFinite(ms) || ms < 0) return "none";
+  if (ms <= 250) return "fast";
+  if (ms <= 750) return "mid";
+  return "slow";
+}
+
+export function heightTier(ms, maxMs) {
+  if (typeof ms !== "number" || !Number.isFinite(ms) || ms < 0) return "st-speed-h1";
+  const top = Math.max(100, Number(maxMs) || 0);
+  const ratio = Math.max(0.1, Math.min(1, ms / top));
+  const step = Math.max(1, Math.min(10, Math.round(ratio * 10)));
+  return "st-speed-h" + step;
+}
+
+function medianOf(values) {
+  if (!values.length) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted[Math.floor((sorted.length - 1) / 2)];
+}
+
+export function computeServer30d(history) {
+  const days = Array.isArray(history) ? history.slice(-SERVER_HISTORY_DAYS) : [];
+  const uptimeFor = (check) => {
+    let up = 0;
+    let total = 0;
+    for (const day of days) {
+      const c = day && day.checks && day.checks[check];
+      if (c && c.total > 0) {
+        up += Number(c.up) || 0;
+        total += Number(c.total) || 0;
+      }
+    }
+    return total > 0 ? Math.round((up / total) * 10000) / 100 : null;
+  };
+  const seriesFor = (check) => {
+    const points = days.map((day) => {
+      const c = day && day.checks && day.checks[check];
+      const ms = c && typeof c.medianMs === "number" && Number.isFinite(c.medianMs) && c.medianMs >= 0 ? Math.round(c.medianMs) : null;
+      return { date: day ? day.date : "", ms };
+    });
+    const valid = points.map((p) => p.ms).filter((v) => v !== null);
+    return {
+      points,
+      medianMs: medianOf(valid),
+      maxMs: valid.length ? Math.max(...valid) : 0,
+      recordedDays: valid.length,
+    };
+  };
+  const api = seriesFor("readyz");
+  const egressSpeed = seriesFor("egress");
+  const recordedTimingDays = days.filter((day) => {
+    const r = day && day.checks && day.checks.readyz;
+    const e = day && day.checks && day.checks.egress;
+    return (r && typeof r.medianMs === "number") || (e && typeof e.medianMs === "number");
+  }).length;
+  return {
+    egressUptime: uptimeFor("egress"),
+    stealthUptime: uptimeFor("stealth"),
+    api,
+    egressSpeed,
+    recordedTimingDays,
+  };
 }
 
 /** Latest Stealth result: look at today's bucket is not per-minute, so use the most recent day with data. */
@@ -78,12 +169,87 @@ function formatTime(iso, lang) {
   return d.toLocaleString(COPY[lang].locale, { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }) + " UTC";
 }
 
+function renderSpeedRow(title, series, t, lang) {
+  const row = el("div", "st-speed-row");
+  const head = el("div", "st-uptime-head");
+  head.append(el("span", "st-uptime-name", title));
+  const summaryText = series.medianMs !== null ? t.medianPrefix + formatMs(series.medianMs, lang) : t.noData;
+  head.append(el("span", "st-uptime-pct", summaryText));
+
+  const bars = el("div", "st-speed-bars");
+  bars.setAttribute("role", "img");
+  bars.setAttribute("aria-label", title + ", " + summaryText);
+  const scaleMax = Math.max(series.maxMs, 250);
+  const count = series.points.length || SERVER_HISTORY_DAYS;
+  for (let i = 0; i < count; i++) {
+    const p = series.points[i] || { date: "", ms: null };
+    const lvl = latencyLevel(p.ms);
+    const hClass = p.ms === null ? "st-speed-h1" : heightTier(p.ms, scaleMax);
+    const bar = el("span", "st-speed-bar st-speed-bar--" + lvl + " " + hClass);
+    const label = t.speedDayLabel(p.date || "", title, p.ms);
+    bar.title = label;
+    bar.dataset.label = label;
+    bars.append(bar);
+  }
+  row.append(head, bars);
+  return row;
+}
+
+function renderServerHistory(scope, data, ok, lang) {
+  const t = COPY[lang] || COPY.en;
+  const grid = scope.querySelector("#serverHistoryCards");
+  const note = scope.querySelector("#serverHistoryNote");
+  if (!grid && !note) return;
+
+  const servers = Array.isArray(data && data.servers) && data.servers.length ? data.servers : DEFAULT_SERVERS;
+  const metrics = ok ? computeServer30d(data.history) : null;
+
+  if (grid) {
+    grid.replaceChildren();
+    for (const srv of servers) {
+      const card = el("article", "st-server-card");
+      card.dataset.server = srv.id || "server";
+      const head = el("div", "st-server-head");
+      head.append(el("h3", "st-server-name", srv.location || "Paraguay"));
+
+      const stats = el("dl", "st-server-metrics");
+      const addMetric = (label, value) => {
+        const wrap = el("div");
+        wrap.append(el("dt", "", label), el("dd", "", value));
+        stats.append(wrap);
+      };
+      addMetric(t.serverUptimeEgress, metrics ? formatPct(metrics.egressUptime, lang) : t.noData);
+      addMetric(t.serverUptimeStealth, metrics ? formatPct(metrics.stealthUptime, lang) : t.noData);
+      head.append(stats);
+      card.append(head);
+
+      if (metrics && metrics.recordedTimingDays > 0) {
+        card.append(
+          renderSpeedRow(t.serverSpeedApi, metrics.api, t, lang),
+          renderSpeedRow(t.serverSpeedEgress, metrics.egressSpeed, t, lang),
+        );
+      } else {
+        card.append(el("p", "st-history-note", data && data.unavailable ? t.speedUnavailable : t.speedBuilding));
+      }
+      grid.append(card);
+    }
+  }
+
+  if (note) {
+    if (metrics && metrics.recordedTimingDays > 0) {
+      note.textContent = t.speedRecorded(metrics.recordedTimingDays);
+    } else {
+      note.textContent = data && data.unavailable ? t.speedUnavailable : t.speedBuilding;
+    }
+  }
+}
+
 export function renderHistory(root, data, lang = "en") {
   const t = COPY[lang] || COPY.en;
   const bars = root.querySelector("#uptimeBars");
   const note = root.querySelector("#uptimeNote");
   const list = root.querySelector("#incidentList");
-  const stealth = document.querySelector("#stealth");
+  const stealth = typeof document !== "undefined" ? document.querySelector("#stealth") : null;
   const ok = data && data.available === true && Array.isArray(data.history);
 
   if (stealth) {
@@ -152,6 +318,9 @@ export function renderHistory(root, data, lang = "en") {
       }
     }
   }
+
+  const serverScope = (typeof document !== "undefined" ? document : root);
+  renderServerHistory(serverScope, data, ok, lang);
 }
 
 async function load() {
