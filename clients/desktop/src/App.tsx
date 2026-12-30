@@ -2585,7 +2585,38 @@ function App() {
   }, [capabilities.os, serviceHeld]);
 
   useEffect(() => {
-    if (capabilities.os !== "windows") return;
+    if (capabilities.os !== "linux") return;
+    const syncTray = () => {
+      const mode = transport === "stealth" ? "stealth" : "direct";
+      void invoke("set_linux_tray_state", { connected, mode, lang: getBillingLang() }).catch(() => undefined);
+    };
+    syncTray();
+    const unsub = subscribeBillingLang(syncTray);
+    return () => { unsub(); };
+  }, [capabilities.os, connected, transport]);
+
+  useEffect(() => {
+    if (capabilities.os !== "linux") return;
+    let unlisten: (() => void) | undefined;
+    let cancel = false;
+    void import("@tauri-apps/api/event").then(async ({ listen }) => {
+      const stop = await listen("tray-quit", async () => {
+        if (connectedRef.current || connectingRef.current) {
+          await handleDisconnectRef.current().catch(() => undefined);
+        }
+        void invoke("linux_tray_finish_quit").catch(() => undefined);
+      });
+      if (cancel) stop();
+      else unlisten = stop;
+    });
+    return () => {
+      cancel = true;
+      unlisten?.();
+    };
+  }, [capabilities.os]);
+
+  useEffect(() => {
+    if (capabilities.os !== "windows" && capabilities.os !== "linux") return;
     let unlisten: (() => void) | undefined;
     let cancel = false;
     void import("@tauri-apps/api/event").then(async ({ listen }) => {

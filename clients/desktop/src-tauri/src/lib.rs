@@ -43,6 +43,7 @@ mod network_switch;
 mod api_http;
 mod connection_history;
 mod data_usage;
+mod linux_tray;
 mod trusted_wifi;
 #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
 mod service_session;
@@ -4772,6 +4773,31 @@ fn current_wifi_ssid() -> String {
     }
 }
 
+#[tauri::command]
+fn set_linux_tray_state(connected: bool, mode: String, lang: String) -> bool {
+    #[cfg(target_os = "linux")]
+    {
+        linux_tray::update_tray(connected, &mode, &lang)
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = (connected, mode, lang);
+        false
+    }
+}
+
+#[tauri::command]
+fn linux_tray_finish_quit(app: tauri::AppHandle) {
+    #[cfg(target_os = "linux")]
+    {
+        app.exit(0);
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = app;
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     #[cfg(target_os = "windows")]
@@ -4793,7 +4819,9 @@ pub fn run() {
                 }
                 windows_shell::install_tray(app.handle().clone());
             }
-            #[cfg(not(target_os = "windows"))]
+            #[cfg(target_os = "linux")]
+            linux_tray::install_tray(app.handle().clone());
+            #[cfg(not(any(target_os = "windows", target_os = "linux")))]
             let _ = app;
             tauri::async_runtime::spawn_blocking(close_recovery_exception_quiet);
             Ok(())
@@ -4833,7 +4861,9 @@ pub fn run() {
             data_usage_reset,
             trusted_wifi_load,
             trusted_wifi_save,
-            current_wifi_ssid
+            current_wifi_ssid,
+            set_linux_tray_state,
+            linux_tray_finish_quit
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
