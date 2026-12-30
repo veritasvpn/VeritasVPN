@@ -94,4 +94,23 @@
     <string name="lockdown_paused_body">Android está bloqueando todo el tráfico mientras VeritasVPN está desconectado. Vuelve a conectarte arriba o desactiva "Bloquear conexiones sin VPN" en los ajustes de VPN de Android.</string>
     <string name="lockdown_paused_open_settings">Abrir ajustes de VPN de Android</string>
     <string name="lockdown_paused_settings_failed">No se pudieron abrir los ajustes de VPN de Android. Abre Ajustes, luego VPN, y desactiva "Bloquear conexiones sin VPN" para VeritasVPN.</string>
+    <string name="connection_history_eyebrow">CONEXIÓN</string>
+    <string name="connection_history_title">Historial de conexiones</string>
+    <string name="connection_history_drawer_note">Registro local en este dispositivo</string>
+    <string name="connection_history_toggle_title">Guardar historial de conexiones en este dispositivo</string>
+    <string name="connection_history_toggle_subtitle">Registra cuándo te conectaste, si usaste modo Directo o Stealth y cuánto duró cada sesión. Desactivado por defecto.</string>
+    <string name="connection_history_sessions_header">SESIONES RECIENTES</string>
+    <string name="connection_history_empty_disabled">El historial de conexiones está desactivado. Actívalo arriba para registrar futuras sesiones en este dispositivo.</string>
+    <string name="connection_history_empty_enabled">Todavía no hay conexiones registradas. Tu próxima sesión de VPN aparecerá aquí.</string>
+    <string name="connection_history_mode_direct">Directo</string>
+    <string name="connection_history_mode_stealth">Stealth</string>
+    <string name="connection_history_reason_user">Te desconectaste</string>
+    <string name="connection_history_reason_lost">Conexión perdida</string>
+    <string name="connection_history_delete_action">Borrar historial</string>
+    <string name="connection_history_keep_action">Conservar historial</string>
+    <string name="connection_history_delete_confirm_title">¿Borrar el historial de conexiones?</string>
+    <string name="connection_history_delete_confirm_body">Esto elimina todos los registros de conexión guardados en este dispositivo. Esta acción no se puede deshacer.</string>
+    <string name="connection_history_disable_title">¿Desactivar el historial de conexiones?</string>
+    <string name="connection_history_disable_body">¿También quieres borrar el historial que ya está guardado en este dispositivo?</string>
+    <string name="connection_history_footer">Se guarda solo en este dispositivo. Conserva hasta 200 sesiones de los últimos 90 días. Nunca se envía a VeritasVPN.</string>
 </resources>
