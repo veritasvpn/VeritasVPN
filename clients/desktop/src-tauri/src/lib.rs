@@ -43,6 +43,8 @@ mod network_switch;
 mod api_http;
 mod connection_history;
 mod data_usage;
+#[cfg(target_os = "linux")]
+mod linux_control;
 mod linux_tray;
 mod trusted_wifi;
 #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
@@ -53,6 +55,11 @@ mod service_health;
 mod win_pipe;
 #[cfg(target_os = "windows")]
 mod windows_shell;
+
+#[cfg(target_os = "linux")]
+static LINUX_CONTROL_SNAPSHOT: std::sync::OnceLock<linux_control::SnapshotHandle> = std::sync::OnceLock::new();
+#[cfg(target_os = "linux")]
+static LINUX_CONTROL_PENDING: std::sync::OnceLock<linux_control::PendingAction> = std::sync::OnceLock::new();
 
 fn keyring_entry(name: &str) -> Result<keyring::Entry, String> {
     if name != "access_token" && name != "refresh_token" {
@@ -4798,6 +4805,56 @@ fn linux_tray_finish_quit(app: tauri::AppHandle) {
     }
 }
 
+#[tauri::command]
+fn linux_control_set_snapshot(
+    connected: bool,
+    mode: String,
+    server: String,
+    signed_in: bool,
+) -> bool {
+    #[cfg(target_os = "linux")]
+    {
+        if let Some(handle) = LINUX_CONTROL_SNAPSHOT.get() {
+            if let Ok(mut snap) = handle.lock() {
+                snap.connected = connected;
+                snap.mode = mode;
+                snap.server = server;
+                snap.signed_in = signed_in;
+                return true;
+            }
+        }
+        false
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = (connected, mode, server, signed_in);
+        false
+    }
+}
+
+#[tauri::command]
+fn linux_control_take_pending() -> Option<String> {
+    #[cfg(target_os = "linux")]
+    {
+        let Some(handle) = LINUX_CONTROL_PENDING.get() else {
+            return None;
+        };
+        let Ok(mut slot) = handle.lock() else {
+            return None;
+        };
+        match slot.take() {
+            Some(linux_control::ControlOp::Connect) => Some("connect".into()),
+            Some(linux_control::ControlOp::Disconnect) => Some("disconnect".into()),
+            Some(linux_control::ControlOp::Mode) => Some("mode".into()),
+            Some(linux_control::ControlOp::Status) | None => None,
+        }
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        None
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     #[cfg(target_os = "windows")]
@@ -4820,7 +4877,18 @@ pub fn run() {
                 windows_shell::install_tray(app.handle().clone());
             }
             #[cfg(target_os = "linux")]
-            linux_tray::install_tray(app.handle().clone());
+            {
+                linux_tray::install_tray(app.handle().clone());
+                let snapshot = std::sync::Arc::new(std::sync::Mutex::new(linux_control::ControlSnapshot::default()));
+                let pending = std::sync::Arc::new(std::sync::Mutex::new(None));
+                let _ = LINUX_CONTROL_SNAPSHOT.set(snapshot.clone());
+                let _ = LINUX_CONTROL_PENDING.set(pending.clone());
+                let _ = linux_control::start_control_server(
+                    linux_control::default_socket_path(),
+                    snapshot,
+                    pending,
+                );
+            }
             #[cfg(not(any(target_os = "windows", target_os = "linux")))]
             let _ = app;
             tauri::async_runtime::spawn_blocking(close_recovery_exception_quiet);
@@ -4863,7 +4931,9 @@ pub fn run() {
             trusted_wifi_save,
             current_wifi_ssid,
             set_linux_tray_state,
-            linux_tray_finish_quit
+            linux_tray_finish_quit,
+            linux_control_set_snapshot,
+            linux_control_take_pending
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
