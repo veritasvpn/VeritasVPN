@@ -164,3 +164,61 @@ test("daily bucket is written only on 5-minute ticks, incidents still record imm
   assert.equal(dayPuts.length, 1);
   assert.equal(dayPuts[0].opts.expirationTtl, 92 * 24 * 60 * 60);
 });
+
+import { medianFromTiming, sanitizeMs, LATENCY_BUCKETS_MS } from "./history.mjs";
+
+test("addSample records response-time summaries without extra KV keys and ignores invalid or failed timings", () => {
+  assert.equal(sanitizeMs(-5), null);
+  assert.equal(sanitizeMs(NaN), null);
+  assert.equal(sanitizeMs(999999), null);
+  assert.equal(sanitizeMs(142.6), 143);
+
+  let b = addSample(null, { website: true, readyz: true, billing: false, egress: true, stealth: true }, {
+    website: 80,
+    readyz: 180,
+    billing: 9000, // probe failed, must be ignored
+    egress: 220,
+    stealth: -10, // negative, must be ignored
+  });
+  b = addSample(b, { website: true, readyz: true, billing: true, egress: true, stealth: true }, {
+    website: 90,
+    readyz: 240,
+    billing: 310,
+    egress: 260,
+    stealth: 120,
+  });
+  b = addSample(b, { website: true, readyz: true, billing: true, egress: true, stealth: true }, {
+    website: 600,
+    readyz: 190,
+    billing: 320,
+    egress: 240,
+    stealth: 140,
+  });
+
+  assert.equal(b.checks.website.msCount, 3);
+  assert.equal(b.checks.website.msMin, 80);
+  assert.equal(b.checks.website.msMax, 600);
+  assert.equal(b.checks.website.msBins.length, LATENCY_BUCKETS_MS.length + 1);
+  // Median of [80, 90, 600] lies in the 50..100 bin (midpoint 75, clamped to min 80).
+  assert.equal(medianFromTiming(b.checks.website), 80);
+  assert.equal(b.checks.billing.msCount, 2);
+  assert.equal(b.checks.stealth.msCount, 2);
+});
+
+test("buildHistory stays backward compatible with old buckets lacking timing data", () => {
+  const now = Date.parse("2026-12-30T12:00:00Z");
+  const oldBucket = {
+    checks: {
+      website: { up: 288, total: 288 },
+      readyz: { up: 288, total: 288 },
+      billing: { up: 288, total: 288 },
+      egress: { up: 280, total: 288 },
+      stealth: { up: 288, total: 288 },
+    },
+  };
+  const out = buildHistory({ "2026-12-29": oldBucket }, [], now);
+  const d = out.history.find((x) => x.date === "2026-12-29");
+  assert.equal(d.checks.egress.up, 280);
+  assert.equal(d.checks.egress.total, 288);
+  assert.equal(d.checks.egress.medianMs, null);
+});

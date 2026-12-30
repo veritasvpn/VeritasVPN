@@ -64,13 +64,15 @@
     },
     "linux": {
       "deb": {
+        "depends": ["libayatana-appindicator3-1 | libappindicator3-1"],
         "desktopTemplate": "./linux/veritasvpn.desktop",
         "preInstallScript": "./linux/killswitch-cleanup.sh",
         "postInstallScript": "./linux/postinst.sh",
         "preRemoveScript": "./linux/killswitch-cleanup.sh",
         "files": {
           "/usr/share/pixmaps/veritasvpn-desktop.png": "icons/256x256.png",
-          "/usr/lib/veritasvpn/killswitch-cleanup.sh": "linux/killswitch-cleanup.sh"
+          "/usr/lib/veritasvpn/killswitch-cleanup.sh": "linux/killswitch-cleanup.sh",
+          "/usr/bin/veritasvpn": "resources/bin/veritasvpn"
         }
       },
       "rpm": {
