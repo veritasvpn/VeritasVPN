@@ -212,18 +212,34 @@ jobs:
         with:
           go-version: ${{ env.GO_VERSION }}
 
-      - name: Build CLI (${{ matrix.os }}/${{ matrix.arch }})
+      - name: Build legacy CLI compile-check (${{ matrix.os }}/${{ matrix.arch }})
         env:
           GOOS: ${{ matrix.os }}
           GOARCH: ${{ matrix.arch }}
         run: |
           mkdir -p build
+          # Legacy clients/cli (veritas) — compile-check only; do not ship.
           go build -o build/veritas-${{ matrix.os }}-${{ matrix.arch }} ./clients/cli/cmd/
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: veritas-${{ matrix.os }}-${{ matrix.arch }}
           path: build/veritas-${{ matrix.os }}-${{ matrix.arch }}
+
+  build-linux-cli:
+    name: Build Linux CLI (veritasvpn)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: dtolnay/rust-toolchain@4360b52568e2003a75bf9bc1d59f33a8e3fc893c # stable
+      - name: Build and test veritasvpn CLI
+        run: |
+          cargo test --manifest-path clients/linux-cli/Cargo.toml
+          cargo build --release --manifest-path clients/linux-cli/Cargo.toml
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: veritasvpn-linux-cli
+          path: clients/linux-cli/target/release/veritasvpn
 
   build-desktop:
     name: Build desktop web bundle
@@ -258,7 +274,7 @@ jobs:
       - name: Install Linux desktop build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libglib2.0-dev librsvg2-dev pkg-config wireguard-tools iproute2
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libglib2.0-dev librsvg2-dev libayatana-appindicator3-dev pkg-config wireguard-tools iproute2
       - name: Verify glib security backport
         run: |
           test "$(find . -type f ! -path './target/*' ! -name Cargo.lock ! -name VERITAS_BACKPORT.md -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)" = "95f5e214bc401522e246f5cd03b8bbabeee783ae72521e9b473b7c97bc17ca43"
@@ -273,6 +289,9 @@ jobs:
         working-directory: clients/desktop/src-tauri
       - name: Bundle wstunnel for Stealth mode
         run: bash scripts/bundle-wstunnel-linux.sh
+        working-directory: clients/desktop
+      - name: Bundle Linux CLI (veritasvpn)
+        run: bash scripts/bundle-linux-cli.sh
         working-directory: clients/desktop
       # rustsec/audit-check@v2.0.0 creates its check run, then
       # PATCH update-a-check-run returns 404 (master run 39482057137).

@@ -351,6 +351,22 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/compare/proton"/>
   </url>
   <url>
+    <loc>https://veritasvpn.cloud/compare/free-vpns</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/compare/free-vpns"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/comparar/vpn-gratuitas"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/compare/free-vpns"/>
+  </url>
+  <url>
+    <loc>https://veritasvpn.cloud/es/comparar/vpn-gratuitas</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://veritasvpn.cloud/compare/free-vpns"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://veritasvpn.cloud/es/comparar/vpn-gratuitas"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://veritasvpn.cloud/compare/free-vpns"/>
+  </url>
+  <url>
     <loc>https://veritasvpn.cloud/downloads</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>

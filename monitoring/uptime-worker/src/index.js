@@ -54,33 +54,44 @@ async function checkStealth(ip) {
 
 async function probe(env, nowMs) {
   const results = {};
+  const timings = {};
+  let t0 = Date.now();
   try {
     const site = await fetchText("https://veritasvpn.cloud/");
     results.website = site.ok;
+    if (results.website) timings.website = Math.max(0, Date.now() - t0);
   } catch {
     results.website = false;
   }
+  t0 = Date.now();
   try {
     const ready = await fetchText("https://api.veritasvpn.cloud/readyz");
     results.readyz = ready.ok;
+    if (results.readyz) timings.readyz = Math.max(0, Date.now() - t0);
   } catch {
     results.readyz = false;
   }
+  t0 = Date.now();
   try {
     const billing = await fetchText("https://api.veritasvpn.cloud/api/v1/billing/readyz");
     results.billing = billing.ok;
+    if (results.billing) timings.billing = Math.max(0, Date.now() - t0);
   } catch {
     results.billing = false;
   }
+  t0 = Date.now();
   try {
     const egress = await fetchText("https://api.veritasvpn.cloud/api/v1/status/egress");
     const body = egress.ok ? JSON.parse(egress.text) : null;
     results.egress = egressHealthy(body, nowMs);
+    if (results.egress) timings.egress = Math.max(0, Date.now() - t0);
   } catch {
     results.egress = false;
   }
+  t0 = Date.now();
   results.stealth = await checkStealth(env.PUBLIC_IP);
-  return results;
+  if (results.stealth) timings.stealth = Math.max(0, Date.now() - t0);
+  return { results, timings };
 }
 
 async function loadState(env) {
@@ -103,15 +114,15 @@ async function sendTelegram(env, text) {
 async function runChecks(env) {
   const now = Date.now();
   const previous = await loadState(env);
-  const probes = await probe(env, now);
+  const { results: probes, timings } = await probe(env, now);
   const { next, sends } = advanceChecks(previous, probes, now);
   for (const send of sends) {
     await sendTelegram(env, messageFor(send.check, send.kind));
   }
   // Telegram first, then KV. An unchanged snapshot is not written.
   await commitUptimeState(env.UPTIME_STATE, STATE_KEY, previous, next);
-  // Daily uptime buckets and incidents for the public status page (item 9).
-  await recordHistory(env.UPTIME_STATE, probes, previous, next, sends, now);
+  // Daily uptime buckets, response-time summaries, and incidents for /status.
+  await recordHistory(env.UPTIME_STATE, probes, previous, next, sends, now, timings);
 }
 
 // Read-only public summary: check names, daily percentages and incident times. No addresses.
