@@ -64,6 +64,7 @@
     },
     "linux": {
       "deb": {
+        "depends": ["libayatana-appindicator3-1 | libappindicator3-1"],
         "desktopTemplate": "./linux/veritasvpn.desktop",
         "preInstallScript": "./linux/killswitch-cleanup.sh",
         "postInstallScript": "./linux/postinst.sh",

@@ -60,3 +60,39 @@ test("the route always answers 200 JSON", async () => {
   assert.match(res.headers.get("content-type"), /application\/json/);
   assert.equal((await res.json()).available, false);
 });
+
+test("KV timing histograms produce sanitized medianMs and public servers list", async () => {
+  const bins = [0, 0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0]; // 3 in 100..200, 2 in 200..300 -> median in 100..200 (150)
+  const h = await loadHistory({ UPTIME_STATE: kv({
+    "daily:2026-12-25": {
+      checks: {
+        readyz: { up: 5, total: 5, msCount: 5, msSum: 900, msMin: 120, msMax: 260, msBins: bins },
+        egress: { up: 5, total: 5 }, // old bucket without timing
+      },
+    },
+  }) }, NOW);
+  assert.equal(h.available, true);
+  assert.deepEqual(h.servers, [{ id: "py-1", location: "Paraguay", checks: ["readyz", "billing", "egress", "stealth"] }]);
+  assert.equal(h.history[89].checks.readyz.medianMs, 150);
+  assert.equal(h.history[89].checks.egress.medianMs, null);
+});
+
+test("sanitizeHistory rejects bad timing values and preserves valid medianMs", () => {
+  const h = sanitizeHistory({
+    history: [
+      {
+        date: "2026-12-25",
+        checks: {
+          readyz: { up: 5, total: 5, medianMs: 185 },
+          egress: { up: 5, total: 5, medianMs: -12 },
+          billing: { up: 5, total: 5, medianMs: 999999 },
+          stealth: { up: 5, total: 5, medianMs: NaN },
+        },
+      },
+    ],
+  }, NOW);
+  assert.equal(h.history[89].checks.readyz.medianMs, 185);
+  assert.equal(h.history[89].checks.egress.medianMs, null);
+  assert.equal(h.history[89].checks.billing.medianMs, null);
+  assert.equal(h.history[89].checks.stealth.medianMs, null);
+});

@@ -41,8 +41,12 @@ mod network_switch;
 mod network_switch;
 
 mod api_http;
+mod connection_history;
+mod data_usage;
 #[cfg(target_os = "linux")]
 mod linux_control;
+mod linux_tray;
+mod trusted_wifi;
 #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
 mod service_session;
 mod tunnel;
@@ -4628,6 +4632,180 @@ fn set_tray_service_hold(held: bool) -> bool {
 
 
 #[tauri::command]
+fn connection_history_load() -> connection_history::ConnectionHistoryStore {
+    #[cfg(target_os = "linux")]
+    {
+        connection_history::load_from_path(&connection_history::default_history_path())
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        connection_history::ConnectionHistoryStore::default()
+    }
+}
+
+#[tauri::command]
+fn connection_history_save(
+    store: connection_history::ConnectionHistoryStore,
+    now_ms: u64,
+) -> Result<(), String> {
+    #[cfg(target_os = "linux")]
+    {
+        connection_history::save_to_path(&connection_history::default_history_path(), &store, now_ms)
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = (store, now_ms);
+        Ok(())
+    }
+}
+
+#[tauri::command]
+fn connection_history_clear(enabled: bool) -> Result<connection_history::ConnectionHistoryStore, String> {
+    #[cfg(target_os = "linux")]
+    {
+        connection_history::clear_at_path(&connection_history::default_history_path(), enabled)
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        Ok(connection_history::ConnectionHistoryStore {
+            enabled,
+            open_session: None,
+            entries: Vec::new(),
+        })
+    }
+}
+
+#[tauri::command]
+fn data_usage_load() -> data_usage::DataUsageStore {
+    #[cfg(target_os = "linux")]
+    {
+        data_usage::load_from_path(&data_usage::default_usage_path())
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        data_usage::DataUsageStore::default()
+    }
+}
+
+#[tauri::command]
+fn data_usage_save(store: data_usage::DataUsageStore) -> Result<(), String> {
+    #[cfg(target_os = "linux")]
+    {
+        data_usage::save_to_path(&data_usage::default_usage_path(), &store)
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = store;
+        Ok(())
+    }
+}
+
+#[tauri::command]
+fn data_usage_reset(day_key: String, month_key: String) -> Result<data_usage::DataUsageStore, String> {
+    #[cfg(target_os = "linux")]
+    {
+        data_usage::reset_at_path(&data_usage::default_usage_path(), day_key, month_key)
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        Ok(data_usage::DataUsageStore {
+            day_key,
+            month_key,
+            today_rx: 0,
+            today_tx: 0,
+            month_rx: 0,
+            month_tx: 0,
+        })
+    }
+}
+
+#[tauri::command]
+fn trusted_wifi_load() -> trusted_wifi::TrustedWifiStore {
+    #[cfg(target_os = "linux")]
+    {
+        trusted_wifi::ensure_salt(trusted_wifi::load_from_path(&trusted_wifi::default_wifi_path()))
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        trusted_wifi::TrustedWifiStore::default()
+    }
+}
+
+#[tauri::command]
+fn trusted_wifi_save(store: trusted_wifi::TrustedWifiStore) -> Result<(), String> {
+    #[cfg(target_os = "linux")]
+    {
+        trusted_wifi::save_to_path(&trusted_wifi::default_wifi_path(), &store)
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = store;
+        Ok(())
+    }
+}
+
+/// Read-only current Wi-Fi SSID via NetworkManager (`nmcli`). Returns an empty
+/// string when no Wi-Fi connection is active or nmcli is unavailable.
+#[tauri::command]
+fn current_wifi_ssid() -> String {
+    #[cfg(target_os = "linux")]
+    {
+        use std::process::Command;
+        let Ok(output) = Command::new("nmcli")
+            .args(["-t", "-f", "ACTIVE,SSID", "dev", "wifi"])
+            .output()
+        else {
+            return String::new();
+        };
+        if !output.status.success() {
+            return String::new();
+        }
+        String::from_utf8_lossy(&output.stdout)
+            .lines()
+            .find_map(|line| {
+                let mut parts = line.splitn(2, ':');
+                let active = parts.next().unwrap_or("");
+                let ssid = parts.next().unwrap_or("").trim();
+                if active == "yes" && !ssid.is_empty() {
+                    Some(ssid.to_string())
+                } else {
+                    None
+                }
+            })
+            .unwrap_or_default()
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        String::new()
+    }
+}
+
+#[tauri::command]
+fn set_linux_tray_state(connected: bool, mode: String, lang: String) -> bool {
+    #[cfg(target_os = "linux")]
+    {
+        linux_tray::update_tray(connected, &mode, &lang)
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = (connected, mode, lang);
+        false
+    }
+}
+
+#[tauri::command]
+fn linux_tray_finish_quit(app: tauri::AppHandle) {
+    #[cfg(target_os = "linux")]
+    {
+        app.exit(0);
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = app;
+    }
+}
+
+#[tauri::command]
 fn linux_control_set_snapshot(
     connected: bool,
     mode: String,
@@ -4700,6 +4878,7 @@ pub fn run() {
             }
             #[cfg(target_os = "linux")]
             {
+                linux_tray::install_tray(app.handle().clone());
                 let snapshot = std::sync::Arc::new(std::sync::Mutex::new(linux_control::ControlSnapshot::default()));
                 let pending = std::sync::Arc::new(std::sync::Mutex::new(None));
                 let _ = LINUX_CONTROL_SNAPSHOT.set(snapshot.clone());
@@ -4742,6 +4921,17 @@ pub fn run() {
             set_autostart,
             set_session_resident,
             set_tray_service_hold,
+            connection_history_load,
+            connection_history_save,
+            connection_history_clear,
+            data_usage_load,
+            data_usage_save,
+            data_usage_reset,
+            trusted_wifi_load,
+            trusted_wifi_save,
+            current_wifi_ssid,
+            set_linux_tray_state,
+            linux_tray_finish_quit,
             linux_control_set_snapshot,
             linux_control_take_pending
         ])
