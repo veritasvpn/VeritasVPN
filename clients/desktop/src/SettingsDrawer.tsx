@@ -4,6 +4,7 @@ import type { ShieldFlags, ShieldNoticePrefs } from "./shield";
 import type { ShieldCategoryRow } from "./shieldNotices";
 import { formatRemaining, type ShieldMode } from "./shieldControl";
 import { shieldControlCopy } from "./shieldControlCopy";
+import { connectionHistoryCopy } from "./connectionHistory";
 import { trustedWifiCopy } from "./trustedWifi";
 
 export type StealthChoice = "auto" | "udp" | "stealth";
@@ -21,6 +22,7 @@ export type SettingsDrawerProps = {
   onOpenStealthSettings: () => void;
   onOpenShieldSettings: () => void;
   onOpenTunnelSettings: () => void;
+  onOpenConnectionHistory?: () => void;
   onOpenTrustedWifi?: () => void;
   onOpenHelp: () => void;
   onSignOutEverywhere: () => void;
@@ -94,6 +96,15 @@ function IconLogout() {
   );
 }
 
+function IconHistory() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M12 8v4l2.8 1.8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 function IconWifi() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -161,6 +172,7 @@ export function SettingsDrawer({
   onOpenStealthSettings,
   onOpenShieldSettings,
   onOpenTunnelSettings,
+  onOpenConnectionHistory,
   onOpenTrustedWifi,
   onOpenHelp,
   onSignOutEverywhere,
@@ -294,6 +306,14 @@ export function SettingsDrawer({
                 icon={<IconSplit />}
                 onClick={onOpenTunnelSettings}
               />
+              {onOpenConnectionHistory && (
+                <NavItem
+                  label={connectionHistoryCopy(billingLang).navLabel}
+                  note={connectionHistoryCopy(billingLang).navNote}
+                  icon={<IconHistory />}
+                  onClick={onOpenConnectionHistory}
+                />
+              )}
               {onOpenTrustedWifi && (
                 <NavItem
                   label={trustedWifiCopy(billingLang).navLabel}

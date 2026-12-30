@@ -41,6 +41,8 @@ mod network_switch;
 mod network_switch;
 
 mod api_http;
+mod connection_history;
+mod data_usage;
 mod trusted_wifi;
 #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
 mod service_session;
@@ -4622,6 +4624,94 @@ fn set_tray_service_hold(held: bool) -> bool {
 
 
 #[tauri::command]
+fn connection_history_load() -> connection_history::ConnectionHistoryStore {
+    #[cfg(target_os = "linux")]
+    {
+        connection_history::load_from_path(&connection_history::default_history_path())
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        connection_history::ConnectionHistoryStore::default()
+    }
+}
+
+#[tauri::command]
+fn connection_history_save(
+    store: connection_history::ConnectionHistoryStore,
+    now_ms: u64,
+) -> Result<(), String> {
+    #[cfg(target_os = "linux")]
+    {
+        connection_history::save_to_path(&connection_history::default_history_path(), &store, now_ms)
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = (store, now_ms);
+        Ok(())
+    }
+}
+
+#[tauri::command]
+fn connection_history_clear(enabled: bool) -> Result<connection_history::ConnectionHistoryStore, String> {
+    #[cfg(target_os = "linux")]
+    {
+        connection_history::clear_at_path(&connection_history::default_history_path(), enabled)
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        Ok(connection_history::ConnectionHistoryStore {
+            enabled,
+            open_session: None,
+            entries: Vec::new(),
+        })
+    }
+}
+
+#[tauri::command]
+fn data_usage_load() -> data_usage::DataUsageStore {
+    #[cfg(target_os = "linux")]
+    {
+        data_usage::load_from_path(&data_usage::default_usage_path())
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        data_usage::DataUsageStore::default()
+    }
+}
+
+#[tauri::command]
+fn data_usage_save(store: data_usage::DataUsageStore) -> Result<(), String> {
+    #[cfg(target_os = "linux")]
+    {
+        data_usage::save_to_path(&data_usage::default_usage_path(), &store)
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = store;
+        Ok(())
+    }
+}
+
+#[tauri::command]
+fn data_usage_reset(day_key: String, month_key: String) -> Result<data_usage::DataUsageStore, String> {
+    #[cfg(target_os = "linux")]
+    {
+        data_usage::reset_at_path(&data_usage::default_usage_path(), day_key, month_key)
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        Ok(data_usage::DataUsageStore {
+            day_key,
+            month_key,
+            today_rx: 0,
+            today_tx: 0,
+            month_rx: 0,
+            month_tx: 0,
+        })
+    }
+}
+
+#[tauri::command]
 fn trusted_wifi_load() -> trusted_wifi::TrustedWifiStore {
     #[cfg(target_os = "linux")]
     {
@@ -4735,6 +4825,12 @@ pub fn run() {
             set_autostart,
             set_session_resident,
             set_tray_service_hold,
+            connection_history_load,
+            connection_history_save,
+            connection_history_clear,
+            data_usage_load,
+            data_usage_save,
+            data_usage_reset,
             trusted_wifi_load,
             trusted_wifi_save,
             current_wifi_ssid
