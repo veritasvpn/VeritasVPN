@@ -599,6 +599,15 @@ func (s *BillingService) applyMoonPayPayment(ctx context.Context, obs moonPayObs
 
 	pr, err := s.findMoonPayRow(ctx, store, obs.ChargeToken, obs.Ref)
 	if errors.Is(err, pgx.ErrNoRows) {
+		if gs, ok := s.giftStore(); ok {
+			giftOrder, gerr := s.findMoonPayGiftOrder(ctx, gs, obs.ChargeToken, obs.Ref)
+			if gerr == nil {
+				return s.applyMoonPayGiftPayment(ctx, gs, giftOrder, obs)
+			}
+			if !errors.Is(gerr, pgx.ErrNoRows) {
+				return "", fmt.Errorf("%w: %v", ErrMoonPayTemporary, gerr)
+			}
+		}
 		s.log.Warn("moonpay payment for an unknown charge; needs review",
 			zap.String("charge_hash", logging.HashIdentifier(obs.ChargeToken)), zap.String("source", obs.Source))
 		return MoonPayResultReview, nil
@@ -782,6 +791,25 @@ func (s *BillingService) applyMoonPayUnderpaid(ctx context.Context, ev *provider
 	store, _ := s.mpStore()
 	pr, err := s.findMoonPayRow(ctx, store, ev.ChargeToken, "")
 	if errors.Is(err, pgx.ErrNoRows) {
+		if gs, ok := s.giftStore(); ok {
+			giftOrder, gerr := s.findMoonPayGiftOrder(ctx, gs, ev.ChargeToken, "")
+			if gerr == nil {
+				if giftOrder.Status == repository.GiftStatusPaid || giftOrder.Status == repository.GiftStatusIssued {
+					return MoonPayResultDuplicate, nil
+				}
+				received, ok := parseMinor(ev.ReceivedAmountMinimalUnit)
+				if !ok {
+					return MoonPayResultIgnored, nil
+				}
+				if err := gs.RecordMoonPayGiftUnderpaid(ctx, giftOrder.ID, received); err != nil {
+					return "", fmt.Errorf("%w: %v", ErrMoonPayTemporary, err)
+				}
+				return MoonPayResultAccepted, nil
+			}
+			if !errors.Is(gerr, pgx.ErrNoRows) {
+				return "", fmt.Errorf("%w: %v", ErrMoonPayTemporary, gerr)
+			}
+		}
 		s.log.Warn("moonpay underpaid event for an unknown charge",
 			zap.String("charge_hash", logging.HashIdentifier(ev.ChargeToken)))
 		return MoonPayResultReview, nil
@@ -900,7 +928,18 @@ func (s *BillingService) ExpireMoonPayCheckouts(ctx context.Context) (int64, err
 	if !ok || s.moonpay == nil {
 		return 0, nil
 	}
-	return store.FailExpiredMoonPayPayments(ctx, s.nowUTC(), moonPayExpiryGrace)
+	n, err := store.FailExpiredMoonPayPayments(ctx, s.nowUTC(), moonPayExpiryGrace)
+	if err != nil {
+		return n, err
+	}
+	if gs, ok := s.giftStore(); ok {
+		gn, gerr := gs.ExpireOverdueMoonPayGiftOrders(ctx, s.nowUTC(), moonPayExpiryGrace)
+		if gerr != nil {
+			return n, gerr
+		}
+		n += gn
+	}
+	return n, nil
 }
 
 // reconcileMoonPayPaylinks lists each configured pay link's transactions for
