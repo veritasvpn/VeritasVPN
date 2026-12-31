@@ -17,23 +17,23 @@ const MAX_ASSET_BYTES = 100 * 1024 * 1024;
 
 export const DOWNLOADS = {
   "veritasvpn-android.apk": {
-    // android-v0.2.104 is the signed website APK (versionName 0.2.104, versionCode 88).
+    // android-v0.2.105 is the signed website APK (versionName 0.2.105, versionCode 89).
     // Digest is the veritasvpn-android.apk line from that release's SHA256SUMS.
-    tag: "android-v0.2.104",
-    sha256: "44b37356ec9f562f6d4a1cc9abff055b61b9059d84409480ecc1e1474b727fcd",
+    tag: "android-v0.2.105",
+    sha256: "7e1db1597ce305b6f4cd675a23d2a3055b4ead64f0d08344679847bbefb24208",
     contentType: "application/vnd.android.package-archive",
     unavailable: "Android APK is temporarily unavailable.",
   },
   "veritasvpn-linux.deb": {
-    // linux-v0.2.109: reconnect after network changes, long sessions, and Stealth roaming (#261).
-    tag: "linux-v0.2.109",
-    sha256: "c185c4ee8a7613b134c3bc1ff58b1188d65215b777889cf0ee9c52a52c95620d",
+    // linux-v0.2.110: reconnect after network changes, long sessions, and Stealth roaming (#261).
+    tag: "linux-v0.2.110",
+    sha256: "bfe33fbd145e7e55c80ab5b6bfa08c1c72f80c06d66c4c15d4ae1998fb09f7b1",
     contentType: "application/vnd.debian.binary-package",
     unavailable: "Linux .deb is temporarily unavailable.",
   },
   "veritasvpn-linux.AppImage": {
-    tag: "linux-v0.2.109",
-    sha256: "99e3194021601302a1e123e9c0ae8e75330462001cd5b30292190fbf737691bb",
+    tag: "linux-v0.2.110",
+    sha256: "1f56ae692e5b155158d4a0909f5c2a5f816346a355902846dc5a633d8e6efa86",
     contentType: "application/octet-stream",
     unavailable: "Linux AppImage is temporarily unavailable.",
   },
