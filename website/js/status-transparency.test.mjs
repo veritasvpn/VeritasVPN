@@ -87,13 +87,13 @@ test("transparency pages include the Requests received section in EN and ES with
   assert.match(REQUESTS_REPORT.since, /^\d{4}-\d{2}-\d{2}$/);
   assert.equal(formatRequestCount(0, "en"), "0");
   assert.equal(formatRequestCount(3, "es"), "3");
-  assert.equal(formatRequestCount(null, "en"), "Pending confirmation");
-  assert.equal(formatRequestCount(null, "es"), "Pendiente de confirmación");
-  assert.equal(formatRequestCount(-1, "en"), "Pending confirmation");
+  assert.equal(formatRequestCount(null, "en"), "Not available");
+  assert.equal(formatRequestCount(null, "es"), "No disponible");
+  assert.equal(formatRequestCount(-1, "en"), "Not available");
 
-  for (const [page, heading, pending] of [
-    ["website/transparency.html", "Requests received", "Pending confirmation"],
-    ["website/es/transparency.html", "Solicitudes recibidas", "Pendiente de confirmación"],
+  for (const [page, heading, unavailable] of [
+    ["website/transparency.html", "Requests received", "Not available"],
+    ["website/es/transparency.html", "Solicitudes recibidas", "No disponible"],
   ]) {
     const html = read(page);
     assert.ok(html.includes('id="requests-received">' + heading + "</h2>"), page);
@@ -104,9 +104,9 @@ test("transparency pages include the Requests received section in EN and ES with
       assert.ok(html.includes('id="requestsReceived">' + String(REQUESTS_REPORT.received) + "</dd>"), page + " received count");
       assert.ok(html.includes('id="requestsComplied">' + String(REQUESTS_REPORT.complied) + "</dd>"), page + " complied count");
       assert.ok(html.includes('id="requestsNoData">' + String(REQUESTS_REPORT.noDataProvided) + "</dd>"), page + " no-data count");
-      assert.ok(!html.includes(pending), page + " must not contain pending placeholder");
+      assert.ok(!html.includes(unavailable), page + " must not contain fallback text");
     } else {
-      assert.ok(html.includes('id="requestsReceived">' + pending + "</dd>"), page + " placeholder");
+      assert.ok(html.includes('id="requestsReceived">' + unavailable + "</dd>"), page + " placeholder");
     }
     assert.doesNotMatch(html, /zero[- ]logs kept/i, page + " must not claim zero logs kept");
   }

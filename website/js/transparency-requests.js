@@ -12,10 +12,10 @@ export const REQUESTS_REPORT = {
 
 const COPY = {
   en: {
-    pending: "Pending confirmation",
+    unavailable: "Not available",
   },
   es: {
-    pending: "Pendiente de confirmación",
+    unavailable: "No disponible",
   },
 };
 
@@ -23,7 +23,7 @@ export function formatRequestCount(value, lang = "en") {
   if (typeof value === "number" && Number.isInteger(value) && value >= 0) {
     return String(value);
   }
-  return (COPY[lang] || COPY.en).pending;
+  return (COPY[lang] || COPY.en).unavailable;
 }
 
 function init() {
