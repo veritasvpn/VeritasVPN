@@ -102,6 +102,7 @@
             <li><a href="#shield">DNS and Veritas Shield</a></li>
             <li><a href="#apps">Apps, checks, and diagnostics</a></li>
             <li><a href="#third-parties">Third parties</a></li>
+            <li><a href="#requests-received">Requests received</a></li>
             <li><a href="#requests">If we are asked for data</a></li>
             <li><a href="#limits">Limits, stated plainly</a></li>
             <li><a href="#contact">Contact</a></li>
@@ -442,6 +443,17 @@
         <li><strong>OpenStreetMap</strong> — map tiles loaded in your browser during the IP check. We do not receive a copy of that tile request beyond what Cloudflare already sees as ordinary site traffic.</li>
       </ul>
 
+      <section class="pp-card st-requests" data-requests-card data-reveal aria-labelledby="requests-received">
+        <h2 id="requests-received">Requests received</h2>
+        <p class="st-requests-since">Government and legal requests for user data since <time id="requestsSince" datetime="2026-07-28">2026-07-28</time>.</p>
+        <dl class="st-canary-dates st-requests-stats">
+          <div><dt>Requests received</dt><dd id="requestsReceived">0</dd></div>
+          <div><dt>Complied with</dt><dd id="requestsComplied">0</dd></div>
+          <div><dt>No data could be provided</dt><dd id="requestsNoData">0</dd></div>
+        </dl>
+        <p class="st-glance-foot">This count covers requests we are allowed to describe. Secret orders are covered by the <a href="#canary-title">warrant canary</a>.</p>
+      </section>
+
       <h2 id="requests">If we are asked for data</h2>
       <p>
         We review requests. We require valid legal process under Paraguayan law,
@@ -556,5 +568,6 @@
   <script type="module" src="/js/premium-pages.js?v=pp7"></script>
   <script type="module" src="/js/legal-premium.js?v=pp7"></script>
   <script type="module" src="/js/canary-card.js?v=st1"></script>
+  <script type="module" src="/js/transparency-requests.js?v=st2"></script>
 </body>
 </html>

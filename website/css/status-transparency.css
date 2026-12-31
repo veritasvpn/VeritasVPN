@@ -35,8 +35,9 @@
 }
 
 /* Transparency: at a glance and canary */
-.st-glance, .st-canary { padding: clamp(18px, 3vw, 26px); margin: 0 0 26px; }
-.st-glance h2, .st-canary h2 { margin-top: 0; }
+.st-glance, .st-canary, .st-requests { padding: clamp(18px, 3vw, 26px); margin: 0 0 26px; }
+.st-glance h2, .st-canary h2, .st-requests h2 { margin-top: 0; }
+.st-requests-since { margin: 0 0 14px; color: #aeb9c9; }
 .st-glance-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .st-glance-col h3 { margin: 0 0 8px; font-size: 1.05rem; }
 .st-glance-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
