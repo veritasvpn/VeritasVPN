@@ -132,4 +132,12 @@
     <string name="split_tunnel_preset_all_applied">Ajuste aplicado. Ahora todas las aplicaciones usan VeritasVPN.</string>
     <string name="split_tunnel_preset_applied_count">Ajuste aplicado con %1$d app(s) instalada(s). Puedes editar la lista abajo.</string>
     <string name="split_tunnel_preset_none_found">No se encontró ninguna de las apps del ajuste en este dispositivo. Elige tus aplicaciones de la lista.</string>
+    <string name="wifi_reminder_title">Avisarme al conectarme a Wi-Fi</string>
+    <string name="wifi_reminder_subtitle">Muestra una notificación cuando te unes a una red Wi-Fi con VeritasVPN apagado. Nunca se conecta automáticamente.</string>
+    <string name="wifi_reminder_notifications_off">Las notificaciones están desactivadas para VeritasVPN. Permítelas en los ajustes de Android para recibir avisos de Wi-Fi.</string>
+    <string name="wifi_reminder_channel_name">Avisos de Wi-Fi</string>
+    <string name="wifi_reminder_channel_desc">Aviso opcional al unirte a una red Wi-Fi con VeritasVPN desconectado</string>
+    <string name="wifi_reminder_notif_title">Te uniste a una red Wi-Fi</string>
+    <string name="wifi_reminder_notif_body">VeritasVPN está desconectado. Abre la app si quieres conectarte.</string>
+    <string name="wifi_reminder_notif_action">Abrir VeritasVPN</string>
 </resources>

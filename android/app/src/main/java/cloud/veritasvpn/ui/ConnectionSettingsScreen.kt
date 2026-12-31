@@ -25,7 +25,9 @@ import cloud.veritasvpn.ui.theme.*
 import cloud.veritasvpn.vpn.KillSwitchStatus
 import cloud.veritasvpn.vpn.VeritasVpnService
 import cloud.veritasvpn.vpn.VpnKillSwitch
+import androidx.core.app.NotificationManagerCompat
 import cloud.veritasvpn.vpn.WifiAutoConnect
+import cloud.veritasvpn.vpn.WifiReminder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -44,6 +46,7 @@ fun ConnectionSettingsScreen(
 ) {
     val context = LocalContext.current
     var autoConnect by remember { mutableStateOf(WifiAutoConnect.enabled(context)) }
+    var wifiReminder by remember { mutableStateOf(WifiReminder.enabled(context)) }
     var status by remember {
         mutableStateOf<KillSwitchStatus.Status?>(null)
     }
@@ -101,6 +104,37 @@ fun ConnectionSettingsScreen(
             color = PaperDim, fontSize = 12.sp, lineHeight = 16.sp,
             modifier = Modifier.padding(horizontal = 4.dp),
         )
+
+        Spacer(Modifier.height(16.dp))
+        ConnectionToggleRow(
+            title = stringResource(R.string.wifi_reminder_title),
+            subtitle = stringResource(R.string.wifi_reminder_subtitle),
+            checked = wifiReminder,
+            onCheckedChange = { enabled ->
+                wifiReminder = enabled
+                WifiReminder.setEnabled(context, enabled)
+                if (enabled) {
+                    runCatching {
+                        context.startService(
+                            android.content.Intent(context, VeritasVpnService::class.java).apply {
+                                action = VeritasVpnService.ACTION_ENSURE_LOCKDOWN_HOLD
+                            },
+                        )
+                    }
+                }
+            },
+        )
+        val notificationsAllowed = remember(refresh, wifiReminder) {
+            NotificationManagerCompat.from(context).areNotificationsEnabled()
+        }
+        if (wifiReminder && !notificationsAllowed) {
+            Spacer(Modifier.height(8.dp))
+            Text(
+                stringResource(R.string.wifi_reminder_notifications_off),
+                color = WarningOrange, fontSize = 12.sp, lineHeight = 16.sp,
+                modifier = Modifier.padding(horizontal = 4.dp),
+            )
+        }
 
         Spacer(Modifier.height(24.dp))
         Text(

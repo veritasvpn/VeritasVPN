@@ -297,6 +297,7 @@ class VeritasVpnService : GoBackend.VpnService(), Tunnel {
         if (!sessionIntended()) {
             ConnectionHistoryStore.recoverCrashedSession(this)
         }
+        WifiReminderMonitor.onServiceCreated(this)
         scope.launch {
             while (isActive) {
                 defaultNetworkSignals.receive()
@@ -708,8 +709,8 @@ class VeritasVpnService : GoBackend.VpnService(), Tunnel {
                             keepBestMatchingWatch()
                             enterForeground("Disconnected")
                         } else {
-                            if (WifiAutoConnect.enabled(this@VeritasVpnService)) {
-                                DiagnosticLog.record("disconnect interface=closed auto-connect-watch")
+                            if (WifiAutoConnect.enabled(this@VeritasVpnService) || WifiReminder.enabled(this@VeritasVpnService)) {
+                                DiagnosticLog.record("disconnect interface=closed wifi-watch")
                                 enterForeground("Disconnected")
                             } else {
                                 DiagnosticLog.record("disconnect interface=closed")
@@ -736,7 +737,7 @@ class VeritasVpnService : GoBackend.VpnService(), Tunnel {
                 transitionJob = disconnectJob
                 // Wi-Fi auto-connect keeps watching after Disconnect, so let the
                 // system recreate the service if it kills the process.
-                if (WifiAutoConnect.enabled(this) && WifiAutoConnect.signedIn(this)) return START_STICKY
+                if ((WifiAutoConnect.enabled(this) && WifiAutoConnect.signedIn(this)) || WifiReminder.enabled(this)) return START_STICKY
                 return START_NOT_STICKY
             }
             else -> {
@@ -760,7 +761,9 @@ class VeritasVpnService : GoBackend.VpnService(), Tunnel {
      * service so the Wi-Fi watch survives with the screen off.
      */
     private fun keepWatchForWifiAutoConnect(): Boolean {
-        if (!WifiAutoConnect.enabled(this) || !WifiAutoConnect.signedIn(this)) return false
+        val autoConnectWatch = WifiAutoConnect.enabled(this) && WifiAutoConnect.signedIn(this)
+        val reminderWatch = WifiReminder.enabled(this)
+        if (!autoConnectWatch && !reminderWatch) return false
         enterForeground("Disconnected")
         return true
     }
@@ -1050,6 +1053,7 @@ class VeritasVpnService : GoBackend.VpnService(), Tunnel {
         unregisterVpnNetworkWatch()
         WifiAutoConnectMonitor.onServiceDestroyed()
         runCatching { UsageMeterStore.onSessionEnded(this) }
+        WifiReminderMonitor.onServiceDestroyed()
         adaptJob?.cancel()
         cancelPeerRecovery()
         unregisterUnderlayWatch()
@@ -1602,6 +1606,7 @@ class VeritasVpnService : GoBackend.VpnService(), Tunnel {
         intent.putExtra(EXTRA_HANDSHAKE_OK, handshakeOk())
         if (connected && autoConnectBroadcast) intent.putExtra(EXTRA_AUTO_CONNECTED, true)
         if (!connected && sessionEndedByUser) intent.putExtra(EXTRA_USER_ENDED, true)
+        if (connected) WifiReminderMonitor.onVpnConnected(this)
         sendBroadcast(intent)
         SurfaceRefresh.refresh(this)
     }
@@ -1707,6 +1712,14 @@ class VeritasVpnService : GoBackend.VpnService(), Tunnel {
             description = "Sites Veritas Shield blocked"
         }
         manager.createNotificationChannel(shield)
+        val wifiReminder = NotificationChannel(
+            WifiReminder.CHANNEL_ID,
+            getString(R.string.wifi_reminder_channel_name),
+            NotificationManager.IMPORTANCE_DEFAULT,
+        ).apply {
+            description = getString(R.string.wifi_reminder_channel_desc)
+        }
+        manager.createNotificationChannel(wifiReminder)
     }
 
     private fun vpnStatePrefs() = SecurePrefs.open(this, PREFS_NAME)
@@ -5509,6 +5522,12 @@ class VeritasVpnService : GoBackend.VpnService(), Tunnel {
         fun autoConnectSessionActive(): Boolean {
             val service = active ?: return false
             return runCatching { service.sessionIntended() }.getOrDefault(false)
+        }
+
+        /** Read-only check for [WifiReminderMonitor]; never connects or modifies state. */
+        fun isSessionIntendedForReminder(): Boolean {
+            val service = active ?: return false
+            return service.sessionIntended()
         }
 
         fun requestWifiAutoConnect(context: Context) {
