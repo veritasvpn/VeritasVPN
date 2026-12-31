@@ -24,6 +24,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import cloud.veritasvpn.R
 import cloud.veritasvpn.vpn.SplitTunnelMode
+import cloud.veritasvpn.vpn.SplitTunnelPreset
+import cloud.veritasvpn.vpn.SplitTunnelPresetOutcome
+import cloud.veritasvpn.vpn.SplitTunnelPresets
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -48,7 +51,9 @@ fun TunnelSettingsScreen(
 ) {
     val context = LocalContext.current
     val installedApps = remember(context) { launchableApps(context) }
+    val installedPackageSet = remember(installedApps) { installedApps.mapTo(mutableSetOf()) { it.packageName } }
     var showAppPicker by remember { mutableStateOf(false) }
+    var presetNotice by remember { mutableStateOf<String?>(null) }
     val includeOnly = splitMode == SplitTunnelMode.INCLUDE
     val activeApps = if (includeOnly) includeApps else bypassApps
     val onActiveAppsChange: (Set<String>) -> Unit = if (includeOnly) onIncludeAppsChange else onBypassAppsChange
@@ -129,6 +134,93 @@ fun TunnelSettingsScreen(
             // including local-network routes excluded from the tunnel.
             Spacer(Modifier.height(10.dp))
             SplitNotice(stringResource(R.string.split_tunnel_lan_lockdown_notice), warning = true)
+        }
+
+        Spacer(Modifier.height(24.dp))
+        Text(stringResource(R.string.split_tunnel_presets_label), style = MaterialTheme.typography.labelSmall, color = PaperDim)
+        Spacer(Modifier.height(8.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            SplitPresetButton(
+                title = stringResource(R.string.split_tunnel_preset_all_title),
+                subtitle = stringResource(R.string.split_tunnel_preset_all_subtitle),
+                onClick = {
+                    val outcome = SplitTunnelPresets.apply(
+                        preset = SplitTunnelPreset.ALL_THROUGH_VPN,
+                        installedPackages = installedPackageSet,
+                        selfPackageName = context.packageName,
+                        currentBypass = bypassApps,
+                        currentInclude = includeApps,
+                    )
+                    if (outcome is SplitTunnelPresetOutcome.Applied) {
+                        onSplitModeChange(outcome.mode)
+                        onBypassAppsChange(outcome.bypassApps)
+                        onIncludeAppsChange(outcome.includeApps)
+                        presetNotice = context.getString(R.string.split_tunnel_preset_all_applied)
+                    }
+                },
+            )
+            SplitPresetButton(
+                title = stringResource(R.string.split_tunnel_preset_browser_title),
+                subtitle = stringResource(R.string.split_tunnel_preset_browser_subtitle),
+                onClick = {
+                    when (
+                        val outcome = SplitTunnelPresets.apply(
+                            preset = SplitTunnelPreset.ONLY_BROWSER,
+                            installedPackages = installedPackageSet,
+                            selfPackageName = context.packageName,
+                            currentBypass = bypassApps,
+                            currentInclude = includeApps,
+                        )
+                    ) {
+                        is SplitTunnelPresetOutcome.Applied -> {
+                            onSplitModeChange(outcome.mode)
+                            onIncludeAppsChange(outcome.includeApps)
+                            presetNotice = context.getString(
+                                R.string.split_tunnel_preset_applied_count,
+                                outcome.matchedCount,
+                            )
+                        }
+                        is SplitTunnelPresetOutcome.NoMatchingAppsInstalled -> {
+                            onSplitModeChange(outcome.suggestedMode)
+                            presetNotice = context.getString(R.string.split_tunnel_preset_none_found)
+                            showAppPicker = true
+                        }
+                    }
+                },
+            )
+            SplitPresetButton(
+                title = stringResource(R.string.split_tunnel_preset_banking_title),
+                subtitle = stringResource(R.string.split_tunnel_preset_banking_subtitle),
+                onClick = {
+                    when (
+                        val outcome = SplitTunnelPresets.apply(
+                            preset = SplitTunnelPreset.BANKING_OUTSIDE,
+                            installedPackages = installedPackageSet,
+                            selfPackageName = context.packageName,
+                            currentBypass = bypassApps,
+                            currentInclude = includeApps,
+                        )
+                    ) {
+                        is SplitTunnelPresetOutcome.Applied -> {
+                            onSplitModeChange(outcome.mode)
+                            onBypassAppsChange(outcome.bypassApps)
+                            presetNotice = context.getString(
+                                R.string.split_tunnel_preset_applied_count,
+                                outcome.matchedCount,
+                            )
+                        }
+                        is SplitTunnelPresetOutcome.NoMatchingAppsInstalled -> {
+                            onSplitModeChange(outcome.suggestedMode)
+                            presetNotice = context.getString(R.string.split_tunnel_preset_none_found)
+                            showAppPicker = true
+                        }
+                    }
+                },
+            )
+        }
+        presetNotice?.let { notice ->
+            Spacer(Modifier.height(10.dp))
+            SplitNotice(notice, warning = false)
         }
 
         Spacer(Modifier.height(24.dp))
@@ -357,5 +449,24 @@ private fun SettingToggleRow(title: String, subtitle: String, checked: Boolean, 
             checked = checked, onCheckedChange = onCheckedChange,
             colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = Cyan, uncheckedThumbColor = PaperDim, uncheckedTrackColor = Ink3)
         )
+    }
+}
+
+@Composable
+private fun SplitPresetButton(
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit,
+) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .glassSurface(RoundedCornerShape(16.dp), borderColor = LineStrong.copy(alpha = 0.85f))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+    ) {
+        Text(title, color = CyanHover, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+        Spacer(Modifier.height(3.dp))
+        Text(subtitle, color = PaperMuted, fontSize = 12.sp, lineHeight = 16.sp)
     }
 }

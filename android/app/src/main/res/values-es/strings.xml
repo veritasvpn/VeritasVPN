@@ -122,6 +122,16 @@
     <string name="usage_meter_reset_confirm_body">Esto borra los totales de datos de hoy y del mes guardados en este dispositivo.</string>
     <string name="usage_meter_note">Calculado solo en este dispositivo.</string>
     <string name="usage_meter_split_note">Las aplicaciones fuera de la VPN no se cuentan.</string>
+    <string name="split_tunnel_presets_label">AJUSTES RÁPIDOS</string>
+    <string name="split_tunnel_preset_all_title">Todo por la VPN</string>
+    <string name="split_tunnel_preset_all_subtitle">Borra las excepciones por aplicación para que todo pase por VeritasVPN.</string>
+    <string name="split_tunnel_preset_browser_title">Solo el navegador por la VPN</string>
+    <string name="split_tunnel_preset_browser_subtitle">Envía los navegadores instalados por VeritasVPN y deja el resto de las aplicaciones en tu conexión habitual.</string>
+    <string name="split_tunnel_preset_banking_title">Apps de bancos fuera de la VPN</string>
+    <string name="split_tunnel_preset_banking_subtitle">Excluye las apps bancarias de Paraguay instaladas para que usen tu conexión habitual. Puedes editar la lista después.</string>
+    <string name="split_tunnel_preset_all_applied">Ajuste aplicado. Ahora todas las aplicaciones usan VeritasVPN.</string>
+    <string name="split_tunnel_preset_applied_count">Ajuste aplicado con %1$d app(s) instalada(s). Puedes editar la lista abajo.</string>
+    <string name="split_tunnel_preset_none_found">No se encontró ninguna de las apps del ajuste en este dispositivo. Elige tus aplicaciones de la lista.</string>
     <string name="wifi_reminder_title">Avisarme al conectarme a Wi-Fi</string>
     <string name="wifi_reminder_subtitle">Muestra una notificación cuando te unes a una red Wi-Fi con VeritasVPN apagado. Nunca se conecta automáticamente.</string>
     <string name="wifi_reminder_notifications_off">Las notificaciones están desactivadas para VeritasVPN. Permítelas en los ajustes de Android para recibir avisos de Wi-Fi.</string>
