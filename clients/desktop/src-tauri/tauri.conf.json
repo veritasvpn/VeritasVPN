@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/nicholas/tauri/refs/heads/v2/crates/tauri-config-schema/schema.json",
   "productName": "VeritasVPN",
-  "version": "0.2.109",
+  "version": "0.2.110",
   "identifier": "cloud.veritasvpn.desktop",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -58,13 +58,17 @@
       },
       "nsis": {
         "installMode": "perMachine",
-        "languages": ["English"],
+        "languages": [
+          "English"
+        ],
         "displayLanguageSelector": false
       }
     },
     "linux": {
       "deb": {
-        "depends": ["libayatana-appindicator3-1 | libappindicator3-1"],
+        "depends": [
+          "libayatana-appindicator3-1 | libappindicator3-1"
+        ],
         "desktopTemplate": "./linux/veritasvpn.desktop",
         "preInstallScript": "./linux/killswitch-cleanup.sh",
         "postInstallScript": "./linux/postinst.sh",

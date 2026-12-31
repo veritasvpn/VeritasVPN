@@ -1,6 +1,6 @@
 [package]
 name = "veritasvpn-cli"
-version = "0.2.109"
+version = "0.2.110"
 edition = "2021"
 publish = false
 description = "VeritasVPN Linux CLI — controls the desktop app over a local socket"
