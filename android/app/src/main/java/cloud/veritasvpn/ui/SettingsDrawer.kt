@@ -29,6 +29,7 @@ import androidx.compose.material.icons.automirrored.rounded.CallSplit
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.Devices
+import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.VisibilityOff
@@ -88,6 +89,7 @@ fun SettingsDrawer(
     onShieldSettings: () -> Unit,
     onTunnelSettings: () -> Unit,
     onConnectionSettings: () -> Unit,
+    onConnectionHistory: () -> Unit = {},
     onHelp: () -> Unit,
     onSignOut: () -> Unit,
     onSignOutEverywhere: () -> Unit,
@@ -246,6 +248,12 @@ fun SettingsDrawer(
                                 " · " + androidx.compose.ui.res.stringResource(cloud.veritasvpn.R.string.kill_switch_status_title),
                             icon = Icons.Rounded.Public,
                             onClick = { navigate(onConnectionSettings) },
+                        )
+                        SettingsDrawerNavItem(
+                            label = androidx.compose.ui.res.stringResource(cloud.veritasvpn.R.string.connection_history_title),
+                            note = androidx.compose.ui.res.stringResource(cloud.veritasvpn.R.string.connection_history_drawer_note),
+                            icon = Icons.Rounded.History,
+                            onClick = { navigate(onConnectionHistory) },
                         )
                     }
 

@@ -31,6 +31,9 @@ keyring = "4.1.6"
 veritas-core = { path = "crates/veritas-core" }
 veritas-ipc = { path = "crates/veritas-ipc" }
 
+[target.'cfg(target_os = "linux")'.dependencies]
+tauri = { version = "~2.12.4", features = ["tray-icon"] }
+
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61", features = [
   "Win32_Foundation",

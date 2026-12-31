@@ -613,6 +613,13 @@ func (s *BillingService) ProcessBTCPayWebhook(ctx context.Context, payload []byt
 	case "InvoiceSettled":
 		// Activate only after final settlement. Do not use InvoiceReceivedPayment
 		// (unconfirmed / partial) — that can grant Premium before funds are final.
+		if handled, err := s.settleBTCPayGiftOrder(ctx, event.InvoiceID); err != nil {
+			s.metrics.RecordWebhook(model.PaymentBTCPay, "error")
+			return err
+		} else if handled {
+			s.metrics.RecordWebhook(model.PaymentBTCPay, "accepted")
+			return nil
+		}
 		if err := s.SettleInvoice(ctx, event.InvoiceID, event.AccountID); err != nil {
 			s.metrics.RecordWebhook(model.PaymentBTCPay, "error")
 			return err
@@ -734,6 +741,11 @@ func (s *BillingService) SettleMockInvoice(ctx context.Context, invoiceID string
 	inv, err := s.mock.MarkSettled(invoiceID)
 	if err != nil {
 		return err
+	}
+	if handled, err := s.settleBTCPayGiftOrder(ctx, invoiceID); err != nil {
+		return err
+	} else if handled {
+		return nil
 	}
 	return s.SettleInvoice(ctx, invoiceID, inv.AccountID)
 }
