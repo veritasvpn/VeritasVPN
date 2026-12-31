@@ -66,8 +66,8 @@ class PlayAccountHashTest {
         assertTrue(direct.contains("/billing/app-return"))
         assertTrue(direct.contains("veritasvpn://") || direct.contains("android:scheme=\"veritasvpn\""))
         assertFalse(gradle.contains("logging-interceptor"))
-        assertTrue(gradle.contains("versionCode = 88"))
-        assertTrue(gradle.contains("versionName = \"0.2.104\""))
+        assertTrue(gradle.contains("versionCode = 89"))
+        assertTrue(gradle.contains("versionName = \"0.2.105\""))
     }
 
     private fun read(relative: String): String {
