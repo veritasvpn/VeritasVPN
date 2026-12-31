@@ -182,3 +182,30 @@ func TestOlderMigrationsKeepMoonPayConstraints(t *testing.T) {
 		}
 	}
 }
+
+// Gift orders migration 014 is additive, idempotent, and stores no personal data.
+func TestGiftOrdersMigration(t *testing.T) {
+	body, err := files.ReadFile("014_gift_orders.sql")
+	if err != nil {
+		t.Fatal(err)
+	}
+	norm := strings.Join(strings.Fields(stripComments(string(body))), " ")
+	for _, want := range []string{
+		"CREATE TABLE IF NOT EXISTS gift_orders (",
+		"CREATE INDEX IF NOT EXISTS idx_gift_orders_buyer ON gift_orders(buyer_account_id, created_at DESC);",
+		"CREATE UNIQUE INDEX IF NOT EXISTS idx_gift_orders_order_ref ON gift_orders(order_ref) WHERE order_ref <> '';",
+		"CREATE INDEX IF NOT EXISTS idx_gift_orders_needs_review ON gift_orders(needs_review) WHERE needs_review;",
+	} {
+		if !strings.Contains(norm, want) {
+			t.Errorf("014 missing: %s", want)
+		}
+	}
+	if n := strings.Count(strings.ToUpper(norm), "CREATE TABLE"); n != 1 {
+		t.Errorf("014 creates %d tables, want 1", n)
+	}
+	for _, bad := range []string{"email", "ip_", " ip ", "recipient", "user_agent", "address"} {
+		if strings.Contains(strings.ToLower(norm), bad) {
+			t.Errorf("014 contains personal-data column hint %q", bad)
+		}
+	}
+}

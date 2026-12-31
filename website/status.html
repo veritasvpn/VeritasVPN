@@ -124,6 +124,25 @@
       <h2 class="st-incidents-title" id="incidents-title">Recent incidents</h2>
       <ul class="st-incidents" id="incidentList" aria-labelledby="incidents-title"><li class="st-incident st-incident--none">No incidents recorded</li></ul>
     </section>
+    <section class="pp-card st-history st-servers" data-server-history data-reveal aria-labelledby="server-history-title">
+      <div class="st-history-head">
+        <h2 id="server-history-title">Server history, last 30 days</h2>
+        <p class="st-history-sub">Time for our monitor to get an answer, shown as a daily median. This is not a download speed test.</p>
+      </div>
+      <div class="st-server-grid" id="serverHistoryCards">
+        <article class="st-server-card" data-server="py-1">
+          <div class="st-server-head">
+            <h3 class="st-server-name">Paraguay</h3>
+            <dl class="st-server-metrics">
+              <div><dt>VPN egress (30d)</dt><dd>No data</dd></div>
+              <div><dt>Stealth (30d)</dt><dd>No data</dd></div>
+            </dl>
+          </div>
+          <p class="st-history-note">Response-time history is still building.</p>
+        </article>
+      </div>
+      <p class="st-history-note" id="serverHistoryNote" role="status">Response-time history is still building.</p>
+    </section>
     <div class="pp-status-summary" data-reveal>
       <p id="checkedAt" class="status-timestamp">Checking now…</p>
       <button class="pp-btn pp-btn--ghost" type="button" data-pp-refresh>Check again</button>

@@ -41,6 +41,12 @@ mod network_switch;
 mod network_switch;
 
 mod api_http;
+mod connection_history;
+mod data_usage;
+#[cfg(target_os = "linux")]
+mod linux_control;
+mod linux_tray;
+mod trusted_wifi;
 #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
 mod service_session;
 mod tunnel;
@@ -49,6 +55,11 @@ mod service_health;
 mod win_pipe;
 #[cfg(target_os = "windows")]
 mod windows_shell;
+
+#[cfg(target_os = "linux")]
+static LINUX_CONTROL_SNAPSHOT: std::sync::OnceLock<linux_control::SnapshotHandle> = std::sync::OnceLock::new();
+#[cfg(target_os = "linux")]
+static LINUX_CONTROL_PENDING: std::sync::OnceLock<linux_control::PendingAction> = std::sync::OnceLock::new();
 
 fn keyring_entry(name: &str) -> Result<keyring::Entry, String> {
     if name != "access_token" && name != "refresh_token" {
@@ -4619,6 +4630,231 @@ fn set_tray_service_hold(held: bool) -> bool {
     }
 }
 
+
+#[tauri::command]
+fn connection_history_load() -> connection_history::ConnectionHistoryStore {
+    #[cfg(target_os = "linux")]
+    {
+        connection_history::load_from_path(&connection_history::default_history_path())
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        connection_history::ConnectionHistoryStore::default()
+    }
+}
+
+#[tauri::command]
+fn connection_history_save(
+    store: connection_history::ConnectionHistoryStore,
+    now_ms: u64,
+) -> Result<(), String> {
+    #[cfg(target_os = "linux")]
+    {
+        connection_history::save_to_path(&connection_history::default_history_path(), &store, now_ms)
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = (store, now_ms);
+        Ok(())
+    }
+}
+
+#[tauri::command]
+fn connection_history_clear(enabled: bool) -> Result<connection_history::ConnectionHistoryStore, String> {
+    #[cfg(target_os = "linux")]
+    {
+        connection_history::clear_at_path(&connection_history::default_history_path(), enabled)
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        Ok(connection_history::ConnectionHistoryStore {
+            enabled,
+            open_session: None,
+            entries: Vec::new(),
+        })
+    }
+}
+
+#[tauri::command]
+fn data_usage_load() -> data_usage::DataUsageStore {
+    #[cfg(target_os = "linux")]
+    {
+        data_usage::load_from_path(&data_usage::default_usage_path())
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        data_usage::DataUsageStore::default()
+    }
+}
+
+#[tauri::command]
+fn data_usage_save(store: data_usage::DataUsageStore) -> Result<(), String> {
+    #[cfg(target_os = "linux")]
+    {
+        data_usage::save_to_path(&data_usage::default_usage_path(), &store)
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = store;
+        Ok(())
+    }
+}
+
+#[tauri::command]
+fn data_usage_reset(day_key: String, month_key: String) -> Result<data_usage::DataUsageStore, String> {
+    #[cfg(target_os = "linux")]
+    {
+        data_usage::reset_at_path(&data_usage::default_usage_path(), day_key, month_key)
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        Ok(data_usage::DataUsageStore {
+            day_key,
+            month_key,
+            today_rx: 0,
+            today_tx: 0,
+            month_rx: 0,
+            month_tx: 0,
+        })
+    }
+}
+
+#[tauri::command]
+fn trusted_wifi_load() -> trusted_wifi::TrustedWifiStore {
+    #[cfg(target_os = "linux")]
+    {
+        trusted_wifi::ensure_salt(trusted_wifi::load_from_path(&trusted_wifi::default_wifi_path()))
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        trusted_wifi::TrustedWifiStore::default()
+    }
+}
+
+#[tauri::command]
+fn trusted_wifi_save(store: trusted_wifi::TrustedWifiStore) -> Result<(), String> {
+    #[cfg(target_os = "linux")]
+    {
+        trusted_wifi::save_to_path(&trusted_wifi::default_wifi_path(), &store)
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = store;
+        Ok(())
+    }
+}
+
+/// Read-only current Wi-Fi SSID via NetworkManager (`nmcli`). Returns an empty
+/// string when no Wi-Fi connection is active or nmcli is unavailable.
+#[tauri::command]
+fn current_wifi_ssid() -> String {
+    #[cfg(target_os = "linux")]
+    {
+        use std::process::Command;
+        let Ok(output) = Command::new("nmcli")
+            .args(["-t", "-f", "ACTIVE,SSID", "dev", "wifi"])
+            .output()
+        else {
+            return String::new();
+        };
+        if !output.status.success() {
+            return String::new();
+        }
+        String::from_utf8_lossy(&output.stdout)
+            .lines()
+            .find_map(|line| {
+                let mut parts = line.splitn(2, ':');
+                let active = parts.next().unwrap_or("");
+                let ssid = parts.next().unwrap_or("").trim();
+                if active == "yes" && !ssid.is_empty() {
+                    Some(ssid.to_string())
+                } else {
+                    None
+                }
+            })
+            .unwrap_or_default()
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        String::new()
+    }
+}
+
+#[tauri::command]
+fn set_linux_tray_state(connected: bool, mode: String, lang: String) -> bool {
+    #[cfg(target_os = "linux")]
+    {
+        linux_tray::update_tray(connected, &mode, &lang)
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = (connected, mode, lang);
+        false
+    }
+}
+
+#[tauri::command]
+fn linux_tray_finish_quit(app: tauri::AppHandle) {
+    #[cfg(target_os = "linux")]
+    {
+        app.exit(0);
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = app;
+    }
+}
+
+#[tauri::command]
+fn linux_control_set_snapshot(
+    connected: bool,
+    mode: String,
+    server: String,
+    signed_in: bool,
+) -> bool {
+    #[cfg(target_os = "linux")]
+    {
+        if let Some(handle) = LINUX_CONTROL_SNAPSHOT.get() {
+            if let Ok(mut snap) = handle.lock() {
+                snap.connected = connected;
+                snap.mode = mode;
+                snap.server = server;
+                snap.signed_in = signed_in;
+                return true;
+            }
+        }
+        false
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = (connected, mode, server, signed_in);
+        false
+    }
+}
+
+#[tauri::command]
+fn linux_control_take_pending() -> Option<String> {
+    #[cfg(target_os = "linux")]
+    {
+        let Some(handle) = LINUX_CONTROL_PENDING.get() else {
+            return None;
+        };
+        let Ok(mut slot) = handle.lock() else {
+            return None;
+        };
+        match slot.take() {
+            Some(linux_control::ControlOp::Connect) => Some("connect".into()),
+            Some(linux_control::ControlOp::Disconnect) => Some("disconnect".into()),
+            Some(linux_control::ControlOp::Mode) => Some("mode".into()),
+            Some(linux_control::ControlOp::Status) | None => None,
+        }
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        None
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     #[cfg(target_os = "windows")]
@@ -4640,7 +4876,20 @@ pub fn run() {
                 }
                 windows_shell::install_tray(app.handle().clone());
             }
-            #[cfg(not(target_os = "windows"))]
+            #[cfg(target_os = "linux")]
+            {
+                linux_tray::install_tray(app.handle().clone());
+                let snapshot = std::sync::Arc::new(std::sync::Mutex::new(linux_control::ControlSnapshot::default()));
+                let pending = std::sync::Arc::new(std::sync::Mutex::new(None));
+                let _ = LINUX_CONTROL_SNAPSHOT.set(snapshot.clone());
+                let _ = LINUX_CONTROL_PENDING.set(pending.clone());
+                let _ = linux_control::start_control_server(
+                    linux_control::default_socket_path(),
+                    snapshot,
+                    pending,
+                );
+            }
+            #[cfg(not(any(target_os = "windows", target_os = "linux")))]
             let _ = app;
             tauri::async_runtime::spawn_blocking(close_recovery_exception_quiet);
             Ok(())
@@ -4671,7 +4920,20 @@ pub fn run() {
             autostart_enabled,
             set_autostart,
             set_session_resident,
-            set_tray_service_hold
+            set_tray_service_hold,
+            connection_history_load,
+            connection_history_save,
+            connection_history_clear,
+            data_usage_load,
+            data_usage_save,
+            data_usage_reset,
+            trusted_wifi_load,
+            trusted_wifi_save,
+            current_wifi_ssid,
+            set_linux_tray_state,
+            linux_tray_finish_quit,
+            linux_control_set_snapshot,
+            linux_control_take_pending
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

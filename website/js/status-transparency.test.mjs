@@ -40,3 +40,96 @@ test("status and transparency pages load the dedicated stylesheet, and CSP is un
   assert.match(read("website/es/status.html"), /Sin incidentes registrados/);
   assert.match(read("website/status.html"), /No incidents recorded/);
 });
+
+import { computeServer30d, formatMs, heightTier, latencyLevel } from "./status-history.js";
+
+test("30-day server response-time helpers handle valid data and missing data gracefully", () => {
+  assert.equal(formatMs(185, "en"), "185 ms");
+  assert.equal(formatMs(null, "en"), "No data");
+  assert.equal(formatMs(null, "es"), "Sin datos");
+  assert.equal(latencyLevel(null), "none");
+  assert.equal(latencyLevel(120), "fast");
+  assert.equal(latencyLevel(450), "mid");
+  assert.equal(latencyLevel(1200), "slow");
+  assert.equal(heightTier(500, 1000), "st-speed-h5");
+  assert.equal(heightTier(1000, 1000), "st-speed-h10");
+  assert.equal(heightTier(null, 1000), "st-speed-h1");
+
+  const empty = computeServer30d([{ date: "2026-12-30", checks: { egress: { up: 10, total: 10, medianMs: null }, stealth: { up: 10, total: 10, medianMs: null }, readyz: { up: 10, total: 10, medianMs: null } } }]);
+  assert.equal(empty.egressUptime, 100);
+  assert.equal(empty.stealthUptime, 100);
+  assert.equal(empty.recordedTimingDays, 0);
+  assert.equal(empty.api.medianMs, null);
+
+  const filled = computeServer30d([
+    { date: "2026-12-29", checks: { egress: { up: 10, total: 10, medianMs: 200 }, stealth: { up: 9, total: 10, medianMs: 120 }, readyz: { up: 10, total: 10, medianMs: 150 } } },
+    { date: "2026-12-30", checks: { egress: { up: 10, total: 10, medianMs: 300 }, stealth: { up: 10, total: 10, medianMs: 140 }, readyz: { up: 10, total: 10, medianMs: 250 } } },
+  ]);
+  assert.equal(filled.recordedTimingDays, 2);
+  assert.equal(filled.api.medianMs, 150);
+  assert.equal(filled.egressSpeed.maxMs, 300);
+});
+
+test("/status and /es/status include the 30-day server history section in EN and ES", () => {
+  const en = read("website/status.html");
+  const es = read("website/es/status.html");
+  assert.match(en, /id="server-history-title">Server history, last 30 days</);
+  assert.match(en, /This is not a download speed test\./);
+  assert.match(en, /Response-time history is still building\./);
+  assert.match(es, /id="server-history-title">Historial del servidor, últimos 30 días</);
+  assert.match(es, /Esto no es una prueba de velocidad de descarga\./);
+  assert.match(es, /El historial de tiempos de respuesta todavía se está generando\./);
+});
+
+import { REQUESTS_REPORT, formatRequestCount } from "./transparency-requests.js";
+
+test("transparency pages include the Requests received section in EN and ES without zero-logs claim", () => {
+  assert.match(REQUESTS_REPORT.since, /^\d{4}-\d{2}-\d{2}$/);
+  assert.equal(formatRequestCount(0, "en"), "0");
+  assert.equal(formatRequestCount(3, "es"), "3");
+  assert.equal(formatRequestCount(null, "en"), "Not available");
+  assert.equal(formatRequestCount(null, "es"), "No disponible");
+  assert.equal(formatRequestCount(-1, "en"), "Not available");
+
+  for (const [page, heading, unavailable] of [
+    ["website/transparency.html", "Requests received", "Not available"],
+    ["website/es/transparency.html", "Solicitudes recibidas", "No disponible"],
+  ]) {
+    const html = read(page);
+    assert.ok(html.includes('id="requests-received">' + heading + "</h2>"), page);
+    assert.ok(html.includes('href="#requests-received"'), page + " TOC link");
+    assert.ok(html.includes('id="requestsSince" datetime="' + REQUESTS_REPORT.since + '"'), page + " start date");
+    assert.ok(html.includes("/js/transparency-requests.js"), page + " script");
+    if (REQUESTS_REPORT.confirmed) {
+      assert.ok(html.includes('id="requestsReceived">' + String(REQUESTS_REPORT.received) + "</dd>"), page + " received count");
+      assert.ok(html.includes('id="requestsComplied">' + String(REQUESTS_REPORT.complied) + "</dd>"), page + " complied count");
+      assert.ok(html.includes('id="requestsNoData">' + String(REQUESTS_REPORT.noDataProvided) + "</dd>"), page + " no-data count");
+      assert.ok(!html.includes(unavailable), page + " must not contain fallback text");
+    } else {
+      assert.ok(html.includes('id="requestsReceived">' + unavailable + "</dd>"), page + " placeholder");
+    }
+    assert.doesNotMatch(html, /zero[- ]logs kept/i, page + " must not claim zero logs kept");
+  }
+});
+
+test("/check/vpn (EN + ES) shows Is my VPN working lead-in, Country label, and alias redirects", () => {
+  const enHtml = read("website/check/vpn.html");
+  const esHtml = read("website/es/check/vpn.html");
+  assert.match(enHtml, /Is my VPN working\? Run the test below\./);
+  assert.match(esHtml, /¿Funciona mi VPN\? Ejecuta la prueba de abajo\./);
+
+  const enCopy = read("website/js/check-copy.en.js");
+  const esCopy = read("website/js/check-copy.es.js");
+  assert.match(enCopy, /country:\s*"Country"/);
+  assert.match(esCopy, /country:\s*"País"/);
+
+  const vpnJs = read("website/js/check-vpn.js");
+  assert.match(vpnJs, /label:\s*labels\.country/);
+  assert.match(vpnJs, /formatCountry/);
+
+  const redir = read("website/_redirects");
+  assert.match(redir, /^\/is-my-vpn-working\s+\/check\/vpn\s+301$/m);
+  assert.match(redir, /^\/check\/is-my-vpn-working\s+\/check\/vpn\s+301$/m);
+  assert.match(redir, /^\/es\/funciona-mi-vpn\s+\/es\/check\/vpn\s+301$/m);
+  assert.match(redir, /^\/es\/check\/funciona-mi-vpn\s+\/es\/check\/vpn\s+301$/m);
+});

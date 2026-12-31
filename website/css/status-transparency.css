@@ -35,8 +35,9 @@
 }
 
 /* Transparency: at a glance and canary */
-.st-glance, .st-canary { padding: clamp(18px, 3vw, 26px); margin: 0 0 26px; }
-.st-glance h2, .st-canary h2 { margin-top: 0; }
+.st-glance, .st-canary, .st-requests { padding: clamp(18px, 3vw, 26px); margin: 0 0 26px; }
+.st-glance h2, .st-canary h2, .st-requests h2 { margin-top: 0; }
+.st-requests-since { margin: 0 0 14px; color: #aeb9c9; }
 .st-glance-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .st-glance-col h3 { margin: 0 0 8px; font-size: 1.05rem; }
 .st-glance-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
@@ -68,3 +69,40 @@ html.motion-lite .st-bars .st-bar { animation: none; }
    resized whenever late content changed the page height, which counted as layout shift.
    A viewport-based height keeps the decoration stable. */
 .pp-main > .pp-backdrop { height: min(1100px, 140vh); }
+
+/* Status: 30-day per-server response-time history (no inline styles; discrete height tiers) */
+.st-server-grid { display: grid; gap: 16px; }
+.st-server-card { padding: 16px; border-radius: 12px; background: rgba(255, 255, 255, .035); display: grid; gap: 14px; }
+.st-server-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 10px 20px; }
+.st-server-name { margin: 0; font-size: 1.1rem; }
+.st-server-metrics { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0; }
+.st-server-metrics div { display: flex; gap: 6px; align-items: baseline; }
+.st-server-metrics dt { color: #aeb9c9; font-size: .88rem; }
+.st-server-metrics dd { margin: 0; font-weight: 650; font-size: .92rem; font-variant-numeric: tabular-nums; }
+.st-speed-row { display: grid; gap: 6px; }
+.st-speed-bars { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 3px; height: 48px; align-items: end; }
+.st-speed-bar { display: block; border-radius: 2px 2px 0 0; background: rgba(255, 255, 255, .1); min-width: 0; }
+.st-speed-bar--fast { background: #2ee59d; }
+.st-speed-bar--mid { background: #ffc857; }
+.st-speed-bar--slow { background: #ff5d73; }
+.st-speed-bar--none { background: rgba(255, 255, 255, .1); }
+.st-speed-h1 { height: 10%; }
+.st-speed-h2 { height: 20%; }
+.st-speed-h3 { height: 30%; }
+.st-speed-h4 { height: 40%; }
+.st-speed-h5 { height: 50%; }
+.st-speed-h6 { height: 60%; }
+.st-speed-h7 { height: 70%; }
+.st-speed-h8 { height: 80%; }
+.st-speed-h9 { height: 90%; }
+.st-speed-h10 { height: 100%; }
+
+@media (max-width: 600px) {
+  .st-speed-bars { gap: 2px; height: 38px; }
+}
+
+html.motion-ok .st-speed-bars .st-speed-bar { transform-origin: bottom; animation: st-grow .5s ease-out both; }
+html.motion-lite .st-speed-bars .st-speed-bar { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  html.motion-ok .st-speed-bars .st-speed-bar { animation: none; }
+}

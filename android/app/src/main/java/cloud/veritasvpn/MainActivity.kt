@@ -45,6 +45,7 @@ import cloud.veritasvpn.support.DiagnosticLog
 import cloud.veritasvpn.support.SupportLinks
 import cloud.veritasvpn.support.isRecordableError
 import cloud.veritasvpn.support.sanitizeError
+import cloud.veritasvpn.ui.ConnectionHistoryScreen
 import cloud.veritasvpn.ui.ConnectionSettingsScreen
 import cloud.veritasvpn.ui.AuthScreen
 import cloud.veritasvpn.ui.CircleDisconnect
@@ -223,6 +224,7 @@ class MainActivity : ComponentActivity() {
                 var showShieldSettings by remember { mutableStateOf(false) }
                 var showTunnelSettings by remember { mutableStateOf(false) }
                 var showConnectionSettings by remember { mutableStateOf(false) }
+                var showConnectionHistory by remember { mutableStateOf(false) }
                 var showHelp by remember { mutableStateOf(false) }
                 var showDiagnostics by remember { mutableStateOf(false) }
                 var shareDiagnostics by remember { mutableStateOf(VpnSettings.shareDiagnostics(context)) }
@@ -485,6 +487,7 @@ class MainActivity : ComponentActivity() {
                     showShieldSettings = false
                     showTunnelSettings = false
                     showConnectionSettings = false
+                    showConnectionHistory = false
                     showHelp = false
                     showDiagnostics = false
                     user = null
@@ -1446,6 +1449,7 @@ class MainActivity : ComponentActivity() {
                     showStealthSettings = false
                     showTunnelSettings = false
                     showConnectionSettings = false
+                    showConnectionHistory = false
                     showHelp = false
                     showDiagnostics = false
                     showVpnDisclosure = false
@@ -1878,6 +1882,10 @@ class MainActivity : ComponentActivity() {
                     ConnectionSettingsScreen(
                         onBack = { showConnectionSettings = false },
                     )
+                } else if (showConnectionHistory) {
+                    ConnectionHistoryScreen(
+                        onBack = { showConnectionHistory = false },
+                    )
                 } else if (showTunnelSettings) {
                     TunnelSettingsScreen(
                         excludeLan = excludeLan,
@@ -2040,6 +2048,7 @@ class MainActivity : ComponentActivity() {
                         onShieldSettings = { showShieldSettings = true },
                         onTunnelSettings = { showTunnelSettings = true },
                         onConnectionSettings = { showConnectionSettings = true },
+                        onConnectionHistory = { showConnectionHistory = true },
                         onHelp = { showHelp = true },
                         onOpenKillSwitchSettings = {
                             val opened = runCatching {
@@ -2108,6 +2117,8 @@ class MainActivity : ComponentActivity() {
                             }
                         },
                         lockdownSettingsError = lockdownPausedSettingsError,
+                        splitTunnelActive = (splitMode == cloud.veritasvpn.vpn.SplitTunnelMode.EXCLUDE && bypassApps.isNotEmpty()) ||
+                            (splitMode == cloud.veritasvpn.vpn.SplitTunnelMode.INCLUDE && includeApps.isNotEmpty()),
                         onUseMobileData = {
                             val opened = runCatching {
                                 context.startActivity(MobileDataSettings.intent(Build.VERSION.SDK_INT))

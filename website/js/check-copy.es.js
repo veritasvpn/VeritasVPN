@@ -93,6 +93,7 @@ export const copy = {
     labels: {
       veritas: "VeritasVPN",
       ip: "IP pública",
+      country: "País",
       network: "Red",
       dns: "Resolvers DNS",
       webrtc: "WebRTC",

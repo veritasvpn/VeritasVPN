@@ -101,7 +101,7 @@ test("snapshots cover every Spanish page added in PRs 2, 3, 4 and 7", () => {
   for (const path of added) assert.ok(paths.has(path), path + " is missing from the snapshot list");
   // Every Spanish HTML file that is a designed page is covered.
   const es = allHtml().filter((file) => file.startsWith("es/") && !NON_DESIGN_PAGES.includes(file));
-  assert.equal(es.length, 66, "expected 66 Spanish pages (62 + 4 privacy tools), found " + es.length);
+  assert.equal(es.length, 67, "expected 67 Spanish pages (66 + 1 free VPN comparison page), found " + es.length);
   for (const file of es) assert.ok(paths.has(pagePath(file)), pagePath(file) + " is missing from the snapshot list");
 });
 

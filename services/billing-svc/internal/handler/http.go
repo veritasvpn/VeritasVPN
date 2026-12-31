@@ -63,6 +63,8 @@ func (h *BillingHandler) RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("/api/v1/billing/referral", h.withCORS(h.handleReferral))
 	mux.HandleFunc("/api/v1/billing/referral/apply", h.withCORS(h.handleReferralApply))
 	mux.HandleFunc("/api/v1/billing/vouchers/redeem", h.withCORS(h.handleVoucherRedeem))
+	mux.HandleFunc("/api/v1/billing/gifts", h.withCORS(h.handleGifts))
+	mux.HandleFunc("/api/v1/billing/gifts/", h.withCORS(h.handleGiftSubroute))
 	mux.HandleFunc("/api/v1/billing/waitlist", h.withCORS(h.handleWaitlist))
 	mux.HandleFunc("/api/v1/billing/webhook/btcpay", h.handleBTCPayWebhook)
 	mux.HandleFunc("/api/v1/billing/methods", h.withCORS(h.handleMethods))

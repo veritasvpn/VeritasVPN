@@ -17,8 +17,8 @@ images:
     digest: sha256:60c38a78b866804e711b78dfe166bbc0657445b893d359b552cc8a58cecce125
   - name: localhost:31500/billing-svc
     newName: localhost:31500/billing-svc
-    # Referrals and prepaid vouchers (migration 013, #450), built from master 05e9ced, running on the Dell.
-    digest: sha256:dc34824bbd525a78c7adea294b18bd253546be569c625d280f60f8e9659a9b31
+    # Gift code orders (migration 014, #468), built from master 85165e8, running on the Dell.
+    digest: sha256:9c11457ba807baf886e285546bd3783b1ba1f7bf7f27f46e54455016f8301de0
   - name: localhost:31500/veritas-agent
     newName: localhost:31500/veritas-agent
     # Per-account custom Shield DNS allow/block rules (#449), built from master 05e9ced, running on the Dell.
