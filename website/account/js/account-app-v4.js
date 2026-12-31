@@ -17,7 +17,10 @@ import {
   fetchReferral,
   applyReferral,
   redeemVoucher,
-} from '/js/billing.js?v=9';
+  startGiftCheckout,
+  fetchGiftOrders,
+  claimGiftOrder,
+} from '/js/billing.js?v=10';
 import {
   paymentChoicesFromMethods,
   hasStablecoinChoice,
@@ -538,6 +541,11 @@ let voucherMessage = '';
 let referralInput = '';
 let voucherInput = '';
 let referralCopied = false;
+let giftOrders = [];
+let giftsLoaded = false;
+let giftMessage = '';
+let revealedGift = null;
+let giftCopied = false;
 
 function codeErrorText(err, prefix, fallbackKey) {
   const reason = err && typeof err.reason === 'string' ? err.reason : '';
@@ -547,6 +555,74 @@ function codeErrorText(err, prefix, fallbackKey) {
     if (text) return text;
   }
   return t(fallbackKey);
+}
+
+function giftStatusLabel(order) {
+  if (order?.redeemed) return t('gift_status_redeemed');
+  switch (order?.status) {
+    case 'paid': return t('gift_status_paid');
+    case 'issued': return t('gift_status_issued');
+    case 'expired': return t('gift_status_expired');
+    case 'refunded': return t('gift_status_refunded');
+    default: return t('gift_status_pending');
+  }
+}
+
+function giftStatusClass(order) {
+  if (order?.redeemed || order?.status === 'paid' || order?.status === 'issued') return 'is-confirmed';
+  if (order?.status === 'expired' || order?.status === 'refunded') return 'is-failed';
+  return 'is-pending';
+}
+
+function renderGiftCodes() {
+  const revealBox = revealedGift
+    ? `<div class="gift-reveal-box" role="region" aria-label="${escapeHtml(t('gift_title'))}">
+        <p class="gift-save-note">${escapeHtml(t('gift_save_note'))}</p>
+        <div class="gift-code-row">
+          <code class="gift-code-value" id="revealedGiftCode">${escapeHtml(revealedGift.code)}</code>
+          <button type="button" class="btn btn-outline btn-sm" data-action="gift-copy">
+            ${giftCopied ? '<span aria-hidden="true">✓</span> ' + escapeHtml(t('gift_copied')) : escapeHtml(t('gift_copy'))}
+          </button>
+        </div>
+      </div>`
+    : '';
+
+  const rows = giftOrders.length === 0
+    ? `<p class="purchase-empty">${escapeHtml(t('gift_list_empty'))}</p>`
+    : `<ul class="gift-order-list">${giftOrders.map((o) => {
+        const planLabel = o.plan_id === 'premium_annual' ? t('gift_plan_annual') : t('gift_plan_monthly');
+        const amount = o.amount_cents ? ('$' + (o.amount_cents / 100).toFixed(0)) : (o.plan_id === 'premium_annual' ? '$30' : '$3');
+        const dateStr = o.created_at ? formatDate(o.created_at) : '';
+        const actionBtn = o.status === 'paid'
+          ? `<button type="button" class="btn btn-primary btn-sm" data-action="gift-claim" data-gift-id="${escapeHtml(o.id)}">${escapeHtml(t('gift_reveal'))}</button>`
+          : '';
+        return `<li class="gift-order-row">
+          <span class="purchase-history-date">${escapeHtml(dateStr)}</span>
+          <span class="purchase-history-plan">${escapeHtml(planLabel)}</span>
+          <span class="purchase-history-amount">${escapeHtml(amount)}</span>
+          <span class="purchase-status ${giftStatusClass(o)}">${escapeHtml(giftStatusLabel(o))}</span>
+          ${actionBtn ? `<span class="gift-order-action">${actionBtn}</span>` : ''}
+        </li>`;
+      }).join('')}</ul>`;
+
+  return `
+    <section class="account-card gift-card">
+      <h2>${escapeHtml(t('gift_title'))}</h2>
+      <p>${escapeHtml(t('gift_sub'))}</p>
+      ${renderPaymentChoice()}
+      <div class="account-plan-options">
+        <button type="button" class="btn btn-primary" data-action="gift-checkout" data-plan-id="premium_monthly">${escapeHtml(t('gift_buy_monthly'))}</button>
+        <button type="button" class="btn btn-outline" data-action="gift-checkout" data-plan-id="premium_annual">${escapeHtml(t('gift_buy_annual'))}</button>
+      </div>
+      ${giftMessage ? `<p class="gift-message" role="status">${escapeHtml(giftMessage)}</p>` : ''}
+      ${revealBox}
+      <div class="gift-list-head">
+        <h3>${escapeHtml(t('gift_list_title'))}</h3>
+        <button type="button" class="btn btn-outline btn-sm" data-action="gift-refresh">${escapeHtml(t('gift_refresh'))}</button>
+      </div>
+      ${rows}
+      <p class="plan-card-meta gift-refund-note">${escapeHtml(t('gift_refund_note'))}</p>
+    </section>`;
 }
 
 function renderReferralAndVoucher() {
@@ -645,6 +721,7 @@ function renderSubscription() {
     </section>
     ${renderWaitlist()}
     ${renderReferralAndVoucher()}
+    ${renderGiftCodes()}
   `;
 }
 
@@ -867,6 +944,13 @@ function render() {
           if (route() === '/subscription') render();
         }).catch(() => {});
       }
+      if (!giftsLoaded) {
+        giftsLoaded = true;
+        fetchGiftOrders().then((orders) => {
+          giftOrders = orders;
+          if (route() === '/subscription') render();
+        }).catch(() => {});
+      }
       break;
     case '/downloads':
       html = renderDownloads();
@@ -951,6 +1035,66 @@ async function onAction(action, btn) {
       } catch (err) {
         if (isBillingSessionExpired(err)) throw err;
         referralMessage = codeErrorText(err, 'referral_', 'referral_unavailable');
+      }
+      render();
+      return;
+    }
+    if (action === 'gift-checkout') {
+      btn.disabled = true;
+      btn.textContent = t('gift_starting');
+      giftMessage = '';
+      const choice = resolvePaymentChoice(paymentChoice, currentPaymentChoices());
+      try {
+        await startGiftCheckout(choice, btn.dataset.planId || 'premium_monthly');
+        giftMessage = t('gift_checkout_opened');
+        giftOrders = await fetchGiftOrders().catch(() => giftOrders);
+      } catch (err) {
+        if (isBillingSessionExpired(err)) throw err;
+        giftMessage = accountBillingErrorText(err, 'gift_checkout_failed');
+      }
+      render();
+      return;
+    }
+    if (action === 'gift-claim') {
+      const orderId = btn.dataset.giftId || '';
+      if (!orderId) return;
+      btn.disabled = true;
+      btn.textContent = t('gift_revealing');
+      giftMessage = '';
+      try {
+        const claimed = await claimGiftOrder(orderId);
+        revealedGift = claimed;
+        giftCopied = false;
+        giftOrders = await fetchGiftOrders().catch(() => giftOrders);
+      } catch (err) {
+        if (isBillingSessionExpired(err)) throw err;
+        giftMessage = codeErrorText(err, 'gift_', 'gift_claim_failed');
+      }
+      render();
+      return;
+    }
+    if (action === 'gift-copy') {
+      const code = revealedGift?.code || '';
+      if (!code) return;
+      try {
+        await navigator.clipboard.writeText(code);
+        giftCopied = true;
+        render();
+        window.setTimeout(() => { giftCopied = false; if (route() === '/subscription') render(); }, 2000);
+      } catch {
+        giftMessage = t('gift_copy_failed');
+        render();
+      }
+      return;
+    }
+    if (action === 'gift-refresh') {
+      btn.disabled = true;
+      giftMessage = '';
+      try {
+        giftOrders = await fetchGiftOrders();
+      } catch (err) {
+        if (isBillingSessionExpired(err)) throw err;
+        giftMessage = accountBillingErrorText(err, 'gift_list_failed');
       }
       render();
       return;
@@ -1145,6 +1289,11 @@ onAuthStateChanged(async (user) => {
     paymentMethods = null;
     paymentChoice = 'bitcoin';
     checkoutOpenedAt = 0;
+    giftOrders = [];
+    giftsLoaded = false;
+    giftMessage = '';
+    revealedGift = null;
+    giftCopied = false;
     if (billingPollTimer !== null) {
       window.clearTimeout(billingPollTimer);
       billingPollTimer = null;

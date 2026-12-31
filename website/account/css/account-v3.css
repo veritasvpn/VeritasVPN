@@ -919,3 +919,63 @@ body.pp-account .btn-primary:focus-visible {
   outline: 3px solid rgba(0, 210, 255, 0.55);
   outline-offset: 2px;
 }
+
+/* Gift code purchase and list on /account/#/subscription */
+.gift-card { margin-top: 20px; }
+.gift-message { margin: 14px 0 0; font-size: 15px; color: var(--text-primary, #f4f7fb); }
+.gift-reveal-box {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid rgba(0, 210, 255, 0.4);
+  border-radius: 12px;
+  background: rgba(0, 210, 255, 0.08);
+}
+.gift-save-note {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary, #f4f7fb);
+}
+.gift-code-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.gift-code-value {
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+  background: rgba(4, 8, 16, 0.72);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 16px;
+  letter-spacing: 0.06em;
+  color: var(--text-primary, #f4f7fb);
+  user-select: all;
+}
+.gift-list-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 22px;
+  margin-bottom: 10px;
+}
+.gift-list-head h3 { margin: 0; font-size: 17px; }
+.gift-order-list { list-style: none; margin: 0; padding: 0; }
+.gift-order-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 0.5fr) auto auto;
+  gap: 8px 14px;
+  align-items: center;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+.gift-order-row:first-child { border-top: 0; padding-top: 0; }
+.gift-order-action { justify-self: end; }
+.gift-refund-note { margin-top: 16px; color: var(--text-secondary); font-size: 14px; }
+@media (max-width: 640px) {
+  .gift-order-row { grid-template-columns: 1fr auto; }
+  .gift-order-action { grid-column: 1 / -1; justify-self: start; }
+}

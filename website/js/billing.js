@@ -281,3 +281,31 @@ export async function applyReferral(code) {
 export async function redeemVoucher(code) {
   return api('/api/v1/billing/vouchers/redeem', { method: 'POST', body: JSON.stringify({ code }) }, 'We could not redeem that code. Please try again in a few minutes.');
 }
+
+export async function startGiftCheckout(choice = 'bitcoin', planId = 'premium_monthly') {
+  const stablecoin = choice === 'usdc' || choice === 'usdt';
+  const fields = subscribeFieldsForChoice(choice);
+  const data = await api('/api/v1/billing/gifts', {
+    method: 'POST',
+    body: JSON.stringify({ ...fields, plan_id: planId, return_target: 'web' }),
+  }, 'We could not start the gift purchase. Please try again in a few minutes.');
+  const checkoutUrl = typeof data.checkout_url === 'string' ? data.checkout_url : '';
+  const allowed = stablecoin
+    ? isAllowedStablecoinCheckoutUrl(checkoutUrl)
+    : isAllowedBitcoinCheckoutUrl(checkoutUrl);
+  if (!allowed) {
+    throw new BillingError('checkout_not_opened');
+  }
+  openCheckoutTab(checkoutUrl);
+  return { id: data.id || '', stablecoin };
+}
+
+export async function fetchGiftOrders() {
+  const data = await api('/api/v1/billing/gifts', {}, 'We could not load your gift codes. Please try again in a few minutes.');
+  return Array.isArray(data?.gifts) ? data.gifts : [];
+}
+
+export async function claimGiftOrder(orderId) {
+  const id = encodeURIComponent(String(orderId || ''));
+  return api(`/api/v1/billing/gifts/${id}/claim`, { method: 'POST', body: '{}' }, 'We could not reveal that gift code right now. Please try again in a few minutes.');
+}
