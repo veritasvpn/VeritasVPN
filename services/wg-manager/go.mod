@@ -1,6 +1,6 @@
 module github.com/veritasvpn/services/wg-manager
 
-go 1.25.0
+go 1.26.0
 
 toolchain go1.26.12
 
@@ -13,7 +13,7 @@ require (
 	github.com/veritasvpn/lib/logging v0.0.0
 	github.com/veritasvpn/lib/tokenhash v0.0.0
 	go.uber.org/zap v1.27.0
-	golang.org/x/net v0.64.0
+	golang.org/x/net v0.65.0
 )
 
 require github.com/golang-jwt/jwt/v5 v5.4.0 // indirect
@@ -34,10 +34,10 @@ require (
 	github.com/prometheus/common v0.55.0 // indirect
 	github.com/prometheus/procfs v0.15.1 // indirect
 	go.uber.org/multierr v1.11.0 // indirect
-	golang.org/x/crypto v0.60.0 // indirect
+	golang.org/x/crypto v0.61.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
-	golang.org/x/sys v0.50.0 // indirect
-	golang.org/x/text v0.44.0 // indirect
+	golang.org/x/sys v0.51.0 // indirect
+	golang.org/x/text v0.45.0 // indirect
 	google.golang.org/protobuf v1.36.11 // indirect
 )
 
