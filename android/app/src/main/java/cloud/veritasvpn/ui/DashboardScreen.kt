@@ -19,7 +19,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import cloud.veritasvpn.R
+import cloud.veritasvpn.vpn.UsageMeter
+import cloud.veritasvpn.vpn.UsageMeterStore
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -43,6 +48,7 @@ fun DashboardScreen(
     onShieldSettings: () -> Unit,
     onTunnelSettings: () -> Unit,
     onConnectionSettings: () -> Unit = {},
+    onConnectionHistory: () -> Unit = {},
     onHelp: () -> Unit,
     onOpenKillSwitchSettings: () -> Unit,
     showKillSwitchRequired: Boolean,
@@ -70,11 +76,60 @@ fun DashboardScreen(
     showLockdownPaused: Boolean = false,
     onOpenLockdownVpnSettings: () -> Unit = {},
     lockdownSettingsError: String? = null,
+    splitTunnelActive: Boolean = false,
 ) {
     var showSignOutConfirmation by remember { mutableStateOf(false) }
     var showSignOutEverywhereConfirmation by remember { mutableStateOf(false) }
     var showSettingsMenu by remember { mutableStateOf(false) }
     var showNetworkMap by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    var usageResetTick by remember { mutableIntStateOf(0) }
+    var showUsageResetConfirm by remember { mutableStateOf(false) }
+    val usageSummary = remember(rxBytes, txBytes, connected, usageResetTick) {
+        UsageMeterStore.readSummary(context)
+    }
+
+    if (showUsageResetConfirm) {
+        AlertDialog(
+            onDismissRequest = { showUsageResetConfirm = false },
+            title = {
+                Text(
+                    stringResource(R.string.usage_meter_reset_confirm_title),
+                    color = Paper,
+                    fontWeight = FontWeight.Bold,
+                )
+            },
+            text = {
+                Text(
+                    stringResource(R.string.usage_meter_reset_confirm_body),
+                    color = PaperMuted,
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showUsageResetConfirm = false
+                        UsageMeterStore.reset(context)
+                        usageResetTick++
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = ErrorRed),
+                ) {
+                    Text(
+                        stringResource(R.string.usage_meter_reset_action),
+                        color = Color.White,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showUsageResetConfirm = false }) {
+                    Text(stringResource(R.string.lockdown_disconnect_cancel), color = CyanHover)
+                }
+            },
+            containerColor = CardElevated,
+            shape = RoundedCornerShape(28.dp),
+        )
+    }
 
     if (showKillSwitchRequired) {
         KillSwitchRequiredDialog(
@@ -251,6 +306,13 @@ fun DashboardScreen(
                 }
             }
 
+            Spacer(Modifier.height(16.dp))
+            DataUsageCard(
+                summary = usageSummary,
+                splitTunnelActive = splitTunnelActive,
+                onResetClick = { showUsageResetConfirm = true },
+            )
+
             if (blockedNetwork.visible) {
                 Spacer(Modifier.height(16.dp))
                 BlockedNetworkCard(
@@ -308,6 +370,7 @@ fun DashboardScreen(
         onShieldSettings = onShieldSettings,
         onTunnelSettings = onTunnelSettings,
         onConnectionSettings = onConnectionSettings,
+        onConnectionHistory = onConnectionHistory,
         onHelp = onHelp,
         onSignOut = {
             if (connected || connecting) showSignOutConfirmation = true else onSignOut()
@@ -655,4 +718,100 @@ fun ReleaseLockdownDialog(
         containerColor = CardElevated,
         shape = RoundedCornerShape(28.dp),
     )
+}
+
+@Composable
+private fun DataUsageCard(
+    summary: UsageMeter.Summary,
+    splitTunnelActive: Boolean,
+    onResetClick: () -> Unit,
+) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .glassSurface(RoundedCornerShape(18.dp))
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+    ) {
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                stringResource(R.string.usage_meter_title),
+                style = MaterialTheme.typography.labelSmall,
+                color = PaperDim,
+            )
+            if (summary.today.totalBytes > 0L || summary.month.totalBytes > 0L) {
+                TextButton(
+                    onClick = onResetClick,
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                    modifier = Modifier.height(28.dp),
+                ) {
+                    Text(
+                        stringResource(R.string.usage_meter_reset),
+                        color = CyanHover,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            UsagePeriodColumn(
+                label = stringResource(R.string.usage_meter_today),
+                bucket = summary.today,
+                modifier = Modifier.weight(1f),
+            )
+            UsagePeriodColumn(
+                label = stringResource(R.string.usage_meter_month),
+                bucket = summary.month,
+                modifier = Modifier.weight(1f),
+            )
+        }
+        Spacer(Modifier.height(10.dp))
+        Text(
+            text = if (splitTunnelActive) {
+                stringResource(R.string.usage_meter_note) + " " + stringResource(R.string.usage_meter_split_note)
+            } else {
+                stringResource(R.string.usage_meter_note)
+            },
+            color = PaperDim,
+            fontSize = 11.sp,
+            lineHeight = 15.sp,
+        )
+    }
+}
+
+@Composable
+private fun UsagePeriodColumn(
+    label: String,
+    bucket: UsageMeter.Bucket,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier
+            .clip(RoundedCornerShape(12.dp))
+            .background(Ink3.copy(alpha = 0.55f))
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+    ) {
+        Text(label, color = PaperMuted, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+        Spacer(Modifier.height(4.dp))
+        Text(
+            formatTransferBytes(bucket.totalBytes),
+            color = Paper,
+            fontSize = 17.sp,
+            fontWeight = FontWeight.Bold,
+        )
+        Spacer(Modifier.height(3.dp))
+        Text(
+            "↓ ${formatTransferBytes(bucket.rxBytes)} · ↑ ${formatTransferBytes(bucket.txBytes)}",
+            color = PaperDim,
+            fontSize = 11.sp,
+        )
+    }
 }
